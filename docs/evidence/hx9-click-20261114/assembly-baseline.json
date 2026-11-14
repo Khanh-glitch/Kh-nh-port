@@ -1,0 +1,245 @@
+{
+  "errors": [],
+  "phases": [
+    {
+      "name": "seat",
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      },
+      "frames": 3,
+      "maxGap": 5333
+    },
+    {
+      "name": "dashboard",
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      },
+      "frames": 9,
+      "maxGap": 5333
+    },
+    {
+      "name": "controls",
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      },
+      "frames": 11,
+      "maxGap": 5333
+    },
+    {
+      "name": "structure",
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      },
+      "frames": 13,
+      "maxGap": 5333
+    },
+    {
+      "name": "shell",
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      },
+      "frames": 15,
+      "maxGap": 5333
+    },
+    {
+      "name": "glass",
+      "hx": {
+        "time": 7.55,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 17,
+      "maxGap": 5333
+    },
+    {
+      "name": "pilot",
+      "hx": {
+        "time": 16.5,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 25,
+      "maxGap": 5333
+    }
+  ],
+  "failed": [],
+  "shipGlSlow": [
+    {
+      "name": "getProgramInfoLog",
+      "ms": 203,
+      "at": 1794679725008,
+      "hx": null
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 1945,
+      "at": 1794679725214,
+      "hx": null
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 243,
+      "at": 1794679729586,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 86,
+      "at": 1794679730199,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 353,
+      "at": 1794679730904,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 386,
+      "at": 1794679733065,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 108,
+      "at": 1794679733485,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 121,
+      "at": 1794679733935,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 442,
+      "at": 1794679734430,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 106,
+      "at": 1794679735488,
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 145,
+      "at": 1794679735594,
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 443,
+      "at": 1794679735741,
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 756,
+      "at": 1794679736719,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 432,
+      "at": 1794679737476,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 863,
+      "at": 1794679737910,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    }
+  ],
+  "gaps": {
+    "max": 5333.2,
+    "p95": 3733.2000000000007,
+    "frames": 25
+  }
+}

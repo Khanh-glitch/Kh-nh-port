@@ -1,0 +1,18 @@
+diff --git a/source/src/scene/ragnarokSprites.ts b/source/src/scene/ragnarokSprites.ts
+index 49dbf17..7696920 100644
+--- a/source/src/scene/ragnarokSprites.ts
++++ b/source/src/scene/ragnarokSprites.ts
+@@ -43,7 +43,12 @@ function mk(w: number, h: number, fn: (g: G) => void, outline: string | null = O
+   const c = document.createElement('canvas')
+   c.width = w
+   c.height = h
+-  const g = c.getContext('2d')!
++  // Outlined sprites are immediately read back by outlineCanvas. Request a
++  // read-optimised backing store on the *first* getContext call: otherwise
++  // every tiny sprite can force an accelerated-canvas GPU readback while the
++  // ship and island renderers are competing for the GPU. Pixel operations,
++  // dimensions, colours and outline algorithm stay unchanged.
++  const g = c.getContext('2d', { willReadFrequently: !!outline })!
+   g.imageSmoothingEnabled = false
+   fn(g)
+   if (outline) outlineCanvas(c, outline)

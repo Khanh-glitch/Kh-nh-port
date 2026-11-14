@@ -1,0 +1,1394 @@
+{
+  "errors": [],
+  "events": [],
+  "shipFrames": [
+    {
+      "frames": 1,
+      "gapMs": 0,
+      "maxGap": 0,
+      "speed": 1.5876074756493042,
+      "jump": "charging",
+      "ready": "false",
+      "at": 1794679864595.7
+    },
+    {
+      "frames": 2,
+      "gapMs": 817,
+      "maxGap": 817,
+      "speed": 2.19545763109463,
+      "jump": "charging",
+      "ready": "false",
+      "at": 1794679961599.1
+    },
+    {
+      "frames": 3,
+      "gapMs": 96213,
+      "maxGap": 96213,
+      "speed": 2.7593866534728293,
+      "jump": "charging",
+      "ready": "false",
+      "at": 1794679972536.6
+    },
+    {
+      "frames": 4,
+      "gapMs": 10933,
+      "maxGap": 96213,
+      "speed": 3.2825681307358323,
+      "jump": "charging",
+      "ready": "false",
+      "at": 1794679972900.9
+    },
+    {
+      "frames": 5,
+      "gapMs": 6016,
+      "maxGap": 96213,
+      "speed": 3.7679463384343332,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679978572.9
+    },
+    {
+      "frames": 6,
+      "gapMs": 17,
+      "maxGap": 96213,
+      "speed": 3.9212084428195557,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679978602
+    },
+    {
+      "frames": 7,
+      "gapMs": 617,
+      "maxGap": 96213,
+      "speed": 4.360440728076842,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679979190
+    },
+    {
+      "frames": 8,
+      "gapMs": 100,
+      "maxGap": 96213,
+      "speed": 4.767935619709494,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679979303.7
+    },
+    {
+      "frames": 9,
+      "gapMs": 50,
+      "maxGap": 96213,
+      "speed": 5.145986351133846,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679979355.9
+    },
+    {
+      "frames": 10,
+      "gapMs": 100,
+      "maxGap": 96213,
+      "speed": 5.496720454714534,
+      "jump": "charging",
+      "ready": "true",
+      "at": 1794679979442
+    }
+  ],
+  "error": "TimeoutError: page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n  - waiting for locator('[data-orbita-space-entry=\"true\"]') to be detached\n    29 × locator resolved to visible <div data-orbita-space-entry=\"true\" class=\"absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white\">…</div>\n",
+  "stoppedAt": 1794679981835,
+  "lastIncrementalProgress": null,
+  "lastRenderProgress": null,
+  "lastPaintProgress": null,
+  "lastShipProgress": {
+    "frames": 10,
+    "gapMs": 100,
+    "maxGap": 96213,
+    "speed": 5.496720454714534,
+    "jump": "charging",
+    "ready": "true",
+    "at": 1794679979442
+  },
+  "lastGateProgress": null,
+  "diagnostic": {
+    "gate": {
+      "ready": true,
+      "progress": 100,
+      "status": "ready",
+      "shipRendered": true,
+      "islandReady": true,
+      "loadingIsMeasured": true,
+      "shader": "warming",
+      "hexWarmupRequiredForEntry": false,
+      "gpuPreparationIsNonBlocking": null
+    },
+    "paint": {
+      "status": "ready",
+      "frames": 72,
+      "shaderPrograms": 84
+    },
+    "events": [
+      {
+        "type": "ORBITA_SPACE_FRAME_READY",
+        "at": 1794679852715.5999,
+        "ready": false
+      },
+      {
+        "type": "ORBITA_SPACE_ENGAGE",
+        "at": 1794679861797.9,
+        "ready": false
+      },
+      {
+        "type": "charging",
+        "at": 1794679861797.6,
+        "ready": false,
+        "speed": 0.9324154269820278,
+        "canvas": true,
+        "shipFrameCount": 0,
+        "shipMaxGapMs": 0,
+        "shipDurationMs": 0
+      }
+    ],
+    "profile": {
+      "calls": {
+        "getExtension": {
+          "count": 9,
+          "totalMs": 5.500000000232831,
+          "maxMs": 1.8000000000465661,
+          "slow": []
+        },
+        "getShaderPrecisionFormat": {
+          "count": 2,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "getParameter": {
+          "count": 17,
+          "totalMs": 454.4000000001397,
+          "maxMs": 453.19999999995343,
+          "slow": [
+            {
+              "at": 1794679961613,
+              "ms": 453
+            }
+          ]
+        },
+        "createTexture": {
+          "count": 108,
+          "totalMs": 0.49999999976716936,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "bindTexture": {
+          "count": 1164,
+          "totalMs": 1.0999999991618097,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "texParameteri": {
+          "count": 475,
+          "totalMs": 0.5999999998603016,
+          "maxMs": 0.19999999995343387,
+          "slow": []
+        },
+        "texImage2D": {
+          "count": 80,
+          "totalMs": 0.09999999986030161,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "texImage3D": {
+          "count": 2,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "clearColor": {
+          "count": 11,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "clearDepth": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "clearStencil": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "enable": {
+          "count": 194,
+          "totalMs": 0.20000000018626451,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "depthFunc": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "frontFace": {
+          "count": 173,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "cullFace": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "createFramebuffer": {
+          "count": 77,
+          "totalMs": 0.30000000004656613,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "getContextAttributes": {
+          "count": 5,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "viewport": {
+          "count": 58,
+          "totalMs": 0.09999999986030161,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "activeTexture": {
+          "count": 672,
+          "totalMs": 0.29999999958090484,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "bindFramebuffer": {
+          "count": 259,
+          "totalMs": 1.2999999995809048,
+          "maxMs": 0.30000000004656613,
+          "slow": []
+        },
+        "framebufferTexture2D": {
+          "count": 134,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "generateMipmap": {
+          "count": 106,
+          "totalMs": 0.19999999995343387,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "createRenderbuffer": {
+          "count": 10,
+          "totalMs": 0.39999999990686774,
+          "maxMs": 0.39999999990686774,
+          "slow": []
+        },
+        "bindRenderbuffer": {
+          "count": 20,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "renderbufferStorage": {
+          "count": 8,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "framebufferRenderbuffer": {
+          "count": 10,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "drawBuffers": {
+          "count": 33,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "scissor": {
+          "count": 59,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "disable": {
+          "count": 196,
+          "totalMs": 0.49999999976716936,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "createBuffer": {
+          "count": 3719,
+          "totalMs": 4.599999999627471,
+          "maxMs": 0.19999999995343387,
+          "slow": []
+        },
+        "bindBuffer": {
+          "count": 7059,
+          "totalMs": 14.99999999976717,
+          "maxMs": 8.400000000139698,
+          "slow": []
+        },
+        "bufferData": {
+          "count": 3719,
+          "totalMs": 48667.49999999977,
+          "maxMs": 48465.40000000014,
+          "slow": [
+            {
+              "at": 1794679893646,
+              "ms": 48465
+            }
+          ]
+        },
+        "depthMask": {
+          "count": 205,
+          "totalMs": 0.30000000004656613,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "colorMask": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "stencilMask": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "clear": {
+          "count": 108,
+          "totalMs": 0.5999999998603016,
+          "maxMs": 0.5999999998603016,
+          "slow": []
+        },
+        "createProgram": {
+          "count": 90,
+          "totalMs": 0.09999999986030161,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "createShader": {
+          "count": 180,
+          "totalMs": 0.30000000004656613,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "shaderSource": {
+          "count": 180,
+          "totalMs": 52.200000000419095,
+          "maxMs": 13.899999999906868,
+          "slow": []
+        },
+        "compileShader": {
+          "count": 180,
+          "totalMs": 0.19999999972060323,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "attachShader": {
+          "count": 180,
+          "totalMs": 0.2999999998137355,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "bindAttribLocation": {
+          "count": 90,
+          "totalMs": 4.2000000001862645,
+          "maxMs": 4,
+          "slow": []
+        },
+        "linkProgram": {
+          "count": 90,
+          "totalMs": 0.4999999995343387,
+          "maxMs": 0.19999999995343387,
+          "slow": []
+        },
+        "getProgramInfoLog": {
+          "count": 89,
+          "totalMs": 28899.099999999627,
+          "maxMs": 10116.899999999907,
+          "slow": [
+            {
+              "at": 1794679942275,
+              "ms": 503
+            },
+            {
+              "at": 1794679942813,
+              "ms": 313
+            },
+            {
+              "at": 1794679943140,
+              "ms": 288
+            },
+            {
+              "at": 1794679943477,
+              "ms": 385
+            },
+            {
+              "at": 1794679943870,
+              "ms": 370
+            },
+            {
+              "at": 1794679944254,
+              "ms": 288
+            },
+            {
+              "at": 1794679944559,
+              "ms": 597
+            },
+            {
+              "at": 1794679945168,
+              "ms": 375
+            },
+            {
+              "at": 1794679945548,
+              "ms": 453
+            },
+            {
+              "at": 1794679946011,
+              "ms": 637
+            },
+            {
+              "at": 1794679946653,
+              "ms": 629
+            },
+            {
+              "at": 1794679947319,
+              "ms": 344
+            }
+          ]
+        },
+        "getShaderInfoLog": {
+          "count": 178,
+          "totalMs": 201.9000000001397,
+          "maxMs": 40.699999999953434,
+          "slow": []
+        },
+        "getProgramParameter": {
+          "count": 267,
+          "totalMs": 29.099999998463318,
+          "maxMs": 3.0999999998603016,
+          "slow": []
+        },
+        "deleteShader": {
+          "count": 178,
+          "totalMs": 0.2999999998137355,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "getActiveUniform": {
+          "count": 5456,
+          "totalMs": 4.600000000325963,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "getUniformLocation": {
+          "count": 5456,
+          "totalMs": 9.400000000139698,
+          "maxMs": 1,
+          "slow": []
+        },
+        "getActiveAttrib": {
+          "count": 200,
+          "totalMs": 0.4000000001396984,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "getAttribLocation": {
+          "count": 200,
+          "totalMs": 0.19999999995343387,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "useProgram": {
+          "count": 1233,
+          "totalMs": 1.1000000000931323,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "uniformMatrix4fv": {
+          "count": 16344,
+          "totalMs": 42.69999999948777,
+          "maxMs": 9,
+          "slow": []
+        },
+        "createVertexArray": {
+          "count": 1376,
+          "totalMs": 11.300000000279397,
+          "maxMs": 3.5,
+          "slow": []
+        },
+        "bindVertexArray": {
+          "count": 6652,
+          "totalMs": 16.500000000698492,
+          "maxMs": 5.100000000093132,
+          "slow": []
+        },
+        "enableVertexAttribArray": {
+          "count": 2467,
+          "totalMs": 2.0999999998603016,
+          "maxMs": 0.19999999995343387,
+          "slow": []
+        },
+        "vertexAttribPointer": {
+          "count": 2479,
+          "totalMs": 4.200000000651926,
+          "maxMs": 0.8999999999068677,
+          "slow": []
+        },
+        "drawElements": {
+          "count": 4831,
+          "totalMs": 9.40000000083819,
+          "maxMs": 3.300000000046566,
+          "slow": []
+        },
+        "uniform1f": {
+          "count": 3883,
+          "totalMs": 7.899999999674037,
+          "maxMs": 4.199999999953434,
+          "slow": []
+        },
+        "uniform1i": {
+          "count": 708,
+          "totalMs": 1,
+          "maxMs": 0.19999999995343387,
+          "slow": []
+        },
+        "isContextLost": {
+          "count": 2,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "pixelStorei": {
+          "count": 7,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "texStorage2D": {
+          "count": 88,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "drawArrays": {
+          "count": 3757,
+          "totalMs": 4.500000000465661,
+          "maxMs": 1.7999999998137355,
+          "slow": []
+        },
+        "vertexAttribDivisor": {
+          "count": 90,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "drawElementsInstanced": {
+          "count": 69,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "drawArraysInstanced": {
+          "count": 27,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "renderbufferStorageMultisample": {
+          "count": 2,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "uniformMatrix3fv": {
+          "count": 3285,
+          "totalMs": 3.5000000004656613,
+          "maxMs": 0.4000000001396984,
+          "slow": []
+        },
+        "uniform1iv": {
+          "count": 30,
+          "totalMs": 0.29999999958090484,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "uniform4f": {
+          "count": 100,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "uniform3f": {
+          "count": 6343,
+          "totalMs": 19.200000000419095,
+          "maxMs": 8.900000000139698,
+          "slow": []
+        },
+        "uniform2f": {
+          "count": 104,
+          "totalMs": 0.19999999995343387,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "uniform3fv": {
+          "count": 30,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "texSubImage2D": {
+          "count": 99,
+          "totalMs": 91.90000000060536,
+          "maxMs": 43.10000000009313,
+          "slow": []
+        },
+        "texParameterf": {
+          "count": 94,
+          "totalMs": 0.19999999972060323,
+          "maxMs": 0.09999999986030161,
+          "slow": []
+        },
+        "lineWidth": {
+          "count": 1,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "blitFramebuffer": {
+          "count": 3,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "blendEquation": {
+          "count": 1,
+          "totalMs": 0.10000000009313226,
+          "maxMs": 0.10000000009313226,
+          "slow": []
+        },
+        "blendFuncSeparate": {
+          "count": 49,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        },
+        "bufferSubData": {
+          "count": 19,
+          "totalMs": 0,
+          "maxMs": 0,
+          "slow": []
+        }
+      },
+      "longTasks": [
+        {
+          "at": 1794679893196,
+          "ms": 68407
+        },
+        {
+          "at": 1794679864649,
+          "ms": 28331
+        },
+        {
+          "at": 1794679962067,
+          "ms": 10470
+        },
+        {
+          "at": 1794679831500,
+          "ms": 3980
+        },
+        {
+          "at": 1794679836846,
+          "ms": 3123
+        },
+        {
+          "at": 1794679841822,
+          "ms": 1358
+        },
+        {
+          "at": 1794679845227,
+          "ms": 1116
+        },
+        {
+          "at": 1794679840243,
+          "ms": 892
+        },
+        {
+          "at": 1794679835480,
+          "ms": 730
+        },
+        {
+          "at": 1794679961610,
+          "ms": 457
+        },
+        {
+          "at": 1794679831266,
+          "ms": 177
+        },
+        {
+          "at": 1794679972739,
+          "ms": 169
+        },
+        {
+          "at": 1794679831100,
+          "ms": 165
+        },
+        {
+          "at": 1794679839970,
+          "ms": 156
+        },
+        {
+          "at": 1794679843353,
+          "ms": 149
+        },
+        {
+          "at": 1794679972593,
+          "ms": 145
+        },
+        {
+          "at": 1794679841377,
+          "ms": 126
+        },
+        {
+          "at": 1794679841506,
+          "ms": 117
+        },
+        {
+          "at": 1794679841139,
+          "ms": 115
+        },
+        {
+          "at": 1794679830429,
+          "ms": 93
+        },
+        {
+          "at": 1794679830854,
+          "ms": 78
+        },
+        {
+          "at": 1794679830789,
+          "ms": 55
+        }
+      ],
+      "animationFrames": [
+        {
+          "at": 1794679864599,
+          "ms": 97004,
+          "blockingMs": 96854,
+          "scripts": [
+            {
+              "ms": 68365,
+              "source": "http://127.0.0.1:4173/__qa/chunk-2NQ5I7PB.js",
+              "function": "jp",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 28331,
+              "source": "http://127.0.0.1:4173/__qa/chunk-LIM65CAC.js",
+              "function": "Qf",
+              "invoker": "event-listener"
+            },
+            {
+              "ms": 36,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679961604,
+          "ms": 10933,
+          "blockingMs": 10877,
+          "scripts": [
+            {
+              "ms": 10453,
+              "source": "http://127.0.0.1:4173/__qa/chunk-2NQ5I7PB.js",
+              "function": "jp",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 457,
+              "source": "data:",
+              "function": "",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 15,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679855090,
+          "ms": 6690,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 9,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679972908,
+          "ms": 5668,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 5,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679831490,
+          "ms": 4720,
+          "blockingMs": 4660,
+          "scripts": [
+            {
+              "ms": 728,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679836673,
+          "ms": 3295,
+          "blockingMs": 3077,
+          "scripts": [
+            {
+              "ms": 3121,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679861781,
+          "ms": 2818,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 20,
+              "source": "http://127.0.0.1:4173/__qa/chunk-LIM65CAC.js",
+              "function": "Qf",
+              "invoker": "event-listener"
+            },
+            {
+              "ms": 10,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 8,
+              "source": "data:",
+              "function": "onMessage",
+              "invoker": "event-listener"
+            }
+          ]
+        },
+        {
+          "at": 1794679852900,
+          "ms": 2189,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 6,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679850760,
+          "ms": 1955,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 5,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679844523,
+          "ms": 1820,
+          "blockingMs": 1066,
+          "scripts": [
+            {
+              "ms": 1102,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679849044,
+          "ms": 1715,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 5,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679847345,
+          "ms": 1699,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 7,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679841624,
+          "ms": 1556,
+          "blockingMs": 1312,
+          "scripts": [
+            {
+              "ms": 1351,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679840193,
+          "ms": 943,
+          "blockingMs": 877,
+          "scripts": [
+            {
+              "ms": 890,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679979479,
+          "ms": 927,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 20,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679846398,
+          "ms": 918,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 5,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679980406,
+          "ms": 805,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 7,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679843801,
+          "ms": 699,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 16,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679978603,
+          "ms": 589,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 8,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679972537,
+          "ms": 370,
+          "blockingMs": 264,
+          "scripts": [
+            {
+              "ms": 148,
+              "source": "http://127.0.0.1:4173/__qa/chunk-2NQ5I7PB.js",
+              "function": "jp",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 145,
+              "source": "http://127.0.0.1:4173/__qa/chunk-LIM65CAC.js",
+              "function": "Qf",
+              "invoker": "event-listener"
+            },
+            {
+              "ms": 16,
+              "source": "data:",
+              "function": "step",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 12,
+              "source": "data:",
+              "function": "",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 12,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679831100,
+          "ms": 342,
+          "blockingMs": 292,
+          "scripts": [
+            {
+              "ms": 173,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 165,
+              "source": "http://127.0.0.1:4173/__qa/chunk-LIM65CAC.js",
+              "function": "Qf",
+              "invoker": "event-listener"
+            }
+          ]
+        },
+        {
+          "at": 1794679836354,
+          "ms": 318,
+          "blockingMs": 43,
+          "scripts": []
+        },
+        {
+          "at": 1794679843226,
+          "ms": 276,
+          "blockingMs": 102,
+          "scripts": [
+            {
+              "ms": 148,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679841272,
+          "ms": 231,
+          "blockingMs": 83,
+          "scripts": [
+            {
+              "ms": 124,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679843626,
+          "ms": 174,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 40,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679839969,
+          "ms": 157,
+          "blockingMs": 106,
+          "scripts": [
+            {
+              "ms": 151,
+              "source": "",
+              "function": "",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679830385,
+          "ms": 137,
+          "blockingMs": 44,
+          "scripts": [
+            {
+              "ms": 92,
+              "source": "http://127.0.0.1:4173/?hx9DiagnosticSpeed=25",
+              "function": "",
+              "invoker": "classic-script"
+            }
+          ]
+        },
+        {
+          "at": 1794679852715,
+          "ms": 125,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 10,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679841503,
+          "ms": 120,
+          "blockingMs": 67,
+          "scripts": [
+            {
+              "ms": 108,
+              "source": "",
+              "function": "",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 7,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679841136,
+          "ms": 118,
+          "blockingMs": 65,
+          "scripts": [
+            {
+              "ms": 105,
+              "source": "",
+              "function": "",
+              "invoker": "user-callback"
+            },
+            {
+              "ms": 5,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679836241,
+          "ms": 112,
+          "blockingMs": 0,
+          "scripts": []
+        },
+        {
+          "at": 1794679979193,
+          "ms": 112,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 10,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679843534,
+          "ms": 92,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 35,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679830643,
+          "ms": 90,
+          "blockingMs": 0,
+          "scripts": []
+        },
+        {
+          "at": 1794679979357,
+          "ms": 86,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 7,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679830854,
+          "ms": 81,
+          "blockingMs": 30,
+          "scripts": [
+            {
+              "ms": 78,
+              "source": "http://127.0.0.1:4173/__qa/chunk-LIM65CAC.js",
+              "function": "Qf",
+              "invoker": "event-listener"
+            }
+          ]
+        },
+        {
+          "at": 1794679830525,
+          "ms": 72,
+          "blockingMs": 0,
+          "scripts": []
+        },
+        {
+          "at": 1794679840127,
+          "ms": 65,
+          "blockingMs": 0,
+          "scripts": []
+        },
+        {
+          "at": 1794679852841,
+          "ms": 58,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 7,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679830788,
+          "ms": 55,
+          "blockingMs": 5,
+          "scripts": [
+            {
+              "ms": 53,
+              "source": "data:",
+              "function": "",
+              "invoker": "module-script"
+            }
+          ]
+        },
+        {
+          "at": 1794679846343,
+          "ms": 54,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 11,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679981237,
+          "ms": 53,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 8,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        },
+        {
+          "at": 1794679979305,
+          "ms": 51,
+          "blockingMs": 0,
+          "scripts": [
+            {
+              "ms": 8,
+              "source": "data:",
+              "function": "loop",
+              "invoker": "user-callback"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

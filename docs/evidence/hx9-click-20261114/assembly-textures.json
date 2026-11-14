@@ -1,0 +1,267 @@
+{
+  "errors": [],
+  "phases": [
+    {
+      "name": "seat",
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      },
+      "frames": 7,
+      "maxGap": 5050
+    },
+    {
+      "name": "dashboard",
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      },
+      "frames": 9,
+      "maxGap": 5050
+    },
+    {
+      "name": "controls",
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      },
+      "frames": 14,
+      "maxGap": 5050
+    },
+    {
+      "name": "structure",
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      },
+      "frames": 16,
+      "maxGap": 5050
+    },
+    {
+      "name": "shell",
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      },
+      "frames": 17,
+      "maxGap": 5050
+    },
+    {
+      "name": "glass",
+      "hx": {
+        "time": 7.55,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 19,
+      "maxGap": 5050
+    },
+    {
+      "name": "pilot",
+      "hx": {
+        "time": 16.3,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 26,
+      "maxGap": 5050
+    }
+  ],
+  "failed": [],
+  "shipGlSlow": [
+    {
+      "name": "getProgramInfoLog",
+      "ms": 194,
+      "at": 1794680115359,
+      "hx": null
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 1025,
+      "at": 1794680118805,
+      "hx": null
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 279,
+      "at": 1794680119838,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 77,
+      "at": 1794680120288,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 451,
+      "at": 1794680121012,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 145,
+      "at": 1794680121744,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 123,
+      "at": 1794680121894,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 239,
+      "at": 1794680124615,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 135,
+      "at": 1794680124931,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 88,
+      "at": 1794680125255,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 76,
+      "at": 1794680125344,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 153,
+      "at": 1794680125445,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 93,
+      "at": 1794680125981,
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 97,
+      "at": 1794680126075,
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 459,
+      "at": 1794680126597,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 642,
+      "at": 1794680127064,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 87,
+      "at": 1794680127987,
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      }
+    }
+  ],
+  "gaps": {
+    "max": 5049.8,
+    "p95": 2983.2,
+    "frames": 26
+  }
+}

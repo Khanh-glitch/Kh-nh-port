@@ -8,8 +8,29 @@ const software=process.env.ORBITA_SWIFTSHADER==='1'
 const browser=await chromium.launch({headless:true,executablePath:process.env.ORBITA_CHROMIUM || undefined,args:software
  ? ['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
  : ['--enable-webgl','--ignore-gpu-blocklist']})
-const data={errors:[],phases:[],failed:[]}
+const data={errors:[],phases:[],failed:[],shipGlSlow:[]}
 const page=await browser.newPage({viewport:{width:1100,height:720},deviceScaleFactor:1})
+page.on('console',message=>{
+ const text=message.text()
+ if(text.startsWith('[HX9-GL-SLOW] '))try{data.shipGlSlow.push(JSON.parse(text.slice(14)))}catch{}
+})
+if(process.env.ORBITA_TRACE_WEBGL==='1')await page.addInitScript(()=>{
+ if(window===window.top)return
+ for(const ctor of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
+  if(!ctor)continue
+  for(const name of ['bufferData','texImage2D','texSubImage2D','getProgramInfoLog','getProgramParameter','drawElements','drawArrays']){
+   const original=Object.getOwnPropertyDescriptor(ctor.prototype,name)?.value
+   if(typeof original!=='function')continue
+   ctor.prototype[name]=function(...args){
+    const at=performance.now()
+    try{return original.apply(this,args)}finally{
+     const ms=performance.now()-at
+     if(ms>=75)console.info('[HX9-GL-SLOW] '+JSON.stringify({name,ms:Math.round(ms),at:Math.round(performance.timeOrigin+at),hx:window.__orbitaHx9??null}))
+    }
+   }
+  }
+ }
+})
 page.on('pageerror',e=>data.errors.push(String(e)))
 page.on('requestfailed',r=>{if(r.url().includes('/model/'))data.failed.push(r.url()+':'+r.failure()?.errorText)})
 await page.addInitScript(()=>{
@@ -32,6 +53,9 @@ try{
  }
  data.gaps=await frame.evaluate(()=>{const a=window.__hx9Frames.slice().sort((x,y)=>x-y);return {max:Math.max(...a),p95:a[Math.floor(a.length*.95)],frames:a.length}})
  await page.screenshot({path:'hx9-evidence/pilot.png',timeout:120000})
+ if(process.env.ORBITA_ASSEMBLY_ONLY==='1'){
+  console.log('HX9_ASSEMBLY_CAPTURE '+JSON.stringify(data))
+ }else{
  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('.hx9-enter').click({timeout:90000})
  await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,null,{timeout:240000})
  data.gate=await page.evaluate(()=>({gate:window.__orbitaEntryGate,order:window.__hx9Order}))
@@ -40,4 +64,5 @@ try{
  data.entered=true
  if(data.errors.length||data.failed.length)throw Error('Browser error or model request failed')
  console.log('HX9_CINEMATIC_PASS '+JSON.stringify(data))
+ }
 }catch(e){try{const f=page.frames().find(f=>f.url().includes('immersive'));data.diagnostic=f?await f.evaluate(()=>({hx:window.__orbitaHx9,painted:window.__orbitaSpacePainted,text:document.body.innerText,frames:window.__hx9Frames?.length})):null}catch{}data.error=String(e);console.error('HX9_CINEMATIC_FAILED '+JSON.stringify(data));process.exitCode=1}finally{writeFileSync('hx9-evidence/result.json',JSON.stringify(data,null,2));await browser.close()}

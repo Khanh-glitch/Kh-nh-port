@@ -1,0 +1,234 @@
+{
+  "errors": [],
+  "phases": [
+    {
+      "name": "seat",
+      "hx": {
+        "time": 1.8,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      },
+      "frames": 13,
+      "maxGap": 5033
+    },
+    {
+      "name": "dashboard",
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      },
+      "frames": 16,
+      "maxGap": 5033
+    },
+    {
+      "name": "controls",
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      },
+      "frames": 19,
+      "maxGap": 5033
+    },
+    {
+      "name": "structure",
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      },
+      "frames": 22,
+      "maxGap": 5033
+    },
+    {
+      "name": "shell",
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      },
+      "frames": 23,
+      "maxGap": 5033
+    },
+    {
+      "name": "glass",
+      "hx": {
+        "time": 7.55,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 25,
+      "maxGap": 5033
+    },
+    {
+      "name": "pilot",
+      "hx": {
+        "time": 16.5,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 33,
+      "maxGap": 5033
+    }
+  ],
+  "failed": [],
+  "shipGlSlow": [
+    {
+      "name": "getProgramInfoLog",
+      "ms": 179,
+      "at": 1794680017661,
+      "hx": null
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 1818,
+      "at": 1794680017846,
+      "hx": null
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 224,
+      "at": 1794680022035,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramParameter",
+      "ms": 162,
+      "at": 1794680022506,
+      "hx": {
+        "time": 0,
+        "cue": "",
+        "loaded": 0,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 433,
+      "at": 1794680023230,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 81,
+      "at": 1794680023768,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 1386,
+      "at": 1794680023946,
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 85,
+      "at": 1794680026428,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 166,
+      "at": 1794680026552,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 133,
+      "at": 1794680026879,
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 173,
+      "at": 1794680027750,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 830,
+      "at": 1794680027924,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "texSubImage2D",
+      "ms": 367,
+      "at": 1794680028762,
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      }
+    },
+    {
+      "name": "getProgramInfoLog",
+      "ms": 168,
+      "at": 1794680030017,
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      }
+    }
+  ],
+  "gaps": {
+    "max": 5033.2,
+    "p95": 2533.3,
+    "frames": 33
+  }
+}

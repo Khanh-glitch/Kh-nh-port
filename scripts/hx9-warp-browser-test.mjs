@@ -9,14 +9,15 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.OR
  ? ['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
  : ['--enable-webgl','--ignore-gpu-blocklist','--use-angle=metal']})
 const page=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:1})
-const report={errors:[],events:[]}
+const cdp=process.env.ORBITA_CPU_PROFILE==='1' ? await page.context().newCDPSession(page) : null
+const report={errors:[],events:[],shipFrames:[]}
 let incrementalProgress=null,renderProgress=null,paintProgress=null,shipProgress=null,gateProgress=null
 page.on('console',message=>{
  const text=message.text()
  if(text.startsWith('[HX9-INCREMENTAL] ')){try{incrementalProgress=JSON.parse(text.slice(18))}catch{}}
  if(text.startsWith('[HX9-RENDER] ')){try{renderProgress=JSON.parse(text.slice(13))}catch{}}
  if(text.startsWith('[HX9-PAINT] ')){try{paintProgress=JSON.parse(text.slice(12))}catch{}}
- if(text.startsWith('[HX9-SHIP] ')){try{shipProgress=JSON.parse(text.slice(11))}catch{}}
+ if(text.startsWith('[HX9-SHIP] ')){try{shipProgress=JSON.parse(text.slice(11));report.shipFrames.push(shipProgress)}catch{}}
  if(text.startsWith('[HX9-GATE] ')){try{gateProgress=JSON.parse(text.slice(11))}catch{}}
 })
 page.on('pageerror',e=>report.errors.push(String(e)))
@@ -65,15 +66,16 @@ try{
  if(!frame)throw Error('Spaceship frame missing')
  await frame.evaluate(async()=>{
    const flight=(await import('ship/lib/flight')).flight, node=document.querySelector('.hx9-app')
-   let active=false,last=0,frames=0,maxGap=0,first=0
-   function tick(t){if(active){if(last)maxGap=Math.max(maxGap,t-last);else first=t;last=t;frames++;if(frames%20===0)console.info('[HX9-SHIP]',JSON.stringify({frames,maxGap:Math.round(maxGap),speed:flight.speed,jump:node.dataset.jump,ready:node.dataset.islandReady,at:Date.now()}))}requestAnimationFrame(tick)}
+   let active=false,last=0,lastWall=0,frames=0,maxGap=0,first=0
+   function tick(t){if(active){const now=performance.now(),wallGap=lastWall?now-lastWall:0;lastWall=now;const gap=last?t-last:0;if(last)maxGap=Math.max(maxGap,gap,wallGap);else first=t;last=t;frames++;if(frames<=10||frames%20===0)console.info('[HX9-SHIP]',JSON.stringify({frames,gapMs:Math.round(gap),wallGapMs:Math.round(wallGap),maxGap:Math.round(maxGap),speed:flight.speed,jump:node.dataset.jump,ready:node.dataset.islandReady,at:performance.timeOrigin+now}))}requestAnimationFrame(tick)}
    requestAnimationFrame(tick)
    new MutationObserver(()=>{
      const state=node.dataset.jump
-     if(state==='charging'&&!active){active=true;last=0;frames=0;maxGap=0}
+     if(state==='charging'&&!active){active=true;last=0;lastWall=0;frames=0;maxGap=0}
      parent.postMessage({type:'HX9_TEST_AUDIT',event:{type:state,at:performance.timeOrigin+performance.now(),ready:node.dataset.islandReady==='true',speed:flight.speed,canvas:!!document.querySelector('canvas'),shipFrameCount:frames,shipMaxGapMs:Math.round(maxGap),shipDurationMs:Math.round(last-first)}},location.origin)
    }).observe(node,{attributes:true,attributeFilter:['data-jump']})
  })
+ if(cdp){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});await cdp.send('Profiler.start')}
  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('.hx9-enter').click({timeout:90000})
  await page.waitForSelector('[data-orbita-space-entry="true"]',{state:'detached',timeout:120000})
  await page.waitForTimeout(1200)
@@ -102,4 +104,7 @@ try{
  const summary={error:report.error,timing:report.timing,events:report.events,cpu:report.cpu,
    calls:profile?.calls,longTasks:profile?.longTasks?.sort((a,b)=>b.ms-a.ms).slice(0,15),animationFrames:profile?.animationFrames?.sort((a,b)=>b.ms-a.ms).slice(0,5)}
  console.error('HX9_WARP_FAIL '+JSON.stringify(summary));process.exitCode=1
-}finally{writeFileSync('hx9-warp-evidence/result.json',JSON.stringify(report,null,2));await Promise.race([browser.close(),new Promise(resolve=>setTimeout(resolve,5000))])}
+}finally{
+ if(cdp)try{const result=await Promise.race([cdp.send('Profiler.stop'),new Promise((_,reject)=>setTimeout(()=>reject(Error('CPU profiler stop timed out')),5000))]);writeFileSync('hx9-warp-evidence/cpu-profile.json',JSON.stringify(result.profile))}catch(e){report.cpuProfileError=String(e)}
+ writeFileSync('hx9-warp-evidence/result.json',JSON.stringify(report,null,2));await Promise.race([browser.close(),new Promise(resolve=>setTimeout(resolve,5000))])
+}
