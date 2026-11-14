@@ -82,24 +82,52 @@ try{
   if(probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('Full island map appeared before real ship first frame')
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:95000,polling:350})
+  // Measured island readiness, not a timer and not a synthetic percentage:
+  // every boot stage committed AND confirmed by a real presented frame, the
+  // Reality Rewrite pre-armed, the shader programs resident for the DEFAULT
+  // framebuffer, real frames on screen. The final per-cent is deliberately not
+  // part of this verdict — it is the pre-reveal drawing-buffer step-up, which
+  // runs during the warp so the flash can never precede it.
+  await page.waitForFunction(()=>{
+    const g=window.__orbitaEntryGate
+    return g?.enterable===true||g?.ready===true
+  },null,{timeout:175000,polling:350})
   const gate=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
     island:window.__orbitaIslandFirstPaint,
+    boot:window.__orbitaBoot??null,
     firstPaint:window.__orbitaEntryFirstPaintAudit,
   }))
   results.ready=gate
-  if(!gate.gate?.shipRendered||!gate.gate?.islandReady||
-      gate.island?.status!=='ready'||gate.gate.progress!==100||
+  if(!gate.gate?.shipRendered||!gate.gate?.islandBuilt||
+      gate.boot?.stageConfirmed!==gate.boot?.stagesTotal||
+      !(gate.gate.progress>=85&&gate.gate.progress<=100)||
       gate.firstPaint.islandBeforeSpace)
-    throw Error('Entry is a fake timer instead of confirmed dual-scene readiness')
+    throw Error('Entry is a fake timer instead of confirmed dual-scene readiness: '+
+      JSON.stringify({gate:gate.gate,boot:gate.boot}).slice(0,1500))
   const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
   const enter=shipFrame.locator('.energy-gate button.btn-primary')
   await enter.waitFor({state:'visible',timeout:45000})
   if(await enter.isDisabled())throw Error('Authentic ready gate never enabled spacecraft entry')
   await page.screenshot({path:'browser-evidence/entry/02-loaded-and-actually-enterable.png',timeout:120000})
   await enter.click({timeout:45000})
+  // The warp now closes the distance in step with the remaining measured
+  // loading, and the flash fires only when the island reports that its reveal
+  // frame is fully resident at the exact drawing-buffer ratio the visitor will
+  // see. This is the handshake that replaced the old fixed 1900 ms lead.
+  await page.waitForFunction(()=>{
+    const g=window.__orbitaEntryGate
+    return g?.ready===true&&g?.progress===100
+  },null,{timeout:120000,polling:250})
+  results.reveal=await page.evaluate(()=>({
+    gate:window.__orbitaEntryGate,
+    island:window.__orbitaIslandFirstPaint,
+    boot:window.__orbitaBoot??null,
+  }))
+  if(results.reveal.island?.status!=='ready'||
+      results.reveal.gate?.islandReady!==true)
+    throw Error('Island never confirmed its own reveal frame: '+
+      JSON.stringify(results.reveal).slice(0,1200))
   await page.waitForFunction(async()=>{
     const {useStore}=await import('orbita/store')
     return useStore.getState().phase==='playing'

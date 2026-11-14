@@ -84,8 +84,13 @@ try{
   await retry.click()
   await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
     null,{timeout:90000,polling:350})
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:95000,polling:350})
+  // `enterable` is the measured island verdict that unlocks the cockpit CTA.
+  // `ready` (the reveal drawing-buffer step-up) only runs once the visitor has
+  // actually engaged, so it cannot be part of the pre-click gate.
+  await page.waitForFunction(()=>{
+    const g=window.__orbitaEntryGate
+    return g?.enterable===true||g?.ready===true
+  },null,{timeout:175000,polling:350})
   if(!blocked)throw Error('Did not exercise failed first network request')
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
   const button=page.frameLocator('iframe[title*="spaceship cockpit"]')

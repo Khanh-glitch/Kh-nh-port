@@ -17,6 +17,8 @@ import { WU, reel } from './kit'
 import { music } from './music'
 import { TRACKS, type TrackId } from './tracks'
 import { dismissReality, rt, useReality } from './state'
+import { assemblySealed, post, protect, release, useBoot } from '../boot/conductor'
+import { STAGE } from '../boot/stages'
 
 const IGNITE_S = 2.6
 const SWEEP_S = 13
@@ -105,8 +107,15 @@ export function RealityHost() {
     warmPrimeMaxMs:0,warmPrimeErrors:0,warmPrimePaused:false,
     warmPrimeLinkFailures:0,warmPrimeCheckedWithoutLogs:0,
     warmHealthyPaints: 0,
+    // Frames remaining in the boot-time geometry upload window (see hex.arm).
+    bootUpload: 0,
     warmPass: 0, // 0: đang upload tex/compile, 1: đang bật 1 frame silent shadow warm, 2: xong hoàn toàn
   }).current
+
+  // Assembly sealed = every boot stage committed AND confirmed by a real frame.
+  // Nothing below may scan, patch or inventory the world before that, or it
+  // would capture a half-built campus.
+  const sealed = useBoot((b) => b.stageConfirmed >= STAGE.SEAL)
 
   const tmp = useMemo(() => new THREE.Vector3(), [])
   const tc = useMemo(() => new THREE.Color(), [])
@@ -134,6 +143,12 @@ export function RealityHost() {
     basic: THREE.MeshBasicMaterial
   }>).current
   useEffect(() => {
+    // The hex cull inventory and the far-sky list are derived from the UEH
+    // subtree. Running this while the campus is still being assembled stage by
+    // stage would record a partial world, so it waits for the seal and then
+    // re-runs from scratch (it clears every list and its cleanup restores
+    // exactly what it touched).
+    if (!sealed) return
     hexCull.length = 0
     hexFarSkies.length = 0
     hexProbeSuppressed.length = 0
@@ -292,7 +307,7 @@ export function RealityHost() {
       hexCull.length = 0
       hexFarSkies.length = 0
     }
-  }, [scene])
+  }, [scene, sealed])
 
   // DIAGNOSTIC ONLY: source shaders must be precompiled for the SAME
   // output color space the postprocessing composer uses at real first draw.
@@ -596,7 +611,17 @@ export function RealityHost() {
       } else if ((any.isMesh || any.isPoints || any.isLine) && o.visible && any.geometry) {
         const g = any.geometry
         const im = o as THREE.InstancedMesh
-        if ((o as THREE.InstancedMesh).isInstancedMesh) im.computeBoundingSphere()
+        // computeBoundingSphere() walks every instance matrix. The instance
+        // buffer's version only changes when something writes to it, so the
+        // boot-time pre-collect below pays for it once instead of the first
+        // HEX click paying for the whole campus again.
+        if ((o as THREE.InstancedMesh).isInstancedMesh) {
+          const version = im.instanceMatrix.version
+          if (!im.boundingSphere || im.userData.__rwBSVersion !== version) {
+            im.computeBoundingSphere()
+            im.userData.__rwBSVersion = version
+          }
+        }
         const bs = (o as THREE.InstancedMesh).isInstancedMesh && im.boundingSphere ? im.boundingSphere : (g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere))
         if (bs) {
           const c = bs.center.clone().applyMatrix4(o.matrixWorld)
@@ -878,9 +903,16 @@ export function RealityHost() {
   }
 
   useEffect(() => {
-    patchAll()
-    buildWarmQueues()
-    const t = window.setTimeout(patchAll, 2500)
+    let t = 0
+    if (sealed) {
+      // Whole-scene material rewrite + the UEH warm queues. Both need the
+      // finished campus: patchAll() before the last building exists would leave
+      // that building's materials un-rewritten, and buildWarmQueues() would
+      // never see its programs or textures.
+      patchAll()
+      buildWarmQueues()
+      t = window.setTimeout(patchAll, 2500)
+    }
     if (camera instanceof THREE.PerspectiveCamera) S.baseFov = camera.fov
     return () => {
       window.clearTimeout(t)
@@ -891,7 +923,50 @@ export function RealityHost() {
       setInteractiveFilter(null)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [sealed])
+
+  /**
+   * HEX PRE-ARM — the root fix for "the first song freezes for a few seconds".
+   *
+   * The first Reality Rewrite used to do all of this on the trigger frame:
+   * audio graph, a full scene traversal with `updateMatrixWorld(true)` and a
+   * bounding sphere per instanced mesh, the whole-scene material patch, and —
+   * the biggest part — the first ever GPU submission of the UEH campus, which
+   * is `visible = false` until the sweep reveals it. Invisible objects are
+   * skipped by the renderer, so their vertex/instance buffers were still
+   * un-uploaded and their patched programs still unlinked at the moment the
+   * visitor triggered the song.
+   *
+   * All of it now happens in bounded slices while the spacecraft covers the
+   * island. The upload window is visually a no-op by construction: every UEH
+   * material is patched in 'new' mode, whose fragment shader starts with
+   * `if (uRW.z < 0.5 || rwx < 0.0) discard;` and `uRW.z` is 0 until the sweep.
+   * The campus is therefore submitted, uploaded and linked while rasterizing
+   * zero pixels. If the visitor somehow triggers HEX first, the original
+   * trigger-frame path still runs and simply finds everything already done.
+   */
+  useEffect(() => {
+    if (!sealed) return
+    let step = 0
+    post({
+      id: 'hex.arm',
+      priority: 1,
+      required: true,
+      when: () => assemblySealed(),
+      run: () => {
+        if (useReality.getState().phase !== 'idle') return true
+        if (step === 0) { step = 1; audio.prepare(); patchAll(); return false }
+        if (step === 1) { step = 2; collect(); return false }
+        if (step === 2) {
+          step = 3
+          S.bootUpload = 2
+          return false
+        }
+        return S.bootUpload <= 0
+      },
+    })
+    return () => { S.bootUpload = 0 }
+  }, [sealed])
 
   // phím R: thu hồi thực tại
   useEffect(() => {
@@ -903,13 +978,16 @@ export function RealityHost() {
   }, [])
 
   // bộ lọc tương tác: vật thể gốc đã bị quét thì không còn nhận tương tác "ma"
+  // `sealed` is a dependency on purpose: the pre-arm effect above clears this
+  // filter in its cleanup when the assembly seal re-runs it, and React runs
+  // every cleanup before every body, so this re-registers the filter after it.
   useEffect(() => {
     setInteractiveFilter((o) => {
       if (RW.uRW.value.z < 0.5 || underKeep(o)) return true
       o.getWorldPosition(tmp)
       return frontReached(Math.hypot(tmp.x - CENTER.x, tmp.z - CENTER.z), tmp.y) < 0
     })
-  }, [tmp])
+  }, [tmp, sealed])
 
   useFrame((state, rawDt) => {
     const dt = Math.min(rawDt, rt.maxDt)
@@ -1083,7 +1161,11 @@ export function RealityHost() {
         S.ignT = 0
         S.u = 0
         rt.ignite = 0
+        // Ignition and the 13 s sweep are hand-authored visuals: nothing from
+        // the boot queue is allowed to land on their frames.
+        protect('hex')
         audio.prepare()
+        audio.ensureBuffers()
         collect()
         patchAll()
         const reelStarted = performance.now()
@@ -1094,6 +1176,7 @@ export function RealityHost() {
         toast(`Triệu hồi · ${TRACKS[st.track!].title}`, 2400)
       }
       if (st.phase === 'sweep') {
+        protect('hex')
         RW.uRW.value.z = 1
         S.u = 0
         rt.flash = 1
@@ -1103,6 +1186,7 @@ export function RealityHost() {
         useReality.getState().set({ demo: true })
       }
       if (st.phase === 'retract') {
+        release('hex')
         S.u = Math.max(0.0001, Math.pow(rt.front / FRONT_MAX, 1 / 1.5))
         rt.suppressAutoPlay = false
         music.stop(3)
@@ -1288,8 +1372,8 @@ export function RealityHost() {
     // original mesh/shader but omit the entire GPU draw until front=140,
     // ten units BEFORE its earliest possible visible fragment.
     for (const sky of hexFarSkies) {
-      const shouldRender = rt.front >= 140 &&
-        (st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract')
+      const shouldRender = S.bootUpload > 0 || (rt.front >= 140 &&
+        (st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract'))
       if (sky.visible !== shouldRender) sky.visible = shouldRender
     }
     // The original newly generated world is completely shader-discarded
@@ -1297,7 +1381,10 @@ export function RealityHost() {
     // the 2.6s ignition. Actual scan/active/retract render remains unchanged.
     if (ueh.current) {
       const reveal = st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract'
-      ueh.current.visible = reveal && hexGpuDiag !== 'no-world'
+      // The boot upload window submits the campus once (zero visible pixels,
+      // see hex.arm) so the reveal frame is not a first-use buffer upload.
+      ueh.current.visible = (reveal || S.bootUpload > 0) && hexGpuDiag !== 'no-world'
+      if (S.bootUpload > 0 && !reveal) S.bootUpload--
       // Category ablation is enabled exclusively by the benchmark query.
       // This runs last so local weather/foliage animation cannot re-enable
       // a deliberately isolated diagnostic drawable during its own useFrame.

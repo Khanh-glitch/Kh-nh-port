@@ -16,6 +16,8 @@ import { SummerRain } from '../weather/SummerRain'
 import { FlamboyantWind } from '../weather/FlamboyantWind'
 import { useReality } from '../state'
 import { TRACKS } from '../tracks'
+import { StageGate } from '../../boot/stageGate'
+import { STAGE } from '../../boot/stages'
 
 const E = EXHIBITS
 const canvasTex = (w: number, h: number, d: (c: CanvasRenderingContext2D) => void) => ct(w, h, d).tex
@@ -1166,25 +1168,58 @@ function CampusGate() {
   )
 }
 
+/**
+ * The UEH campus is the single heaviest thing the island builds: a 2048²
+ * courtyard albedo plus roughness/bump, five procedural PBR sets, seven more
+ * sign/façade canvases, a 96-segment lathe underside with 130 instanced roots,
+ * multi-subdivision foliage geometry and the weather systems. It used to be
+ * constructed in the same single commit as everything else, and it is entirely
+ * invisible until the Reality Rewrite sweep reveals it.
+ *
+ * Each building is therefore its own boot stage. The finished campus is
+ * identical — same meshes, same materials, same instancing, same shaders — and
+ * the whole build now happens in paced slices while the spacecraft covers the
+ * island instead of in one blocking block on the cockpit's main thread.
+ */
 export function UEHWorld() {
   const track = useReality((s) => s.track) ?? 'mua-ha'
   const tr = TRACKS[track]
   return (
     <group>
-      <SkyDome world="ueh" />
-      <Underside palette="ueh" />
-      <CourtyardGround />
-      <CampusB />
-      <CampusA />
-      <SmartLibrary />
-      <CampusStage />
-      <StudentCorner />
-      <CampusGate />
-      <UEHFoliage />
-      <SummerRain />
-      <FlamboyantWind />
-      <Drift mode="rise" count={140} colA="#ffe0a3" colB="#fff4d8" size={0.55} />
-      <MemoryFrames id={track} accent={tr.accent} />
+      <StageGate at={STAGE.UEH_SKY}>
+        <SkyDome world="ueh" />
+        <Underside palette="ueh" />
+      </StageGate>
+      <StageGate at={STAGE.UEH_COURTYARD}>
+        <CourtyardGround />
+      </StageGate>
+      <StageGate at={STAGE.UEH_CAMPUS_B}>
+        <CampusB />
+      </StageGate>
+      <StageGate at={STAGE.UEH_CAMPUS_A}>
+        <CampusA />
+      </StageGate>
+      <StageGate at={STAGE.UEH_LIBRARY}>
+        <SmartLibrary />
+      </StageGate>
+      <StageGate at={STAGE.UEH_STAGE}>
+        <CampusStage />
+      </StageGate>
+      <StageGate at={STAGE.UEH_CORNER}>
+        <StudentCorner />
+      </StageGate>
+      <StageGate at={STAGE.UEH_GATE}>
+        <CampusGate />
+      </StageGate>
+      <StageGate at={STAGE.UEH_FOLIAGE}>
+        <UEHFoliage />
+      </StageGate>
+      <StageGate at={STAGE.UEH_WEATHER}>
+        <SummerRain />
+        <FlamboyantWind />
+        <Drift mode="rise" count={140} colA="#ffe0a3" colB="#fff4d8" size={0.55} />
+        <MemoryFrames id={track} accent={tr.accent} />
+      </StageGate>
     </group>
   )
 }

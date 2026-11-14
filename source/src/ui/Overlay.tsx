@@ -6,6 +6,7 @@ import { player, input } from '../world'
 import { audio } from '../audio'
 import { closePanel, resumeGame, startGame } from '../scene/Player'
 import { useShow } from '../stage/showState'
+import { markEngaged, post, protect, release, requestReveal, useBoot } from '../boot/conductor'
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
@@ -27,7 +28,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const engaged = useRef(false)
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
-  const entry = useRef({ ready: false })
+  const entry = useRef({ ready: false, reveal: false })
   const [failure, setFailure] = useState<string | null>(null)
   const [fallbackRequested, setFallbackRequested] = useState(false)
   const failureRef = useRef<string | null>(null)
@@ -62,11 +63,20 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
         failSpace('Không khởi tạo được WebGL của phi thuyền.')
       if (data?.type === 'ORBITA_SPACE_ENGAGE' && entry.current.ready) {
         engaged.current = true
+        // The visitor has committed: finish the remaining boot work at speed,
+        // and keep the hand-authored warp animation inside a protected window
+        // so no loader slice can land on one of its frames.
+        markEngaged()
+        protect('warp')
         void audio.start()
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
         warpStarted.current = true
+        release('warp')
+        // Defensive: if the ENGAGE post was ever lost, the reveal tail must
+        // still run rather than the visitor entering a half-resident island.
+        if (!entry.current.reveal) requestReveal()
         startGame()
       }
     }
@@ -75,38 +85,55 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     // No percent is inferred from elapsed time, rAF ticks, or an unrelated
     // HEX/Colossus warmup. The island must actually render after Suspense
     // resolves and the spacecraft must have painted real WebGL content.
+    //
+    // `progress` is the boot conductor's own measurement: staged assembly
+    // weights plus reserved task weights, completed over known. It replaces the
+    // old binary 0/100 that the cockpit had to interpret as a loading bar.
+    // `enterable` (CTA may be pressed) and `ready` (the reveal frame is fully
+    // resident, at the exact drawing-buffer ratio the visitor will see) are two
+    // different verdicts, and the cockpit needs both.
     const update = () => {
       const now = performance.now()
       const current = useStore.getState()
+      const boot = useBoot.getState()
       const shipRendered = spacePainted.current
-      const ready = current.ready && shipRendered && !failureRef.current
-      entry.current.ready = ready
+      const enterable = boot.enterable && shipRendered && !failureRef.current
+      const ready = boot.ready && enterable
+      entry.current.ready = enterable
+      entry.current.reveal = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
-        : !shipRendered ? 'rendering-space' : 'rendering-island'
-      const progress = ready ? 100 : 0
+        : enterable ? 'reveal-arming'
+        : !shipRendered ? 'rendering-space' : boot.status
+      const progress = Math.round(Math.max(0, Math.min(1, boot.progress)) * 100)
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
-        ready, progress, status,
-        shipRendered, islandReady: current.ready,
+        ready, enterable, progress, status,
+        shipRendered, islandReady: current.ready, islandBuilt: boot.enterable,
         loadingIsMeasured: true,
+        stage: boot.stage,
+        stageConfirmed: boot.stageConfirmed,
+        bootStatus: boot.status,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
         gpuPreparationIsNonBlocking: true,
       }
       frame.current?.contentWindow?.postMessage({
         type: 'ORBITA_SPACE_READY',
-        ready, progress, status,
+        ready, enterable, progress, status,
       }, origin)
 
       if (!shipRendered && !fallbackReported.current && now-started>18000)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
       // If island loading fails, offer an actual retry, never a false 100%
-      // or silently bypass the readiness gate.
-      if ((shipRendered || fallbackReported.current) && !current.ready &&
+      // or silently bypass the readiness gate. The verdict is the measured boot
+      // state, not the legacy store's `ready` — that one now only flips at the
+      // reveal, so a visitor who simply stays in the cockpit reading would
+      // otherwise be told the island had failed to initialise.
+      if ((shipRendered || fallbackReported.current) && !boot.enterable &&
           now-started>35000) setIslandTrouble(true)
-      if (current.ready) setIslandTrouble(false)
+      if (boot.enterable || current.ready) setIslandTrouble(false)
     }
-    const heartbeat = window.setInterval(update, 150)
+    const heartbeat = window.setInterval(update, 100)
     update()
     return () => {
       window.clearInterval(heartbeat)
@@ -117,6 +144,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const requestFallback = () => {
     if (!fallbackRequested) {
       setFallbackRequested(true)
+      // There is no spacecraft left to warp, so nothing will ever press the
+      // cockpit CTA: the island-only recovery path asks for the reveal itself.
+      // Without this the fallback button could only unlock via the watchdog.
+      requestReveal()
       // Give the error/retry UI two actual paints before allocating the
       // secondary island GPU context. This is scheduling, not fake progress.
       requestAnimationFrame(() => requestAnimationFrame(onSpaceUnavailable))
@@ -133,8 +164,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     fallbackReported.current = false
     spacePainted.current = false
     entry.current.ready = false
+    entry.current.reveal = false
     engaged.current = false
     warpStarted.current = false
+    release('warp')
     setAttempt((n) => n + 1)
   }
 
@@ -494,7 +527,21 @@ function TouchControls() {
 export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const phase = useStore((s) => s.phase)
   useEffect(() => {
+    // The AudioContext and its node graph are cheap. The reverb impulse
+    // response (2 x 3.8 s) and the 2 s noise bed are ~1.1 M samples of
+    // Math.random()/Math.pow(); generating them inline here blocked the main
+    // thread in the exact window the spacecraft needs for its first real frame
+    // and HUD fade. The conductor now forges the identical samples in bounded
+    // slices, and the forge is a required task: the first song can never be the
+    // caller that pays for it.
     audio.prepare()
+    post({
+      id: 'audio.forge',
+      priority: 1,
+      required: true,
+      run: () => audio.forgeStep(4),
+    })
+    return () => release('warp')
   }, [])
   return (
     <>

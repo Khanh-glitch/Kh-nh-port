@@ -27,6 +27,8 @@ jobs:
         run: |
           node scripts/check-space-entry-types.mjs
           npx --prefix source/immersive tsc --noEmit --project source/immersive/tsconfig.entry.json
+      - name: Boot conductor timeline cannot deadlock or fake readiness
+        run: node tests/boot-conductor.mjs
       - name: Publish ONLY reviewed entry source to actual integrated and ship HTML
         run: |
           node --check scripts/sync-space-first-standalone.mjs

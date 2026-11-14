@@ -13,9 +13,10 @@ export default function App() {
   const [lang, setLang] = useState<Lang>('vi');
   const [live] = useState(true);
   const [jump, setJump] = useState<Jump>('idle');
-  const [gate, setGate] = useState({ready:false,progress:0});
+  const [gate, setGate] = useState({ready:false,enterable:false,progress:0});
   const [spacePainted, setSpacePainted] = useState(false);
   const timers = useRef<number[]>([]);
+  const jumpState = useRef({ charging: false, startedAt: 0, flashed: false });
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -38,49 +39,102 @@ export default function App() {
     flight.speed = flight.reduced ? 0.4 : 6;
   }, []);
 
+  /** Minimum authored warp read: the acceleration must be seen, never skipped. */
+  const minimumWarp = () => (flight.reduced ? 250 : 900);
+
+  const flash = useCallback(() => {
+    const j = jumpState.current;
+    if (!j.charging || j.flashed) return;
+    j.flashed = true;
+    setJump('flash');
+    timers.current.push(
+      window.setTimeout(() => {
+        flight.warp = false;
+        if (window.parent !== window) {
+          window.parent.postMessage({type:'ORBITA_SPACE_WARP_COMPLETE'},window.location.origin);
+        } else {
+          setJump('notice');
+        }
+      }, 520),
+    );
+  }, []);
+
+  /**
+   * The jump fires on the first frame where BOTH hold: the authored acceleration
+   * has been visible for its minimum, and the island has reported its reveal
+   * frame fully resident (assembly sealed, shader programs linked for the
+   * default framebuffer, drawing buffer already at the ratio the visitor will
+   * see). It never fires on a fixed timer any more — that fixed 1900 ms lead is
+   * exactly what used to drop the visitor into a still-building island and
+   * freeze the first seconds of the portfolio.
+   */
+  const tryFlash = useCallback(() => {
+    const j = jumpState.current;
+    if (!j.charging || j.flashed) return;
+    if (!flight.revealReady) return;
+    if (performance.now() - j.startedAt < minimumWarp()) return;
+    flash();
+  }, [flash]);
+
   useEffect(() => {
     const onMessage=(event: MessageEvent)=>{
       if(event.source!==window.parent || event.origin!==window.location.origin)return;
-      if(event.data?.type==='ORBITA_SPACE_READY')setGate({ready:event.data.ready===true,progress:Math.max(0,Math.min(100,Number(event.data.progress)||0))});
+      const data=event.data as {type?:string;ready?:boolean;enterable?:boolean;progress?:number};
+      if(data?.type!=='ORBITA_SPACE_READY')return;
+      const progress=Math.max(0,Math.min(100,Number(data.progress)||0));
+      // A parent build that only reports `ready` still gates correctly: treat
+      // that single verdict as both, so the CTA can never be stuck disabled.
+      const enterable=data.enterable===true||data.ready===true;
+      const ready=data.ready===true;
+      // Real measured island loading drives the approach, the energy ring and
+      // the distance readout.
+      flight.loadTarget=progress/100;
+      flight.revealReady=ready;
+      setGate({ready,enterable,progress});
+      tryFlash();
     };
     window.addEventListener('message',onMessage);
     return ()=>window.removeEventListener('message',onMessage);
-  },[]);
+  },[tryFlash]);
+
+  // Opened directly instead of embedded by the island: there is no parent to
+  // report loading, so the cockpit's own real first space frame is the only
+  // honest gate available.
+  useEffect(() => {
+    if (window.parent !== window || !spacePainted) return;
+    flight.loadTarget = 1;
+    flight.revealReady = true;
+    setGate({ ready: true, enterable: true, progress: 100 });
+    tryFlash();
+  }, [spacePainted, tryFlash]);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
   };
 
-  /** Primary action: spool up, jump, then open the detailed portfolio. */
+  /** Primary action: spool up, close the distance with real loading, jump. */
   const engage = useCallback(() => {
-    if (jump === 'charging' || jump === 'flash' || !gate.ready) return;
+    if (jump === 'charging' || jump === 'flash' || !gate.enterable) return;
     clearTimers();
+    const j = jumpState.current;
+    j.charging = true;
+    j.startedAt = performance.now();
+    j.flashed = false;
     setJump('charging');
     flight.warp = true;
     window.parent.postMessage({type:'ORBITA_SPACE_ENGAGE'},window.location.origin);
-    const lead = flight.reduced ? 250 : 1900;
-    timers.current.push(
-      window.setTimeout(() => {
-        setJump('flash');
-        timers.current.push(
-          window.setTimeout(() => {
-            flight.warp = false;
-            if(window.parent!==window){
-              window.parent.postMessage({type:'ORBITA_SPACE_WARP_COMPLETE'},window.location.origin);
-            } else {
-              setJump('notice');
-            }
-          }, 520),
-        );
-      }, lead),
-    );
-  }, [jump,gate.ready]);
+    // Safety net for a slow message cadence: re-check just after the authored
+    // minimum rather than waiting for the next progress post.
+    timers.current.push(window.setTimeout(tryFlash, minimumWarp() + 40));
+  }, [jump,gate.enterable,tryFlash]);
 
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
       if (e.persisted) {
         flight.warp = false;
+        flight.revealReady = false;
+        jumpState.current.charging = false;
         setJump('idle');
       }
     };
@@ -94,6 +148,7 @@ export default function App() {
       window.removeEventListener('keydown', onKey);
       clearTimers();
       flight.warp = false;
+      jumpState.current.charging = false;
     };
   }, []);
 
@@ -116,7 +171,7 @@ export default function App() {
 
             {/* nameplate + primary action come first in reading / tab order */}
             <div className="dash-centre">
-              <Console lang={lang} delay={60} onEngage={engage} jumping={jumping} entryReady={gate.ready} entryProgress={gate.progress} />
+              <Console lang={lang} delay={60} onEngage={engage} jumping={jumping} entryReady={gate.enterable} entryProgress={gate.progress} />
             </div>
 
             <Plx depth={0.6} className="col col-left">
@@ -179,7 +234,7 @@ export default function App() {
           <footer className="c-console">
             <div className="c-console-inner">
               <h1 className="name">{profile.name}</h1>
-              <Cta lang={lang} onEngage={engage} jumping={jumping} entryReady={gate.ready} entryProgress={gate.progress} />
+              <Cta lang={lang} onEngage={engage} jumping={jumping} entryReady={gate.enterable} entryProgress={gate.progress} />
             </div>
           </footer>
         </div>

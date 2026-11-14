@@ -315,7 +315,11 @@ export function TargetMarker({ lang }: { lang: Lang }) {
     if (st.current.tick > 0.2 && info.current) {
       st.current.tick = 0;
       st.current.limit = document.querySelector('.centre')?.getBoundingClientRect().top ?? Infinity;
-      const dist = Math.max(0.08, 2.4 - f.travel * 0.00002);
+      // Distance to PORTFOLIO PRIME now tracks the island's real, measured
+      // loading progress (flight.approach). The old accumulator needed ~218 s
+      // of warp to close 2.4 AU, so the readout could never reach the target
+      // during a jump and told the visitor nothing about actual loading.
+      const dist = Math.max(0, 2.4 * (1 - f.approach));
       const eta = (dist * 118) / Math.max(f.speed, 0.05);
       const mm = String(Math.min(99, Math.floor(eta / 60))).padStart(2, '0');
       const ss = String(Math.floor(eta % 60)).padStart(2, '0');

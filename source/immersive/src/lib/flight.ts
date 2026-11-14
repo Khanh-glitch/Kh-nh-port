@@ -20,6 +20,18 @@ export interface Flight {
   throttle: number;
   boost: boolean;
   warp: boolean;
+  /**
+   * Real island loading, 0..1, as measured by the parent's boot conductor and
+   * smoothed here. Never a timer, never a guess.
+   */
+  loadTarget: number;
+  load: number;
+  /** The parent says the island's reveal frame is fully resident. */
+  revealReady: boolean;
+  /** 0..1 warp closure of the final stretch of the approach. */
+  warpT: number;
+  /** 0..1 of the distance to PORTFOLIO PRIME that has actually been closed. */
+  approach: number;
   /** smoothed speed factor (≈0.3 cruise … 10 warp) */
   speed: number;
   travel: number;
@@ -47,6 +59,11 @@ export const flight: Flight = {
   throttle: 0.5,
   boost: false,
   warp: false,
+  loadTarget: 0,
+  load: 0,
+  revealReady: false,
+  warpT: 0,
+  approach: 0,
   speed: 0,
   travel: 0,
   time: 0,
@@ -92,6 +109,25 @@ function step(dt: number) {
   const rate = f.warp ? 1.5 : target < f.speed ? 1.4 : 2.6;
   f.speed += (target - f.speed) * (1 - Math.exp(-dt * rate));
   f.travel += f.speed * 55 * dt;
+
+  // ── approach synchronized with real island loading ──────────────────────
+  // The parent posts measured boot progress about ten times a second; smooth it
+  // so the readout and the marker glide instead of stepping.
+  f.load += (f.loadTarget - f.load) * (1 - Math.exp(-dt * 5));
+  // 92 % of the distance closes while the visitor is still in the cockpit, in
+  // lockstep with the island being assembled. The last 8 % belongs to the warp
+  // and can only be completed once the island reports that its reveal frame is
+  // fully resident — so the ship visibly settles on final approach instead of
+  // jumping, and the flash never precedes the loading.
+  const cruise = clamp(f.load, 0, 1) * 0.92;
+  if (f.warp) {
+    const limit = f.revealReady ? 1 : 0.985;
+    f.warpT += (limit - f.warpT) * (1 - Math.exp(-dt * (f.revealReady ? 6 : 2.2)));
+    f.approach = Math.max(cruise, 0.92 + 0.08 * f.warpT);
+  } else {
+    f.warpT = 0;
+    f.approach = cruise;
+  }
 }
 
 function loop(now: number) {

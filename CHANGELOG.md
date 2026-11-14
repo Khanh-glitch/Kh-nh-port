@@ -1,5 +1,18 @@
 # Changelog — Final Low First
 
+## Boot Conductor — tối ưu loading từ nguyên nhân gốc (2026-11-14)
+
+- **`src/boot/conductor.ts`** (mới): một hàng đợi ưu tiên + một vòng rAF + một ngân sách mili-giây mỗi khung hình (6 ms idle / 9 ms khi khách đang chờ warp / 2.5 ms trong cửa sổ được bảo vệ). Sở hữu duy nhất của tiến trình tải: stage lắp ráp, forge audio, pre-arm HEX, residency shader, nâng drawing buffer trước khi lộ cảnh, phần trăm thật, và watchdog 20 s để máy yếu vẫn vào được.
+- **`src/boot/stages.ts`**, **`src/boot/stageGate.tsx`** (mới): 18 stage, mỗi stage một React commit; commit phải được khung hình thật xác nhận mới mở stage kế tiếp → không bao giờ hai commit nặng trong cùng một khung hình. Exhibit có đèn được gộp thành 3 nhóm vì three.js re-link toàn bộ material mỗi khi số lượng đèn đổi.
+- **`src/scene/Experience.tsx`**: dựng đảo theo stage; `dpr` do conductor điều khiển tới đúng tỷ lệ sẽ hiển thị rồi mới trả về biểu thức gốc (không realloc ở khung hình lộ cảnh); `IslandFirstPaintGate` nay báo cáo khung hình thật cho conductor thay vì tự tuyên bố sẵn sàng; `LandingGpuPreflight` bỏ 2 lần render vào render target riêng 320×180 (bằng chứng `docs/hex/…` đã bác) và chỉ còn phản chiếu residency của conductor.
+- **`src/audio.ts`**: `loadPiano()` **không còn gọi `setReady()`** — với `pianoFiles = {}` nó từng báo 100 % trước khi Canvas tồn tại (nguyên nhân vào là khựng). IR reverb 2×3.8 s + noise 2 s (~1.1 M mẫu) được forge theo lát 4 ms; `ensureBuffers()` giữ bảo đảm đồng bộ.
+- **`src/reality/RealityHost.tsx`**: pre-arm HEX (`hex.arm`) chạy trong lúc tàu che đảo — `patchAll()`, `collect()` (cache bounding sphere theo version của instance matrix) và **2 khung hình submit toàn bộ UEH** khi `uRW.z = 0` nên mọi fragment `discard` → lần kích hoạt bài hát đầu tiên không còn khựng vài giây. Quét/patch/warm-queue chỉ chạy sau khi seal; ignition + sweep nằm trong cửa sổ được bảo vệ.
+- **`src/reality/worlds/UEH.tsx`**, **`src/scene/Exhibits.tsx`**, **`src/scene/Player.tsx`**, **`src/ui/Overlay.tsx`**, **`src/App.tsx`**: gate theo stage; bảo vệ 3.2 s camera descent; cổng vào dùng hai trạng thái `enterable`/`ready` và phần trăm đo thật; đường dự phòng không tàu tự xin reveal.
+- **`immersive/src/lib/flight.ts`**, **`components/Cockpit.tsx`**, **`components/Panels.tsx`**, **`App.tsx`**: khoảng cách tới PORTFOLIO PRIME giảm đồng bộ với loading thật (92 % khi đang đọc buồng lái, 8 % cuối thuộc về cú warp và chỉ về 0 khi đảo báo `ready`); **bỏ timer cố định 1900 ms** — flash chỉ bắn khi đã tăng tốc đủ thời lượng tối thiểu *và* đảo đã sẵn sàng thật.
+- **`scripts/sync-space-first-standalone.mjs`**: nhận diện module mới/module được cập nhật một cách tường minh, biên dịch cả `.ts`, thay `import.meta.glob` bằng `{}` đúng như Vite vẫn phát, idempotent, và vẫn fail nếu bất kỳ module không được duyệt nào thay đổi dù một byte.
+- **`tests/boot-conductor.mjs`** (mới, có trong CI): mô phỏng headless toàn bộ timeline bằng chính source conductor — chứng minh không thể deadlock, phần trăm không thể tụt, `ready` không thể đến trước engagement, watchdog và ngoại lệ software renderer hoạt động, và residency **ném lỗi nếu bị bind render target riêng**.
+- **Không đổi**: mọi shader, mesh, material, texture, đèn, shadow-map 2048, Bloom/AA/tonemapping, preset Low/High và đường phím Q. `ApexShowcase`/`ShowcaseWarmup` vẫn **không** được publish (thí nghiệm HOLD) — hash đóng băng giữ nguyên.
+
 - Nền HTML: `ORBITA_FROM_ORIGINAL_ORB_ONLY.html`.
 - **`src/store.ts`**: Chế độ mặc định `high` → `low`.
 - **`src/scene/Experience.tsx`**: Bỏ tự hạ chất lượng của `PerformanceMonitor`; phím Q phải vượt High Guard mới đổi sang High; khi High hợp lệ, Q đổi về Low thủ công; cấu hình render vẫn giữ nguyên Low/High và MSAA/Bloom của bản đã chọn.

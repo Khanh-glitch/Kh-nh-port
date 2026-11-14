@@ -5,6 +5,7 @@ import { useStore } from '../store'
 import { passesInteractiveFilter, player, input, getTargets, getInteractive, canvasRef, resolveCollisions, type Interactive } from '../world'
 import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
 import { audio } from '../audio'
+import { protect, release } from '../boot/conductor'
 import type { PanelId } from '../content'
 
 let lockedOnce = false
@@ -268,11 +269,16 @@ export function Player() {
     }
 
     if (trans.lastPhase !== s.phase) {
+      // The descent is a hand-authored 3.2 s camera move across geometry the
+      // visitor has never seen. Put it inside a protected window so no boot
+      // slice, no HEX preparation and no loader commit can land on its frames.
+      const wasActive = trans.active
       trans.lastPhase = s.phase
       trans.active = true
       trans.t = 0
       trans.fromP.copy(camera.position)
       trans.fromQ.copy(camera.quaternion)
+      if (!wasActive) protect('descent')
     }
 
     // ---- input & chuyển động ----
@@ -348,7 +354,10 @@ export function Player() {
       const e = ease(Math.min(1, trans.t))
       camera.position.lerpVectors(trans.fromP, targetP, e)
       camera.quaternion.slerpQuaternions(trans.fromQ, tmpQ, e)
-      if (trans.t >= 1) trans.active = false
+      if (trans.t >= 1) {
+        trans.active = false
+        release('descent')
+      }
     } else {
       camera.position.copy(targetP)
       camera.quaternion.copy(tmpQ)
