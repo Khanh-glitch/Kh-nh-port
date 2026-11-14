@@ -298,6 +298,18 @@ export function Experience() {
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
+      onCreated={(state) => {
+        // RELEASE renderer. Three.js ships debug.checkShaderErrors=true: on
+        // the first real use of every GPU program it synchronously queries
+        // LINK_STATUS, the program info log and both shader info logs —
+        // driver-synchronizing calls measured at >1s PER PROGRAM on this
+        // scene (the multi-second HEX/piano first-activation freeze). The
+        // failure path stays intact: compileAsync/getProgramParameter via
+        // isReady(), the render() try/catch, and the surface error report.
+        // Diagnostics remain available with ?hexShaderLogs=1.
+        const qp = new URLSearchParams(window.location.search)
+        state.gl.debug.checkShaderErrors = qp.get('hexShaderLogs') === '1'
+      }}
     >
       <HighGateMeter />
       <Suspense fallback={null}>

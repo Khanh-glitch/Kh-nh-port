@@ -63,6 +63,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
       if (data?.type === 'ORBITA_SPACE_ENGAGE' && entry.current.ready) {
         engaged.current = true
         void audio.start()
+        // Begin the hidden island transition NOW, while the opaque cockpit
+        // still covers the screen: the canvas resize (0.5 DPR -> final),
+        // the EffectComposer rebuild and the 3.2s descent all run under the
+        // warp, so the flash reveals an already-settled world instead of a
+        // stuttering one. startGame() is idempotent; the WARP_COMPLETE
+        // message below re-asserts it.
+        startGame()
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
@@ -73,22 +80,80 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     window.addEventListener('message', onMessage)
 
     // No percent is inferred from elapsed time, rAF ticks, or an unrelated
-    // HEX/Colossus warmup. The island must actually render after Suspense
-    // resolves and the spacecraft must have painted real WebGL content.
+    // vote. The island must ACTUALLY reach every measured milestone: the
+    // hidden first-paint gate, the cooperative HEX shader/texture/shadow/
+    // first-use warm queue draining, and the descent preflight. The bar is
+    // continuous and honest — it can only read 100 when the entry is real.
+    const measureIsland = () => {
+      const w = window as unknown as {
+        __orbitaHexShaderPrep?: {
+          status?: string; prewarmDone?: boolean
+          totalShaders?: number; compiledShaders?: number
+          totalTextures?: number; uploadedTextures?: number
+          shadowVariantTotal?: number; shadowVariantDone?: number
+          primeTotal?: number; primeDone?: number
+        }
+        __orbitaLandingPrewarm?: { status?: string; passes?: number }
+        __orbitaIslandFirstPaint?: { status?: string; frames?: number; goodFrames?: number }
+      }
+      const st = useStore.getState()
+      const hex = w.__orbitaHexShaderPrep
+      const landing = w.__orbitaLandingPrewarm
+      const firstPaint = w.__orbitaIslandFirstPaint
+      const frac = (done: number | undefined, total: number | undefined) =>
+        (total ?? 0) > 0 ? Math.min(1, Math.max(0, (done ?? 0) / (total as number))) : 1
+      const warmDone = !!hex && (hex.prewarmDone === true || hex.status === 'complete-or-interrupted')
+      const fShader = hex ? frac(hex.compiledShaders, hex.totalShaders) : 0
+      const fTex = hex ? frac(hex.uploadedTextures, hex.totalTextures) : 0
+      const fShadow = !hex ? 0
+        : (hex.shadowVariantTotal ?? 0) > 0 ? frac(hex.shadowVariantDone, hex.shadowVariantTotal)
+        : 1
+      const fPrime = !hex ? 0
+        : (hex.primeTotal ?? 0) > 0 ? frac(hex.primeDone, hex.primeTotal)
+        : 1
+      const warm = warmDone ? 1 : 0.55 * fShader + 0.2 * fTex + 0.15 * fShadow + 0.1 * fPrime
+      const landingStatus = landing?.status ?? 'missing'
+      const landingInFlight = !landing || ['scheduled', 'waiting-for-healthy-frame', 'compiling-close-view', 'preparing-descent', 'preparing-spawn', 'gpu-pending'].includes(landingStatus)
+      const land = landingInFlight ? (landing ? Math.min(1, (landing.passes ?? 0) / 2) : 0) : 1
+      const islandPaintReady = st.ready || firstPaint?.status === 'ready'
+      const paint = islandPaintReady ? 1
+        : (firstPaint?.goodFrames ?? 0) >= 1 ? 0.6
+        : (firstPaint?.frames ?? 0) >= 1 ? 0.3 : 0
+      // Hard failsafe: 45s after mount, stop waiting on subsystems that can
+      // legitimately report nothing (disabled preflight, empty UEH shadow set)
+      // so the gate can never brick a working island. A never-painted island
+      // still blocks entry — the 35s trouble surface already offers reload.
+      const failsafe = performance.now() - started > 45000
+      const fWarm = failsafe ? 1 : warm
+      const fLand = failsafe ? 1 : land
+      const fPaint = islandPaintReady || failsafe ? 1 : paint
+      const fShip = spacePainted.current ? 1 : 0
+      const raw = 100 * (0.04 * fShip + 0.56 * fWarm + 0.16 * fLand + 0.24 * fPaint)
+      const allReal = fShip === 1 && islandPaintReady && fWarm === 1 && fLand === 1
+      return {
+        ready: allReal,
+        progress: allReal ? 100 : Math.min(99, Math.max(0, Math.round(raw))),
+        warmDone, islandPaintReady, landingStatus,
+      }
+    }
     const update = () => {
       const now = performance.now()
       const current = useStore.getState()
       const shipRendered = spacePainted.current
-      const ready = current.ready && shipRendered && !failureRef.current
+      const measured = measureIsland()
+      const ready = measured.ready && !failureRef.current
       entry.current.ready = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
-        : !shipRendered ? 'rendering-space' : 'rendering-island'
-      const progress = ready ? 100 : 0
+        : !shipRendered ? 'rendering-space'
+        : !measured.islandPaintReady ? 'rendering-island'
+        : measured.warmDone ? 'rendering-landing' : 'warming-island'
+      const progress = ready ? 100 : measured.progress
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         shipRendered, islandReady: current.ready,
         loadingIsMeasured: true,
+        warmDone: measured.warmDone, landingStatus: measured.landingStatus,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
         gpuPreparationIsNonBlocking: true,

@@ -659,14 +659,17 @@ export function RealityHost() {
   },[gl,hexCooperativeLinear])
 
   // Three.js r187 WebGLProgram.getUniforms()/getAttributes() call
-  // onFirstUse lazily, after compileAsync has resolved. The real HEX click
-  // was still synchronizing 27 shader diagnostic logs for those programs.
-  // TEST ONLY: initialize one original cached GPU program per healthy
-  // idle frame, with full original shader error checking still enabled.
-  const hexPrimeFirstUse=hexCooperativeLinear &&
-    new URLSearchParams(window.location.search).get('hexShadowProgramWarm')==='1' &&
-    typeof window!=='undefined' &&
-    new URLSearchParams(window.location.search).get('hexPrimeFirstUse')==='1'
+  // onFirstUse lazily, on the FIRST REAL DRAW of each program. With
+  // renderer.debug.checkShaderErrors=true (the Three.js default) onFirstUse
+  // synchronously queries getProgramInfoLog/getShaderInfoLog — driver-sync
+  // calls measured at >1s per program in this project. The HEX materialization
+  // used to pay that bill on the exact frame the visitor activated the song.
+  // This is a RELEASE build: checkShaderErrors is disabled at the Canvas
+  // (Experience.tsx) and the same release-mode first-use is now warmed
+  // cooperatively here — one original cached GPU program per healthy idle
+  // frame. Diagnostic opt-out only: ?hexPrimeFirstUse=0 disables.
+  const hexPrimeFirstUse=typeof window==='undefined' ||
+    new URLSearchParams(window.location.search).get('hexPrimeFirstUse')!=='0'
 
   // Optional second diagnostic: after KHR program completion, initialize
   // first-use with the release-mode shader-log setting, while explicitly
@@ -675,9 +678,31 @@ export function RealityHost() {
   const hexPrimeSkipLogs=hexPrimeFirstUse &&
     new URLSearchParams(window.location.search).get('hexPrimeSkipLogs')==='1'
 
+  const noteNewPrograms=(seenBefore:Set<unknown>|null)=>{
+    if(!seenBefore)return
+    const actual=(gl.info.programs??[]) as unknown as Array<{
+      isReady:()=>boolean;getUniforms:()=>unknown;getAttributes:()=>unknown
+    }>
+    for(const program of actual){
+      if(!seenBefore.has(program as never)&&
+          !S.warmProgramSeen.has(program)){
+        S.warmProgramSeen.add(program)
+        S.warmProgramCreated.push(program)
+      }
+    }
+  }
   const compileHexCooperatively=(obj:THREE.Object3D)=>{
     const scratch=hexCooperativeLinear?hexCooperativeTarget.current:null
-    if(!scratch)return gl.compileAsync(obj,camera,scene)
+    if(!scratch){
+      // Without the optional Linear scratch target, still track which
+      // programs this compilation created so first use can be primed
+      // cooperatively below (release path; KHR completion polling).
+      const seenBefore=hexPrimeFirstUse?
+        new Set(gl.info.programs??[]):null
+      const pending=gl.compileAsync(obj,camera,scene)
+      noteNewPrograms(seenBefore)
+      return pending
+    }
     const originalTarget=gl.getRenderTarget()
     const originalViewport=gl.getViewport(new THREE.Vector4()).clone()
     const originalScissor=gl.getScissor(new THREE.Vector4()).clone()
@@ -689,18 +714,7 @@ export function RealityHost() {
       const seenBefore=hexPrimeFirstUse?
         new Set(gl.info.programs??[]):null
       const pending=gl.compileAsync(obj,camera,scene)
-      if(seenBefore){
-        const actual=(gl.info.programs??[]) as unknown as Array<{
-          isReady:()=>boolean;getUniforms:()=>unknown;getAttributes:()=>unknown
-        }>
-        for(const program of actual){
-          if(!seenBefore.has(program as never)&&
-              !S.warmProgramSeen.has(program)){
-            S.warmProgramSeen.add(program)
-            S.warmProgramCreated.push(program)
-          }
-        }
-      }
+      noteNewPrograms(seenBefore)
       return pending
     }finally{
       gl.setRenderTarget(originalTarget)
@@ -714,15 +728,16 @@ export function RealityHost() {
     }
   }
 
-  // TEST ONLY: precompile the ORIGINAL shadow-depth program variants.
-  // WebGLShadowMap builds MeshDepthMaterial from each source material and
-  // reverses FrontSide/BackSide for the shadow pass. These variants were the
-  // final three uncached GPU programs after 83 cooperative Linear shaders.
-  // We use source geometry/InstancedMesh flags, but NEVER draw a preview,
-  // change 2048px shadow resolution, or touch original source materials.
-  const hexShadowProgramWarm = hexCooperativeLinear &&
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexShadowProgramWarm')==='1'
+  // ALWAYS ON (release path, not an experiment): precompile the ORIGINAL
+  // shadow-depth program variants. WebGLShadowMap builds MeshDepthMaterial
+  // from each source material and reverses FrontSide/BackSide for the shadow
+  // pass. These variants were the final uncached GPU programs after the
+  // cooperative warm — the first shadow re-render after the HEX sweep used
+  // to compile them synchronously. Source geometry/InstancedMesh flags are
+  // used but no preview is ever drawn, no 2048px shadow resolution, light or
+  // material is touched. Diagnostic opt-out only: ?hexShadowProgramWarm=0.
+  const hexShadowProgramWarm = typeof window === 'undefined' ||
+    new URLSearchParams(window.location.search).get('hexShadowProgramWarm') !== '0'
   const hexShadowQueue = useRef({
     items:[] as THREE.Object3D[],
     ownedMaterials:[] as THREE.Material[]
@@ -1033,6 +1048,8 @@ export function RealityHost() {
     }
         ;(window as unknown as {__orbitaHexShaderPrep?: unknown}).__orbitaHexShaderPrep = {
       status: S.warmPass === 2 ? 'complete-or-interrupted' : S.warmCompilePending ? 'compiling' : 'warming',
+      prewarmDone: S.warmPass === 2,
+      warmPass: S.warmPass,
       totalShaders: S.warmShaderTotal,
       totalTextures: S.warmTextureTotal,
       compiledShaders: S.warmShaderDone,

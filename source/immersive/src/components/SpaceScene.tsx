@@ -389,6 +389,11 @@ export default function SpaceScene() {
       return;
     }
     renderer.setClearColor(0x02040a, 1);
+    // The cockpit is shipped release software: skip the two driver-synchronizing
+    // LINK_STATUS/info-log queries that block the first onFirstUse of every
+    // GPU program. Real failures still surface through `webglcontextlost`
+    // and the render catch below; diagnostics remain available via the parent.
+    renderer.debug.checkShaderErrors = false;
     host.appendChild(renderer.domElement);
 
     const rnd = mulberry32(20240412);

@@ -44,13 +44,17 @@ console.log('ORBITA_ROOT',created,'total modules',Object.keys(map).length,'size'
 const shipRoot=path.join(payload,'source','immersive','src');
 const shipNames=[];
 (function walk(dir){for(const ent of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,ent.name);if(ent.isDirectory())walk(f);else if(/\.(ts|tsx)$/.test(ent.name)&&!ent.name.endsWith('.d.ts'))shipNames.push(path.relative(shipRoot,f).replace(/\\/g,'/').replace(/\.tsx?$/,''));}})(shipRoot);
+// Ship dependencies MUST use byte-identical URLs to the root index.html
+// import map. Any difference (query params, target flags, host) creates a
+// separate HTTP cache key and the cockpit iframe re-downloads React, the
+// JSX runtime and Three.js a second time on every cold visit.
 const external={
- 'react':'https://esm.sh/react@19.2.6',
- 'react/jsx-runtime':'https://esm.sh/react@19.2.6/jsx-runtime',
- 'react-dom/client':'https://esm.sh/react-dom@19.2.6/client?external=react',
- 'three':'https://esm.sh/three@0.187.0',
- 'clsx':'https://esm.sh/clsx@2.1.1',
- 'tailwind-merge':'https://esm.sh/tailwind-merge@3.4.0',
+ 'react':'https://esm.sh/react@19.2.6?target=es2022',
+ 'react/jsx-runtime':'https://esm.sh/react@19.2.6/jsx-runtime?target=es2022',
+ 'react-dom/client':'https://esm.sh/react-dom@19.2.6/client?external=react&target=es2022',
+ 'three':'https://esm.sh/three@0.187.0?target=es2022',
+ 'clsx':'https://esm.sh/clsx@2.1.1?target=es2022',
+ 'tailwind-merge':'https://esm.sh/tailwind-merge@3.4.0?target=es2022',
 };
 for(const f of shipNames)external['ship/'+f]='';
 for(const f of shipNames)embed(shipRoot,f,external,'ship/');
@@ -59,7 +63,19 @@ css=css.replace('@import "tailwindcss";',"@import url('https://fonts.googleapis.
 css=css.replace(/@font-face\s*\{[^}]+\}\s*/g,'');
 css=css.replace(/@theme\s*\{/,':root {');
 const esc=s=>s.replace(/<\/script/gi,'<\\/script').replace(/<\/style/gi,'<\\/style');
-const shipHtml=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Immersive Space Shift — ORBITA</title><style>${esc(css)}</style><script type="importmap">${esc(JSON.stringify({imports:external}))}</script></head><body><div id="root"></div><script type="module">import('ship/main').catch(e=>{document.body.insertAdjacentHTML('beforeend','<pre style="color:#fff;background:#3d0d2c;padding:20px">Buồng lái không tải được: '+String(e)+'</pre>');console.error(e)})</script></body></html>`;
+// The ship document is the first paint of the whole experience. Give it the
+// same head hints as the root document: the browser may then fetch React,
+// the JSX runtime and Three.js in parallel with parsing instead of after
+// the import map executes. URLs match the root map exactly (shared cache).
+const shipHints='<link rel="preconnect" href="https://esm.sh" crossorigin>'+
+  '<link rel="preconnect" href="https://cdn.esm.sh" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/react@19.2.6?target=es2022" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/react@19.2.6/jsx-runtime?target=es2022" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/react-dom@19.2.6/client?external=react&target=es2022" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/three@0.187.0?target=es2022" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/clsx@2.1.1?target=es2022" crossorigin>'+
+  '<link rel="modulepreload" href="https://esm.sh/tailwind-merge@3.4.0?target=es2022" crossorigin>';
+const shipHtml=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Immersive Space Shift — ORBITA</title>${shipHints}<style>${esc(css)}</style><script type="importmap">${esc(JSON.stringify({imports:external}))}</script></head><body><div id="root"></div><script type="module">import('ship/main').catch(e=>{document.body.insertAdjacentHTML('beforeend','<pre style="color:#fff;background:#3d0d2c;padding:20px">Buồng lái không tải được: '+String(e)+'</pre>');console.error(e)})</script></body></html>`;
 const dest=path.join(base,'assets','immersive','index.html');fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,shipHtml);
 console.log('SPACE_STANDALONE',shipNames.length,'modules',shipHtml.length,'bytes');
 // Stage asset exact byte provenance.
