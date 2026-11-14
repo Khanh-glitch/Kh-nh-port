@@ -1,0 +1,105 @@
+{
+  "errors": [],
+  "phases": [
+    {
+      "name": "seat",
+      "hx": {
+        "time": 1.25,
+        "cue": "seat",
+        "loaded": 1,
+        "complete": false
+      },
+      "frames": 5,
+      "maxGap": 5483
+    },
+    {
+      "name": "dashboard",
+      "hx": {
+        "time": 2.9,
+        "cue": "dashboard",
+        "loaded": 2,
+        "complete": false
+      },
+      "frames": 7,
+      "maxGap": 5483
+    },
+    {
+      "name": "controls",
+      "hx": {
+        "time": 4,
+        "cue": "controls",
+        "loaded": 3,
+        "complete": false
+      },
+      "frames": 10,
+      "maxGap": 5483
+    },
+    {
+      "name": "structure",
+      "hx": {
+        "time": 5.2,
+        "cue": "structure",
+        "loaded": 4,
+        "complete": false
+      },
+      "frames": 12,
+      "maxGap": 5483
+    },
+    {
+      "name": "shell",
+      "hx": {
+        "time": 6.3,
+        "cue": "shell",
+        "loaded": 5,
+        "complete": false
+      },
+      "frames": 14,
+      "maxGap": 5483
+    },
+    {
+      "name": "glass",
+      "hx": {
+        "time": 7.55,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 16,
+      "maxGap": 5483
+    },
+    {
+      "name": "pilot",
+      "hx": {
+        "time": 16.5,
+        "cue": "glass",
+        "loaded": 6,
+        "complete": false
+      },
+      "frames": 24,
+      "maxGap": 5483
+    }
+  ],
+  "failed": [],
+  "gaps": {
+    "max": 5483.1,
+    "p95": 2366.5999999999985,
+    "frames": 24
+  },
+  "gate": {
+    "gate": {
+      "ready": true,
+      "progress": 100,
+      "status": "ready",
+      "shipRendered": true,
+      "islandReady": true,
+      "loadingIsMeasured": true,
+      "shader": "warming",
+      "gpuPreparationIsNonBlocking": true
+    },
+    "order": {
+      "ship": 25697.300000000047,
+      "island": 64470.40000000014
+    }
+  },
+  "error": "TimeoutError: page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n  - waiting for locator('[data-orbita-space-entry=\"true\"]') to be detached\n    113 × locator resolved to visible <div data-orbita-space-entry=\"true\" class=\"absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white\">…</div>\n"
+}

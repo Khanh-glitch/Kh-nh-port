@@ -2,7 +2,12 @@ import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const require=createRequire(import.meta.url),{chromium}=require('../source/node_modules/playwright')
 mkdirSync('hx9-evidence',{recursive:true})
-const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']})
+// Native browser remains the default; software rendering is for functional
+// captures only and must not be interpreted as production GPU performance.
+const software=process.env.ORBITA_SWIFTSHADER==='1'
+const browser=await chromium.launch({headless:true,executablePath:process.env.ORBITA_CHROMIUM || undefined,args:software
+ ? ['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ : ['--enable-webgl','--ignore-gpu-blocklist']})
 const data={errors:[],phases:[],failed:[]}
 const page=await browser.newPage({viewport:{width:1100,height:720},deviceScaleFactor:1})
 page.on('pageerror',e=>data.errors.push(String(e)))
@@ -14,7 +19,7 @@ await page.addInitScript(()=>{
   if(window===window.top){window.__hx9Order={ship:0,island:0};window.addEventListener('message',e=>{if(e.data?.type==='ORBITA_SPACE_FRAME_READY'&&!window.__hx9Order.ship)window.__hx9Order.ship=performance.now()});new MutationObserver(()=>{if(!window.__hx9Order.island&&document.querySelector('#root canvas'))window.__hx9Order.island=performance.now()}).observe(document,{subtree:true,childList:true})}
 })
 try{
- await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000})
+ await page.goto(process.env.ORBITA_TEST_URL || 'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000})
  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
  const frame=await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
  await frame.evaluate(()=>{window.__hx9Frames=[];let last=0;function loop(t){if(last)window.__hx9Frames.push(t-last);last=t;requestAnimationFrame(loop)}requestAnimationFrame(loop)})

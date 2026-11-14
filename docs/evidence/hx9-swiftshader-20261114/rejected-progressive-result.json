@@ -1,0 +1,14 @@
+{
+  "errors": [],
+  "events": [],
+  "error": "TimeoutError: page.waitForSelector: Timeout 120000ms exceeded.\nCall log:\n  - waiting for locator('[data-orbita-space-entry=\"true\"]') to be detached\n    13 × locator resolved to visible <div data-orbita-space-entry=\"true\" class=\"absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white\">…</div>\n",
+  "stoppedAt": 1794678608611,
+  "lastIncrementalProgress": {
+    "stage": 7,
+    "at": 1794678606147
+  },
+  "lastRenderProgress": null,
+  "lastPaintProgress": null,
+  "lastShipProgress": null,
+  "lastGateProgress": null
+}

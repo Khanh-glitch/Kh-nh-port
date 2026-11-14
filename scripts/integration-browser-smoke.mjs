@@ -63,7 +63,8 @@ try {
  report.entryHandshake=await page.evaluate(()=>window.__orbitaEntryGate??null)
  if(report.entryHandshake?.ready!==true ||
     report.entryHandshake.progress!==100 ||
-    report.entryHandshake.gpuPreparationIsNonBlocking!==true)
+    report.entryHandshake.hexWarmupRequiredForEntry!==false ||
+    report.entryHandshake.gpuPreparationIsNonBlocking!==null)
    throw Error('Real energy gate did not reach 100% from core assets: '+JSON.stringify(report.entryHandshake))
  report.ready=true
  report.stages.push('energy-filled')

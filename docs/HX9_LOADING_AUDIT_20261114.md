@@ -15,6 +15,8 @@ The parent immediately invokes `onSpacePresented()` upon the engage message; thi
 
 ## Current environment and verification
 
+Update: NSS/NSPR were subsequently built from source and the local SwiftShader harness was run. See `docs/evidence/hx9-swiftshader-20261114/README.md` for the failed runtime observations, screenshot, rejected experiment and reproduction instructions. The following paragraph describes the initial state before that work.
+
 The previous session's files outside the repository did not persist in this workspace. The reusable offline harness is in `scripts/prepare-offline-browser-qa.mjs`; existing browser tests include `scripts/hx9-cinematic-browser-test.mjs` and `scripts/hx9-warp-browser-test.mjs`. `npm ci --prefix source`, `node scripts/build-pages.mjs` and the offline harness succeeded. A Chromium binary extracted from `@sparticuz/chromium` could not start because `libnss3.so`, `libnssutil3.so` and `libnspr4.so` are absent. GitHub release assets and the Cloudflare deployment were unreachable from this sandbox. Therefore there are no fresh runtime captures, no before/after timings, no direct deploy comparison, and no native GPU or audio/visual acceptance here. The offline CDN substitution, even when runnable, must not be treated as production network or native GPU evidence.
 
 Static checks run: `tests/hx9-shipped-handoff-contract.mjs`, `tests/hx9-warp-handoff.mjs`, `tests/hx9-intro-contract.mjs`, `tests/hex-preservation.mjs`, and `scripts/check-space-entry-types.mjs`. These do not prove performance or visuals.

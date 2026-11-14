@@ -97,7 +97,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
         loadingIsMeasured: true,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
-        gpuPreparationIsNonBlocking: true,
+        // This is only a gate policy, not a performance measurement. WebGL
+        // resource creation/linking can still block the main thread or GPU.
+        hexWarmupRequiredForEntry: false,
+        gpuPreparationIsNonBlocking: null,
       }
       frame.current?.contentWindow?.postMessage({
         type: 'ORBITA_SPACE_READY',

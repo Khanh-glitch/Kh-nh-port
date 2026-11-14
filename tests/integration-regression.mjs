@@ -37,8 +37,10 @@ assert(overlay.includes('assets/immersive/index.html'),'Immersive entry must rep
 assert(overlay.includes('ORBITA_SPACE_WARP_COMPLETE'),'Immersive warp must trigger original camera descent');
 assert(overlay.includes('startGame()'),'Never discard existing camera descent');
 assert(!overlay.includes('Một chiếc đĩa'),'Text-heavy ORBITA intro must be replaced');
-assert(overlay.includes('gpuPreparationIsNonBlocking'),
+assert(overlay.includes('hexWarmupRequiredForEntry: false'),
   'The actual entry gate must not wait for distant HEX shader preflight')
+assert(overlay.includes('gpuPreparationIsNonBlocking: null'),
+  'Do not assert non-blocking GPU preparation without a measurement')
 assert(!overlay.includes('v.count>=90') && !overlay.includes('shadersOk'),
   'Never reintroduce the 70% rAF/shader deadlock into the cockpit CTA')
 for (const id of ['stage/ShowSystem','stage/ledShow','stage/showState','stage/shows'])moduleSource(id);

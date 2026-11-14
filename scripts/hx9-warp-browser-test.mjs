@@ -2,7 +2,12 @@ import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const {chromium}=createRequire(import.meta.url)('../source/node_modules/playwright')
 mkdirSync('hx9-warp-evidence',{recursive:true})
-const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-angle=metal']})
+// Native Metal remains the default used by CI. Local offline QA may supply a
+// Chromium executable and opt into SwiftShader; those timings are not native GPU evidence.
+const software=process.env.ORBITA_SWIFTSHADER==='1'
+const browser=await chromium.launch({headless:true,executablePath:process.env.ORBITA_CHROMIUM || undefined,args:software
+ ? ['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ : ['--enable-webgl','--ignore-gpu-blocklist','--use-angle=metal']})
 const page=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:1})
 const report={errors:[],events:[]}
 let incrementalProgress=null,renderProgress=null,paintProgress=null,shipProgress=null,gateProgress=null
@@ -54,7 +59,7 @@ await page.addInitScript(()=>{
  })
 })
 try{
- await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=25',{waitUntil:'domcontentloaded',timeout:120000})
+ await page.goto(process.env.ORBITA_TEST_URL || 'http://127.0.0.1:4173/?hx9DiagnosticSpeed=25',{waitUntil:'domcontentloaded',timeout:120000})
  await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,null,{timeout:240000})
  const frame=page.frames().find(f=>f.url().includes('immersive/index.html'))
  if(!frame)throw Error('Spaceship frame missing')
