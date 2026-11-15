@@ -70,6 +70,7 @@ class Music {
   elapsed = 0
   dur = 60
   private out: GainNode | null = null
+  private send: GainNode | null = null
   private an: AnalyserNode | null = null
   private fft = new Uint8Array(128)
   private timer = 0
@@ -86,6 +87,22 @@ class Music {
   private token = 0
   private retryCleanup: (() => void) | null = null
   private videoClock: { element: HTMLVideoElement; cue: number } | null = null
+  private preparedMedia = new Map<TrackId, HTMLAudioElement>()
+
+  preload(id: TrackId) {
+    const track = TRACKS[id]
+    if (!track.audioSrc || this.preparedMedia.has(id)) return
+    const el = new Audio()
+    el.crossOrigin = 'anonymous'
+    el.preload = 'auto'
+    el.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(el.duration) && track.highlight.start < el.duration)
+        el.currentTime = track.highlight.start
+    }, { once: true })
+    el.src = track.audioSrc
+    this.preparedMedia.set(id, el)
+    el.load()
+  }
 
   followVideo(element: HTMLVideoElement, cue: number) { this.videoClock = { element, cue } }
   unfollowVideo(element: HTMLVideoElement) { if (this.videoClock?.element === element) this.videoClock = null }
@@ -115,10 +132,10 @@ class Music {
 
   async start(id: TrackId, delay = 0, crossfade = 0.08) {
     this.stop(crossfade)
-    this.ensureRainBed()
     const tr = TRACKS[id]
     const tok = ++this.token
     audio.prepare()
+    this.ensureRainBed()
     const ctx = audio.ctx
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
     this.trackId = id
@@ -139,6 +156,7 @@ class Music {
     this.out.connect(this.an)
     this.an.connect(audio.master)
     const send = ctx.createGain()
+    this.send = send
     send.gain.value = 0.22
     this.out.connect(send).connect(audio.reverbSend)
     this.out.gain.setTargetAtTime(0.9, ctx.currentTime + delay, 0.6)
@@ -154,12 +172,16 @@ class Music {
     }
     let el: HTMLAudioElement | null = null
     if (tr.audioSrc) {
-      const candidate = new Audio()
-      candidate.crossOrigin = 'anonymous'
-      candidate.preload = 'metadata'
-      candidate.src = tr.audioSrc
+      this.preload(id)
+      const candidate = this.preparedMedia.get(id)!
+      this.preparedMedia.delete(id)
       const playable = await probePlayable(candidate)
-      if (tok !== this.token) return
+      if (tok !== this.token) {
+        candidate.pause()
+        candidate.removeAttribute('src')
+        candidate.load()
+        return
+      }
       // Keep the supplied track even after a timeout/error. Never substitute a
       // synthetic arrangement for the owner's audio. A later user gesture can
       // retry this same element if the browser/network temporarily blocked it.
@@ -225,12 +247,14 @@ class Music {
       const el = this.el
       const src = this.src
       const an = this.an
+      const send = this.send
       window.setTimeout(() => {
         el?.pause()
         try {
           src?.disconnect()
           out.disconnect()
           an?.disconnect()
+          send?.disconnect()
         } catch {
           /* noop */
         }
@@ -242,6 +266,7 @@ class Music {
     this.el = null
     this.src = null
     this.out = null
+    this.send = null
     this.kick = 0
     void this.rainSrc
   }
@@ -297,6 +322,11 @@ class Music {
     const s = SONGS[id]
     const spb = 60 / s.bpm
     const s16 = spb / 4
+    // A resumed tab must not create minutes of already-expired oscillator
+    // nodes in one turn. Keep the exact musical timeline and next live beat.
+    const missed = Math.max(0, Math.floor((ctx.currentTime - this.nextStep) / s16))
+    this.step += missed
+    this.nextStep += missed * s16
     while (this.nextStep < ctx.currentTime + 0.3) {
       const when = this.nextStep
       const st = this.step

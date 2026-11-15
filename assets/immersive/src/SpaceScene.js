@@ -371,6 +371,12 @@ export default function SpaceScene() {
             return;
         }
         renderer.setClearColor(0x02040a, 1);
+        // Compile before admitting each original part into the animation.
+        // Synchronous driver logs remain available for explicit diagnostics.
+        const shaderQuery = new URLSearchParams(location.search);
+        const asyncEntry = shaderQuery.get('entryAsyncCompile') !== '0';
+        renderer.debug.checkShaderErrors = shaderQuery.get('shaderDebug') === '1' ||
+            (!asyncEntry && shaderQuery.get('shaderDebug') !== '0');
         host.appendChild(renderer.domElement);
         const rnd = mulberry32(20240412);
         const disposables = [];
@@ -731,6 +737,29 @@ export default function SpaceScene() {
                     const bounds = new THREE.Box3().setFromObject(part);
                     if (bounds.isEmpty()) throw Error('Empty fabrication bounds: ' + name);
                     fabrication.set(name, { uniforms, bounds });
+                    // Build the final display material before compiling it.
+                    // Adding map at POWER_START used to invalidate its shader
+                    // in the middle of the cockpit animation.
+                    for (const screen of screens) {
+                        if ([0,2,3].includes(screen.index) && !interactiveScreens.includes(screen)) makeDisplay(screen.index);
+                    }
+                    // Admission comes after shader completion, not merely
+                    // after GLB decoding. Existing space/camera frames keep
+                    // running while the original part's programs are linked.
+                    if (asyncEntry) {
+                        await renderer.compileAsync(part, camera, scene);
+                        if (cancelled || rendererFailed) return;
+                    }
+                    // Upload final screen textures outside the animation tick.
+                    for (const screen of screens) {
+                        const texture = screen.mesh.material.map;
+                        if (texture && !texture.userData.hx9Uploaded) {
+                            renderer.initTexture(texture);
+                            texture.userData.hx9Uploaded = true;
+                            await nextPaint();
+                            if (cancelled || rendererFailed) return;
+                        }
+                    }
                     parts.set(name, part);
                     if (index === 0) fabricationReady = true;
                     await nextPaint();
@@ -743,7 +772,7 @@ export default function SpaceScene() {
         const interactiveScreens = [];
         function makeDisplay(index) {
             const screen = screens.find(s => s.index === index);
-            if (!screen) return;
+            if (!screen || interactiveScreens.includes(screen)) return;
             const wide = index === 0;
             const canvas = document.createElement('canvas');
             canvas.width = wide ? 1536 : 1024; canvas.height = wide ? 768 : 768;

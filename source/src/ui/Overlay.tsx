@@ -52,6 +52,17 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
     const started = performance.now()
     let islandMountRaf = 0
     let disposed = false
+    const prepareIsland = () => {
+      if (disposed || fallbackReported.current || islandRequestedAt.current) return
+      islandRequestedAt.current = performance.now()
+      // The assembled cockpit has already painted. Prepare while the visitor
+      // reads it, rather than putting all scene construction on the click.
+      islandMountRaf = requestAnimationFrame(() => {
+        islandMountRaf = requestAnimationFrame(() => {
+          if (!disposed && !fallbackReported.current) onSpacePresented()
+        })
+      })
+    }
     ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = undefined
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin ||
@@ -68,21 +79,14 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
         if (spacePainted.current || fallbackReported.current) return
         spacePainted.current = true
         setFailure(null)
+        prepareIsland()
       }
       if (data?.type === 'ORBITA_SPACE_RENDERER_FAILED')
         failSpace('Không khởi tạo được WebGL của phi thuyền.')
       if (data?.type === 'ORBITA_SPACE_ENGAGE' && spacePainted.current && !engaged.current && !fallbackReported.current) {
         engaged.current = true
-        islandRequestedAt.current = performance.now()
-        // Let HX-9 present two real warp frames before mounting the second
-        // WebGL context and its shader/environment initialization.
-        islandMountRaf = requestAnimationFrame(() => {
-          islandMountRaf = requestAnimationFrame(() => {
-            if (disposed || fallbackReported.current || !engaged.current) return
-            onSpacePresented()
-            void audio.start()
-          })
-        })
+        prepareIsland()
+        void audio.start()
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
@@ -169,8 +173,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
     className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
     <iframe key={attempt} ref={frame}
       src={(() => {
-        const speed = new URLSearchParams(window.location.search).get('hx9DiagnosticSpeed')
-        return 'assets/immersive/index.html' + (speed ? `?hx9DiagnosticSpeed=${encodeURIComponent(speed)}` : '')
+        const query = new URLSearchParams(window.location.search)
+        const shipQuery = new URLSearchParams()
+        for (const key of ['hx9DiagnosticSpeed', 'shaderDebug', 'entryAsyncCompile']) {
+          const value = query.get(key)
+          if (value !== null) shipQuery.set(key, value)
+        }
+        return 'assets/immersive/index.html' + (shipQuery.size ? `?${shipQuery}` : '')
       })()}
       title="Immersive Space Shift · spaceship cockpit"
       className="absolute inset-0 h-full w-full border-0"

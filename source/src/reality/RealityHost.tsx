@@ -47,6 +47,7 @@ export function RealityHost() {
   const { scene, camera, gl } = useThree()
   const ueh = useRef<THREE.Group>(null)
   const hostRoot = useRef<THREE.Group>(null)
+  const entryAsyncCompile = new URLSearchParams(window.location.search).get('entryAsyncCompile') !== '0'
   // Diagnostic only: the default page has no opt-in flags or visual changes.
   const hexGpuDiag = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('hexGpuDiag') : null
@@ -781,15 +782,14 @@ export function RealityHost() {
     }
   }
 
-  // Test-only successor to the REJECTED one-shot 32-variant Linear precompile.
-  // Keep the EXISTING one-material-per-healthy-frame schedule, but use the
+  // Keep the existing one-material-per-healthy-frame schedule, but use the
   // same Linear-sRGB output variant as the native postprocessing composer.
   // gl.compileAsync is called with the private target bound synchronously;
   // every R3F renderer state is restored before the callback returns.
   // No original mesh, PBR material, texture, shadow or final framebuffer
-  // is replaced. Normal portfolio visits do not enable this experiment.
+  // is replaced. The backbuffer variant remains an explicit diagnostic only.
   const hexCooperativeLinear = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexCooperativeLinear') === '1'
+    new URLSearchParams(window.location.search).get('hexCooperativeLinear') !== '0'
   const hexCooperativeTarget = useRef<THREE.WebGLRenderTarget | null>(null)
   useEffect(()=>{
     if(!hexCooperativeLinear)return
@@ -938,6 +938,7 @@ export function RealityHost() {
   // Hàng đợi chuẩn bị tài nguyên UEH phân bổ đều (texture + shader) để KHÔNG khựng khi lại gần đàn lần đầu
   useEffect(() => {
     beginWarmSetup()
+    music.preload('mua-ha')
     if (camera instanceof THREE.PerspectiveCamera) S.baseFov = camera.fov
     return () => {
       music.stop(0.1)
@@ -986,7 +987,12 @@ export function RealityHost() {
       __orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}
     }).__orbitaSpaceFrameHealth
     const duringWarp=useStore.getState().phase==='intro'
-    const shipHasHeadroom=!duringWarp || (
+    // One compiler owns material.currentProgram at a time. Concurrent
+    // backbuffer warmups can replace the program compileAsync is awaiting.
+    const entryOwnsCompiler=entryAsyncCompile &&
+      (window as unknown as {__orbitaEntryShaders?:{status:string}})
+        .__orbitaEntryShaders?.status!=='unsupported'
+    const shipHasHeadroom=!duringWarp || (!entryOwnsCompiler &&
       !!shipHealth && performance.now()-shipHealth.at<2200 &&
       shipHealth.averageMs<19.5 && shipHealth.maxMs<28
     )
@@ -1144,16 +1150,8 @@ export function RealityHost() {
     // before the visitor could reach the piano. That forced first-HEX
     // material compilation on the interaction frame. There is no more
     // full-world visibility preflight to clean up at intro exit.
-    if (S.warmPass < 2 &&
-        (st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract')) {
-      // Stop GPU prep when the first visible HEX sweep begins; all future
-      // rendering follows the authentic HEX sweep/materialization state.
-      S.warmTex.length = 0
-      S.warmMesh.length = 0
-      S.warmCritical.length = 0
-      S.warmPrimeQueue.length=0
-      S.warmPass = 2
-    }
+    // Pause preparation during the visible sweep; retain unfinished work so
+    // returning to idle can resume it instead of permanently losing the queue.
     // --- 2. Hiện diện của người chơi quanh đàn ---
     const dist = Math.hypot(player.pos.x - CENTER.x, player.pos.z - CENTER.z)
     // Build the expensive world snapshot before the visitor clicks a sheet.
@@ -1415,11 +1413,6 @@ export function RealityHost() {
       // This runs last so local weather/foliage animation cannot re-enable
       // a deliberately isolated diagnostic drawable during its own useFrame.
       for (const d of hexProbeSuppressed) d.object.visible=false
-      if (reveal) {
-        S.warmPass = 2
-        S.warmTex.length = 0
-        S.warmMesh.length = 0
-      }
     }
   })
 

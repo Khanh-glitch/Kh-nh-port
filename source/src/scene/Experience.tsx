@@ -321,6 +321,125 @@ function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
   return null
 }
 
+/**
+ * Await the actual composer's shader variants before
+ * the first hidden island draw. compileAsync alone does not help if render()
+ * consumes those same programs while compilation is still pending.
+ *
+ * Only the hidden main scene is held. Sky baking, React mounting and useFrame
+ * preparation continue. No drawable, material or quality setting is changed.
+ */
+function IslandShaderPreparation({settled}:{settled:boolean}) {
+  const {gl,scene,invalidate}=useThree()
+  const settledRef=useRef(settled)
+  settledRef.current=settled
+  useLayoutEffect(()=>{
+    if(new URLSearchParams(location.search).get('entryAsyncCompile')==='0')return
+    const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:''}
+    ;(window as unknown as {__orbitaEntryShaders?:typeof report}).__orbitaEntryShaders=report
+    if(!gl.extensions.has('KHR_parallel_shader_compile')){
+      report.status='unsupported'
+      return
+    }
+    let disposed=false
+    let timeout=0
+    let nextBatch=0
+    const original=gl.render
+    const guarded:typeof gl.render=function(object,view){
+      if(object!==scene || useStore.getState().phase!=='intro'){
+        original.call(gl,object,view)
+        return
+      }
+      const setup=(window as unknown as {__orbitaHexShaderPrep?:{setupStatus:string}})
+        .__orbitaHexShaderPrep?.setupStatus
+      if(!settledRef.current || setup!=='ready')return
+      if(report.status==='waiting-for-scene'){
+        report.status='compiling'
+        const start=performance.now()
+        const failed=(error:unknown)=>{
+          if(disposed)return
+          window.clearTimeout(timeout)
+          report.status='failed'
+          report.error=String(error)
+          invalidate()
+        }
+        // This call is inside the composer's real render target, so output
+        // color space, tone mapping, lights and environment match first use.
+        // It changes neither framebuffer nor scene visibility.
+        timeout=window.setTimeout(()=>failed('Shader completion timed out'),90000)
+        const target=gl.getRenderTarget()
+        const face=gl.getActiveCubeFace(), mip=gl.getActiveMipmapLevel()
+        const stack:THREE.Object3D[]=[scene]
+        const submit=()=>{
+          if(disposed || report.status!=='compiling')return
+          const batch=new THREE.Group()
+          const began=performance.now()
+          let visited=0
+          while(stack.length && batch.children.length<24 && visited++<128 &&
+              performance.now()-began<3){
+            const node=stack.pop()!
+            for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
+            if(!(node as THREE.Mesh).material)continue
+            // A shallow compilation view retains the actual geometry,
+            // instancing, skinning and material flags without copying buffers
+            // or reparenting an object in the live world.
+            const leaf=Object.create(node) as THREE.Object3D
+            leaf.children=[]
+            batch.children.push(leaf)
+          }
+          const previous=gl.getRenderTarget()
+          const previousFace=gl.getActiveCubeFace(), previousMip=gl.getActiveMipmapLevel()
+          const viewport=gl.getViewport(new THREE.Vector4())
+          const scissor=gl.getScissor(new THREE.Vector4())
+          const scissorTest=gl.getScissorTest()
+          let pending:Promise<unknown>
+          try {
+            gl.setRenderTarget(target,face,mip)
+            pending=gl.compileAsync(batch,view,scene)
+            report.submitMs+=performance.now()-began
+          }catch(error){failed(error);return}
+          finally {
+            gl.setRenderTarget(previous,previousFace,previousMip)
+            gl.setViewport(viewport)
+            gl.setScissor(scissor)
+            gl.setScissorTest(scissorTest)
+          }
+          void pending.then(()=>{
+            if(disposed || report.status!=='compiling')return
+            if(stack.length){nextBatch=window.setTimeout(submit,0);return}
+            window.clearTimeout(timeout)
+            report.waitMs=performance.now()-start
+            report.status='ready'
+            invalidate()
+          },failed)
+        }
+        nextBatch=window.setTimeout(submit,0)
+        return
+      }
+      if(report.status==='compiling')return
+      // A failed preparation falls back to the original real render. It
+      // never marks a timer, a compile, or a fullscreen pass as island-ready.
+      original.call(gl,object,view)
+      report.sceneDraws++
+    }
+    gl.render=guarded
+    return ()=>{
+      disposed=true
+      window.clearTimeout(timeout)
+      window.clearTimeout(nextBatch)
+      if(gl.render===guarded)gl.render=original
+      report.status='disposed'
+    }
+  },[gl,scene,invalidate])
+  return null
+}
+
+function entrySceneHasDrawn() {
+  const prep=(window as unknown as {__orbitaEntryShaders?:{status:string;sceneDraws:number}})
+    .__orbitaEntryShaders
+  return !prep || prep.status==='unsupported' || prep.sceneDraws>=2
+}
+
 function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
   const { gl } = useThree()
   const done = useRef(false)
@@ -330,7 +449,7 @@ function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
     const ctx=gl.getContext()
     const rendered=gl.info.render.frame
     const connected=gl.domElement.isConnected
-    const valid=connected && gl.domElement.width>0 &&
+    const valid=entrySceneHasDrawn() && connected && gl.domElement.width>0 &&
       gl.domElement.height>0 && !ctx.isContextLost() && rendered>=2 &&
       (gl.info.programs?.length??0)>0
     goodFrames.current=valid?goodFrames.current+1:0
@@ -368,7 +487,7 @@ function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
     const dpr=state.viewport.dpr
     const sufficientSize=gl.domElement.width>=Math.floor(state.size.width*dpr)-2 &&
       gl.domElement.height>=Math.floor(state.size.height*dpr)-2
-    const valid=gl.domElement.isConnected && !gl.getContext().isContextLost() &&
+    const valid=entrySceneHasDrawn() && gl.domElement.isConnected && !gl.getContext().isContextLost() &&
       rendered>lastFrame.current && sufficientSize &&
       (gl.info.programs?.length??0)>0
     lastFrame.current=rendered
@@ -1288,7 +1407,13 @@ export function Experience() {
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
+      onCreated={({gl}) => {
+        const query=new URLSearchParams(window.location.search)
+        gl.debug.checkShaderErrors = query.get('shaderDebug')==='1' ||
+          (query.get('entryAsyncCompile')==='0' && query.get('shaderDebug')!=='0')
+      }}
     >
+      <IslandShaderPreparation settled={exhibitsReady && skyReady} />
       <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}

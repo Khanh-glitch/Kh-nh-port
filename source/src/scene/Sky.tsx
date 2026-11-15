@@ -163,7 +163,28 @@ export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
       report('ready',6)
       readyRef.current?.()
     }
-    timer = window.setTimeout(drawFace,0)
+    // Compile the actual linear cubemap variant before its first draw. A
+    // timeout between faces cannot remove a synchronous first-use link wait.
+    const prepare = async () => {
+      if (disposed) return
+      const previous = gl.getRenderTarget()
+      const previousFace = gl.getActiveCubeFace()
+      const previousMip = gl.getActiveMipmapLevel()
+      let pending: Promise<unknown>
+      try {
+        gl.setRenderTarget(rt,0)
+        pending = gl.compileAsync(bake,cam.children[0] as THREE.PerspectiveCamera)
+      } finally {
+        gl.setRenderTarget(previous,previousFace,previousMip)
+      }
+      await pending
+      if (!disposed) timer = window.setTimeout(drawFace,0)
+    }
+    void prepare().catch(error => {
+      if (disposed) return
+      console.warn('[ORBITA sky preparation]',error)
+      timer = window.setTimeout(drawFace,0)
+    })
     return () => {
       disposed = true
       window.clearTimeout(timer)
