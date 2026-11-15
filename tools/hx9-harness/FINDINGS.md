@@ -163,6 +163,40 @@ resource per frame, and the exposed window is the entire flight plus the landing
 That improvement is inferred from the mechanism, not demonstrated here — this
 sandbox has no hardware GPU. Stating it as measured would be dishonest.
 
+## Verification status, stated precisely
+
+**Verified (deterministic, offline).** `flight-test.mjs` drives the shipped
+`canon/ship/lib/flight.js` at fixed frame rates and asserts the invariant. Every
+`ship/*` module edit is confirmed present in the decoded import map of
+`assets/immersive/index.html` (the artifact that is served), not just in the
+canonical source. `tsc --noEmit` is clean and all four
+`tests/space-first-entry-contract.mjs` assertions pass, including the frozen-hash
+check that every unrelated production module is byte-identical.
+
+**Verified end-to-end, in this sandbox.** The handoff-probe recorded, live:
+`idle → charging` on press, `crossing` reached (previously never reached),
+`gate: rendering-space → rendering-island → ready`, island `ready` with 72 real
+frames and 83–84 shader programs, and `clearToFly: true` before the click. The
+`crossing → flash → reveal` beat and the whole-journey frame distribution were
+observed before the last two commits; re-observing them needs a run this 3 GB box
+could not complete without being OOM-killed (see below), so they are reported as
+observed-at-`3d0301e`, carried forward on the strength of the offline test.
+
+**Inferred, not demonstrated.** That the HEX warm queue materially shortens the
+first-song hitch on real hardware. The mechanism is measured (0 → 2–3 of 83
+shaders prepared once the health test stopped being an absolute 100 ms, and the
+queue now survives the reveal and compiles the linear-sRGB variant the composer
+actually binds), but under SwiftShader a single frame is 100–400 ms and
+`compileAsync` submits synchronously, so the queue can only retire a couple of
+resources per second and the exposed work is still paid at the click. No hardware
+GPU exists in this sandbox.
+
+**Environment limit that shaped everything above.** Two live WebGL contexts —
+the 54 MB HX-9 cockpit and the island — do not fit in 3 GB. Long dual-scene runs
+are repeatedly OOM-killed (`dmesg`: `Killed process (chromium) anon-rss:1285932kB`),
+which is why the probes are bounded and why the end-to-end timeline is now
+recorded from inside the ship rather than by polling the parent.
+
 ## Still open
 
 * `hex2` (second activation) is still slow in this environment: 12616 ms p50.
