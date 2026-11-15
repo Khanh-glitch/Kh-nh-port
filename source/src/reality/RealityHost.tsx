@@ -654,6 +654,7 @@ export function RealityHost() {
           return Math.hypot(p.x-CENTER.x,p.z-CENTER.z)
         }
         S.warmMesh.sort((a,b)=>distance(a)-distance(b))
+        job.index=0
         job.stage='variants'
       }else if(job.stage==='variants'){
         if(job.index>=S.warmMesh.length){
@@ -663,6 +664,10 @@ export function RealityHost() {
           S.warmStarted=true
           S.warmSetupComplete=true
           S.warmSetup=null
+          ;(window as unknown as {__orbitaHexWarmSetup?:unknown}).__orbitaHexWarmSetup={
+            phase:'ready',remaining:0,finished:true,
+            totalShaders:S.warmShaderTotal,totalTextures:S.warmTextureTotal,
+          }
           recordHexTiming('warm-setup-cooperative',job.started)
           return
         }
