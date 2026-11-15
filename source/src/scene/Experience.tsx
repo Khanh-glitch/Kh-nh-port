@@ -1196,10 +1196,15 @@ export function Experience() {
 
   return (
     <Canvas
-      // Render the hidden island at its existing preparation DPR. After its
-      // real first frames, stop hidden animation to give warp the GPU; the
-      // original full-quality DPR is restored when the island becomes visible.
-      frameloop={phase === 'intro' && islandPrepared ? 'demand' : 'always'}
+      // The island is prepared behind the cockpit, so this window is the only
+      // place the two renderers ever compete. `islandPrepared` now means what
+      // it says: the shaders exist, the textures are uploaded, the first real
+      // frames have been counted. Until then the island may render at the
+      // reduced preparation DPR; from that moment it must stop drawing
+      // entirely, because every hidden frame it draws is a frame the HX-9
+      // warp does not get. Full quality is untouched and returns when the
+      // island is actually shown (`phase !== 'intro'`).
+      frameloop={phase === 'intro' && islandPrepared ? 'never' : 'always'}
       dpr={phase === 'intro' ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}

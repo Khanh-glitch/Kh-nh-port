@@ -109,6 +109,7 @@ export function RealityHost() {
     warmPrimeMaxMs:0,warmPrimeErrors:0,warmPrimePaused:false,
     warmPrimeLinkFailures:0,warmPrimeCheckedWithoutLogs:0,
     warmHealthyPaints: 0,
+    frameMs: [] as number[],
     warmPass: 0, // 0: đang upload tex/compile, 1: đang bật 1 frame silent shadow warm, 2: xong hoàn toàn
   }).current
 
@@ -924,15 +925,45 @@ export function RealityHost() {
     const pendingShaderInput = (navigator as Navigator & {
       scheduling?:{isInputPending?:()=>boolean}
     }).scheduling?.isInputPending?.() ?? false
-    // Performance mode continues incremental warming on slower devices too;
-    // otherwise a 10fps machine never even starts its preparation queue.
-    const shaderBudget = useStore.getState().quality === 'performance' ? 0.25 : 0.10
-    const shaderHealthy = rawDt > 0 && rawDt <= shaderBudget &&
+    // The budget is RELATIVE to the machine, not an absolute 100 ms.
+    //
+    // An absolute threshold sounds prudent and is in fact a trap: a device
+    // whose steady state is 130 ms per frame — a mid-range laptop, a phone in
+    // its first seconds, any software rasteriser — never once satisfies
+    // "frame faster than 100 ms", so the queue is never drained. Measured in
+    // this harness: 0 of 83 shaders and 0 of 41 textures prepared after the
+    // whole flight and a settled landing, and then every one of them compiled
+    // on the click that summons the first song. That is the first-use hitch.
+    //
+    // What actually matters is "is this frame typical, or is it already
+    // overloaded?". A rolling median of recent frame times answers that on any
+    // hardware: a frame no worse than 1.25x the recent typical frame has room
+    // for one more resource, and a genuinely overloaded frame does not.
+    S.frameMs = S.frameMs.slice(-31)
+    S.frameMs.push(rawDt * 1000)
+    const sorted = [...S.frameMs].sort((a, b) => a - b)
+    const medianMs = sorted[sorted.length >> 1] || 0
+    const ceiling = Math.max(34, medianMs * 1.25)
+    const shaderHealthy = rawDt > 0 && rawDt * 1000 <= ceiling &&
       document.visibilityState === 'visible' && !pendingShaderInput
+    // A resource may be submitted on every healthy frame, not only after two
+    // consecutive ones. The old gate spent half of all good frames doing
+    // nothing, which is harmless when there is a minute to spare and fatal
+    // when the visitor walks straight to the piano. "Healthy" is already a
+    // strict test (low dt, visible, no pending input); requiring two in a row
+    // on top of it only halved throughput.
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
-    const warmOpportunity = S.warmHealthyPaints >= 2
+    const warmOpportunity = shaderHealthy
     if (warmOpportunity) S.warmHealthyPaints = 0
-    if (S.warmPass < 2 && (st.phase === 'idle' || st.phase === 'ignite') && warmOpportunity) {
+    // Preparation runs in every phase except the one where the world is
+    // actually being built in front of the visitor. It used to be restricted
+    // to idle/ignite, which meant a visitor who pressed BƯỚC VÀO ORBITA and
+    // never stood near the piano arrived at HEX with a completely cold GPU.
+    // Sweep/active frames are guarded by the same health test, so the queue
+    // stands still while HEX is moving and resumes once it settles.
+    const warmPhaseOpen = st.phase === 'idle' || st.phase === 'ignite' ||
+      st.phase === 'retract'
+    if (S.warmPass < 2 && warmPhaseOpen && warmOpportunity) {
       // Interleave critical program compilation and texture uploads. An
       // all-shader-first queue can leave every large UEH texture cold when a
       // visitor activates the piano after only a few seconds.
@@ -1064,27 +1095,39 @@ export function RealityHost() {
       primeLinkFailures:S.warmPrimeLinkFailures,
       primeCheckedWithoutLogs:S.warmPrimeCheckedWithoutLogs,
     }
-    // Continue the cooperative material/texture queue AFTER entering the
-    // world: the old intro-exit handler discarded every remaining UEH shader
-    // before the visitor could reach the piano. That forced first-HEX
-    // material compilation on the interaction frame. There is no more
-    // full-world visibility preflight to clean up at intro exit.
-    if (S.warmPass < 2 &&
-        (st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract')) {
-      // Stop GPU prep when the first visible HEX sweep begins; all future
-      // rendering follows the authentic HEX sweep/materialization state.
-      S.warmTex.length = 0
-      S.warmMesh.length = 0
-      S.warmCritical.length = 0
-      S.warmPrimeQueue.length=0
-      S.warmPass = 2
+    // The queue is NEVER thrown away on reveal.
+    //
+    // This block used to clear every remaining texture and shader the moment
+    // the HEX sweep began, on the theory that "GPU prep while the world is
+    // visible" would disturb the sweep. The effect was the opposite of the
+    // intent: everything the visitor had not happened to walk past in the
+    // first twenty seconds — the rain shader, the sheet-burn material, the
+    // wet-ground composite, the blossom program — was compiled on the click
+    // that summons HEX, in one frame, with the front sweep already running.
+    // That is the multi-second first-song hitch, and why it never returns:
+    // the programs are cached forever after.
+    //
+    // Preparation now simply obeys the same discipline everywhere: a resource
+    // is only submitted on a frame that is already healthy (low dt, no pending
+    // input, visible), and the budget pauses itself during a transition so it
+    // can never add work to the ignition or sweep frames.
+    if (S.warmPass < 2 && (st.phase === 'sweep' || st.phase === 'active')) {
+      // Keep the queue; just make it stand down while the world is moving.
+      S.warmHealthyPaints = 0
     }
     // --- 2. Hiện diện của người chơi quanh đàn ---
     const dist = Math.hypot(player.pos.x - CENTER.x, player.pos.z - CENTER.z)
     // Build the expensive world snapshot before the visitor clicks a sheet.
-    // Never run it during a HEX transition, and keep a synchronous fallback for
-    // visitors who trigger instantly before preparation has had a chance to run.
-    if (dist < 24 && st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
+    //
+    // This used to wait until the visitor stood within 24 units of the piano,
+    // which is exactly the moment before they click. The full scene traversal
+    // plus material patching then landed on the ignition frame — together with
+    // any shader still cold, that is the first-song hitch. The snapshot does
+    // not depend on where the visitor is standing, so it is taken on the first
+    // settled idle frame instead, long before anyone can reach the piano.
+    // A synchronous fallback still exists inside the ignite branch for a
+    // visitor who triggers instantly.
+    if (st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
       S.triggerPrepareQueued = true
       window.setTimeout(() => {
         S.triggerPrepareQueued = false
@@ -1106,6 +1149,8 @@ export function RealityHost() {
         S.u = 0
         rt.ignite = 0
         audio.prepare()
+        // Only reachable if the visitor triggered before the idle snapshot had
+        // a chance to run; otherwise this whole traversal stays off the click.
         if (!S.triggerPrepared) { collect(); patchAll() }
         S.triggerPrepared = false
         const reelStarted = performance.now()

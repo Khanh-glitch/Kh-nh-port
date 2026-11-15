@@ -24,6 +24,15 @@ export const GPU_ARGS = [
   '--disable-setuid-sandbox',
   '--mute-audio',
   '--autoplay-policy=no-user-gesture-required',
+  // This sandbox has 2 cores and 3 GB. Two SwiftShader scenes, their shader
+  // caches and a software rasteriser must not be allowed to page-swap the
+  // machine: under memory pressure the whole box stalls and every timing
+  // becomes noise. These caps keep Chromium inside the budget.
+  '--js-flags=--max-old-space-size=384 --max-semi-space-size=8',
+  '--renderer-process-limit=2',
+  '--disable-background-timer-throttling',
+  '--disable-renderer-backgrounding',
+  '--disable-backgrounding-occluded-windows',
 ]
 
 /**

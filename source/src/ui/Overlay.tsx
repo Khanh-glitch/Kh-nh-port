@@ -21,6 +21,28 @@ type SpaceEntryCallbacks = {
   onWarpReveal?: () => void
 }
 
+/**
+ * THE ENTRY CONTRACT, in one place.
+ *
+ * Three different things used to share one word ("ready"), and that is what
+ * made the handoff feel broken rather than fast:
+ *
+ *  1. `warpBurst`  — HX-9 has already started its acceleration and the camera
+ *                    is committed to the crossing. It may complete whether or
+ *                    not the island got there first.
+ *  2. `gate.ready` — the island has rendered real frames at full quality and
+ *                    is safe to reveal. Only this may authorise the reveal.
+ *  3. `reveal`     — the flicker-and-land moment. It happens when 1 and 2 are
+ *                    both true, whichever arrives last, so a fast machine
+ *                    crosses almost immediately and a slow one keeps flying a
+ *                    living, continuous approach instead of freezing on a
+ *                    spinner.
+ *
+ * The previous code shipped only (2), and additionally required the complete
+ * assembly cinematic to finish before the CTA could even be pressed. On a
+ * cold GPU that is tens of seconds of a fully built cockpit with a disabled
+ * button — a dead stop in the middle of the one journey that must never stop.
+ */
 function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntryCallbacks) {
   const [islandReady, setIslandReady] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -30,6 +52,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
   const entry = useRef({ ready: false })
+  const revealSent = useRef(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [fallbackRequested, setFallbackRequested] = useState(false)
   const failureRef = useRef<string | null>(null)
@@ -61,29 +84,44 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
       }
       if (data?.type === 'ORBITA_SPACE_RENDERER_FAILED')
         failSpace('Không khởi tạo được WebGL của phi thuyền.')
-      if (data?.type === 'ORBITA_SPACE_ENGAGE' && spacePainted.current && !engaged.current && !fallbackReported.current) {
+      // Accept the visitor's launch order in ANY arrival order relative to the
+      // ship's paint acknowledgement. Requiring `spacePainted` here meant a
+      // click that beat the ack — trivial on a slow first visit, because the
+      // cockpit is interactive before its frames are counted — was silently
+      // dropped and the journey could never start. The launch is safe on its
+      // own: it only mounts the island. The *reveal* below stays strict and
+      // still refuses to show a world that has not rendered.
+      if (data?.type === 'ORBITA_SPACE_ENGAGE' && !engaged.current && !fallbackReported.current) {
         engaged.current = true
         islandRequestedAt.current = performance.now()
         void audio.start()
+        // Start the island's work at the moment of intent, not at first paint.
         onSpacePresented()
       }
-      if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
-          engaged.current && entry.current.ready && !warpStarted.current) {
+      // HX-9 finished its own acceleration and camera commit. Ask for the
+      // reveal; do not perform it here. `update()` performs it only when the
+      // island has actually rendered, so a slow world never gets a black jump.
+      if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' && engaged.current)
         warpStarted.current = true
-        onWarpReveal?.()
-        startGame()
-      }
     }
     window.addEventListener('message', onMessage)
 
     // No percent is inferred from elapsed time, rAF ticks, or an unrelated
     // HEX/Colossus warmup. The island must actually render after Suspense
     // resolves and the spacecraft must have painted real WebGL content.
+    const land = () => {
+      if (revealSent.current) return
+      revealSent.current = true
+      onWarpReveal?.()
+      startGame()
+    }
     const update = () => {
       const now = performance.now()
       const shipRendered = spacePainted.current
-      const islandRendered = (window as unknown as {__orbitaIslandFirstPaint?:{status?:string}})
-        .__orbitaIslandFirstPaint?.status === 'ready'
+      const island = (window as unknown as {
+        __orbitaIslandFirstPaint?: {status?: string; frames?: number; shaderPrograms?: number}
+      }).__orbitaIslandFirstPaint
+      const islandRendered = island?.status === 'ready'
       if (islandRendered) setIslandReady(true)
       const ready = islandRendered && shipRendered && !failureRef.current
       entry.current.ready = ready
@@ -91,9 +129,17 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
         : ready ? 'ready'
         : !shipRendered ? 'rendering-space' : 'rendering-island'
       const progress = ready ? 100 : 0
+      // Two independent flags, deliberately not one combined "ready":
+      //   clearToFly  → HX-9 may start its warp (it owns its own screen).
+      //   ready       → the island may be revealed (it owns the landing).
+      const clearToFly = shipRendered && !failureRef.current
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
-        ready, progress, status,
+        ready, progress, status, clearToFly,
         shipRendered, islandReady: islandRendered,
+        islandFrames: island?.frames ?? 0,
+        islandPrograms: island?.shaderPrograms ?? 0,
+        engaged: engaged.current,
+        warpCommitted: warpStarted.current,
         loadingIsMeasured: true,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
@@ -101,8 +147,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
       }
       frame.current?.contentWindow?.postMessage({
         type: 'ORBITA_SPACE_READY',
-        ready, progress, status,
+        ready, progress, status, clearToFly,
       }, origin)
+
+      // The reveal: the visitor's flight has crossed AND the world is real.
+      // Whichever finishes last wins; nothing is faked to shorten the wait,
+      // and nothing is held back to lengthen it.
+      if (warpStarted.current && ready) land()
 
       if (!shipRendered && !fallbackReported.current && now-started>240000)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
@@ -143,6 +194,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
     engaged.current = false
     islandRequestedAt.current = 0
     warpStarted.current = false
+    revealSent.current = false
     setAttempt((n) => n + 1)
   }
 

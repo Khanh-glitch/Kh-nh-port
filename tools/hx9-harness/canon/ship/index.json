@@ -1,0 +1,49 @@
+{
+  "source": "assets/immersive/index.html",
+  "modules": [
+    {
+      "mod": "App",
+      "bytes": 5688
+    },
+    {
+      "mod": "components/Boot",
+      "bytes": 2146
+    },
+    {
+      "mod": "components/Cockpit",
+      "bytes": 18008
+    },
+    {
+      "mod": "components/Panels",
+      "bytes": 13788
+    },
+    {
+      "mod": "components/SpaceScene",
+      "bytes": 44279
+    },
+    {
+      "mod": "data/profile",
+      "bytes": 350522
+    },
+    {
+      "mod": "lib/flight",
+      "bytes": 4519
+    },
+    {
+      "mod": "lib/useViewport",
+      "bytes": 1626
+    },
+    {
+      "mod": "main",
+      "bytes": 259
+    },
+    {
+      "mod": "utils/cn",
+      "bytes": 139
+    },
+    {
+      "mod": "portfolioData",
+      "bytes": 1750
+    }
+  ]
+}

@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {dirname,relative,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
@@ -116,15 +116,29 @@ let ship=readFileSync(shipPath,'utf8')
 const match=ship.match(/<script type="importmap">([\s\S]*?)<\/script>/i)
 assert(match,'Original standalone spaceship import map missing')
 const shipMap=JSON.parse(match[1])
+// THE SPACESHIP IS NOT BUILT FROM source/immersive/src.
+//
+// That tree is an older cockpit: it predates the HX-9 fabrication cinematic,
+// the real in-cockpit display meshes and the steer/dock camera. Compiling it
+// over the published map — which is exactly what this script used to do — ships
+// the previous spaceship. Two earlier performance rounds replaced HX-9 this way.
+//
+// The deployed modules inside assets/immersive/index.html are the canonical
+// HX-9 source. They live as readable, editable files in
+// tools/hx9-harness/canon/ship and are put back by that harness, which refuses
+// to add, drop or reorder a module. This script therefore only asserts that the
+// published cockpit is present and self-consistent; it never overwrites it.
 const shipModules=['App','components/SpaceScene','components/Panels']
-const shipRoot=resolve(root,'source/immersive/src')
 const existingShipMap=shipMap.imports
 for(const path of shipModules){
   const key='ship/'+path
   assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
-    'Missing built ship source module '+key)
-  existingShipMap[key]=compileFile(shipRoot,path,'ship/',shipMap.imports)
+    'Published HX-9 module missing: '+key)
 }
+assert(existingShipMap['ship/hx9']==='./hx9.js',
+  'HX-9 runtime bundle reference must survive publishing')
+assert(ship.includes('model/seat.glb')||existsSync(resolve(root,'assets/immersive/model/seat.glb')),
+  'HX-9 cockpit assemblies must ship with the cockpit')
 ship=ship.replace(match[0],'<script type="importmap">'+
   JSON.stringify(shipMap)+'</script>')
 // A cosmetic reveal, not a preloader. It only delays original cockpit HUD
