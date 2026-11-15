@@ -58,8 +58,14 @@ export default function App() {
   useEffect(()=>{
     if (jump !== 'charging' || !spooled) return;
     let frame;
+    // Cross on a full acceleration ramp OR on the wall-clock commitment,
+    // whichever lands first. The clock matters because a renderer that
+    // presents one frame every eight seconds can only observe `speed` eight
+    // seconds apart, so a speed threshold quietly becomes a frame count and
+    // the ship sits at full throttle for minutes. See lib/flight.
     const waitForSpeed=()=>{
-      if (flight.reduced || flight.speed >= 9) setJump('crossing');
+      if (flight.reduced || flight.speed >= 9 || flight.warpElapsed >= flight.rampSeconds)
+        setJump('crossing');
       else frame=requestAnimationFrame(waitForSpeed);
     };
     waitForSpeed();

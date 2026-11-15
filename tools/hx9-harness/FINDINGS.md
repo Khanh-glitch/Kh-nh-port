@@ -46,22 +46,68 @@ the journey could never start at all. Measured: `engaged: false`, `jump:
 own: it only mounts the island. The *reveal* remains strict and still refuses to
 show a world that has not rendered.
 
-## Root cause 3 — the "living approach" did not exist
+## Root cause 3 — the warp ramp was a frame count, not a commitment
 
-`flight` had no sustained state between "accelerating" and "arrived". When the
-island was not ready, the machine rewound to `charging`, so a fully accelerated
-ship could sit in a state that never advanced — the frozen screen at the moment
-of the jump.
+This is the "long freeze after clicking access" itself.
 
-**Fix.** `flight.approach` / `dock` / `approachTime`, and a committed state
-machine: `charging → crossing → flash`. `crossing` holds a *living* approach
-(destination keeps growing, starfield keeps streaming, camera keeps pressing
-forward, field of view widens with `dock`) for as long as the island needs, then
-commits to `flash` the instant `gate.ready` lands — never rewinds. If the island
-is ready during spool-up, `rampBoost` shortens the acceleration instead.
+`lib/flight` integrated the warp ramp with the frame-capped `dt` (0.05 s). The
+ramp needs about 1.5 s of integrated time to reach the crossing, which on a
+60 Hz machine is ~14 frames and looks correct. On a renderer presenting 8 s
+frames it is *still ~31 frames* — nearly four minutes of a ship sitting at full
+throttle while the status text says "accelerating". Nothing was frozen; the
+acceleration was simply counting frames.
 
-Measured on SwiftShader: crossing → flash completes in ~28 s where it previously
-never completed; the approach is continuous, not a freeze.
+Compounding it, `App` decided the crossing by sampling `flight.speed >= 9` once
+per frame, so even a corrected ramp would only be *observed* once per frame.
+
+**Fix.** Three separate clocks, each with the job it is actually good at:
+
+* cruising feel keeps the small capped step, so a hitch cannot teleport the
+  camera;
+* the flight ramp uses wall-clock time;
+* the crossing is decided by `flight.warpElapsed` — an uncapped wall clock —
+  rather than by sampling an integrated speed. `flight.rampSeconds = 2.2`.
+
+`tools/hx9-harness/flight-test.mjs` drives the shipped module at fixed frame
+rates and asserts the invariant directly:
+
+| renderer | before | after |
+|---|---|---|
+| 60 fps | 0.52 s | 1.55 s |
+| 30 fps | 1.03 s | 1.57 s |
+| 10 fps | 3.10 s | 1.60 s |
+| 2 fps | 15.5 s | 2.00 s |
+| 0.13 fps (8 s/frame) | **248.0 s** | **8.00 s** |
+
+At 8 s per frame the commitment costs exactly one presented frame; a renderer
+that cannot draw faster than every eight seconds cannot show a crossing sooner,
+and pretending otherwise would be a fake. The point is that the cost is now
+bounded by the frame time, not multiplied by an unbounded frame count.
+
+**The "living approach" still matters** and is also implemented: once at the
+crossing point with the island unfinished, `flight.approach` keeps the camera
+pressing forward, the field of view widening with `dock`, the destination
+growing and the starfield streaming, then commits to `flash` the instant
+`gate.ready` lands — it never rewinds to `charging`, which is what used to
+produce a frozen ship in a state that could never advance.
+
+The flash itself was a flat 520 ms of wall clock on a renderer whose frames are
+seconds long, so on a slow machine the beat often did not exist at all. It is
+now counted in presented frames (two), with a wall-clock ceiling only as an
+escape hatch, and `crossing` re-checks the gate every animation frame while
+holding so a state update racing the effect cannot strand the ship.
+
+## Root cause 3b — "the ship painted" meant "the film finished"
+
+`SpaceScene` only sent `ORBITA_SPACE_FRAME_READY` once `modelReady` was true,
+which is set when the *entire* fabrication cinematic completes — all six GLBs
+decoded plus 16.5 s of film. Until then the parent believed the ship had never
+drawn (`shipRendered: false`, measured), which kept the entry gate in
+`rendering-space` and the journey shut.
+
+**Fix.** The acknowledgement is the ship's own real content: the starfield and
+the planet, two rendered frames. It fires as soon as that is true. Film
+completion remains a separate, presentation-only flag.
 
 ## Root cause 4 — the HEX warm queue could never run, then was thrown away
 

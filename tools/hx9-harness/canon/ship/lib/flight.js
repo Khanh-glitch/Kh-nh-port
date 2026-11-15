@@ -38,6 +38,12 @@ export const flight = {
     rampBoost: false,
     /** Wall-clock step of the last frame, for warp-only integration. */
     elapsedStep: 0.016,
+    /** Wall-clock seconds since the warp was committed. */
+    warpElapsed: 0,
+    /** Uncapped wall clock of the last frame, for the commitment only. */
+    rawStep: 0.016,
+    /** Seconds of real time the acceleration is allowed to take. */
+    rampSeconds: 2.2,
     approachTime: 0,
     dock: 0,
 };
@@ -75,6 +81,17 @@ function step(dt) {
     // ship looked frozen at full throttle, which is exactly the "frozen screen"
     // this whole rewrite exists to remove.
     const rampDt = Math.max(dt, f.elapsedStep);
+    // Wall-clock age of the warp commitment. The crossing is decided by this,
+    // not by sampling an integrated speed: a renderer that presents one frame
+    // every eight seconds can only *observe* a speed value eight seconds
+    // apart, so a speed threshold silently becomes a frame-count threshold
+    // again. A clock keeps the same promise at 120 fps and at 0.1 fps.
+    // Uncapped on purpose. The previous frame may have taken eight seconds
+    // because a GLB was decoding or a shader was compiling; that time has
+    // already passed for the visitor, so it counts toward the commitment.
+    // Capping it here is what turned a two-second promise into seven frames.
+    if (f.warp) f.warpElapsed += f.rawStep;
+    else f.warpElapsed = 0;
     let target = f.warp ? 10 : (0.3 + f.throttle * 1.3) * (f.boost ? 2.5 : 1);
     if (f.reduced)
         target = f.warp ? 1.2 : Math.min(target, 0.45);
@@ -96,6 +113,7 @@ function loop(now) {
     // Wall clock for the warp commitment only; capped so a tab that was
     // backgrounded for a minute does not slam speed from 0 to 10 in one step.
     flight.elapsedStep = clamp(raw, 0.001, 0.5);
+    flight.rawStep = clamp(raw, 0.001, 30);
     last = now;
     step(dt);
     listeners.forEach((l) => l(flight, dt));
