@@ -67,7 +67,7 @@ class AudioEngine {
     this.sfx.connect(this.master)
 
     this.reverb = ctx.createConvolver()
-    this.reverb.buffer = this.makeIR(3.8, 2.4)
+    this.prepareIRCooperatively(3.8, 2.4)
     const rg = ctx.createGain()
     rg.gain.value = 0.6
     this.reverb.connect(rg).connect(this.master)
@@ -85,21 +85,27 @@ class AudioEngine {
     void this.loadPiano()
   }
 
-  private makeIR(seconds: number, decay: number) {
+  private prepareIRCooperatively(seconds: number, decay: number) {
+    // Same full-length, stereo decay formula as the original impulse response;
+    // prepare it across frames rather than blocking HX-9's first WebGL paint.
     const ctx = this.ctx
     const len = Math.floor(ctx.sampleRate * seconds)
     const buf = ctx.createBuffer(2, len, ctx.sampleRate)
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch)
-      let lp = 0
-      for (let i = 0; i < len; i++) {
+    let ch = 0, i = 0, lp = 0
+    const fill = () => {
+      let quota = 8192
+      while (ch < 2 && quota-- > 0) {
+        const data = buf.getChannelData(ch)
         const t = i / len
         const k = 0.06 + 0.9 * Math.pow(1 - t, 2)
         lp += ((Math.random() * 2 - 1) - lp) * k
         data[i] = lp * Math.pow(1 - t, decay) * (i < 400 ? i / 400 : 1)
+        if (++i >= len) { ch++; i = 0; lp = 0 }
       }
+      if (ch < 2) requestAnimationFrame(fill)
+      else this.reverb.buffer = buf
     }
-    return buf
+    requestAnimationFrame(fill)
   }
 
   private async loadPiano() {
