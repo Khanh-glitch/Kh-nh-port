@@ -1211,6 +1211,7 @@ export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
   const [exhibitsReady, setExhibitsReady] = useState(false)
+  const [skyReady, setSkyReady] = useState(false)
   const quality = useStore((s) => s.quality)
   // One panel canvas and one texture for the whole session. Allocating them per
   // open would upload a fresh 1024x1280 texture and drop the old one while the
@@ -1292,7 +1293,7 @@ export function Experience() {
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
       <Suspense fallback={null}>
-        <Sky />
+        <Sky onEnvironmentReady={() => setSkyReady(true)} />
         <Lights shadowEdge={concessions.shadowMapSize} />
         {/* Explicit diagnostics only: a full-scene compile and two extra
             private draws on the warp path can otherwise contend with HX-9. */}
@@ -1310,7 +1311,8 @@ export function Experience() {
         <HexStageVideoLink />
         {officialYoutubeMode && <HexPlayerControls />}
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
-        {exhibitsReady && <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
+        {exhibitsReady && skyReady &&
+          <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
         {islandPrepared && !islandVisibleQualityReady &&
           <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>

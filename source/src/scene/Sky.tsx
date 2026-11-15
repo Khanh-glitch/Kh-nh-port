@@ -82,8 +82,10 @@ void main(){
   gl_FragColor = vec4(vC * 2.2, a);
 }`
 
-export function Sky() {
+export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
   const { gl, scene } = useThree()
+  const readyRef = useRef(onEnvironmentReady)
+  readyRef.current = onEnvironmentReady
 
   useEffect(() => {
     const rt = new THREE.WebGLCubeRenderTarget(1024, {
@@ -101,22 +103,73 @@ export function Sky() {
     })
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), mat)
     bake.add(mesh)
-    cam.update(gl, bake)
-
-    const pm = new THREE.PMREMGenerator(gl)
-    const env = pm.fromCubemap(rt.texture)
     const prevBg = scene.background
     const prevEnv = scene.environment
-    scene.background = rt.texture
-    scene.environment = env.texture
-    scene.environmentIntensity = 1.15
-    scene.backgroundIntensity = 1
-
+    let env: THREE.WebGLRenderTarget | null = null
+    let timer = 0
+    let disposed = false
+    let face = 0
+    let longestMs = 0
+    const report = (status: string, done: number) => {
+      ;(window as unknown as {__orbitaSkyBake?:unknown}).__orbitaSkyBake = {
+        status,done,total:6,longestCpuFaceMs:Math.round(longestMs*10)/10,
+        resolution:1024,halfFloat:true,
+      }
+    }
+    report('scheduled',0)
+    const drawFace = () => {
+      if (disposed) return
+      const started = performance.now()
+      // The equivalent of THREE.CubeCamera.update(), retaining its six exact
+      // face cameras and mipmap policy, but with one face per scheduling slice.
+      if (cam.coordinateSystem !== gl.coordinateSystem) {
+        cam.coordinateSystem = gl.coordinateSystem
+        cam.updateCoordinateSystem()
+      }
+      const target = gl.getRenderTarget()
+      const targetFace = gl.getActiveCubeFace()
+      const mipLevel = gl.getActiveMipmapLevel()
+      const oldXr = gl.xr.enabled
+      const oldMip = rt.texture.mipmapsAutoUpdate
+      gl.xr.enabled = false
+      try {
+        rt.texture.mipmapsAutoUpdate = face === 5 ? oldMip : false
+        gl.setRenderTarget(rt,face,cam.activeMipmapLevel)
+        gl.render(bake,cam.children[face] as THREE.PerspectiveCamera)
+      } finally {
+        gl.setRenderTarget(target,targetFace,mipLevel)
+        rt.texture.mipmapsAutoUpdate = oldMip
+        gl.xr.enabled = oldXr
+      }
+      longestMs = Math.max(longestMs, performance.now()-started)
+      face++
+      report('baking',face)
+      if (face < 6) {
+        timer = window.setTimeout(drawFace,95)
+        return
+      }
+      rt.texture.needsPMREMUpdate = true
+      const pm = new THREE.PMREMGenerator(gl)
+      try {
+        env = pm.fromCubemap(rt.texture)
+      } finally {
+        pm.dispose()
+      }
+      if (disposed) return
+      scene.background = rt.texture
+      scene.environment = env.texture
+      scene.environmentIntensity = 1.15
+      scene.backgroundIntensity = 1
+      report('ready',6)
+      readyRef.current?.()
+    }
+    timer = window.setTimeout(drawFace,0)
     return () => {
+      disposed = true
+      window.clearTimeout(timer)
       scene.background = prevBg
       scene.environment = prevEnv
-      env.dispose()
-      pm.dispose()
+      env?.dispose()
       rt.dispose()
       mat.dispose()
       mesh.geometry.dispose()
