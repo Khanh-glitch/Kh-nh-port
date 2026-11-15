@@ -1237,9 +1237,9 @@ export function Experience() {
 
   return (
     <Canvas
-      // Render the hidden island at its existing preparation DPR. After its
-      // real first frames, stop hidden animation to give warp the GPU; the
-      // original full-quality DPR is restored when the island becomes visible.
+      // Prepare at DPR 0.5 first, then render at the original visible DPR
+      // before READY. Once confirmed, demand mode releases hidden GPU time
+      // to HX-9, with no visible-resolution framebuffer jump on reveal.
       frameloop={phase === 'intro' && islandVisibleQualityReady ? 'demand' : 'always'}
       dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
@@ -1251,7 +1251,7 @@ export function Experience() {
       <Suspense fallback={null}>
         <Sky />
         <Lights shadowEdge={concessions.shadowMapSize} />
-        {islandVisibleQualityReady && phase === 'intro' && <LandingGpuPreflight />}
+        {islandPrepared && phase === 'intro' && <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
         <Exhibits />
