@@ -80,6 +80,12 @@ export function RealityHost() {
     warmStarted: false,
     triggerPrepared: false,
     triggerPrepareQueued: false,
+    snapshotScan: null as null | {
+      stack: THREE.Object3D[]
+      managed: Managed[]
+      lights: {o: THREE.Light; color: THREE.Color; gcolor?: THREE.Color; inten: number}[]
+      started: number
+    },
     triggerWarmNotice: false,
     ignitionStartedAt: 0,
     warmTex: [] as THREE.Texture[],
@@ -580,41 +586,65 @@ export function RealityHost() {
   }
 
   const collect = () => {
-    const started = performance.now()
-    S.managed.length = 0
-    S.lights.length = 0
-    scene.updateMatrixWorld(true)
-    const visit = (o: THREE.Object3D) => {
-      if (o.userData?.rwKeep) return
-      const any = o as THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean; isLight?: boolean; geometry?: THREE.BufferGeometry }
+    // Never traverse the entire world on a visitor's HEX click.
+    // Both the normal approach and an immediate click use the same bounded job.
+    if (S.snapshotScan) return
+    S.triggerPrepared = false
+    S.triggerPrepareQueued = true
+    S.snapshotScan = {
+      stack: [scene], managed: [] as Managed[],
+      lights: [] as {o: THREE.Light; color: THREE.Color; gcolor?: THREE.Color; inten: number}[],
+      started: performance.now(),
+    }
+  }
+
+  const advanceCollect = () => {
+    const job = S.snapshotScan
+    if (!job) return
+    const slice = performance.now()
+    let visited = 0
+    while (job.stack.length && (visited === 0 || performance.now() - slice < 1.5)) {
+      const o = job.stack.pop()!
+      visited++
+      if (o.userData?.rwKeep) continue
+      const any = o as THREE.Object3D & {
+        isMesh?: boolean; isPoints?: boolean; isLine?: boolean;
+        isSprite?: boolean; isLight?: boolean; geometry?: THREE.BufferGeometry
+      }
       if (any.isLight) {
         if (any instanceof THREE.PointLight || any instanceof THREE.SpotLight) {
           const p = new THREE.Vector3().setFromMatrixPosition(any.matrixWorld)
-          S.managed.push({ o, kind: 'light', c: p, r: 0, far: false, hid: false, castOrig: false, inten: any.intensity })
+          job.managed.push({o,kind:'light',c:p,r:0,far:false,hid:false,castOrig:false,inten:any.intensity})
         } else if (any instanceof THREE.DirectionalLight || any instanceof THREE.HemisphereLight || any instanceof THREE.AmbientLight) {
           const l = any as THREE.Light
-          S.lights.push({ o: l, color: l.color.clone(), gcolor: l instanceof THREE.HemisphereLight ? l.groundColor.clone() : undefined, inten: l.intensity })
+          job.lights.push({o:l,color:l.color.clone(),gcolor:l instanceof THREE.HemisphereLight?l.groundColor.clone():undefined,inten:l.intensity})
         }
       } else if (any.isSprite) {
-        S.managed.push({ o, kind: 'sprite', c: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), r: 0, far: false, hid: false, castOrig: false, inten: 0 })
+        job.managed.push({o,kind:'sprite',c:new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),r:0,far:false,hid:false,castOrig:false,inten:0})
       } else if ((any.isMesh || any.isPoints || any.isLine) && o.visible && any.geometry) {
         const g = any.geometry
         const im = o as THREE.InstancedMesh
-        if ((o as THREE.InstancedMesh).isInstancedMesh && !im.boundingSphere) im.computeBoundingSphere()
-        const bs = (o as THREE.InstancedMesh).isInstancedMesh && im.boundingSphere ? im.boundingSphere : (g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere))
+        if (im.isInstancedMesh && !im.boundingSphere) im.computeBoundingSphere()
+        const bs = im.isInstancedMesh && im.boundingSphere ? im.boundingSphere :
+          (g.boundingSphere ?? (g.computeBoundingSphere(),g.boundingSphere))
         if (bs) {
           const c = bs.center.clone().applyMatrix4(o.matrixWorld)
           const sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld)
-          const r = bs.radius * Math.max(sc.x, sc.y, sc.z)
+          const r = bs.radius * Math.max(sc.x,sc.y,sc.z)
           const d3 = c.distanceTo(CENTER)
-          S.managed.push({ o, kind: 'mesh', c, r, far: d3 > 120 || r > 200, hid: false, castOrig: (o as THREE.Mesh).castShadow, inten: 0 })
+          job.managed.push({o,kind:'mesh',c,r,far:d3>120||r>200,hid:false,castOrig:(o as THREE.Mesh).castShadow,inten:0})
         }
       }
-      o.children.forEach(visit)
+      for (let i = o.children.length - 1; i >= 0; i--) job.stack.push(o.children[i])
     }
-    visit(scene)
-    S.envI = (scene as unknown as { environmentIntensity?: number }).environmentIntensity ?? 1
-    recordHexTiming('collect', started)
+    if (job.stack.length) return
+    S.managed = job.managed
+    S.lights = job.lights
+    S.envI = (scene as unknown as {environmentIntensity?:number}).environmentIntensity ?? 1
+    S.snapshotScan = null
+    S.triggerPrepared = true
+    S.triggerPrepareQueued = false
+    recordHexTiming('collect-cooperative',job.started)
   }
 
   const restoreAll = () => {
@@ -932,7 +962,10 @@ export function RealityHost() {
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
     const warmOpportunity = S.warmHealthyPaints >= 2
     if (warmOpportunity) S.warmHealthyPaints = 0
-    if (S.warmPass < 2 && (st.phase === 'idle' || st.phase === 'ignite') && warmOpportunity) {
+    // Snapshot CPU traversal never shares a frame with a GPU warm submission.
+    if (S.snapshotScan && (st.phase === 'ignite' || shaderHealthy)) advanceCollect()
+    if (S.warmPass < 2 && !S.snapshotScan &&
+        (st.phase === 'idle' || st.phase === 'ignite') && warmOpportunity) {
       // Interleave critical program compilation and texture uploads. An
       // all-shader-first queue can leave every large UEH texture cold when a
       // visitor activates the piano after only a few seconds.
@@ -1048,6 +1081,8 @@ export function RealityHost() {
       criticalRemaining: S.warmCritical.length,
       remainingTextures: S.warmTex.length,
       errors: S.warmErrors,
+      snapshotStatus: S.triggerPrepared ? 'ready' : S.snapshotScan ? 'scanning' : 'pending',
+      snapshotRemaining: S.snapshotScan?.stack.length ?? 0,
       preflightTarget: hexCooperativeLinear?'linear-per-material':'default',
       linearSubmissions:S.warmLinearSubmissions,
       linearMaxSubmitMs:Math.round(S.warmLinearMaxSubmitMs),
@@ -1084,15 +1119,19 @@ export function RealityHost() {
     // Build the expensive world snapshot before the visitor clicks a sheet.
     // Never run it during a HEX transition, and keep a synchronous fallback for
     // visitors who trigger instantly before preparation has had a chance to run.
-    if (dist < 24 && st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
+    if (dist < 80 && st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
       S.triggerPrepareQueued = true
-      window.setTimeout(() => {
+      const prepare = () => {
         S.triggerPrepareQueued = false
-        if (useReality.getState().phase !== 'idle' || S.triggerPrepared) return
-        collect()
+        if (useReality.getState().phase !== 'idle' || S.triggerPrepared || S.snapshotScan) return
+        // All source materials are still patched, but this work is done during
+        // an idle opportunity well before the visitor reaches the sheet.
         patchAll()
-        S.triggerPrepared = true
-      }, 0)
+        collect()
+      }
+      if (typeof window.requestIdleCallback === 'function')
+        window.requestIdleCallback(prepare, {timeout: 750})
+      else window.setTimeout(prepare, 0)
     }
     const pt = 1 - ease.smooth(8, 15, dist)
     rt.presence += (pt - rt.presence) * (1 - Math.exp(-dt * 3))
@@ -1106,8 +1145,7 @@ export function RealityHost() {
         S.u = 0
         rt.ignite = 0
         audio.prepare()
-        if (!S.triggerPrepared) { collect(); patchAll() }
-        S.triggerPrepared = false
+        if (!S.triggerPrepared && !S.snapshotScan) collect()
         const reelStarted = performance.now()
         reel.use(st.track!)
         recordHexTiming('reel-use-call', reelStarted)
@@ -1152,12 +1190,12 @@ export function RealityHost() {
       // shaders and textures extra ignition frames before that reveal rather
       // than discarding a cold queue on the click. Never wait indefinitely on
       // a broken driver; after 8 seconds proceed with the actual scene.
-      const criticalReady = S.warmCritical.length === 0 && S.warmTex.length === 0 && !S.warmCompilePending
+      const criticalReady = S.triggerPrepared && S.warmCritical.length === 0 && S.warmTex.length === 0 && !S.warmCompilePending
       if (S.ignT >= 1 && !criticalReady && !S.triggerWarmNotice) {
         S.triggerWarmNotice = true
         toast('Đang chuẩn bị hiệu ứng bài hát…', 2400)
       }
-      if (S.ignT >= 1 && (criticalReady || performance.now() - S.ignitionStartedAt >= 8000)) useReality.getState().setPhase('sweep')
+      if (S.ignT >= 1 && S.triggerPrepared && (criticalReady || performance.now() - S.ignitionStartedAt >= 8000)) useReality.getState().setPhase('sweep')
     } else if (st.phase === 'sweep') {
       S.u += dt / SWEEP_S
       rt.front = curve(S.u)
@@ -1177,6 +1215,7 @@ export function RealityHost() {
         RW.uRW.value.z = 0
         restoreAll()
         S.managed.length = 0
+        S.triggerPrepared = false
         S.lastTrack = null
         useReality.getState().set({ track: null, phase: 'idle' })
         S.lastPhase = 'idle'
