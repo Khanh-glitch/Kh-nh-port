@@ -1,0 +1,97 @@
+/* HX-9 / editorial portfolio. Physical screens carry the story;
+   this restrained companion layer keeps every action keyboard accessible. */
+.hx9-app { --hx-paper:#f5f0e5; --hx-ink:#101d25; --hx-mint:#baffd6; }
+.hx9-app .hx9-status { left:24px; bottom:26px; max-width:340px; color:var(--hx-paper); font-family:"Segoe UI",system-ui,sans-serif; }
+.hx9-app .hx9-status-ready { padding:16px 18px; border:1px solid #f5f0e524; border-radius:12px; background:#08141de8; box-shadow:0 12px 48px #0004; }
+.hx9-app .hx9-status-ready .hx9-title,.hx9-app .hx9-status-ready .hx9-copy { display:none; }
+.hx9-app .hx9-eyebrow { color:#d5d9d4; font-size:10px; font-weight:650; letter-spacing:.2em; }
+.hx9-app .hx9-title { font-size:26px; line-height:1.2; letter-spacing:-.035em; }
+.hx9-app .hx9-copy { max-width:32ch; font-size:12px; line-height:1.6; color:#c4d2d7; }
+.hx9-journey { display:flex; align-items:baseline; gap:14px; margin:12px 0 10px; }
+.hx9-journey strong { font:650 23px/1.2 "Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.04em; white-space:nowrap; }
+.hx9-journey span { max-width:23ch; color:#c8d5d5; font:12px/1.4 "Segoe UI",system-ui,sans-serif; }
+.hx9-app .hx9-line { width:100%; height:2px; margin:8px 0 13px; background:#ffffff20; overflow:hidden; }
+.hx9-app .hx9-line span { display:block; height:100%; background:var(--hx-mint); transform:none; animation:none; transition:width .25s ease; }
+.hx9-app .hx9-enter { width:100%; min-height:44px; margin:0; padding:12px 20px; border:0; border-radius:5px; background:var(--hx-mint); color:var(--hx-ink); font:750 11px/1.4 "Segoe UI",system-ui,sans-serif; letter-spacing:.09em; box-shadow:none; }
+.hx9-app .hx9-enter:hover { background:#dcffe9; }
+.hx9-app .hx9-enter:disabled { opacity:.75; cursor:wait; }
+.hx9-app .hx9-actions { bottom:26px; right:24px; gap:8px; max-width:calc(100vw - 405px); align-items:center; }
+.hx9-app .hx9-actions a,.hx9-app .hx9-actions button { min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:12px 14px; border:1px solid #f5f0e53b; border-radius:5px; background:#08141de8; color:var(--hx-paper); text-decoration:none; font:650 10px/1.5 "Segoe UI",system-ui,sans-serif; letter-spacing:.06em; cursor:pointer; box-sizing:border-box; }
+.hx9-app .hx9-actions .hx9-brief-open { background:var(--hx-paper); color:var(--hx-ink); border-color:var(--hx-paper); }
+.hx9-app .hx9-actions a:hover,.hx9-app .hx9-actions button:hover { background:#fff; color:var(--hx-ink); }
+.hx9-app button:focus-visible,.hx9-app a:focus-visible { outline:3px solid #7ef1cb; outline-offset:4px; }
+
+.hx9-dossier { width:min(1120px,calc(100vw - 48px)); max-width:none; max-height:calc(100dvh - 48px); padding:0; border:1px solid #fff8; border-radius:18px; background:var(--hx-paper); color:var(--hx-ink); box-shadow:0 32px 120px #0008; font:16px/1.6 "Segoe UI",system-ui,sans-serif; overflow:auto; }
+.hx9-dossier::backdrop { background:#03090ee6; }
+.hx9-dossier[open] { animation:hx9-arrive .22s ease-out both; }
+.hx9-dossier-inner { padding:34px 38px 28px; }
+.hx9-dossier-header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; }
+.hx9-overline { margin:0 0 12px; font-size:10px; font-weight:700; letter-spacing:.16em; line-height:1.5; }
+.hx9-dossier h1 { margin:0; font-size:clamp(26px,3.5vw,44px); font-weight:650; letter-spacing:-.055em; line-height:1.18; }
+.hx9-close { flex:none; width:44px; height:44px; border:1px solid #14202a33; border-radius:50%; background:transparent; color:inherit; font:28px/1 system-ui,sans-serif; cursor:pointer; }
+.hx9-close:hover { background:#e2ddcf; }
+.hx9-dossier-intro { color:#53615c; max-width:65ch; margin:16px 0 24px; font-size:15px; }
+.hx9-work-tabs { display:flex; gap:6px; margin-bottom:18px; border-top:1px solid #172b2824; padding-top:18px; }
+.hx9-work-tabs button { display:flex; gap:12px; align-items:center; padding:12px 18px; border:1px solid transparent; border-radius:5px; background:transparent; color:#45544e; font:650 11px/1.4 "Segoe UI",system-ui,sans-serif; letter-spacing:.04em; cursor:pointer; min-height:44px; }
+.hx9-work-tabs button span { opacity:.6; font-variant-numeric:tabular-nums; }
+.hx9-work-tabs button[aria-pressed=true] { background:var(--hx-ink); color:var(--hx-paper); }
+.hx9-work-tabs button:hover:not([aria-pressed=true]) { background:#dfddd1; }
+.hx9-case { display:grid; grid-template-columns:1.05fr 1fr; min-height:430px; border:1px solid #15251c1a; border-radius:10px; overflow:hidden; background:#fffaf1; }
+.hx9-case-media { position:relative; overflow:hidden; min-width:0; background:#07141d; }
+.hx9-case-media>img { display:block; width:100%; height:100%; min-height:430px; object-fit:cover; object-position:center; animation:hx9-photo 18s ease-out both; }
+.hx9-case-copy { padding:32px; display:flex; flex-direction:column; align-items:flex-start; }
+.hx9-case-copy .hx9-overline { color:#6c7565; }
+.hx9-case h2 { margin:0 0 12px; font-size:clamp(28px,3vw,38px); line-height:1.1; letter-spacing:-.045em; font-weight:700; }
+.hx9-role { margin:0 0 16px; font-size:14px; color:#344c47; font-weight:650; }
+.hx9-contribution { margin:0; font-size:15px; line-height:1.75; color:#40514c; }
+.hx9-tags { display:flex; flex-wrap:wrap; gap:6px; padding:0; margin:20px 0; list-style:none; }
+.hx9-tags li { padding:4px 9px; border:1px solid #11292321; border-radius:3px; font-size:10px; color:#4b6057; }
+.hx9-case-link { color:#152d24; text-decoration:none; border-bottom:1px solid #234137; padding:2px 0 5px; font-size:13px; font-weight:700; }
+.hx9-case-link:hover { color:#28765d; }
+.hx9-evidence { margin:20px 0 0; font-size:10px; line-height:1.6; color:#738078; }
+.hx9-record { position:relative; display:flex; flex-direction:column; justify-content:flex-end; min-height:430px; height:100%; box-sizing:border-box; padding:32px; overflow:hidden; background:#dcd0bb; color:#18291f; }
+.hx9-record-number { position:absolute; top:-130px; right:-25px; color:#ae8d76; opacity:.55; font-size:370px; font-weight:800; line-height:1.3; letter-spacing:-.1em; }
+.hx9-record h2 { white-space:pre-line; position:relative; font-size:38px; max-width:11ch; margin-bottom:30px; }
+.hx9-record .hx9-overline { position:relative; max-width:30ch; }
+.hx9-record audio { position:relative; width:100%; height:42px; color-scheme:light; }
+.hx9-dossier-footer { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-top:24px; }
+.hx9-dossier-footer>div { flex:1; min-width:230px; }
+.hx9-dossier-footer strong { font-size:15px; font-weight:650; }
+.hx9-dossier-footer p { margin:3px 0 0; font-size:12px; color:#617069; }
+.hx9-dossier-footer a { color:#274137; font-size:12px; text-decoration:none; padding:10px 0; }
+.hx9-primary { background:var(--hx-ink); color:var(--hx-paper); padding:14px 20px; min-height:44px; border:0; border-radius:5px; font:650 12px/1.4 "Segoe UI",system-ui,sans-serif; cursor:pointer; }
+.hx9-primary:hover { background:#294b3e; }
+@keyframes hx9-arrive { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:none} }
+@keyframes hx9-photo { from {transform:scale(1.04)} to {transform:scale(1)} }
+@media(max-width:1000px) {
+  .hx9-app .hx9-actions { left:20px; right:20px; bottom:16px; max-width:none; justify-content:flex-end; }
+  .hx9-app .hx9-status { bottom:84px; left:20px; }
+  .hx9-dossier-inner { padding:26px; }
+  .hx9-case-copy { padding:26px; }
+}
+@media(max-width:620px) {
+  .hx9-app .hx9-status { bottom:124px; left:12px; max-width:min(300px,calc(100vw - 58px)); }
+  .hx9-app .hx9-status-ready { padding:12px 14px; }
+  .hx9-app .hx9-actions { left:12px; right:12px; bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .hx9-app .hx9-actions a,.hx9-app .hx9-actions button { width:100%; padding:10px 8px; font-size:9px; }
+  .hx9-journey strong { font-size:21px; }
+  .hx9-journey span { font-size:11px; }
+  .hx9-dossier { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:12px; }
+  .hx9-dossier-inner { padding:20px 16px; }
+  .hx9-dossier-header { gap:12px; }
+  .hx9-dossier-intro { font-size:13px; }
+  .hx9-work-tabs { gap:0; }
+  .hx9-work-tabs button { padding:10px 12px; gap:8px; font-size:10px; }
+  .hx9-case { grid-template-columns:1fr; }
+  .hx9-case-media>img { height:250px; min-height:0; }
+  .hx9-case-copy { padding:24px; }
+  .hx9-record { min-height:310px; padding:24px; }
+  .hx9-record h2 { font-size:32px; }
+  .hx9-record-number { top:-130px; }
+  .hx9-dossier-footer { gap:12px; }
+  .hx9-dossier-footer>div { flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hx9-dossier[open],.hx9-case-media>img { animation:none; }
+  .hx9-app .hx9-line span { transition:none; }
+}

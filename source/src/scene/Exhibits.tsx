@@ -21,6 +21,8 @@ export function Exhibits({staged=false,onAllMounted}:{
   const callback=useRef(onAllMounted)
   callback.current=onAllMounted
   useEffect(()=>{
+    ;(window as unknown as {__orbitaExhibitPrep?:{mounted:number;total:number}})
+      .__orbitaExhibitPrep={mounted:count,total:10}
     if(!staged && count<10){setCount(10);return}
     if(count>=10){
       const r=window.requestAnimationFrame(()=>{

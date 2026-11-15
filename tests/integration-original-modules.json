@@ -8,7 +8,7 @@
   "orbita/main": "9db89853d275949ef5034fe8386de87737f8121bb125e73e398e02db1100f4b8",
   "orbita/scene/ApexShowcase": "826b3138f0380ad8b1e3e4dbbeb27010ea5efd03b21694fdef17999424b198ce",
   "orbita/scene/Cinema": "b93d9560af025ba5e19064822f95a5b519c200b3993fe2e73c186ccc3b10c1d8",
-  "orbita/scene/Exhibits": "791e0df69b0910d484ded03e9bdb65f49bd607f464f7344a06d38b7b6cccfda8",
+  "orbita/scene/Exhibits": "d90dee3f4ff90e9c39438612a61f67695512772ce5f7e0211f08e98d88c3ddb1",
   "orbita/scene/Hit": "c8f40bdfbe7f06e5e350b75183e0a5be1826304c1bbe3c0248112e1bc004f53a",
   "orbita/scene/Label": "cb538d1a37a949225263a6b800a9fe29faa4f568f1d2124aeff8e2afc6482c3a",
   "orbita/scene/Orb": "1baecb4ef74fd705453b9c5e1c2be0a2d54761e5463fc10b30628790785ca601",
@@ -51,6 +51,6 @@
   "orbita/vng/models/vngLogo": "b9ff485389791704fb697d07494e1bd83fd51f0d5b33cffb818a2afccbed771c",
   "orbita/vng/textures": "3491ae433de9169b44ad20edb2d2e5eaecc5cb36af3f4cb7fc1a87d5916edff4",
   "orbita/vng/types": "c5a076aac6fd0e504fdb083e4a7b5c1098c392cbbb4e41287c6b074533438ee1",
-  "orbita/ui/Overlay": "ead350f2128682f30a342c91f8d9dbc977b5f5e1a608c6ec8d815b4c9a085136",
-  "orbita/scene/Experience": "5f4105fd3aa3abad9f454ef3992714e6a8a0a7d35fc5d08031febbf9aae33b10"
+  "orbita/ui/Overlay": "dc7cb6146d8ff065f3f880ac8b23a2c68c92423476d17a7220b888364c9f6dcb",
+  "orbita/scene/Experience": "2bbbe9c13d5671d79e627375cbccf8e9dc166d01cc6a39978ffb063f5cae00d6"
 }

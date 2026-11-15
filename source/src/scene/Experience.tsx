@@ -335,7 +335,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
   settledRef.current=settled
   useLayoutEffect(()=>{
     if(new URLSearchParams(location.search).get('entryAsyncCompile')==='0')return
-    const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:''}
+    const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:'',preparedObjects:0,totalObjects:0}
     ;(window as unknown as {__orbitaEntryShaders?:typeof report}).__orbitaEntryShaders=report
     if(!gl.extensions.has('KHR_parallel_shader_compile')){
       report.status='unsupported'
@@ -370,16 +370,15 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         const target=gl.getRenderTarget()
         const face=gl.getActiveCubeFace(), mip=gl.getActiveMipmapLevel()
         const stack:THREE.Object3D[]=[scene]
+        const queue:THREE.Object3D[]=[]
+        let cursor=0
         const submit=()=>{
           if(disposed || report.status!=='compiling')return
           const batch=new THREE.Group()
           const began=performance.now()
-          let visited=0
-          while(stack.length && batch.children.length<24 && visited++<128 &&
+          while(cursor<queue.length && batch.children.length<24 &&
               performance.now()-began<3){
-            const node=stack.pop()!
-            for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
-            if(!(node as THREE.Mesh).material)continue
+            const node=queue[cursor++]
             // A shallow compilation view retains the actual geometry,
             // instancing, skinning and material flags without copying buffers
             // or reparenting an object in the live world.
@@ -406,14 +405,30 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           }
           void pending.then(()=>{
             if(disposed || report.status!=='compiling')return
-            if(stack.length){nextBatch=window.setTimeout(submit,0);return}
+            report.preparedObjects+=batch.children.length
+            if(cursor<queue.length){nextBatch=window.setTimeout(submit,0);return}
             window.clearTimeout(timeout)
             report.waitMs=performance.now()-start
             report.status='ready'
             invalidate()
           },failed)
         }
-        nextBatch=window.setTimeout(submit,0)
+        // Discover once in bounded slices, giving progress an actual total
+        // without adding a second synchronous traversal of the whole island.
+        const discover=()=>{
+          if(disposed || report.status!=='compiling')return
+          const began=performance.now()
+          let visited=0
+          while(stack.length && visited++<128 && performance.now()-began<3){
+            const node=stack.pop()!
+            for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
+            if((node as THREE.Mesh).material)queue.push(node)
+          }
+          if(stack.length){nextBatch=window.setTimeout(discover,0);return}
+          report.totalObjects=queue.length
+          nextBatch=window.setTimeout(submit,0)
+        }
+        nextBatch=window.setTimeout(discover,0)
         return
       }
       if(report.status==='compiling')return

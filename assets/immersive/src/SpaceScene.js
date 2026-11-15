@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { onFrame, VIEW_CENTER_Y } from 'ship/lib/flight';
 import { batchStaticPart, uploadPart } from 'ship/prepareModel';
+import { createDisplays } from 'ship/displays';
 /* ────────────────────────────────────────────────────────────────────────────
    Deep-space view outside the canopy.
    • nebula: fbm shader baked once into a cubemap (zero per-frame cost)
@@ -385,6 +386,7 @@ export default function SpaceScene() {
             disposables.push(o);
             return o;
         };
+        const displays = createDisplays(renderer);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(58, 1, 0.035, 6000);
         scene.add(camera);
@@ -662,6 +664,9 @@ export default function SpaceScene() {
         let rendererFailed = false;
         let cancelled = false;
         let parked = false;
+        let briefVisible = false;
+        const briefState = event => { briefVisible = event.detail === true; };
+        window.addEventListener('orbita-hx9-brief-state',briefState);
         let cockpitEnvironment = null;
         let modelReady = false;
         let startModel = false;
@@ -705,6 +710,7 @@ export default function SpaceScene() {
                     if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
                     return response.arrayBuffer();
                 }).then(buffer => ({ buffer }), error => ({ error })));
+                void displays.prepare();
                 const envSource = hx.environmentTexture();
                 const pmrem = new THREE.PMREMGenerator(renderer);
                 cockpitEnvironment = pmrem.fromEquirectangular(envSource);
@@ -750,7 +756,7 @@ export default function SpaceScene() {
                     // Adding map at POWER_START used to invalidate its shader
                     // in the middle of the cockpit animation.
                     for (const screen of screens) {
-                        if ([0,2,3].includes(screen.index) && !interactiveScreens.includes(screen)) makeDisplay(screen.index);
+                        if (!interactiveScreens.includes(screen) && displays.attach(screen)) interactiveScreens.push(screen);
                     }
                     const batching = await batchStaticPart(part,yieldPreparation,preparationCancelled);
                     if (preparationCancelled()) return;
@@ -773,63 +779,9 @@ export default function SpaceScene() {
                 fabricationReady = true;
             } catch (error) { if (!cancelled) reportFailure('cockpit-load: ' + String(error)); }
         }
-        // The three main displays are the real HX-9 screen meshes, not DOM
-        // approximations. Canvas textures use large type and high contrast so
-        // they stay legible after projection onto the model's small screens.
+        // The original physical display meshes now show project photography,
+        // readable credits and destination readiness. The floodlight stays a light.
         const interactiveScreens = [];
-        function makeDisplay(index) {
-            const screen = screens.find(s => s.index === index);
-            if (!screen || interactiveScreens.includes(screen)) return;
-            const wide = index === 0;
-            const canvas = document.createElement('canvas');
-            canvas.width = wide ? 1536 : 1024; canvas.height = wide ? 768 : 768;
-            const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-            const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#071725');bg.addColorStop(1,'#020a12');
-            c.fillStyle=bg;c.fillRect(0,0,w,h);
-            c.strokeStyle='rgba(96,202,230,.09)';c.lineWidth=2;
-            for(let x=0;x<w;x+=80){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
-            for(let y=0;y<h;y+=80){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-            c.fillStyle='#5fdef2';c.fillRect(0,0,w,9);
-            c.fillStyle='#67d3e6';c.font='700 36px system-ui, sans-serif';
-            c.fillText(index===0?portfolio.labels.profile:index===2?portfolio.labels.project:portfolio.labels.connect,54,72);
-            c.fillStyle='#b7d6e3';c.font='600 34px system-ui, sans-serif';
-            if (index===0) {
-                c.fillText(portfolio.focus,54,137);
-                c.fillStyle='#f5fbff';c.font='800 95px system-ui, sans-serif';c.fillText(portfolio.name,54,267);
-                c.fillStyle='#a6c9d8';c.font='600 39px system-ui, sans-serif';c.fillText(portfolio.headline,54,342);
-                c.fillStyle='#78e0ed';c.fillRect(54,405,6,72);
-                c.fillStyle='#dceff5';c.font='500 36px system-ui, sans-serif';
-                c.fillText(portfolio.summary[0],82,436);
-                c.fillText(portfolio.summary[1],82,484);
-                c.fillStyle='#adf2ff';c.fillRect(54,576,720,112);
-                c.fillStyle='#06131c';c.font='800 40px system-ui, sans-serif';c.fillText(portfolio.labels.enter+'  ↗',85,648);
-            } else if (index===2) {
-                c.fillStyle='#f4fbff';c.font='800 66px system-ui, sans-serif';c.fillText(portfolio.corava.title,54,181);
-                c.fillStyle='#bdd4e0';c.font='600 40px system-ui, sans-serif';c.fillText(portfolio.corava.role,54,247);
-                c.fillStyle='#70e1ec';c.fillRect(54,300,6,104);
-                c.fillStyle='#f4fbff';c.font='700 54px system-ui, sans-serif';c.fillText(portfolio.music.title,78,349);
-                c.fillStyle='#bdd4e0';c.font='600 40px system-ui, sans-serif';c.fillText(portfolio.music.role,78,407);
-                c.fillStyle='#b3f4ff';c.fillRect(54,555,735,116);
-                c.fillStyle='#06131c';c.font='800 38px system-ui, sans-serif';c.fillText('XEM HỒ SƠ & TÁC PHẨM  ↗',82,627);
-            } else {
-                c.fillStyle='#f4fbff';c.font='800 77px system-ui, sans-serif';c.fillText('KẾT NỐI',54,184);
-                c.fillStyle='#bdd4e0';c.font='500 38px system-ui, sans-serif';c.fillText(portfolio.connectIntro[0],54,257);c.fillText(portfolio.connectIntro[1],54,310);
-                c.fillStyle='#b3f4ff';c.fillRect(54,379,720,111);c.fillStyle='#06131c';c.font='800 43px system-ui, sans-serif';c.fillText('LINKEDIN  ↗',82,449);
-                c.fillStyle='#142e3b';c.fillRect(54,525,720,111);c.strokeStyle='#72d7e7';c.strokeRect(54,525,720,111);c.fillStyle='#d9f9ff';c.fillText('GITHUB  ↗',82,595);
-            }
-            c.fillStyle='#7599aa';c.font='600 24px system-ui, sans-serif';c.fillText(portfolio.labels.hint,54,h-34);
-            const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-            tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-            screen.mesh.material.map=tex;screen.mesh.material.needsUpdate=true;
-            interactiveScreens.push(screen);
-        }
-        let displaysAdded=false;
-        function addDisplays() {
-            if (displaysAdded) return;
-            if (![0,2,3].every(i=>screens.some(s=>s.index===i))) return;
-            displaysAdded=true;
-            for(const i of [0,2,3]) makeDisplay(i);
-        }
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
         const onScreenClick = event => {
@@ -840,9 +792,9 @@ export default function SpaceScene() {
             const hit=screenRaycaster.intersectObjects(interactiveScreens.map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
-            if (screen.index===0) window.dispatchEvent(new Event('orbita-hx9-enter'));
-            else if (screen.index===2) window.dispatchEvent(new Event('orbita-hx9-brief'));
-            else window.open(hit.uv.y > .345 ? portfolio.links.linkedin : portfolio.links.github,'_blank','noopener,noreferrer');
+            if (screen.index===0 || screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
+            else if (screen.index===3) window.open(hit.uv.y > .23 ? portfolio.links.linkedin : portfolio.links.github,'_blank','noopener,noreferrer');
+            else window.dispatchEvent(new CustomEvent('orbita-hx9-brief',{detail:screen.index===2?displays.selectedWork():'stage'}));
         };
         renderer.domElement.addEventListener('click',onScreenClick);
         const orbitPosition = new THREE.Vector3();
@@ -896,7 +848,6 @@ export default function SpaceScene() {
                 camera.lookAt(lookTarget);
                 for (const screen of screens) screen.mesh.material.color.copy(screen.base).multiplyScalar(hx.screenPower(cinematicTime,screen.index));
                 if (cockpitRoot.userData.fill) cockpitRoot.userData.fill.intensity=3.6*hx.screenPower(cinematicTime,0);
-                if (cinematicTime >= hx.POWER_START - .5) addDisplays();
                 if (cinematicTime >= hx.CINEMATIC_END && !introCompleted && parts.size === 6) {
                     introCompleted = true;
                     window.__orbitaHx9.complete = true;
@@ -914,9 +865,10 @@ export default function SpaceScene() {
         };
         renderer.domElement.addEventListener('webglcontextlost', onContextLost);
         const off = onFrame((f, dt) => {
-            if (rendererFailed || parked)
+            if (rendererFailed || parked || briefVisible)
                 return;
             const t = f.time;
+            displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const rush = smooth(1.3, 9, f.speed);
             sky.rotation.set(f.pitch, f.yaw, 0);
             const shake = f.reduced ? 0 : Math.max(0, f.speed - 1.5) * 0.0007;
@@ -1007,9 +959,11 @@ export default function SpaceScene() {
             window.removeEventListener('ORBITA_SPACE_RELEASE', release);
             window.removeEventListener('ORBITA_SPACE_PARK',park);
             window.removeEventListener('message',retireMessage);
+            window.removeEventListener('orbita-hx9-brief-state',briefState);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
+            displays.dispose();
             const resources = new Set(disposables);
             cockpitRoot.traverse(o => {
                 if (o.geometry) resources.add(o.geometry);

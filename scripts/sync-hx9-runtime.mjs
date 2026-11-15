@@ -14,7 +14,10 @@ html=html.replace(pattern,(_,json)=>{
     map.imports[id]='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/'+file+'.js',root)).toString('base64')
   }
   map.imports['ship/prepareModel']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/prepareModel.js',root)).toString('base64')
+  map.imports['ship/displays']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/displays.js',root)).toString('base64')
+  map.imports['ship/Brief']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/Brief.js',root)).toString('base64')
   return '<script type="importmap">'+JSON.stringify(map)+'</script>'
 })
+if(!html.includes('src/cockpit.css'))html=html.replace('</head>','<link rel="stylesheet" href="src/cockpit.css"></head>')
 writeFileSync(path,html)
 console.log('HX9_RUNTIME_SYNCED '+fileURLToPath(path))

@@ -32,6 +32,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
   const entry = useRef({ ready: false })
+  const completedProgress = useRef(0)
   const [failure, setFailure] = useState<string | null>(null)
   const [fallbackRequested, setFallbackRequested] = useState(false)
   const failureRef = useRef<string | null>(null)
@@ -117,9 +118,35 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
         : !shipRendered ? 'rendering-space' : 'rendering-island'
-      const progress = ready ? 100 : 0
+      const prep=window as unknown as {
+        __orbitaExhibitPrep?:{mounted:number;total:number}
+        __orbitaSkyBake?:{status:string;done:number;total:number}
+        __orbitaHexShaderPrep?:{setupStatus:string}
+        __orbitaEntryShaders?:{status:string;preparedObjects:number;totalObjects:number}
+        __orbitaIslandFirstPaint?:{status:string;goodFrames?:number}
+      }
+      const exhibits=prep.__orbitaExhibitPrep, sky=prep.__orbitaSkyBake
+      const shaders=prep.__orbitaEntryShaders, paint=prep.__orbitaIslandFirstPaint
+      const bounded=(value:number)=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0
+      const exhibitFraction=exhibits?bounded(exhibits.mounted/exhibits.total):0
+      const skyFraction=sky?.status==='ready'?1:sky?bounded(sky.done/(sky.total+1)):0
+      const setupReady=prep.__orbitaHexShaderPrep?.setupStatus==='ready'
+      const shaderFraction=shaders?.status==='ready'?1:
+        shaders?.totalObjects?bounded(shaders.preparedObjects/shaders.totalObjects):
+        paint?.status==='preparing-visible-quality'||paint?.status==='confirming-visible-quality'||islandRendered?1:0
+      const paintFraction=islandRendered?1:paint?.status==='confirming-visible-quality'
+        ?0.5+0.5*bounded((paint.goodFrames??0)/3):paint?.status==='preparing-visible-quality'?0.5:0
+      // Weighted completed preparation work, not elapsed time, transfer bytes
+      // or an ETA. Zero remaining distance requires the real ready frame.
+      const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
+      completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
+      const progress=ready?100:completedProgress.current
+      const stage=ready?'Sẵn sàng đón bạn':!shipRendered?'Đang chuẩn bị khởi hành':
+        exhibitFraction<1?'Mở các không gian trưng bày':skyFraction<1?'Thắp sáng hòn đảo':
+        !setupReady?'Kết nối các trải nghiệm':shaderFraction<1?'Hoàn thiện khung cảnh':'Chuẩn bị điểm đáp'
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
+        stage,progressKind:'preparation-milestones',
         shipRendered, islandReady: islandRendered,
         loadingIsMeasured: true,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
@@ -128,7 +155,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       }
       frame.current?.contentWindow?.postMessage({
         type: 'ORBITA_SPACE_READY',
-        ready, progress, status,
+        ready, progress, status, stage,
       }, origin)
 
       if (!shipRendered && !fallbackReported.current && now-started>240000)
@@ -183,6 +210,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     fallbackReported.current = false
     spacePainted.current = false
     entry.current.ready = false
+    completedProgress.current = 0
     engaged.current = false
     islandRequestedAt.current = 0
     warpStarted.current = false
