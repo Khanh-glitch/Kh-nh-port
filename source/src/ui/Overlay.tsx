@@ -52,10 +52,18 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
     const started = performance.now()
     let islandMountRaf = 0
     let disposed = false
+    ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = undefined
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
-      const data = event.data as { type?: string }
+      const data = event.data as { type?: string; averageMs?: number; maxMs?: number }
+      if (data?.type === 'ORBITA_SPACE_FRAME_HEALTH' &&
+          Number.isFinite(data.averageMs) && Number.isFinite(data.maxMs)) {
+        ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = {
+          averageMs:data.averageMs,maxMs:data.maxMs,at:performance.now(),
+        }
+        return
+      }
       if (data?.type === 'ORBITA_SPACE_FRAME_READY') {
         if (spacePainted.current || fallbackReported.current) return
         spacePainted.current = true

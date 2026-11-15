@@ -979,8 +979,19 @@ export function RealityHost() {
     // Performance mode continues incremental warming on slower devices too;
     // otherwise a 10fps machine never even starts its preparation queue.
     const shaderBudget = useStore.getState().quality === 'performance' ? 0.25 : 0.10
+    // Hidden preparation is deliberately slower than the real ship rAF.
+    // Never mistake the island's artificial ~90ms cadence for HX-9 headroom:
+    // defer GPU shader/texture uploads until the live ship is actually smooth.
+    const shipHealth=(window as unknown as {
+      __orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}
+    }).__orbitaSpaceFrameHealth
+    const duringWarp=useStore.getState().phase==='intro'
+    const shipHasHeadroom=!duringWarp || (
+      !!shipHealth && performance.now()-shipHealth.at<2200 &&
+      shipHealth.averageMs<19.5 && shipHealth.maxMs<28
+    )
     const shaderHealthy = rawDt > 0 && rawDt <= shaderBudget &&
-      document.visibilityState === 'visible' && !pendingShaderInput
+      document.visibilityState === 'visible' && !pendingShaderInput && shipHasHeadroom
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
     const warmOpportunity = S.warmHealthyPaints >= 2
     if (warmOpportunity) S.warmHealthyPaints = 0
@@ -1107,6 +1118,8 @@ export function RealityHost() {
       criticalRemaining: S.warmCritical.length,
       remainingTextures: S.warmTex.length,
       errors: S.warmErrors,
+      shipHasHeadroom,
+      shipFrameHealth:shipHealth??null,
       setupStatus: S.warmSetupComplete ? 'ready' : S.warmSetup?.stage ?? 'pending',
       snapshotStatus: S.triggerPrepared ? 'ready' : S.snapshotScan ? 'scanning' : 'pending',
       snapshotRemaining: S.snapshotScan?.stack.length ?? 0,
