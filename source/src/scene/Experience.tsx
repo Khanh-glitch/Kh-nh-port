@@ -1169,6 +1169,7 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
+  const [exhibitsReady, setExhibitsReady] = useState(false)
   const quality = useStore((s) => s.quality)
   // One panel canvas and one texture for the whole session. Allocating them per
   // open would upload a fresh 1024x1280 texture and drop the old one while the
@@ -1254,16 +1255,16 @@ export function Experience() {
         {islandPrepared && phase === 'intro' && <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
-        <Exhibits />
+        <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         <Player />
-        <RealityHost />
+        {exhibitsReady && <RealityHost />}
         <FloatingPanel canvas={panelCanvas} tex={panelTex} />
         <HexLocalVideo />
         {officialYoutubeMode && <HexVideoLayer />}
         <HexStageVideoLink />
         {officialYoutubeMode && <HexPlayerControls />}
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
-        <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />
+        {exhibitsReady && <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
         {islandPrepared && !islandVisibleQualityReady &&
           <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>
