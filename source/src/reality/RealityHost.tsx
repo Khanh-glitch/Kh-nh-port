@@ -1119,11 +1119,13 @@ export function RealityHost() {
     // Build the expensive world snapshot before the visitor clicks a sheet.
     // Never run it during a HEX transition, and keep a synchronous fallback for
     // visitors who trigger instantly before preparation has had a chance to run.
-    if (dist < 80 && st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
+    if (useStore.getState().phase === 'playing' && dist < 80 &&
+        st.phase === 'idle' && !S.triggerPrepared && !S.triggerPrepareQueued) {
       S.triggerPrepareQueued = true
       const prepare = () => {
         S.triggerPrepareQueued = false
-        if (useReality.getState().phase !== 'idle' || S.triggerPrepared || S.snapshotScan) return
+        if (useStore.getState().phase !== 'playing' ||
+            useReality.getState().phase !== 'idle' || S.triggerPrepared || S.snapshotScan) return
         // All source materials are still patched, but this work is done during
         // an idle opportunity well before the visitor reaches the sheet.
         patchAll()
