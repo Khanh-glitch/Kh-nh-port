@@ -50,6 +50,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
   useEffect(() => {
     const origin = window.location.origin
     const started = performance.now()
+    let islandMountRaf = 0
+    let disposed = false
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
@@ -64,8 +66,15 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
       if (data?.type === 'ORBITA_SPACE_ENGAGE' && spacePainted.current && !engaged.current && !fallbackReported.current) {
         engaged.current = true
         islandRequestedAt.current = performance.now()
-        void audio.start()
-        onSpacePresented()
+        // Let HX-9 present two real warp frames before mounting the second
+        // WebGL context and its shader/environment initialization.
+        islandMountRaf = requestAnimationFrame(() => {
+          islandMountRaf = requestAnimationFrame(() => {
+            if (disposed || fallbackReported.current || !engaged.current) return
+            onSpacePresented()
+            void audio.start()
+          })
+        })
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
@@ -115,6 +124,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
     const heartbeat = window.setInterval(update, 150)
     update()
     return () => {
+      disposed = true
+      cancelAnimationFrame(islandMountRaf)
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
     }

@@ -303,7 +303,47 @@ function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
     if(goodFrames.current<2)return
     done.current=true
     diag.__orbitaIslandFirstPaint={
-      status:'ready',frames:rendered,
+      status:'preparing-visible-quality',frames:rendered,
+      shaderPrograms:gl.info.programs?.length??0,
+    }
+    onReady()
+  })
+  return null
+}
+
+/**
+ * A frame at DPR 0.5 is a preview, not evidence that the full-quality
+ * framebuffer is ready. Render at the actual visitor DPR while still
+ * hidden, then suspend the island renderer to return GPU time to HX-9.
+ */
+function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
+  const {gl}=useThree()
+  const complete=useRef(false)
+  const stable=useRef(0)
+  const lastFrame=useRef(0)
+  useFrame(state=>{
+    if(complete.current)return
+    const rendered=gl.info.render.frame
+    const dpr=state.viewport.dpr
+    const sufficientSize=gl.domElement.width>=Math.floor(state.size.width*dpr)-2 &&
+      gl.domElement.height>=Math.floor(state.size.height*dpr)-2
+    const valid=gl.domElement.isConnected && !gl.getContext().isContextLost() &&
+      rendered>lastFrame.current && sufficientSize &&
+      (gl.info.programs?.length??0)>0
+    lastFrame.current=rendered
+    stable.current=valid?stable.current+1:0
+    const diag=window as unknown as {__orbitaIslandFirstPaint?:unknown}
+    diag.__orbitaIslandFirstPaint={
+      status:'confirming-visible-quality',
+      frames:rendered,goodFrames:stable.current,dpr,
+      width:gl.domElement.width,height:gl.domElement.height,
+      shaderPrograms:gl.info.programs?.length??0,
+    }
+    if(stable.current<3)return
+    complete.current=true
+    diag.__orbitaIslandFirstPaint={
+      status:'ready',frames:rendered,dpr,
+      width:gl.domElement.width,height:gl.domElement.height,
       shaderPrograms:gl.info.programs?.length??0,
     }
     useStore.getState().setReady()
@@ -1128,6 +1168,7 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
+  const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
   const quality = useStore((s) => s.quality)
   // One panel canvas and one texture for the whole session. Allocating them per
   // open would upload a fresh 1024x1280 texture and drop the old one while the
@@ -1199,8 +1240,8 @@ export function Experience() {
       // Render the hidden island at its existing preparation DPR. After its
       // real first frames, stop hidden animation to give warp the GPU; the
       // original full-quality DPR is restored when the island becomes visible.
-      frameloop={phase === 'intro' && islandPrepared ? 'demand' : 'always'}
-      dpr={phase === 'intro' ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
+      frameloop={phase === 'intro' && islandVisibleQualityReady ? 'demand' : 'always'}
+      dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
@@ -1210,7 +1251,7 @@ export function Experience() {
       <Suspense fallback={null}>
         <Sky />
         <Lights shadowEdge={concessions.shadowMapSize} />
-        {!islandPrepared && <LandingGpuPreflight />}
+        {islandVisibleQualityReady && phase === 'intro' && <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
         <Exhibits />
@@ -1223,6 +1264,8 @@ export function Experience() {
         {officialYoutubeMode && <HexPlayerControls />}
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
         <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />
+        {islandPrepared && !islandVisibleQualityReady &&
+          <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>
     </Canvas>
   )
