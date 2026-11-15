@@ -1,0 +1,11 @@
+{
+  "name": "orbita-hx9-harness",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@sparticuz/chromium": "^153.0.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.1",
+    "puppeteer-core": "^25.0.0"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+localdeps/esm/
+evidence/shots/
+evidence/*.json
