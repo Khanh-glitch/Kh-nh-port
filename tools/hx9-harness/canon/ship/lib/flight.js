@@ -36,6 +36,8 @@ export const flight = {
      */
     approach: false,
     rampBoost: false,
+    /** Wall-clock step of the last frame, for warp-only integration. */
+    elapsedStep: 0.016,
     approachTime: 0,
     dock: 0,
 };
@@ -62,11 +64,22 @@ function step(dt) {
     f.pitch = f.lookY * 0.07 + Math.sin(f.time * 0.037 + 1.3) * 0.016 * drift;
     f.bank = f.lookX * 0.06 + clamp(f.lookVX, -3, 3) * 0.012;
     // propulsion
+    //
+    // `rampDt` is the WALL-CLOCK time since the last frame, capped far higher
+    // than `dt`. Cruising feel must use the small capped step so a hitch does
+    // not teleport the camera, but the warp ramp is a commitment: it has to
+    // finish in about two seconds of real time whether the machine renders 60
+    // frames a second or one every three seconds. Using the frame-capped step
+    // here made the acceleration frame-count-bound — at 8 s per frame the ship
+    // needed ~31 frames, roughly four minutes, to reach its crossing point. The
+    // ship looked frozen at full throttle, which is exactly the "frozen screen"
+    // this whole rewrite exists to remove.
+    const rampDt = Math.max(dt, f.elapsedStep);
     let target = f.warp ? 10 : (0.3 + f.throttle * 1.3) * (f.boost ? 2.5 : 1);
     if (f.reduced)
         target = f.warp ? 1.2 : Math.min(target, 0.45);
     const rate = f.warp ? (f.rampBoost ? 4.2 : 1.5) : target < f.speed ? 1.4 : 2.6;
-    f.speed += (target - f.speed) * (1 - Math.exp(-dt * rate));
+    f.speed += (target - f.speed) * (1 - Math.exp(-rampDt * rate));
     f.travel += f.speed * 55 * dt;
     // The approach hold: the ship keeps closing on the island, with the
     // destination growing and the starfield streaming. Speed is already
@@ -78,7 +91,11 @@ function step(dt) {
 }
 function loop(now) {
     requestAnimationFrame(loop);
-    const dt = clamp((now - last) / 1000, 0.001, 0.05);
+    const raw = (now - last) / 1000;
+    const dt = clamp(raw, 0.001, 0.05);
+    // Wall clock for the warp commitment only; capped so a tab that was
+    // backgrounded for a minute does not slam speed from 0 to 10 in one step.
+    flight.elapsedStep = clamp(raw, 0.001, 0.5);
     last = now;
     step(dt);
     listeners.forEach((l) => l(flight, dt));

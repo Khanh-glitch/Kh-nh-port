@@ -656,6 +656,13 @@ export default function SpaceScene() {
         let cancelled = false;
         let cockpitEnvironment = null;
         let modelReady = false;
+        // The starfield and the planet are the ship's own first paint. They are
+        // real rendered content and they exist long before any GLB has been
+        // decoded. Waiting for the whole fabrication film to announce "the
+        // cockpit painted" meant the parent believed the ship had never drawn
+        // for the entire assembly — and since the launch had to be safe to
+        // accept at any moment, that belief is what kept the journey shut.
+        let scenePainted = false;
         let startModel = false;
         let hx = null;
         let cinematicTime = 0;
@@ -956,11 +963,11 @@ export default function SpaceScene() {
                 progress('Không gian đã mở · chuẩn bị phi thuyền HX-9…');
                 requestAnimationFrame(() => { if (!cancelled) void buildModel(); });
             }
-            if (modelReady && !firstPaintAcknowledged) {
+            if (!scenePainted && realRenderedFrames >= 2) scenePainted = true;
+            if (!firstPaintAcknowledged && (scenePainted || modelReady)) {
                 firstPaintAcknowledged = true;
                 requestAnimationFrame(() => {
                     if (cancelled || rendererFailed) return;
-                    progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
                     window.__orbitaSpacePainted = true;
                     window.dispatchEvent(new Event('ORBITA_SPACE_LOCAL_PAINTED'));
                     window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_READY', renderedFrames: realRenderedFrames, programCount: renderer.info.programs?.length ?? 0 }, window.location.origin);

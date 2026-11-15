@@ -69,8 +69,18 @@ export default function App() {
     if (jump !== 'crossing') return;
     // Sustained cruise at the crossing point while the world finishes.
     flight.approach = true;
-    if (gate.ready) { flight.approach = false; setJump('flash'); }
-    return ()=>{ flight.approach = false };
+    // Commit the moment the world is real — whether that arrived before this
+    // effect ran, or while it was already holding. The check runs on every
+    // animation frame during the hold as well as on the gate's own edge, so a
+    // state update racing the effect cannot strand the ship in the approach.
+    const commit=()=>{
+      if(cancelled) return;
+      if(gate.ready){ flight.approach=false; setJump('flash'); return }
+      requestAnimationFrame(commit);
+    };
+    let cancelled=false;
+    commit();
+    return ()=>{ cancelled=true; flight.approach = false };
   },[jump,gate.ready]);
   // If the island is already renderable before the ship has finished
   // accelerating, shorten the ramp instead of making the visitor wait.
@@ -79,12 +89,36 @@ export default function App() {
   },[jump,gate.ready,spooled]);
   useEffect(()=>{
     if (jump !== 'flash') return;
-    const timer=setTimeout(()=>{
-      flight.warp=false;
-      flight.rampBoost=false;
+    // The flash is a real moment, not a state-machine tick.
+    //
+    // It used to last a flat 520 ms of wall clock on a renderer that may take
+    // seconds per frame: the ship committed to `flash`, the reveal happened on
+    // the parent's heartbeat, and whether a single frame was ever painted in
+    // that state was pure luck. On a slow machine the visitor could go from
+    // "crossing" straight to the island with no flash at all.
+    //
+    // Now the hold is counted in PRESENTED frames: two full frames are painted
+    // with the flash visible before the handoff is reported, so the beat exists
+    // on every machine. The wall-clock floor keeps a fast machine from blinking.
+    flight.warp=false;
+    flight.rampBoost=false;
+    let frames=0, cancelled=false;
+    const tick=()=>{
+      if(cancelled) return;
+      frames++;
+      if(frames>=2) return finish();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    // Hard ceiling: never let a stalled renderer keep the visitor in the flash.
+    const timer=setTimeout(finish,flight.reduced?20:1400);
+    function finish(){
+      if(cancelled) return;
+      cancelled=true;
+      clearTimeout(timer);
       parent.postMessage({type:'ORBITA_SPACE_WARP_COMPLETE'},location.origin);
-    },flight.reduced?20:520);
-    return ()=>clearTimeout(timer);
+    }
+    return ()=>{cancelled=true;clearTimeout(timer)};
   },[jump]);
   useEffect(()=>()=>{flight.warp=false},[]);
   const engage=useCallback(()=>{

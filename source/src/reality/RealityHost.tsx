@@ -306,10 +306,23 @@ export function RealityHost() {
   // A private 4x4 LINEAR render target is bound ONLY during compileAsync,
   // with no draw, then every renderer/global state is restored synchronously.
   // This never changes any visible color, PBR, Bloom, HDR, light or geometry.
-  const hexRealSceneCompile = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexRealSceneCompile') === '1'
-  const hexLinearTargetCompile = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexLinearTargetCompile') === '1'
+  // ON BY DEFAULT. These were test-only, which is exactly why the first HEX
+  // song still hitched: the cooperative queue compiled its programs with no
+  // render target bound, so linearToOutputTexel baked in sRGB, while the real
+  // draw happens inside the postprocessing composer into a LINEAR-sRGB target.
+  // Instrumentation counted 22 of 25 click-only fragments differing from their
+  // warm variants by exactly that one substitution — a second, uncached
+  // program for almost every material. Compiling against a private 4x4
+  // linear-sRGB target during warm-up produces the program the real draw will
+  // ask for.
+  //
+  // No visible pixel changes: the target is 4x4, nothing is drawn into it, and
+  // every renderer state is restored synchronously in the `finally` block.
+  // `?hexRealSceneCompile=off` disables it for comparison.
+  const hexQuery = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search) : null
+  const hexRealSceneCompile = hexQuery?.get('hexRealSceneCompile') !== 'off'
+  const hexLinearTargetCompile = hexQuery?.get('hexLinearTargetCompile') !== 'off'
   const hexRealCompile = useRef({
     started:false,
     report:{
@@ -639,15 +652,17 @@ export function RealityHost() {
     }
   }
 
-  // Test-only successor to the REJECTED one-shot 32-variant Linear precompile.
-  // Keep the EXISTING one-material-per-healthy-frame schedule, but use the
-  // same Linear-sRGB output variant as the native postprocessing composer.
-  // gl.compileAsync is called with the private target bound synchronously;
-  // every R3F renderer state is restored before the callback returns.
-  // No original mesh, PBR material, texture, shadow or final framebuffer
-  // is replaced. Normal portfolio visits do not enable this experiment.
-  const hexCooperativeLinear = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexCooperativeLinear') === '1'
+  // The cooperative queue compiles each material against the SAME output
+  // colour space the native postprocessing composer uses at real first draw.
+  // gl.compileAsync is called with a private 4x4 linear-sRGB target bound
+  // synchronously; every renderer state is restored before the callback
+  // returns. Nothing is drawn, so no pixel changes, and no original mesh, PBR
+  // material, texture, shadow or framebuffer is replaced.
+  //
+  // This is ON by default. A warm program is only worth compiling if it is the
+  // program the real draw will bind; the old sRGB variant missed the cache for
+  // 22 of 25 fragments. `?hexCooperativeLinear=off` restores it.
+  const hexCooperativeLinear = hexQuery?.get('hexCooperativeLinear') !== 'off'
   const hexCooperativeTarget = useRef<THREE.WebGLRenderTarget | null>(null)
   useEffect(()=>{
     if(!hexCooperativeLinear)return
