@@ -3,6 +3,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { onFrame, VIEW_CENTER_Y } from 'ship/lib/flight';
+import { batchStaticPart, uploadPart } from 'ship/prepareModel';
 /* ────────────────────────────────────────────────────────────────────────────
    Deep-space view outside the canopy.
    • nebula: fbm shader baked once into a cubemap (zero per-frame cost)
@@ -660,6 +661,7 @@ export default function SpaceScene() {
         let firstPaintAcknowledged = false;
         let rendererFailed = false;
         let cancelled = false;
+        let parked = false;
         let cockpitEnvironment = null;
         let modelReady = false;
         let startModel = false;
@@ -677,6 +679,13 @@ export default function SpaceScene() {
         scene.add(cockpitRoot);
         const progress = text => window.dispatchEvent(new CustomEvent('orbita-hx9-progress', {detail:text}));
         const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        let sliceStarted = performance.now();
+        const yieldPreparation = async () => {
+            if (performance.now() - sliceStarted < 3) return;
+            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
+            sliceStarted = performance.now();
+        };
+        const preparationCancelled = () => cancelled || rendererFailed;
         async function buildModel() {
             try {
                 progress('Đang chuẩn bị ghế phi công HX-9…');
@@ -684,9 +693,9 @@ export default function SpaceScene() {
                 hx = await import('ship/hx9');
                 if (cancelled) return;
                 const names = ['seat', 'dashboard', 'controls', 'structure', 'shell', 'glass'];
-                // Request all parts immediately but prioritise the first visible
-                // part. Decode in reveal order as each download becomes ready;
-                // a slow later request must not delay the first frame of the seat.
+                // Fetch in parallel, then prepare in reveal order. Start the
+                // continuous cinematic only when every scheduled part is ready;
+                // the old per-cue cap repeatedly froze already-visible scans.
                 // Turn failures into values so later requests cannot reject before
                 // the ordered consumer reaches them.
                 const downloads = names.map((name, index) => fetch(
@@ -743,6 +752,10 @@ export default function SpaceScene() {
                     for (const screen of screens) {
                         if ([0,2,3].includes(screen.index) && !interactiveScreens.includes(screen)) makeDisplay(screen.index);
                     }
+                    const batching = await batchStaticPart(part,yieldPreparation,preparationCancelled);
+                    if (preparationCancelled()) return;
+                    window.__orbitaHx9Batches ??= {};
+                    window.__orbitaHx9Batches[name] = batching;
                     // Admission comes after shader completion, not merely
                     // after GLB decoding. Existing space/camera frames keep
                     // running while the original part's programs are linked.
@@ -750,20 +763,14 @@ export default function SpaceScene() {
                         await renderer.compileAsync(part, camera, scene);
                         if (cancelled || rendererFailed) return;
                     }
-                    // Upload final screen textures outside the animation tick.
-                    for (const screen of screens) {
-                        const texture = screen.mesh.material.map;
-                        if (texture && !texture.userData.hx9Uploaded) {
-                            renderer.initTexture(texture);
-                            texture.userData.hx9Uploaded = true;
-                            await nextPaint();
-                            if (cancelled || rendererFailed) return;
-                        }
-                    }
+                    // compileAsync prepares programs only. Submit the original
+                    // maps and geometry before this part can become visible.
+                    await uploadPart(renderer,scene,camera,part,yieldPreparation,preparationCancelled);
+                    if (preparationCancelled()) return;
                     parts.set(name, part);
-                    if (index === 0) fabricationReady = true;
                     await nextPaint();
                 }
+                fabricationReady = true;
             } catch (error) { if (!cancelled) reportFailure('cockpit-load: ' + String(error)); }
         }
         // The three main displays are the real HX-9 screen meshes, not DOM
@@ -843,14 +850,24 @@ export default function SpaceScene() {
         const orbitLook = new THREE.Vector3(0, -.1, -5);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
         const lookTarget = new THREE.Vector3();
+        const canopyPosition = new THREE.Vector3(0,1.35,-4.58);
+        const originPosition = new THREE.Vector3();
+        const initialLook = new THREE.Vector3(.53,.63,-5);
         function animateCockpit(t, dt) {
+            if (introCompleted) {
+                camera.position.copy(dockPosition);
+                camera.lookAt(dockLook);
+                return;
+            }
             const angle = -.95 + Math.sin(t*.075)*.12;
             orbitPosition.set(Math.sin(angle)*3.5, 1.55+Math.sin(t*.12)*.10, -5+Math.cos(angle)*3.5);
             if (hx) {
-                let cap = hx.CINEMATIC_END;
-                for (const cue of hx.ASSEMBLY_CUES) if (!parts.has(cue.name)) { cap = cue.start; break; }
-                if (fabricationReady) cinematicTime = Math.min(cap, cinematicTime + Math.min(dt,.05)*diagnosticSpeed);
-                const cueNow = [...hx.ASSEMBLY_CUES].reverse().find(c => parts.has(c.name) && cinematicTime >= c.start);
+                if (fabricationReady) cinematicTime = Math.min(hx.CINEMATIC_END, cinematicTime + Math.min(dt,.05)*diagnosticSpeed);
+                let cueNow;
+                for (let i=hx.ASSEMBLY_CUES.length-1;i>=0;i--) {
+                    const cue=hx.ASSEMBLY_CUES[i];
+                    if (parts.has(cue.name) && cinematicTime>=cue.start) { cueNow=cue; break; }
+                }
                 if (cueNow && cueNow.name !== lastCueName) {
                     lastCueName = cueNow.name;
                     const labels = { structure:'Khung kết cấu đang hình thành…', shell:'Vỏ tàu đang hình thành…', seat:'Ghế phi công đang hình thành…', dashboard:'Bảng điều khiển đang hình thành…', controls:'Thiết bị điều khiển đang hình thành…', glass:'Kính buồng lái đang hình thành…' };
@@ -869,20 +886,20 @@ export default function SpaceScene() {
                 const dock = hx.cameraDock(cinematicTime);
                 // Cross above the canopy before settling into the pilot eye,
                 // avoiding the solid aft bulkhead during the camera transition.
-                const top = new THREE.Vector3(0, 1.35, -4.58);
-                if (dock < .55) camera.position.copy(orbitPosition).lerp(top, dock / .55);
-                else camera.position.copy(top).lerp(dockPosition, (dock - .55) / .45);
+                if (dock < .55) camera.position.copy(orbitPosition).lerp(canopyPosition, dock / .55);
+                else camera.position.copy(canopyPosition).lerp(dockPosition, (dock - .55) / .45);
                 lookTarget.copy(orbitLook).lerp(dockLook,dock);
                 // First see the unchanged distant planet, then reveal the work bay.
                 const reveal = THREE.MathUtils.smoothstep(cinematicTime, .4, 3.4);
-                camera.position.lerp(new THREE.Vector3(0,0,0), 1-reveal);
-                lookTarget.lerp(new THREE.Vector3(.53,.63,-5), 1-reveal);
+                camera.position.lerp(originPosition, 1-reveal);
+                lookTarget.lerp(initialLook, 1-reveal);
                 camera.lookAt(lookTarget);
                 for (const screen of screens) screen.mesh.material.color.copy(screen.base).multiplyScalar(hx.screenPower(cinematicTime,screen.index));
                 if (cockpitRoot.userData.fill) cockpitRoot.userData.fill.intensity=3.6*hx.screenPower(cinematicTime,0);
                 if (cinematicTime >= hx.POWER_START - .5) addDisplays();
                 if (cinematicTime >= hx.CINEMATIC_END && !introCompleted && parts.size === 6) {
                     introCompleted = true;
+                    window.__orbitaHx9.complete = true;
                     progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
                     modelReady = true;
                 }
@@ -897,7 +914,7 @@ export default function SpaceScene() {
         };
         renderer.domElement.addEventListener('webglcontextlost', onContextLost);
         const off = onFrame((f, dt) => {
-            if (rendererFailed)
+            if (rendererFailed || parked)
                 return;
             const t = f.time;
             const rush = smooth(1.3, 9, f.speed);
@@ -975,28 +992,52 @@ export default function SpaceScene() {
             f.targetR = (PLANET_R / dist) * camera.projectionMatrix.elements[5] * size.h * 0.5;
             f.targetVisible = tmp.z < 1;
         });
-        const release = () => {
+        const park = () => { parked = true; };
+        window.addEventListener('ORBITA_SPACE_PARK',park);
+        const retireMessage = event => {
+            if (event.source === window.parent && event.origin === location.origin &&
+                event.data?.type === 'ORBITA_SPACE_RETIRE') release(true);
+        };
+        window.addEventListener('message',retireMessage);
+        const release = (deferred = false) => {
             if (cancelled) return;
             cancelled = true;
-            window.removeEventListener('ORBITA_SPACE_RELEASE', release);
-            cockpitRoot.traverse(o => {
-                if (o.geometry) o.geometry.dispose();
-                const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-                for (const mat of mats) { for (const value of Object.values(mat)) if (value?.isTexture) value.dispose(); mat.dispose(); }
-            });
-            cockpitEnvironment?.dispose();
+            parked = true;
             off();
+            window.removeEventListener('ORBITA_SPACE_RELEASE', release);
+            window.removeEventListener('ORBITA_SPACE_PARK',park);
+            window.removeEventListener('message',retireMessage);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
-            disposables.forEach((d) => d.dispose());
-            rocks.dispose();
-            renderer.dispose();
-            renderer.forceContextLoss();
-            renderer.domElement.remove();
+            const resources = new Set(disposables);
+            cockpitRoot.traverse(o => {
+                if (o.geometry) resources.add(o.geometry);
+                const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+                for (const mat of mats) {
+                    for (const value of Object.values(mat))
+                        if (value?.isTexture && !value.isRenderTargetTexture) resources.add(value);
+                    resources.add(mat);
+                }
+                if (o.isInstancedMesh) resources.add(o);
+            });
+            if (cockpitEnvironment) resources.add(cockpitEnvironment);
+            resources.add(rocks);
+            const queue = [...resources];
+            const drain = () => {
+                const started = performance.now();
+                do { queue.pop()?.dispose(); }
+                while (queue.length && (!deferred || performance.now()-started < 2));
+                if (queue.length) { setTimeout(drain,16); return; }
+                renderer.dispose();
+                renderer.forceContextLoss();
+                renderer.domElement.remove();
+                window.parent.postMessage({type:'ORBITA_SPACE_RELEASED'},location.origin);
+            };
+            if (deferred) setTimeout(drain,0); else drain();
         };
         window.addEventListener('ORBITA_SPACE_RELEASE', release);
-        return release;
+        return () => release(false);
     }, []);
     return _jsx("div", { ref: hostRef, className: "space-host", "aria-hidden": "true" });
 }

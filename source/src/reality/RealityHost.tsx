@@ -997,7 +997,8 @@ export function RealityHost() {
       shipHealth.averageMs<19.5 && shipHealth.maxMs<28
     )
     const shaderHealthy = rawDt > 0 && rawDt <= shaderBudget &&
-      document.visibilityState === 'visible' && !pendingShaderInput && shipHasHeadroom
+      document.visibilityState === 'visible' && !pendingShaderInput && shipHasHeadroom &&
+      !(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding?.active
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
     const warmOpportunity = S.warmHealthyPaints >= 2
     if (warmOpportunity) S.warmHealthyPaints = 0

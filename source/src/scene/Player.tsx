@@ -87,6 +87,11 @@ export function Player() {
   const tmpV = useMemo(() => new THREE.Vector3(), [])
   const lookTarget = useMemo(() => new THREE.Vector3(0, 8, 0), [])
   const center = useMemo(() => new THREE.Vector2(0, 0), [])
+  const landing = useRef({active:true}).current
+  useEffect(()=>{
+    ;(window as unknown as {__orbitaLanding?:typeof landing}).__orbitaLanding=landing
+    return ()=>{delete (window as unknown as {__orbitaLanding?:typeof landing}).__orbitaLanding}
+  },[landing])
 
   const pick = (usePointer: boolean) => {
     if (usePointer) ray.setFromCamera(pointer, camera)
@@ -258,6 +263,7 @@ export function Player() {
     const t = state.clock.elapsedTime
 
     if (s.phase === 'intro') {
+      landing.active = true
       const a = 0.6 + t * 0.045
       camera.position.set(Math.sin(a) * 88, 17 + Math.sin(t * 0.17) * 4, Math.cos(a) * 88)
       lookTarget.set(0, 6, 0)
@@ -345,6 +351,7 @@ export function Player() {
       camera.position.copy(targetP)
       camera.quaternion.copy(tmpQ)
     }
+    landing.active = trans.active
 
     // ---- hover ----
     if (!s.paused && !trans.active) {

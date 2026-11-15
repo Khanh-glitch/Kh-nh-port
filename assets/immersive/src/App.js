@@ -43,6 +43,9 @@ export default function App() {
     if (jump !== 'flash' || !gate) return;
     const timer=setTimeout(()=>{
       flight.warp=false;
+      // Stop ship rendering before the island's first continuous frame.
+      // Resource destruction is a separate, deferred parent handshake.
+      window.dispatchEvent(new Event('ORBITA_SPACE_PARK'));
       parent.postMessage({type:'ORBITA_SPACE_WARP_COMPLETE'},location.origin);
     },flight.reduced?20:520);
     return ()=>clearTimeout(timer);

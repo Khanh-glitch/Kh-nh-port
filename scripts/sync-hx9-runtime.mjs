@@ -13,6 +13,7 @@ html=html.replace(pattern,(_,json)=>{
     if(!map.imports[id])throw Error('Missing original HX-9 module '+id)
     map.imports[id]='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/'+file+'.js',root)).toString('base64')
   }
+  map.imports['ship/prepareModel']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/prepareModel.js',root)).toString('base64')
   return '<script type="importmap">'+JSON.stringify(map)+'</script>'
 })
 writeFileSync(path,html)

@@ -19,9 +19,11 @@ type SpaceEntryCallbacks = {
   onSpacePresented: () => void
   onSpaceUnavailable: () => void
   onWarpReveal?: () => void
+  retiring?: boolean
+  onRetired?: () => void
 }
 
-function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntryCallbacks) {
+function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=false, onRetired }: SpaceEntryCallbacks) {
   const [islandReady, setIslandReady] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
   const warpStarted = useRef(false)
@@ -68,6 +70,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
       const data = event.data as { type?: string; averageMs?: number; maxMs?: number }
+      if (data?.type === 'ORBITA_SPACE_RELEASED' && useStore.getState().phase==='playing') {
+        onRetired?.()
+        return
+      }
       if (data?.type === 'ORBITA_SPACE_FRAME_HEALTH' &&
           Number.isFinite(data.averageMs) && Number.isFinite(data.maxMs)) {
         ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = {
@@ -141,7 +147,21 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
     }
-  }, [attempt, onSpacePresented, onWarpReveal, failSpace])
+  }, [attempt, onSpacePresented, onWarpReveal, failSpace, onRetired])
+
+  useEffect(()=>{
+    if(!retiring)return
+    let fallback=0
+    const timer=window.setInterval(()=>{
+      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
+      if(!landing || landing.active)return
+      window.clearInterval(timer)
+      frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+      // A crashed iframe cannot acknowledge cleanup; remove it after landing.
+      fallback=window.setTimeout(()=>onRetired?.(),10000)
+    },150)
+    return ()=>{window.clearInterval(timer);window.clearTimeout(fallback)}
+  },[retiring,onRetired])
 
   const requestFallback = () => {
     if (!fallbackRequested) {
@@ -170,6 +190,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal }: SpaceEntr
   }
 
   return <div data-orbita-space-entry="true"
+    aria-hidden={retiring || undefined}
+    style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
     <iframe key={attempt} ref={frame}
       src={(() => {
@@ -467,6 +489,8 @@ function TouchControls() {
 
 export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const [handoffFlash, setHandoffFlash] = useState(false)
+  const [shipRetained,setShipRetained] = useState(true)
+  const retireShip = useCallback(()=>setShipRetained(false),[])
   const onWarpReveal = useCallback(() => setHandoffFlash(true), [])
   const phase = useStore((s) => s.phase)
   useEffect(() => {
@@ -475,9 +499,10 @@ export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCall
   return (
     <>
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,8,0.55)_100%)]" />
-      {phase === 'intro'
-        ? <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable} onWarpReveal={onWarpReveal} />
-        : <Hud />}
+      {(phase === 'intro' || shipRetained) &&
+        <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable}
+          onWarpReveal={onWarpReveal} retiring={phase !== 'intro'} onRetired={retireShip} />}
+      {phase !== 'intro' && <Hud />}
       <PanelView />
       <Paused />
       <TouchControls />
