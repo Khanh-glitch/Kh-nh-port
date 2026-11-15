@@ -280,6 +280,47 @@ function LandingGpuPreflight() {
  * submitted actual scene frames, not after a timer or a synthetic percentage.
  * This is intentionally independent of optional HEX/robot shader prewarm.
  */
+/**
+ * A second full-speed WebGL render loop behind HX-9 burns GPU budget while
+ * providing no visible pixels. Keep every island object and quality setting:
+ * submit only the preparation frames actually needed, at an adaptive cadence.
+ * Returning to "playing" restores the original unconstrained render loop.
+ */
+function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
+  const invalidate = useThree(state => state.invalidate)
+  useEffect(() => {
+    if (!preparing) {
+      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
+        .__orbitaHiddenRenderBudget = {status:'suspended'}
+      return
+    }
+    let cancelled = false
+    let handle = 0
+    let ticks = 0
+    let last = 0
+    let maxDelay = 0
+    const tick = () => {
+      if (cancelled) return
+      const now = performance.now()
+      if (last) maxDelay = Math.max(maxDelay, now - last)
+      last = now
+      invalidate()
+      ticks++
+      // One hidden island render every ~90 ms instead of ~16.7 ms.
+      // If the browser is already missing deadlines, leave longer gaps for HX-9.
+      const delay = maxDelay > 140 ? 135 : 90
+      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
+        .__orbitaHiddenRenderBudget = {status:'preparing',framesRequested:ticks,
+          cadenceMs:delay,lastRequestedAt:Math.round(now)}
+      handle = window.setTimeout(tick, delay)
+      if (ticks % 20 === 0) maxDelay = 0
+    }
+    handle = window.setTimeout(tick, 0)
+    return () => { cancelled = true; window.clearTimeout(handle) }
+  },[preparing,invalidate])
+  return null
+}
+
 function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
   const { gl } = useThree()
   const done = useRef(false)
@@ -1241,18 +1282,23 @@ export function Experience() {
       // Prepare at DPR 0.5 first, then render at the original visible DPR
       // before READY. Once confirmed, demand mode releases hidden GPU time
       // to HX-9, with no visible-resolution framebuffer jump on reveal.
-      frameloop={phase === 'intro' && islandVisibleQualityReady ? 'demand' : 'always'}
+      frameloop={phase === 'intro' ? 'demand' : 'always'}
       dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
     >
+      <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
       <Suspense fallback={null}>
         <Sky />
         <Lights shadowEdge={concessions.shadowMapSize} />
-        {islandPrepared && phase === 'intro' && <LandingGpuPreflight />}
+        {/* Explicit diagnostics only: a full-scene compile and two extra
+            private draws on the warp path can otherwise contend with HX-9. */}
+        {islandPrepared && phase === 'intro' &&
+          new URLSearchParams(window.location.search).get('landingGpuPreflight') === 'on' &&
+          <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
         <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
