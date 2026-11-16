@@ -1,0 +1,79 @@
+{
+  "schema": "cockpit.media.v1",
+  "usage": "asset locator & clearance states; visual artist must not improvise evidence",
+  "portrait": {
+    "path_in_local_review_pack": "assets/portrait/le_quoc_khanh_from_cv.jpg",
+    "origin": "User-provided Garena Craftland CV, embedded original photo; verify image suitability for public use",
+    "status": "review_pack_only"
+  },
+  "apex": {
+    "path_in_local_review_pack": "assets/game/apex_chaos_historical.webp",
+    "origin": "Owner's earlier game-design portfolio; not latest build",
+    "status": "historical_artifact"
+  },
+  "event": {
+    "repo_existing": "assets/stage/mcyt-crew-stage.jpg",
+    "source": "Existing public repository file; verify which event/rights before release",
+    "status": "source_exists_copyright_check"
+  },
+  "performance": {
+    "hero": "assets/performance/NHP_0440.webp",
+    "others": [
+      {
+        "file": "assets/performance/541769546_1211238801049305_7224504689246167515_n.jpg",
+        "original": "541769546_1211238801049305_7224504689246167515_n.jpg",
+        "url": "https://drive.google.com/file/d/1c9h-JgFumRCYOWlRBc8yI75V1MaJAkGH/view"
+      },
+      {
+        "file": "assets/performance/IMG_0122.jpg",
+        "original": "IMG_0122.jpg",
+        "url": "https://drive.google.com/file/d/1ZQI_3IYCqEsVal1lsv0WJcv-8kQM3j1C/view"
+      },
+      {
+        "file": "assets/performance/IMG_3564.jpg",
+        "original": "IMG_3564.jpg",
+        "url": "https://drive.google.com/file/d/1odPOIsAFhirhky2kJAhD5Sinr1Evktee/view"
+      },
+      {
+        "file": "assets/performance/IMG_3673.jpg",
+        "original": "IMG_3673.jpg",
+        "url": "https://drive.google.com/file/d/1liAXrwATPdIuQac6zKRp6kbpaxU2gBXE/view"
+      },
+      {
+        "file": "assets/performance/IMG_20240611_184359.jpg",
+        "original": "IMG_20240611_184359.jpg",
+        "url": "https://drive.google.com/file/d/1S29CcnRC-puo68vsHikOHFH3tp-o6T89/view"
+      },
+      {
+        "file": "assets/performance/NHP_4684.jpg",
+        "original": "NHP_4684.jpg",
+        "url": "https://drive.google.com/file/d/1KdTiWAdfvnsynnuA6ikTrtTz730ho2eq/view"
+      },
+      {
+        "file": "assets/performance/NHP_4678.jpg",
+        "original": "NHP_4678.jpg",
+        "url": "https://drive.google.com/file/d/1DctoGzswLHvj7-OWGJlxv7dRW6eCxsht/view"
+      }
+    ],
+    "status": "local review only, photographer rights not independently verified"
+  },
+  "music": {
+    "cover_reference": "https://i.scdn.co/image/ab67616d0000e1a37ea7def3464ea881c44137be",
+    "official_preview": "https://i.ytimg.com/vi/179btG24VE8/maxresdefault.jpg",
+    "status": "platform-origin only; confirm embedding rights"
+  },
+  "videos": {
+    "que": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+    "china": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+    "crowd": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+    "documentary": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+    "veinora": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view"
+  },
+  "products": {
+    "mathpath": "https://github.com/Khanh-glitch/MathPath",
+    "eventflow": "https://github.com/Khanh-glitch/eventflow-pro",
+    "ragnarok": "https://github.com/Khanh-glitch/Soul-of-Hero",
+    "apex_play": "https://realbae.itch.io/apex-chaos"
+  },
+  "rule": "Missing media -> authored typographic title treatment clearly labeled as editorial, not fake screenshot. For external original link use CTA, not forced embed."
+}
