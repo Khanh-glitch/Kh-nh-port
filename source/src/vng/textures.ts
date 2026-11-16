@@ -116,7 +116,7 @@ export function createDeskSurfaceTexture(): THREE.CanvasTexture {
   // Center architectural watermark
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText('VNG HARDWARE & 3D DESIGN STUDIO // WORKBENCH SURFACE REV 4.2', 74, 1024 - 56);
+  ctx.fillText('PROMPT TO PLAY 2026 · PORTFOLIO WORKBENCH', 74, 1024 - 56);
 
   return finalizeTexture(canvas);
 }
@@ -172,15 +172,15 @@ export function createVngPlaqueTexture(): THREE.CanvasTexture {
   // Text
   ctx.fillStyle = '#f8fafc';
   ctx.font = '700 38px "Space Grotesk", sans-serif';
-  ctx.fillText('VNG CORPORATION', 316, 110);
+  ctx.fillText('VNGGAMES · PROMPT TO PLAY', 316, 110);
 
   ctx.fillStyle = '#f59e0b';
   ctx.font = '600 22px "JetBrains Mono", monospace';
-  ctx.fillText('BUILD TECHNOLOGIES & GROW PEOPLE', 316, 152);
+  ctx.fillText('PUZZLE-RPG · 24H GAME JAM', 316, 152);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 18px "JetBrains Mono", monospace';
-  ctx.fillText('EST. 2004  •  HO CHI MINH CITY  •  VNG CAMPUS', 316, 192);
+  ctx.fillText('LÊ QUỐC KHÁNH · BÀI DỰ THI CÁ NHÂN', 316, 192);
 
   return finalizeTexture(canvas);
 }
@@ -215,11 +215,11 @@ export function createProjectorTopTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#f1f5f9';
   ctx.font = '700 34px "Space Grotesk", sans-serif';
-  ctx.fillText('LUMEN-X9  4K LASER', 82, 92);
+  ctx.fillText('EXHIBITION · PROJECTOR', 82, 92);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 18px "JetBrains Mono", monospace';
-  ctx.fillText('ULTRA-HD RGB LASER ENGINE  •  3,600 ANSI LUMENS  •  HDR10+', 82, 122);
+  ctx.fillText('MÔ HÌNH MÁY CHIẾU TRONG KHÔNG GIAN 3D', 82, 122);
 
   // Laser warning triangle
   ctx.save();
@@ -240,7 +240,7 @@ export function createProjectorTopTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '600 15px "JetBrains Mono", monospace';
-  ctx.fillText('CLASS 1 LASER', 824, 134);
+  ctx.fillText('SCENE PROP', 824, 134);
 
   // Dial labels
   ctx.fillStyle = '#cbd5e1';
@@ -273,15 +273,15 @@ export function createProjectorSlideTexture(slideId: ProjectorSlideId, isPowered
   // Brand mark and structural UI preserve the user's orange titanium aesthetic.
   drawVngMarkOnCanvas(ctx,80,65,202,'#e65a26')
   ctx.fillStyle='#f2b18b';ctx.font='600 22px sans-serif';ctx.textAlign='right'
-  ctx.fillText('PORTFOLIO / VNG',1190,105)
+  ctx.fillText('GAME JAM / PERSONAL ENTRY',1190,105)
   ctx.strokeStyle='rgba(230,90,38,.62)';ctx.lineWidth=3
   ctx.beginPath();ctx.moveTo(80,163);ctx.lineTo(1200,163);ctx.stroke()
   if(!isPoweredOn){ctx.fillStyle='#d5d9df';ctx.textAlign='center';ctx.font='500 36px sans-serif';ctx.fillText('PROJECTOR STANDBY',640,390);return finalizeTexture(canvas)}
   const slides=[
-    {n:'01 / 04', title:'MY WORK AT VNG',subtitle:'A portfolio of real projects and creative contributions',tag:'WORK EXPERIENCE',foot:'SELECT PROJECTS · PRESS E ON CONTROL TO CONTINUE'},
-    {n:'02 / 04', title:'SELECTED PROJECTS',subtitle:'Project visuals / video evidence will be connected here',tag:'PROJECT SHOWCASE',foot:'CONTENT PENDING VERIFIED PERSONAL ASSETS'},
-    {n:'03 / 04', title:'PROCESS & CRAFT',subtitle:'From creative direction to production and delivery',tag:'BEHIND THE WORK',foot:'PERSONAL CASE STUDIES WILL REPLACE THIS PREVIEW'},
-    {n:'04 / 04', title:'OUTCOMES & IMPACT',subtitle:'Only independently verified results and credits belong here',tag:'EVIDENCE FIRST',foot:'NO ASSUMED METRICS · NO FABRICATED ACHIEVEMENTS'},
+    {n:'01 / 04', title:'PROMPT TO PLAY 2026',subtitle:'Bài dự thi Puzzle-RPG · VNGGames',tag:'GAME JAM / PORTFOLIO',foot:'THAM GIA CUỘC THI · KHÔNG PHẢI VỊ TRÍ LÀM VIỆC TẠI VNG'},
+    {n:'02 / 04', title:'PUZZLE-RPG PROTOTYPE',subtitle:'Pathfinding · Cơ chế giải đố · 24 giờ',tag:'THE GAME',foot:'NGUYÊN MẪU TRÒ CHƠI TRONG KHUÔN KHỔ GAME JAM'},
+    {n:'03 / 04', title:'DESIGN & ITERATION',subtitle:'Xây dựng luật chơi, thử nghiệm và hoàn thiện',tag:'THE PROCESS',foot:'THIẾT KẾ GAME · PHÁT TRIỂN NGUYÊN MẪU'},
+    {n:'04 / 04', title:'PROJECT RECORD',subtitle:'Tác phẩm, vai trò và tư liệu dự thi',tag:'THE CASE STUDY',foot:'KẾT QUẢ CUỘC THI ĐƯỢC GHI NHẬN THEO CV CÁ NHÂN'},
   ]
   const item=slides[slideId] || slides[0]
   ctx.textAlign='left';ctx.fillStyle='#ffba90';ctx.font='700 28px sans-serif';ctx.fillText(item.tag,85,238)
@@ -309,10 +309,10 @@ export function createMonitorScreenTexture(): THREE.CanvasTexture {
   drawVngMarkOnCanvas(ctx, 24, 11, 62, '#E65A26');
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText('VNG STUDIO OS 4.0  |  3D RENDER PIPELINE', 105, 30);
+  ctx.fillText('PROMPT TO PLAY 2026  |  GAME DESIGN SHOWCASE', 105, 30);
 
   ctx.fillStyle = '#10b981';
-  ctx.fillText('● GPU 60 FPS  •  BLOOM ACTIVE', 1240, 30);
+  ctx.fillText('● PUZZLE-RPG  •  24H PROTOTYPE', 1240, 30);
 
   // Left sidebar
   ctx.fillStyle = '#0f1623';
@@ -321,15 +321,15 @@ export function createMonitorScreenTexture(): THREE.CanvasTexture {
   ctx.strokeRect(20, 66, 320, 594);
 
   const layers = [
-    '01. VNG_Logo_Monument',
-    '02. LumenX9_Projector',
-    '03. Sapphire_Lens_Stack',
-    '04. Volumetric_Laser_Beam',
-    '05. Ultrawide_Display',
-    '06. Mechanical_KB_75',
-    '07. Vinyl_Turntable',
-    '08. Rangefinder_35mm',
-    '09. Tech_Quadcopter',
+    '01. PROMPT TO PLAY',
+    '02. PUZZLE-RPG',
+    '03. PATHFINDING',
+    '04. PUZZLE LOGIC',
+    '05. DESIGN PROCESS',
+    '06. GAMEPLAY RULES',
+    '07. 24H PROTOTYPE',
+    '08. PERSONAL ENTRY',
+    '09. PROJECT RECORD',
   ];
   layers.forEach((l, i) => {
     const y = 104 + i * 54;
@@ -367,13 +367,13 @@ export function createMonitorScreenTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = '700 20px "Space Grotesk", sans-serif';
-  ctx.fillText('MATERIAL & OPTICS', 1265, 110);
+  ctx.fillText('PROJECT ELEMENTS', 1265, 110);
 
   const bars = [
-    { label: 'CLEARCOAT', val: 0.92, col: '#E65A26' },
-    { label: 'METALNESS', val: 0.85, col: '#38bdf8' },
-    { label: 'LASER FLUX', val: 0.96, col: '#fbbf24' },
-    { label: 'IOR GLASS', val: 0.76, col: '#a78bfa' },
+    { label: 'GAME DESIGN', val: 1, col: '#E65A26' },
+    { label: 'PATHFINDING', val: 1, col: '#38bdf8' },
+    { label: 'PUZZLE LOGIC', val: 1, col: '#fbbf24' },
+    { label: 'PROTOTYPE', val: 1, col: '#a78bfa' },
   ];
   bars.forEach((b, i) => {
     const by = 160 + i * 90;
@@ -415,8 +415,8 @@ export function createVngMugTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#334155';
   ctx.font = '600 22px "Space Grotesk", sans-serif';
-  ctx.fillText('WE ARE VNG', 240, 315);
-  ctx.fillText('WE ARE VNG', 740, 315);
+  ctx.fillText('GAME JAM', 240, 315);
+  ctx.fillText('GAME JAM', 740, 315);
 
   return finalizeTexture(canvas);
 }
@@ -443,9 +443,9 @@ export function createVinylLabelTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#18181b';
   ctx.font = '700 22px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('VNG STUDIO SESSIONS', 256, 355);
+  ctx.fillText('PROMPT TO PLAY 2026', 256, 355);
   ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText('33⅓ RPM • SIDE A', 256, 390);
+  ctx.fillText('PROJECT SHOWCASE · SIDE A', 256, 390);
 
   return finalizeTexture(canvas);
 }

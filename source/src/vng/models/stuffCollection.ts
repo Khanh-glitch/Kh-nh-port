@@ -507,9 +507,9 @@ export function createStuffCollection(): StuffCollectionHandle {
   group.add(booksGroup);
 
   const bookSpecs = [
-    { w: 0.72, h: 0.085, d: 0.94, rot: 0.0, y: 0.0425, title: 'VNG 20 YEARS', sub: 'TECH & PEOPLE', bg: '#1e293b', acc: '#E65A26' },
-    { w: 0.66, h: 0.075, d: 0.88, rot: 0.08, y: 0.1225, title: 'OPTICS & LASER', sub: '4K PROJECTION', bg: '#111827', acc: '#38BDF8' },
-    { w: 0.6, h: 0.068, d: 0.82, rot: -0.06, y: 0.194, title: '3D SHADERS', sub: 'PBR ARCHITECTURE', bg: '#27272a', acc: '#F59E0B' },
+    { w: 0.72, h: 0.085, d: 0.94, rot: 0.0, y: 0.0425, title: 'GAME JAM NOTES', sub: 'DESIGN PROCESS', bg: '#1e293b', acc: '#E65A26' },
+    { w: 0.66, h: 0.075, d: 0.88, rot: 0.08, y: 0.1225, title: 'PUZZLE SYSTEMS', sub: 'GAMEPLAY LOGIC', bg: '#111827', acc: '#38BDF8' },
+    { w: 0.6, h: 0.068, d: 0.82, rot: -0.06, y: 0.194, title: 'LEVEL DESIGN', sub: 'PATHFINDING', bg: '#27272a', acc: '#F59E0B' },
   ];
   for (const b of bookSpecs) {
     const tex = createBookCoverTexture(b.title, b.sub, b.bg, b.acc);

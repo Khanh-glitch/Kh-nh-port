@@ -21,9 +21,9 @@ const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]
   { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
   { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
   { id: '13TybcMrggmZG2K5MpHREdY54WGSyWRh3', label: 'CORAVAMARIS · PROJECT FILM', src: './portfolio/films/coravamaris.mp4', projectRole: 'Dự án: Audio · Pitch · Level Design' },
-  { id: '1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h', label: 'CHINA TOWN · TRAVEL FILM', src: './portfolio/films/social-2.mp4', parts: socialParts('social-2') },
-  { id: '1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko', label: 'THANH ÂM CỦA HÒA BÌNH', src: './portfolio/films/social-1.mp4', parts: socialParts('social-1'), projectRole: 'Biên soạn mở đầu · Chỉnh sửa hậu kỳ' },
-  { id: '1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY', label: 'SOCIAL FILM · HẬU KỲ & THUYẾT MINH', src: './portfolio/films/social-3.mp4', parts: socialParts('social-3'), projectRole: 'Hậu kỳ · Thuyết minh' },
+  { id: '1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h', label: 'CHINA TOWN · TRAVEL FILM', src: './portfolio/films/social-2.mp4', parts: socialParts('social-2'), projectRole: 'Trưởng nhóm · Voice-over · Lên hình' },
+  { id: '1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko', label: 'THANH ÂM CỦA HÒA BÌNH', src: './portfolio/films/social-1.mp4', parts: socialParts('social-1'), projectRole: 'Trưởng nhóm · Biên tập video' },
+  { id: '1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY', label: 'CROWD EFFECT EXPERIMENT', src: './portfolio/films/social-3.mp4', parts: socialParts('social-3'), projectRole: 'Ý tưởng · Kịch bản · Thiết kế thử nghiệm · Voice-over · Lên hình' },
 ]
 
 function cinemaHomography(src: number[][], dst: number[][]): number[] | null {

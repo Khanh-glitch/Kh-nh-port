@@ -7,7 +7,7 @@ import { Label } from './Label'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { addCollider, player } from '../world'
 import { toast } from '../store'
-import { DRIVE_PORTFOLIO, openExternal } from '../layout'
+
 import { createVngMonument } from '../vng/models/vngLogo'
 import { createProjectorSystem } from '../vng/models/projector'
 import { createStuffCollection } from '../vng/models/stuffCollection'
@@ -172,8 +172,8 @@ export function VngGallery() {
     </group>
     <primitive object={assets.desk} />
     <primitive object={assets.monument.group} />
-    <Hit id="vng-project-link" label="VNGenius · Prompt To Play" hint="Mở thư mục dự án" maxDist={16}
-      size={[3.3, 2.3, 1.2]} position={[0, 1.7, -1.55]} onClick={() => openExternal(DRIVE_PORTFOLIO)} />
+    <Hit id="vng-project-link" label="Prompt To Play · Bài dự thi" hint="Xem nội dung trình chiếu" maxDist={16}
+      size={[3.3, 2.3, 1.2]} position={[0, 1.7, -1.55]} onClick={() => changeSlide(1)} />
     <primitive object={assets.projection.group} />
     <primitive object={assets.collection.group} />
     <pointLight position={[0, 3.8, 2.4]} color="#ff9655" intensity={12} distance={12} decay={2} />
