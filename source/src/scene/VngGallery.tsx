@@ -148,7 +148,7 @@ export function VngGallery() {
     assets.projection.setPowered(true)
     assets.projection.setSlide(slide.current)
     photoScreen.visible = slide.current === 0
-    toast(`VNG Work Gallery · ${PROJECTOR_SLIDES[slide.current].title}`)
+    toast(`Prompt To Play · ${PROJECTOR_SLIDES[slide.current].title}`)
   }
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
@@ -178,7 +178,7 @@ export function VngGallery() {
     <primitive object={assets.collection.group} />
     <pointLight position={[0, 3.8, 2.4]} color="#ff9655" intensity={12} distance={12} decay={2} />
     <pointLight position={[3.5, 4.1, -2]} color="#8fb8ff" intensity={8} distance={11} decay={2} />
-    <Label title="VNG Work Gallery" sub="Dự án & thành quả · Điều khiển slide" color="#e65a26"
+    <Label title="Prompt To Play" sub="VNGGames 2026 · Bài dự thi" color="#e65a26"
       position={[0, 6.0, 0]} scale={0.9} fadeNear={4} fadeFar={60} />
     <MiniConsoleButton x={-0.78} color="#e65a26" text="PREV" onClick={() => changeSlide(-1)} />
     <MiniConsoleButton x={0.78} color="#38bdf8" text="NEXT" onClick={() => changeSlide(1)} />

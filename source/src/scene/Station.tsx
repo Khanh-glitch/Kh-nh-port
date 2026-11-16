@@ -228,7 +228,7 @@ const KIOSKS = [
   { id: 'directory', th: Math.PI / 2 + TAU / 3, title: 'DIRECTORY', hint: 'Duyệt các hạng mục' },
   { id: 'network', th: Math.PI / 2 + (2 * TAU) / 3, title: 'NETWORK', hint: 'Mở liên kết' },
 ]
-const LINKS = Object.entries(PROFILES)
+const LINKS = Object.entries(PROFILES).filter(([,p]) => p.confirmed)
 
 export function Station() {
   const K = kit()

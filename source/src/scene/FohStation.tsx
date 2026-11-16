@@ -348,7 +348,7 @@ function drawFohAtlas(
   ctx.fillText('MASTER BUS EQ · L-ISA SPATIAL ARRAY · -0.8 dBFS PEAK', eqX + 10, eqY + 20)
 
   // ==================== SCREEN 2: LIGHTING / DMX PRE-VIZ ====================
-  panelFrame(512, 'LIGHTING · GRANDMA3 DMX', activeShowTitle ? 'SHOWTIME LOCK' : `CUE 0${live.scene + 1} · ${sc.name}`, accent)
+  panelFrame(512, 'LIGHTING · GRANDMA3 DMX', activeShowTitle ? 'SHOW ACTIVE' : `CUE 0${live.scene + 1} · ${sc.name}`, accent)
 
   // Live Stage Truss & 7 Moving-Head Beam Cone Pre-Viz Diagram
   const px = 532

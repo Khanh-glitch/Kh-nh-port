@@ -10,10 +10,10 @@ export interface ProjectorSlideInfo {
 }
 
 export const PROJECTOR_SLIDES: ProjectorSlideInfo[] = [
-  { id: 0, title: 'My Work at VNG', subtitle: 'Portfolio overview', accentHex: '#E65A26' },
-  { id: 1, title: 'Selected Projects', subtitle: 'Awaiting personal project media', accentHex: '#F18D55' },
-  { id: 2, title: 'Process & Craft', subtitle: 'Creative and technical contributions', accentHex: '#38BDF8' },
-  { id: 3, title: 'Outcomes & Impact', subtitle: 'Verified evidence only', accentHex: '#A78BFA' },
+  { id: 0, title: 'Prompt To Play 2026', subtitle: 'VNGGames · Bài dự thi', accentHex: '#E65A26' },
+  { id: 1, title: 'Puzzle-RPG Prototype', subtitle: 'Dự án thực hiện trong 24 giờ', accentHex: '#F18D55' },
+  { id: 2, title: 'Quá trình thực hiện', subtitle: 'Thiết kế · Thử nghiệm · Hoàn thiện', accentHex: '#38BDF8' },
+  { id: 3, title: 'Tư liệu dự thi', subtitle: 'Hồ sơ cá nhân · Nguồn gốc tác phẩm', accentHex: '#A78BFA' },
 ];
 
 export interface CameraPreset {

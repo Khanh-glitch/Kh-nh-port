@@ -168,7 +168,7 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
         <Hit
           id={`social-${entry.slug}`}
           label={entry.slug.toUpperCase()}
-          hint={PROFILES[entry.slug]?.confirmed ? 'Mở trang cá nhân' : 'Mở thư mục dự án'}
+          hint={PROFILES[entry.slug]?.confirmed ? 'Mở trang cá nhân' : 'Chưa có liên kết xác minh'}
           maxDist={34}
           size={[1.6, 1.6, 1.2]}
           onClick={() => openExternal(PROFILES[entry.slug]?.url ?? '')}

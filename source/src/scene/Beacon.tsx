@@ -197,7 +197,7 @@ export function Beacon() {
     waves.forEach((w, i) => (w.t0 = now + i * 0.22))
     st.secT = [now, now + 0.15, now + 0.3]
     if (busRef.current) audio.ping(busRef.current)
-    toast('Tín hiệu đã phát vào vũ trụ…')
+    toast('Hiệu ứng tín hiệu đã kích hoạt · chọn Email trong hồ sơ để liên hệ')
   }
 
   const satPos = useMemo(() => new THREE.Vector3(), [])

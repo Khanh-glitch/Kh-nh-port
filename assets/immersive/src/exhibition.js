@@ -127,7 +127,7 @@ export function createExhibition(){
    const copy=el('div','ex-proof-copy');copy.append(el('h2','',tx(w.title)),el('p','ex-proof-role',tx(w.role)));const status=statuses[w.status];copy.append(el('p','ex-status',status?.[lang==='vi'?0:1]??w.status));caseHead.append(thumb,copy);proof.append(caseHead);
    proof.append(el('p','ex-outcome',tx(w.outcome?.text)||tx(w.tagline)));
    const links=el('div','ex-proof-links');for(const l of w.links??[])links.append(link(l));proof.append(links);
-   if(!w.links?.length)proof.append(el('p','ex-note',say('Chưa có liên kết công khai trong hồ sơ.','No public link in the source record.')));
+   // No fabricated CTA: absence of a public source link leaves this area clear.
    if(media[w.id])proof.append(el('p','ex-credit',media[w.id].credit));
   }
   const socials=el('nav','ex-socials');socials.setAttribute('aria-label','Social profiles');
@@ -143,7 +143,7 @@ export function createExhibition(){
   const w=works.get(id),article=el('article','ex-tile');article.style.setProperty('--work-color',accent(id));article.dataset.id=id;article.dataset.discipline=w.section;article.setAttribute('role','listitem');
   const hit=button('',()=>select(id,focus===id?!pinned:true),'ex-tile-hit');hit.setAttribute('aria-label',tx(w.title));hit.setAttribute('aria-expanded','false');
   const visual=el('div','ex-tile-visual'),img=imageFor(id,'ex-work-image');if(img)visual.append(img);
-  else{visual.classList.add('ex-editorial');visual.append(el('span','ex-editorial-word',tx(w.title)),el('span','ex-editorial-note',say('ẤN BẢN CHỮ · CHƯA CÓ ẢNH','TYPOGRAPHIC EDITION · NO PHOTO')));}
+  else{visual.classList.add('ex-editorial');visual.append(el('span','ex-editorial-word',tx(w.title)));}
   const label=el('div','ex-tile-label'),category=el('span','ex-tile-category');category.append(icon(w.section),el('span','',tx(section(w.section)?.label)));label.append(category,el('h2','',tx(w.title)),el('p','ex-tile-summary',tx(w.role)),el('span','ex-tile-cta',say('Khám phá tác phẩm ↗','Explore this work ↗')),el('span','ex-tile-arrow','↗'));
   const folio=el('span','ex-tile-folio',String(portfolio.works.indexOf(w)+1).padStart(2,'0'));folio.setAttribute('aria-hidden','true');hit.append(visual,label,folio,el('i','ex-tile-glint'));
   const detail=el('div','ex-tile-detail');detail.hidden=true;

@@ -20,10 +20,10 @@ const socialParts = (name: string) => [0, 1, 2].map(i => `./portfolio/films/${na
 const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string }[] = [
   { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
   { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
-  { id: '13TybcMrggmZG2K5MpHREdY54WGSyWRh3', label: 'CORAVAMARIS · VIDEO PROJECT 3', src: './portfolio/films/coravamaris.mp4', projectRole: 'Dự án: Audio · Pitch · Level Design' },
-  { id: '1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h', label: 'SOCIAL MEDIA · 92da', src: './portfolio/films/social-2.mp4', parts: socialParts('social-2') },
+  { id: '13TybcMrggmZG2K5MpHREdY54WGSyWRh3', label: 'CORAVAMARIS · PROJECT FILM', src: './portfolio/films/coravamaris.mp4', projectRole: 'Dự án: Audio · Pitch · Level Design' },
+  { id: '1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h', label: 'CHINA TOWN · TRAVEL FILM', src: './portfolio/films/social-2.mp4', parts: socialParts('social-2') },
   { id: '1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko', label: 'THANH ÂM CỦA HÒA BÌNH', src: './portfolio/films/social-1.mp4', parts: socialParts('social-1'), projectRole: 'Biên soạn mở đầu · Chỉnh sửa hậu kỳ' },
-  { id: '1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY', label: 'SOCIAL MEDIA · ea07', src: './portfolio/films/social-3.mp4', parts: socialParts('social-3'), projectRole: 'Hậu kỳ · Thuyết minh' },
+  { id: '1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY', label: 'SOCIAL FILM · HẬU KỲ & THUYẾT MINH', src: './portfolio/films/social-3.mp4', parts: socialParts('social-3'), projectRole: 'Hậu kỳ · Thuyết minh' },
 ]
 
 function cinemaHomography(src: number[][], dst: number[][]): number[] | null {
@@ -301,8 +301,8 @@ function CinemaTeaser() {
 
 const SW = 1024
 const SH = 450
-const TITLES = ['AFTERGLOW', 'RUN OF SHOW', 'PARTICLES', 'TUNNEL']
-const SUBS = ['Aftermovie · Festival 2025', 'Motion · Quy trình sản xuất', 'LED content · Real-time', 'Immersive · Dome 360°']
+const TITLES = ['ÁNH SÁNG', 'CHUYỂN ĐỘNG', 'HẠT & NHỊP', 'KHÔNG GIAN']
+const SUBS = ['Đồ họa không gian', 'Chuyển động trừu tượng', 'Hiệu ứng thị giác', 'Nghiên cứu ánh sáng']
 
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1) * 43758.5453
@@ -550,9 +550,9 @@ export function Cinema() {
   const col = useMemo(() => new THREE.Color(), [])
   const posters = useMemo(
     () => [
-      posterTex('AFTERGLOW', '#ff2bd6', '#2b1bff', 'FESTIVAL 2025'),
-      posterTex('RUN OF SHOW', '#ff7a1f', '#7a0a2a', 'MOTION'),
-      posterTex('TUNNEL', '#2bffd0', '#1a2bff', 'IMMERSIVE 360°'),
+      posterTex('ÁNH SÁNG', '#ff2bd6', '#2b1bff', 'VISUAL AMBIENCE'),
+      posterTex('CHUYỂN ĐỘNG', '#ff7a1f', '#7a0a2a', 'VISUAL AMBIENCE'),
+      posterTex('KHÔNG GIAN', '#2bffd0', '#1a2bff', 'VISUAL AMBIENCE'),
     ],
     [],
   )
@@ -722,7 +722,7 @@ export function Cinema() {
         ctx.shadowBlur = 8
         ctx.font = `600 32px ${FONT}`
         ctx.fillStyle = '#ff8a8a'
-        ctx.fillText('NOW SHOWING · ORBITA SHOWREEL', w / 2, 163)
+        ctx.fillText('MINI CINEMA · TÁC PHẨM VIDEO', w / 2, 163)
       }).tex,
     [],
   )

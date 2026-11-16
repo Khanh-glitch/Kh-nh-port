@@ -13,7 +13,7 @@ export const media = {
 };
 // Owner-supplied, indexed profile in the intake's music-performance/social-source-index.json.
 // Other nulls stay unavailable; no handle is inferred from a person's name.
-export const social={...content.social,instagram:'https://www.instagram.com/menisrealforeverbae/'};
+export const social={...content.social,linkedin:'https://www.linkedin.com/in/quockhanh-le/',facebook:'https://www.facebook.com/menisrealforeverbae',instagram:'https://www.instagram.com/menisrealforeverbae/',tiktok:'https://www.tiktok.com/@menisrealforeverbae',discord:null};
 export const statuses={
  active_channel:['Kênh đang hoạt động','Active channel'],playable_demo:['Demo có thể chơi','Playable demo'],
  completed_event:['Sự kiện đã diễn ra','Completed event'],release_candidate_not_commercially_verified:['Bản ứng viên phát hành','Release candidate'],

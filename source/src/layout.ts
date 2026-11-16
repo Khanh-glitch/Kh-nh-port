@@ -86,7 +86,7 @@ export const PROFILES: Record<string, { url: string; confirmed: boolean }> = {
   facebook: { url: 'https://www.facebook.com/menisrealforeverbae', confirmed: true },
   instagram: { url: 'https://www.instagram.com/menisrealforeverbae/', confirmed: true },
   tiktok: { url: 'https://www.tiktok.com/@menisrealforeverbae', confirmed: true },
-  discord: { url: DRIVE_PORTFOLIO, confirmed: false },
+  discord: { url: '', confirmed: false },
   linkedin: { url: 'https://www.linkedin.com/in/quockhanh-le/', confirmed: true },
 }
 
