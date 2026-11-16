@@ -49,7 +49,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle: 'Sản xuất sáng tạo · Nội dung · Sự kiện · Game · Sản phẩm số',
     body: [
       'Từ cánh sân khấu và phòng dựng đến game và sản phẩm số, tôi biến ý tưởng thành trải nghiệm mà người khác có thể xem, nghe, chơi và sử dụng — với AI là một cộng sự trong quá trình thực hiện.',
-      'Portfolio này là một không gian 3D dẫn tới từng dự án. Xem sản phẩm, chức năng, trạng thái thực tế và bằng chứng — thay vì chỉ xem những lời giới thiệu.',
+      'Mỗi không gian của ORBITA mở ra một phần công việc: chương trình biểu diễn, phim, bản nhạc, thế giới trò chơi và sản phẩm số.',
     ],
     stats: [
       { k:'Hình thức xây dựng', v:'AI-assisted' },
@@ -58,7 +58,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     ],
     items: [
       { name:'ORBITA · 3D Portfolio',meta:'EXPERIENCE',desc:'Không gian 3D có buồng lái vũ trụ, đảo và các khu trưng bày dự án.',url:'https://github.com/Khanh-glitch/Kh-nh-port',evidence:'source',kind:'web' },
-      { name:'EventFlow Pro',meta:'EVENT TOOLING',desc:'Workspace demo cho brief, cấu hình sản xuất, BOQ và đề xuất thương mại; chưa production-ready. Source repository hiện là riêng tư.',evidence:'private',kind:'web' },
+      { name:'EventFlow Pro',meta:'WORKFLOW PROTOTYPE',desc:'Prototype hỗ trợ quy trình sự kiện từ brief, nhu cầu sản xuất và BOQ đến báo giá, proposal.',evidence:'private',kind:'web' },
       { name:'APEX CHAOS',meta:'BROWSER GAME',desc:'Game đấu trường trình duyệt, bộ engine và tài sản game riêng.',url:'https://github.com/Khanh-glitch/APEX-CHAOS',evidence:'source',kind:'game' },
     ],
     tags:['Vibecoding','AI-assisted','Interactive 3D','Creative systems'], accent:'#8fb4ff',
@@ -69,8 +69,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Creative Engine',
     subtitle:'Cách biến ý tưởng và mô tả trải nghiệm thành sản phẩm có thể thử.',
     body:[
-      'Điểm mạnh của tôi không phải là tự nhận viết tay mọi dòng code, mà là định nghĩa sản phẩm, chỉ đạo công cụ AI, thử nghiệm, so sánh và tổ chức nhiều vòng sửa cho tới khi trải nghiệm có cơ sở.',
-      'Quả cầu là điểm trung tâm để hiểu phương pháp làm việc; bằng chứng nằm ở các dự án thực có thể truy cập từ đây.',
+      'Tôi bắt đầu bằng cách định hình vấn đề, thiết kế trải nghiệm, phối hợp công cụ AI để tạo nguyên mẫu, rồi thử nghiệm và cải thiện qua nhiều phiên bản.',
+      'Creative Engine kết nối phương pháp làm việc với những dự án thực tế — từ EventFlow và ORBITA đến các game có thể khám phá.',
     ],
     stats:[{k:'Tiếp cận',v:'Prototype'},{k:'Phương pháp',v:'Iterative'},{k:'Chứng cứ',v:'Source'}],
     items:[
@@ -87,7 +87,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle:'Các tác phẩm âm nhạc và vai trò tôi thực sự tham gia.',
     body:[
       'Mùa Hạ Thứ 18 là tác phẩm tôi sáng tác. Trong Nếu ngày mai của Hồ Đá Chà Gươm, tôi tham gia với vai trò giọng hát.',
-      'Trải nghiệm âm nhạc trên đảo sử dụng bản ghi và video gốc. Cây piano 3D là nhạc cụ tương tác của không gian, không phải bản phối gốc của các ca khúc.',
+      'Nghe những bản ghi hoàn chỉnh trong không gian âm nhạc; cây piano 3D là nhạc cụ tương tác riêng của đảo.',
     ],
     stats:[{k:'Sáng tác',v:'Mùa Hạ'},{k:'Giọng hát',v:'Nếu ngày mai'},{k:'Trình bày',v:'Original media'}],
     items:[
@@ -103,8 +103,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Capability Cube',
     subtitle:'Từ học vấn UEH, thực tập sản xuất sự kiện đến game, AI và sản phẩm số.',
     body:[
-      'Hành trình học tập bắt đầu tại Đại học Kinh tế TP. Hồ Chí Minh (UEH), chuyên ngành Quản trị dịch vụ sự kiện và giải trí, giai đoạn 2023–2026. CV tháng 10/2026 ghi mốc tốt nghiệp dự kiến; không trình bày là đã được cấp bằng.',
-      'Các mặt Rubik liên kết học thuật, thực tế sản xuất sự kiện, thiết kế game và tư duy thử nghiệm. Sự liên thông này thể hiện cách tôi dùng trải nghiệm ngành sự kiện để phát triển công cụ và nội dung tương tác.',
+      'Tôi học Quản trị dịch vụ sự kiện và giải trí tại UEH trong giai đoạn 2023–2026 (dự kiến hoàn thành theo CV tháng 10/2026), song song thực hành sản xuất sự kiện và nghiên cứu.',
+      'Mỗi mặt Rubik là một hướng thực hành: tổ chức hiện trường, nghiên cứu, thiết kế game và phát triển sản phẩm. Những năng lực này bổ trợ nhau trong dự án thực tế.',
     ],
     stats:[{k:'Học vấn',v:'UEH'},{k:'Giai đoạn theo CV',v:'2023–26'},{k:'Hướng',v:'Event · AI'}],
     items:[
@@ -122,12 +122,12 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Colossus Game Lab',
     subtitle:'Các thế giới game và bài dự thi được kể bằng mô hình 3D, gameplay và mã nguồn thật.',
     body:[
-      'Colossus triệu hồi APEX CHAOS và Ragnarok trên hai bệ. Bệ 3D là phương thức triển lãm, không được mô tả như một bản game đã hoàn thiện.',
-      'CV Game Designer có ghi nhận VNGGames Prompt To Play 2026: Top 26 và một prototype puzzle-RPG hoàn thiện trong 24 giờ. Đây là kết quả do ứng viên ghi trong CV; cần chứng nhận/link từ ban tổ chức để xác minh độc lập.',
+      'Hai bệ Colossus trình diễn NEWBOT từ APEX CHAOS và thế giới Ragnarok dưới dạng mô hình 3D; các liên kết đưa người xem tới game và mã nguồn thực tế.',
+      'Tại khu Prompt To Play, tôi giới thiệu bài dự thi Puzzle-RPG thực hiện trong 24 giờ. Kết quả Top 26 được ghi trong CV cá nhân.',
     ],
     stats:[{k:'Game',v:'APEX'},{k:'Game',v:'Ragnarok'},{k:'Cuộc thi / CV',v:'Top 26'}],
     items:[
-      {name:'APEX CHAOS',meta:'BROWSER ARENA',desc:'Game trình duyệt với character abilities, combat mechanics, vật lý và sprite animations; có repo công khai.',url:'https://github.com/Khanh-glitch/APEX-CHAOS',evidence:'source',kind:'game'},
+      {name:'APEX CHAOS',meta:'BROWSER ARENA',desc:'Game đấu trường trình duyệt với nhân vật, kỹ năng và giao tranh; có bản chơi HTML5.',url:'https://realbae.itch.io/apex-chaos',evidence:'source',kind:'game'},
       {name:'Ragnarok · Soul of Hero',meta:'PIXEL SURVIVAL RPG',desc:'Game sinh tồn đang phát triển, các hệ thống gameplay và VFX triển khai theo workstreams.',url:'https://github.com/Khanh-glitch/Soul-of-Hero',evidence:'source',kind:'game'},
       {name:'Alphabet Engine',meta:'SYSTEMIC WORD COMBAT',desc:'Prototype roguelite chữ cái kết hợp thành từ và tạo ra vũ khí vật lý.',url:'https://github.com/Khanh-glitch/alphabet-engine',evidence:'source',kind:'game'},
       {name:'VNGGames Prompt To Play 2026',meta:'TOP 26 · THEO CV',desc:'CV cá nhân ghi Top 26; xây dựng prototype puzzle-RPG có pathfinding và nhiều cơ chế giải đố trong 24 giờ. Chưa có bằng chứng chính thức của BTC liên kết tại đây.',evidence:'cv',kind:'competition'},
@@ -140,16 +140,17 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'APEX CHAOS',
     subtitle:'Game đấu trường trình duyệt với engine và bộ tài sản riêng.',
     body:[
-      'Dự án APEX CHAOS có mã nguồn game trên GitHub. Robot NEWBOT và các pha trình diễn 3D tại Colossus là cách trực quan hóa nội dung game.',
-      'Đánh giá gameplay và chế độ chơi ở sản phẩm gốc; không đồng nhất bệ trình diễn với một phiên bản game đầy đủ.',
+      'APEX CHAOS là game đấu trường trên trình duyệt, với nhân vật, cơ chế chiến đấu và bộ tài sản riêng. NEWBOT xuất hiện trên bệ Colossus như một phần trưng bày 3D.',
+      'Có thể mở bản chơi HTML5 công khai trên itch.io, hoặc xem mã nguồn và quá trình phát triển trên GitHub.',
     ],
     stats:[{k:'Nền tảng',v:'Browser'},{k:'Nhánh',v:'Game'},{k:'Tài liệu',v:'Source'}],
     items:[
-      {name:'APEX CHAOS · Source',meta:'REPOSITORY',desc:'Mã nguồn engine game, giao diện và asset đã được xuất bản trên GitHub.',url:'https://github.com/Khanh-glitch/APEX-CHAOS',evidence:'source',kind:'game'},
+      {name:'Chơi APEX CHAOS',meta:'HTML5 GAME · ITCH.IO',desc:'Mở bản game HTML5 công khai để trải nghiệm trực tiếp.',url:'https://realbae.itch.io/apex-chaos',evidence:'source',kind:'game'},
+      {name:'APEX CHAOS · Mã nguồn',meta:'REPOSITORY',desc:'Engine, giao diện và asset game trên GitHub.',url:'https://github.com/Khanh-glitch/APEX-CHAOS',evidence:'source',kind:'game'},
       {name:'NEWBOT',meta:'GAME CHARACTER',desc:'Robot chiến đấu được tái hiện tại khu Colossus; thao tác với bệ để xem bản trình diễn.',evidence:'brief',kind:'game'},
     ],
     tags:['Game','NEWBOT','AI-assisted iteration'],accent:'#ff941f',
-    action:{label:'XEM SOURCE APEX CHAOS',url:'https://github.com/Khanh-glitch/APEX-CHAOS'},
+    action:{label:'CHƠI APEX CHAOS',url:'https://realbae.itch.io/apex-chaos'},
   },
   ragnarok: {
     id:'ragnarok',
@@ -157,8 +158,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Ragnarok: The Last Island',
     subtitle:'Thế giới RPG sinh tồn pixel đang được phát triển.',
     body:[
-      'Soul-of-Hero chứa công việc hệ thống gameplay, tài nguyên, bản đồ, chiến đấu và VFX. Dự án vẫn đang triển khai; không gắn nhãn final hoặc playable release khi chưa có bản nghiệm thu.',
-      'Mô hình đảo nổi được Colossus dựng lên để người xem hình dung thế giới, không thay thế bằng chứng của phiên bản game thực.',
+      'Ragnarok: The Last Island là game RPG sinh tồn pixel đang phát triển, kết hợp khám phá, tài nguyên, hệ thống chiến đấu, thời tiết và chu kỳ thế giới.',
+      'Colossus tái hiện một lát cắt thế giới dưới dạng 3D; repository Soul-of-Hero lưu tiến trình xây dựng hệ thống gameplay và VFX.',
     ],
     stats:[{k:'Thể loại',v:'Survival RPG'},{k:'Phong cách',v:'Pixel art'},{k:'Trạng thái',v:'Development'}],
     items:[
@@ -174,15 +175,15 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Film & Social Works',
     subtitle:'Xem video gốc, sau đó tìm hiểu vai trò của tôi trong mỗi tác phẩm.',
     body:[
-      'Mini Cinema trình chiếu video nguyên bản từ các dự án học phần và nội dung số. Phần trình chiếu nghệ thuật của rạp không được coi là một tác phẩm cá nhân riêng.',
-      'Từng video được ghi công theo phần việc thực tế — lên ý tưởng, dẫn dắt, giọng đọc, hậu kỳ hoặc đóng góp vào dự án nhóm.',
+      'Mini Cinema quy tụ các video học phần và dự án nội dung số. Người xem có thể phát video gốc ngay tại rạp và tìm tới nguồn phát hành.',
+      'Vai trò thay đổi theo tác phẩm: trưởng nhóm, xây dựng ý tưởng, giọng đọc, diễn xuất trước ống kính hoặc biên tập hậu kỳ.',
     ],
     stats:[{k:'Phương tiện',v:'Original video'},{k:'Kỹ năng',v:'Editing · VO'},{k:'Nền tảng',v:'Film · Social'}],
     items:[
       {name:'China Town',meta:'TRAVEL FILM / COURSE PROJECT',desc:'Video trải nghiệm Chinatown Việt Nam; vai trò: trưởng nhóm, giọng đọc và xuất hiện trước máy quay.',url:'https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view',evidence:'brief',kind:'video'},
-      {name:'Quê Quá Quao',meta:'SOCIAL CONTENT',desc:'Dự án nội dung TikTok: phát triển ý tưởng, định dạng nội dung và sản xuất video.',url:'https://www.tiktok.com/@quequaquao/video/7530989283956559122',evidence:'brief',kind:'social'},
-      {name:'Thanh Âm Của Hòa Bình',meta:'GROUP VIDEO / POST-PRODUCTION',desc:'Ghi công trong bản gốc: biên soạn nội dung mở đầu và chỉnh sửa hậu kỳ.',evidence:'source',kind:'video'},
-      {name:'CoravaMaris',meta:'TEAM PROJECT',desc:'Đóng góp trong dự án: Audio, Pitch/Presentation và Level Design; không nhận là tác giả riêng của video minh họa.',evidence:'source',kind:'video'},
+      {name:'Crowd Effect Experiment',meta:'STUDENT FILM / EXPERIMENT',desc:'Ý tưởng, kịch bản, thiết kế thử nghiệm, voice-over và xuất hiện trước ống kính.',url:'https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view',evidence:'brief',kind:'video'},
+      {name:'War Remnants Documentary · Thanh Âm Của Hòa Bình',meta:'DOCUMENTARY / COURSE PROJECT',desc:'Trưởng nhóm và biên tập video cho dự án tài liệu học phần.',url:'https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view',evidence:'brief',kind:'video'},
+      {name:'CoravaMaris',meta:'TEAM PROJECT',desc:'Dự án nhóm với đóng góp về âm thanh, trình bày ý tưởng và thiết kế màn chơi.',evidence:'source',kind:'video'},
     ],
     tags:['Film','Post-production','Voice-over','Social'],accent:'#ff4d4d',
   },
@@ -192,14 +193,14 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Prompt To Play',
     subtitle:'Bài dự thi game jam: prototype puzzle-RPG trong 24 giờ.',
     body:[
-      'Theo CV Game Designer của LÊ QUỐC KHÁNH: tham gia cuộc thi VNGGames Prompt To Play 2026, đạt Top 26 và phát triển một prototype puzzle-RPG chơi được trong vòng 24 giờ, kết hợp pathfinding với nhiều cơ chế giải đố.',
-      'Khu VNG giới thiệu bối cảnh và cách làm sản phẩm trong cuộc thi, không phải kinh nghiệm làm nhân viên VNG. Top 26 là thông tin được công bố trong CV của chủ sở hữu, chưa được xác minh bằng kết quả chính thức của ban tổ chức.',
+      'Prompt To Play 2026 là cuộc thi của VNGGames mà tôi tham gia với một nguyên mẫu Puzzle-RPG thực hiện trong 24 giờ, kết hợp tìm đường và nhiều cơ chế giải đố.',
+      'Khu trưng bày giới thiệu tác phẩm, cách tiếp cận gameplay và trải nghiệm game jam. Thành tích Top 26 được ghi theo CV cá nhân.',
     ],
     stats:[{k:'Cuộc thi',v:'VNGGames'},{k:'Thời gian / CV',v:'24 giờ'},{k:'Kết quả / CV',v:'Top 26'}],
     items:[
-      {name:'Prompt To Play 2026',meta:'AI GAME JAM / CV',desc:'Ứng viên ghi nhận Top 26. Kết quả cần chứng cứ BTC hoặc hình ảnh xác nhận trước khi gọi là độc lập xác minh.',evidence:'cv',kind:'competition',visual:{src:'/01_ai_prompt_to_play.jpg',alt:'Ảnh nhóm thảo luận quanh bàn máy tính trong kho tư liệu Prompt to Play',caption:'Ảnh tư liệu đã có trong portfolio · không thay thế xác nhận thứ hạng từ BTC'}},
+      {name:'Prompt To Play 2026',meta:'VNGGAMES · GAME JAM',desc:'Bài dự thi Puzzle-RPG thực hiện trong 24 giờ; kết quả Top 26 ghi theo CV cá nhân.',evidence:'cv',kind:'competition',visual:{src:'/01_ai_prompt_to_play.jpg',alt:'Ảnh nhóm thảo luận quanh bàn máy tính trong kho tư liệu Prompt to Play',caption:'Ảnh tư liệu đã có trong portfolio · không thay thế xác nhận thứ hạng từ BTC'}},
       {name:'Puzzle-RPG prototype',meta:'24-HOUR GAME',desc:'Bài dự thi kết hợp tìm đường (pathfinding) và các cơ chế giải đố; mã nguồn/video gameplay của bài nộp cần được bổ sung đúng bản.',evidence:'cv',kind:'game'},
-      {name:'Quy trình & tư liệu dự thi',meta:'CASE STUDY / GALLERY',desc:'Bố cục bốn slide giữ nguyên trên máy chiếu VNG: brief, thực hiện, prototype, kết quả. Không dựng bằng chứng giả hoặc lấy footage không liên quan.',evidence:'brief',kind:'competition'},
+      {name:'Quy trình & tư liệu dự thi',meta:'CASE STUDY / GALLERY',desc:'Bốn slide tại khu trưng bày giới thiệu cuộc thi, nguyên mẫu Puzzle-RPG, quá trình thực hiện và tư liệu dự án.',evidence:'brief',kind:'competition'},
     ],
     tags:['VNGGames','Prompt To Play 2026','Puzzle-RPG','Game Jam'],accent:'#e65a26',
   },
@@ -209,8 +210,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Main Stage',
     subtitle:'Khám phá các chương trình đã được đối chiếu tư liệu qua bàn FOH 3D.',
     body:[
-      'Main Stage là khu vực case study đã hoàn thiện. Chọn chương trình, chuyển scene và xem các bằng chứng hình ảnh/video được ghi rõ nguồn trong hệ thống FOH.',
-      'Các con số gắn với một chương trình do bên tổ chức/báo chí công bố không được diễn giải thành thành tích cá nhân hoặc số show do tôi sản xuất.',
+      'Main Stage tái hiện ba chương trình biểu diễn có thật. Chọn sự kiện tại FOH để xem tư liệu, chuyển scene và khám phá công việc phía sau sân khấu.',
+      'Mỗi case phân biệt rõ phạm vi tôi tham gia, kết quả chung của chương trình và nguồn thông tin được công bố.',
     ],
     stats:[{k:'Trình diễn',v:'3D FOH'},{k:'Tư liệu',v:'Verified'},{k:'Nguồn',v:'Show cases'}],
     items:[
@@ -228,7 +229,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle:'Các sản phẩm web và nền tảng thật — từ công cụ sản xuất đến trải nghiệm học tập.',
     body:[
       'Năm màn hình hologram giới thiệu các dự án thật: EventFlow Pro, MathPath, ORBITA, Alphabet Engine và APEX CHAOS.',
-      'EventFlow Pro là browser-local product demo đã kiểm thử, CHƯA production-ready. MathPath là workspace học tập. ORBITA chính là portfolio 3D này.',
+      'EventFlow Pro trình diễn quy trình tổ chức sự kiện dưới dạng prototype; MathPath xây dựng hành trình học tập tương tác; ORBITA chính là triển lãm 3D đang trải nghiệm.',
     ],
     stats:[{k:'Dự án',v:'EventFlow'},{k:'Ứng dụng',v:'MathPath'},{k:'Trải nghiệm',v:'ORBITA'}],
     items:[
@@ -247,7 +248,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle:'Kết nối để trao đổi cơ hội tuyển dụng, sản phẩm hoặc dự án.',
     body:[
       'Hiệu ứng phát tín hiệu ở Beacon là tương tác 3D. Để gửi lời nhắn thật, hãy chọn Email hoặc một kênh cá nhân đã xác minh bên dưới.',
-      'Truy cập hồ sơ GitHub để xem các dự án có mã nguồn công khai. Không hứa thời gian phản hồi hoặc gán doanh thu/khách hàng chưa được xác minh.',
+      'Khám phá các dự án công khai trên GitHub hoặc kết nối trực tiếp qua Email và LinkedIn để trao đổi cơ hội cộng tác.',
     ],
     stats:[{k:'Email',v:'Direct'},{k:'Kết nối',v:'LinkedIn'},{k:'Dự án',v:'GitHub'}],
     items:[
