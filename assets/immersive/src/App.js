@@ -3,7 +3,6 @@ import { jsx as h, jsxs } from 'react/jsx-runtime';
 import { useState, useEffect, useCallback } from 'react';
 import SpaceScene from 'ship/components/SpaceScene';
 import { flight } from 'ship/lib/flight';
-import Brief from 'ship/Brief';
 export default function App() {
   const [status,setStatus]=useState('Đang mở không gian…');
   const [painted,setPainted]=useState(false);
@@ -11,12 +10,9 @@ export default function App() {
   const [gate,setGate]=useState(false);
   const [jump,setJump]=useState('idle');
   const [spooled,setSpooled]=useState(false);
-  const [briefOpen,setBriefOpen]=useState(false);
-  const [selectedWork,setSelectedWork]=useState('stage');
+  const [selection,setSelection]=useState('');
   const [journey,setJourney]=useState({progress:0,stage:'Đang mở không gian'});
-  useEffect(()=>{
-    window.dispatchEvent(new CustomEvent('orbita-hx9-brief-state',{detail:briefOpen}));
-  },[briefOpen]);
+  useEffect(()=>{window.dispatchEvent(new CustomEvent('orbita-exhibition-flight',{detail:jump}));},[jump]);
   useEffect(()=>{
     const progress=e=>{setStatus(e.detail);setPainted(true)};
     const msg=e=>{
@@ -68,15 +64,12 @@ export default function App() {
   useEffect(()=>()=>{flight.warp=false},[]);
   const engage=useCallback(()=>{
     if(!cockpitReady||jump!=='idle')return;
-    setBriefOpen(false);
     setSpooled(false);setJump('charging');setStatus('Đang tăng tốc · chuẩn bị đảo Orbita…');flight.warp=true;
     parent.postMessage({type:'ORBITA_SPACE_ENGAGE'},location.origin);
   },[cockpitReady,jump]);
   useEffect(()=>{ window.addEventListener('orbita-hx9-enter',engage); return ()=>window.removeEventListener('orbita-hx9-enter',engage); },[engage]);
-  useEffect(()=>{const open=e=>{
-    if(portfolio.works.some(work=>work.id===e.detail))setSelectedWork(e.detail);
-    setBriefOpen(true);
-  };window.addEventListener('orbita-hx9-brief',open);return ()=>window.removeEventListener('orbita-hx9-brief',open)},[]);
+  useEffect(()=>{const change=e=>setSelection(e.detail.title);window.addEventListener('orbita-exhibition-selection',change);return ()=>window.removeEventListener('orbita-exhibition-selection',change)},[]);
+  const command=value=>window.dispatchEvent(new CustomEvent('orbita-exhibition-command',{detail:value}));
   return jsxs('div',{className:'app hx9-app','data-space-painted':painted?'true':'false','data-jump':jump,'data-island-ready':gate?'true':'false',children:[
     h(SpaceScene,{}),
     jsxs('div',{className:'hx9-status'+(cockpitReady?' hx9-status-ready':''),role:'status','aria-live':cockpitReady?'off':'polite',children:[
@@ -90,13 +83,11 @@ export default function App() {
       cockpitReady && h('div',{className:'hx9-line',role:'progressbar','aria-label':'Chuẩn bị đảo ORBITA','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.floor(journey.progress),children:h('span',{style:{width:journey.progress+'%'}})}),
       cockpitReady && h('button',{type:'button',className:'hx9-enter',disabled:jump!=='idle',onClick:engage,children:jump!=='idle'?'ĐANG KHỞI HÀNH':'BƯỚC VÀO ORBITA'})
     ]}),
-    cockpitReady && h('p',{className:'hx9-sr-only',children:portfolio.name+'. '+portfolio.focus+'. '+portfolio.summary.join('. ')+'. '+portfolio.corava.title+': '+portfolio.corava.role+'. '+portfolio.music.title+': '+portfolio.music.role+'.'}),
-    cockpitReady && h(Brief,{open:briefOpen,selected:selectedWork,onSelect:setSelectedWork,onClose:()=>setBriefOpen(false),onEnter:engage}),
-    cockpitReady && jump === 'idle' && jsxs('nav',{className:'hx9-actions','aria-label':'Liên kết portfolio và liên hệ',children:[
-      h('button',{type:'button',className:'hx9-brief-open',onClick:()=>setBriefOpen(true),children:'HỒ SƠ & TÁC PHẨM ↗'}),
-      h('a',{href:portfolio.project.url,target:'_blank',rel:'noopener noreferrer',children:'CHƠI APEX CHAOS ↗'}),
-      h('a',{href:portfolio.links.linkedin,target:'_blank',rel:'noopener noreferrer',children:'LIÊN HỆ LINKEDIN ↗'}),
-      h('a',{href:portfolio.links.github,target:'_blank',rel:'noopener noreferrer',children:'GITHUB ↗'})
+    cockpitReady && h('p',{className:'hx9-sr-only','aria-live':'polite',children:selection||portfolio.person.name+'. '+portfolio.person.role.vi+'. '+portfolio.person.lead.vi}),
+    cockpitReady && jump === 'idle' && jsxs('nav',{className:'hx9-actions','aria-label':'Điều khiển triển lãm trong cockpit',children:[
+      h('button',{type:'button',onClick:()=>command('next'),children:'TÁC PHẨM TIẾP →'}),
+      h('button',{type:'button',onClick:()=>command('reset'),children:'TRỞ VỀ GALLERY · ESC'}),
+      h('button',{type:'button',onClick:()=>command('language'),children:'VI / EN'})
     ]}),
     h('div',{className:'flash','aria-hidden':'true'})
   ]});

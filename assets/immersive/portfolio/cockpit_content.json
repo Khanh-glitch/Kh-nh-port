@@ -1,0 +1,1364 @@
+{
+  "schema": "cockpit.content.v1",
+  "created": "2026-11-16",
+  "usage": "staging-only: developer input, no auto publish",
+  "person": {
+    "name": "LÊ QUỐC KHÁNH",
+    "role": {
+      "vi": "Creative Producer · Interactive Creator",
+      "en": "Creative Producer · Interactive Creator"
+    },
+    "lead": {
+      "vi": "Tôi tạo ra những trải nghiệm để người khác xem, nghe, chơi và sử dụng.",
+      "en": "I build experiences people can watch, hear, play and use."
+    },
+    "intro": {
+      "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
+      "en": "From backstage coordination and film editing to interactive games and digital products, this is a collection of work I have genuinely helped bring to life."
+    },
+    "education": "UEH — Event & Entertainment Services Management"
+  },
+  "home_order": [
+    "que-qua-quao",
+    "mot-chut-yeu-thuong-3",
+    "neu-ngay-mai",
+    "china-town",
+    "mathpath",
+    "apex-chaos"
+  ],
+  "sections": [
+    {
+      "id": "live-production",
+      "label": {
+        "vi": "Sự kiện & Sân khấu",
+        "en": "Live Production"
+      },
+      "intro": {
+        "vi": "Từ hậu cần tiền sự kiện đến điều phối những khoảnh khắc diễn ra trong thời gian thực.",
+        "en": "From pre-show logistics to the precise coordination of live moments."
+      },
+      "work_ids": [
+        "mot-chut-yeu-thuong-3",
+        "ban-giao-huong-xanh",
+        "get-downtown-2023"
+      ]
+    },
+    {
+      "id": "film-content",
+      "label": {
+        "vi": "Nội dung & Phim",
+        "en": "Film & Content"
+      },
+      "intro": {
+        "vi": "Chiến lược, sản xuất, biên tập và giọng kể — nhiều định dạng, một mối quan tâm đến khán giả.",
+        "en": "Strategy, scripting, editing and voice—different formats, a consistent focus on the audience."
+      },
+      "work_ids": [
+        "que-qua-quao",
+        "china-town",
+        "crowd-effect-experiment",
+        "war-remnants-documentary",
+        "veinora-interior-film",
+        "motivational-voiceover",
+        "historical-voiceover"
+      ]
+    },
+    {
+      "id": "games-interactive",
+      "label": {
+        "vi": "Game & Tương tác",
+        "en": "Games & Interactive"
+      },
+      "intro": {
+        "vi": "Từ bản chơi công khai đến những thử nghiệm cơ chế và thế giới đang phát triển.",
+        "en": "From a public playable build to evolving systems and experimental worlds."
+      },
+      "work_ids": [
+        "apex-chaos",
+        "ragnarok-the-last-island"
+      ]
+    },
+    {
+      "id": "digital-products",
+      "label": {
+        "vi": "Sản phẩm số",
+        "en": "Digital Products"
+      },
+      "intro": {
+        "vi": "Những bài toán thực tế được chuyển thành luồng thao tác, phản hồi và hệ thống có thể sử dụng.",
+        "en": "Turning practical problems into workflows, feedback and usable systems."
+      },
+      "work_ids": [
+        "mathpath",
+        "eventflow"
+      ]
+    },
+    {
+      "id": "music-performance",
+      "label": {
+        "vi": "Âm nhạc & Biểu diễn",
+        "en": "Music & Performance"
+      },
+      "intro": {
+        "vi": "Một hành trình qua giọng hát, sáng tác và khoảnh khắc trực tiếp trên sân khấu.",
+        "en": "A journey through vocals, composition and live performance."
+      },
+      "work_ids": [
+        "neu-ngay-mai",
+        "mua-ha-thu-18",
+        "live-performance"
+      ]
+    },
+    {
+      "id": "research-experiments",
+      "label": {
+        "vi": "Nghiên cứu & Thử nghiệm",
+        "en": "Research & Experiments"
+      },
+      "intro": {
+        "vi": "Đặt câu hỏi, thiết kế cách tiếp cận và thử nghiệm những hệ thống chưa có sẵn đáp án.",
+        "en": "Asking better questions, shaping methods and exploring unfamiliar systems."
+      },
+      "work_ids": [
+        "ai-event-visual-research",
+        "advanced-math-tutoring"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "id": "que-qua-quao",
+      "title": {
+        "vi": "Que Quá Quao",
+        "en": "Que Quá Quao"
+      },
+      "section": "film-content",
+      "tier": "featured",
+      "kind": "social-channel",
+      "status": "active_channel",
+      "year": 2026,
+      "role": {
+        "vi": "Chiến lược nội dung · Sản xuất · Vận hành kênh",
+        "en": "Content strategy · Production · Channel operations"
+      },
+      "tagline": {
+        "vi": "Từ ý tưởng đến kênh nội dung đang hoạt động",
+        "en": "A channel built across the entire content pipeline"
+      },
+      "headline": {
+        "vi": "Một kênh nội dung được xây dựng từ đầu đến cuối.",
+        "en": "From concept to a real, running content channel."
+      },
+      "summary": {
+        "vi": "Que Quá Quao là hành trình kết hợp chiến lược, kể chuyện và vận hành nội dung ngắn: từ kịch bản, dựng, lồng tiếng đến đăng tải và phát triển quy trình sáng tạo lặp lại.",
+        "en": "Que Quá Quao brings strategy, storytelling and execution into one short-form content workflow—from scripting and editing to voice work, publishing and channel operations."
+      },
+      "detail": {
+        "vi": "Tôi phụ trách định hướng nội dung, viết kịch bản, biên tập video, xử lý giọng và quản lý kênh. Điều đáng giới thiệu không chỉ là một video bùng nổ, mà còn là khả năng đưa ý tưởng thành một quy trình sản xuất có thể duy trì.",
+        "en": "My contribution spans content direction, writing, video editing, voice processing and channel management. The story is not simply one breakout post; it is the end-to-end process behind producing and sustaining the channel."
+      },
+      "contributions": [
+        {
+          "vi": "Lên kế hoạch nội dung và xuất bản",
+          "en": "Planned content and publishing"
+        },
+        {
+          "vi": "Viết kịch bản, dựng video, voice-over và xử lý giọng",
+          "en": "Scripted, edited and produced voice content"
+        },
+        {
+          "vi": "Xây dựng framework dựng và quản lý kênh",
+          "en": "Developed repeatable edit workflows and ran the channel"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Một video đạt khoảng 1,1 triệu lượt xem; kênh có hơn 4.000 người theo dõi (do chủ kênh cung cấp, chưa kiểm tra độc lập).",
+          "en": "A linked video reached approximately 1.1M views and the channel passed 4K followers (owner-reported, not independently audited)."
+        },
+        "basis": "owner_reported"
+      },
+      "links": [
+        {
+          "label": "Kênh TikTok",
+          "url": "https://www.tiktok.com/@quequaquao",
+          "kind": "profile"
+        },
+        {
+          "label": "Video nổi bật",
+          "url": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "china-town",
+        "motivational-voiceover"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "apex-chaos",
+      "title": {
+        "vi": "APEX CHAOS",
+        "en": "APEX CHAOS"
+      },
+      "section": "games-interactive",
+      "tier": "featured",
+      "kind": "browser-game",
+      "status": "playable_demo",
+      "year": null,
+      "role": {
+        "vi": "Thiết kế trải nghiệm · Định hướng game · Phát triển có AI hỗ trợ",
+        "en": "Game direction · Experience design · AI-assisted building"
+      },
+      "tagline": {
+        "vi": "Game đấu trường có thể chơi trực tiếp",
+        "en": "A playable browser arena"
+      },
+      "headline": {
+        "vi": "Một ý tưởng giao tranh trở thành trò chơi thật.",
+        "en": "An arena concept turned into something people can play."
+      },
+      "summary": {
+        "vi": "APEX CHAOS là game đấu trường 2D chạy trên trình duyệt, nơi nhân vật, nhịp chiến đấu và các cơ chế giao tranh được kết hợp thành một bản chơi công khai.",
+        "en": "APEX CHAOS is a browser-based 2D combat game combining distinct fighter identities, combat pacing and gameplay systems into a public playable build."
+      },
+      "detail": {
+        "vi": "Dự án thể hiện quá trình biến một ý tưởng game thành trải nghiệm có thể thử trực tiếp. Tôi phát triển dự án bằng phương pháp AI-assisted/vibecoding, tập trung vào hướng thiết kế, vòng lặp chiến đấu và việc kiểm thử – tinh chỉnh sản phẩm.",
+        "en": "The project shows the transition from a game idea to an accessible playable experience. It was developed through AI-assisted building, with emphasis on creative direction, combat loops, iteration and product testing."
+      },
+      "contributions": [
+        {
+          "vi": "Định hướng thiết kế nhân vật và giao tranh",
+          "en": "Directed fighter and combat experience"
+        },
+        {
+          "vi": "Phát triển và lặp thử nghiệm với AI hỗ trợ",
+          "en": "Built and iterated with AI assistance"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Có bản demo HTML5 công khai trên itch.io.",
+          "en": "A publicly accessible HTML5 demo exists on itch.io."
+        },
+        "basis": "public_artifact"
+      },
+      "links": [
+        {
+          "label": "Chơi APEX CHAOS",
+          "url": "https://realbae.itch.io/apex-chaos",
+          "kind": "play"
+        },
+        {
+          "label": "Mã nguồn",
+          "url": "https://github.com/Khanh-glitch/APEX-CHAOS",
+          "kind": "source"
+        }
+      ],
+      "media": [
+        {
+          "kind": "playable_link",
+          "url": "https://realbae.itch.io/apex-chaos",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "ragnarok-the-last-island",
+        "alphabet-engine"
+      ],
+      "source_files": [
+        "game-design/apex-chaos.json"
+      ]
+    },
+    {
+      "id": "mot-chut-yeu-thuong-3",
+      "title": {
+        "vi": "Một Chút Yêu Thương 3",
+        "en": "Một Chút Yêu Thương 3"
+      },
+      "section": "live-production",
+      "tier": "featured",
+      "kind": "live-event",
+      "status": "completed_event",
+      "year": 2026,
+      "role": {
+        "vi": "Điều phối cánh sân khấu · Theo dõi cue · Phối hợp bộ đàm",
+        "en": "Stage-side coordination · Cue tracking · Radio liaison"
+      },
+      "tagline": {
+        "vi": "Nhà hát Bến Thành · 08.01.2026",
+        "en": "Bến Thành Theatre · 08 Jan 2026"
+      },
+      "headline": {
+        "vi": "Giữ nhịp cho những khoảnh khắc không có lần diễn lại.",
+        "en": "Keeping a live performance in sync, in real time."
+      },
+      "summary": {
+        "vi": "Trong Một Chút Yêu Thương 3, tôi hỗ trợ ở cánh sân khấu: theo dõi lượt chuẩn bị, thứ tự ra vào của nghệ sĩ, vị trí biểu diễn và phối hợp cue cùng bộ phận sản xuất qua bộ đàm.",
+        "en": "At Một Chút Yêu Thương 3, I supported stage-side operations: performer readiness, entry and exit order, stage positioning and cue coordination over radio with the production team."
+      },
+      "detail": {
+        "vi": "Công việc tập trung vào những điểm chuyển tiếp khán giả ít thấy: ai đã sẵn sàng, khi nào tiết mục tiếp theo cần chuẩn bị và thông tin nào phải truyền tới đạo diễn, stage manager hoặc kỹ thuật. Đây là đóng góp tại cánh sân khấu, không phải vai trò điều hành toàn bộ chương trình.",
+        "en": "Much of this work happens out of sight: checking readiness, following performance order and relaying timely information to the director, stage manager and technical crew. This was a stage-side role, not responsibility for calling the entire show."
+      },
+      "contributions": [
+        {
+          "vi": "Theo dõi thứ tự và mức sẵn sàng của nghệ sĩ",
+          "en": "Tracked performer order and readiness"
+        },
+        {
+          "vi": "Hướng dẫn vị trí và phối hợp cue khi cần",
+          "en": "Assisted positioning and cue transitions"
+        },
+        {
+          "vi": "Liên lạc bộ đàm với các bộ phận sản xuất",
+          "en": "Coordinated with production colleagues over radio"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Tham gia vận hành một chương trình biểu diễn gây quỹ có thật; kết quả chương trình không được quy thành thành tích cá nhân.",
+          "en": "Contributed to the delivery of a real charity performance; overall show outcomes are not represented as personal results."
+        },
+        "basis": "owner_role_and_external_event"
+      },
+      "links": [
+        {
+          "label": "Báo Pháp Luật TP.HCM",
+          "url": "https://plo.vn/mot-chut-yeu-thuong-lan-3-thap-sang-niem-tin-cho-nan-nhan-tai-nan-giao-thong-post890553.html",
+          "kind": "event_context"
+        },
+        {
+          "label": "Báo SGGP",
+          "url": "https://www.sggp.org.vn/mot-chut-yeu-thuong-xoa-diu-noi-dau-tai-nan-giao-thong-post832615.html",
+          "kind": "event_context"
+        }
+      ],
+      "media": [
+        {
+          "kind": "photo_candidate",
+          "asset_key": "mcyt-crew-personal-group",
+          "binary_in_repository": false,
+          "thumbnail_url": null,
+          "rights": "owner_approved_third_party_not_cleared"
+        },
+        {
+          "kind": "photo_candidate",
+          "asset_key": "mcyt-full-crew-curtain",
+          "binary_in_repository": false,
+          "thumbnail_url": null,
+          "rights": "owner_approved_third_party_not_cleared"
+        }
+      ],
+      "related": [
+        "ban-giao-huong-xanh",
+        "get-downtown-2023",
+        "eventflow"
+      ],
+      "source_files": [
+        "events/mot-chut-yeu-thuong-3-2026.json",
+        "media/events/mcyt-2026/README.md"
+      ]
+    },
+    {
+      "id": "mathpath",
+      "title": {
+        "vi": "MathPath",
+        "en": "MathPath"
+      },
+      "section": "digital-products",
+      "tier": "featured",
+      "kind": "learning-product",
+      "status": "release_candidate_not_commercially_verified",
+      "year": 2026,
+      "role": {
+        "vi": "Thiết kế sản phẩm học tập · Phát triển có AI hỗ trợ",
+        "en": "Learning product direction · AI-assisted development"
+      },
+      "tagline": {
+        "vi": "Học Toán như một hành trình tiến bộ",
+        "en": "Making mathematical progress visible"
+      },
+      "headline": {
+        "vi": "Một lộ trình học không chỉ có đáp án.",
+        "en": "A learning journey designed for more than right answers."
+      },
+      "summary": {
+        "vi": "MathPath biến nội dung Toán thành một hành trình gồm các chặng học, luyện tập và đánh giá năng lực; kết hợp động lực khám phá với tính toàn vẹn của kết quả học.",
+        "en": "MathPath turns mathematics into a structured learning journey with stages, practice and skill feedback, combining gamified motivation with integrity in assessment."
+      },
+      "detail": {
+        "vi": "Từ Living Board bốn điểm đến đến bảy chặng Chương 1 và chương trình luyện đề K51, dự án thử nghiệm cách khiến người học biết mình đang ở đâu và bước tiếp theo là gì. Hồ sơ mã nguồn ghi nhận cơ chế mastery, chấm điểm phía server và một số vòng kiểm thử lịch sử; đây không phải tuyên bố đã có lớp học trả phí hoặc kết quả học viên được kiểm chứng.",
+        "en": "From the four-destination Living Board to Chapter 1's seven stages and K51 practice, the product explores how learners navigate, practise and understand progress. The repository documents mastery state and server-side grading, but does not establish paid enrolment or independently verified learner outcomes."
+      },
+      "contributions": [
+        {
+          "vi": "Định hình hành trình học và gamification",
+          "en": "Shaped learning journeys and gamification"
+        },
+        {
+          "vi": "Phát triển hướng sản phẩm cùng AI và kiểm thử lặp lại",
+          "en": "Built and iterated through AI-assisted workflows"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Có mã nguồn, hệ thống chức năng và tài liệu kiểm thử lịch sử; chưa xác nhận vận hành thương mại.",
+          "en": "Source, implemented systems and historical test reports exist; commercial deployment is not confirmed."
+        },
+        "basis": "source_and_historical_test"
+      },
+      "links": [
+        {
+          "label": "Mã nguồn MathPath",
+          "url": "https://github.com/Khanh-glitch/MathPath",
+          "kind": "source"
+        }
+      ],
+      "media": [],
+      "related": [
+        "advanced-math-tutoring",
+        "ai-event-visual-research",
+        "eventflow"
+      ],
+      "source_files": [
+        "digital-products/mathpath.json"
+      ]
+    },
+    {
+      "id": "china-town",
+      "title": {
+        "vi": "China Town",
+        "en": "China Town"
+      },
+      "section": "film-content",
+      "tier": "featured",
+      "kind": "commercial-format-film",
+      "status": "completed_course_project",
+      "year": null,
+      "role": {
+        "vi": "Trưởng nhóm · Voice-over · Diễn xuất trước ống kính",
+        "en": "Project lead · Voice-over · On-camera performance"
+      },
+      "tagline": {
+        "vi": "Phim quảng bá trong học phần",
+        "en": "Commercial-format course film"
+      },
+      "headline": {
+        "vi": "Khi người làm nội dung cũng đứng trước ống kính.",
+        "en": "Leading a production—and stepping into the frame."
+      },
+      "summary": {
+        "vi": "China Town là dự án phim quảng bá thực hiện trong học phần, nơi tôi tham gia từ vai trò trưởng nhóm đến voice-over và xuất hiện trước máy quay.",
+        "en": "China Town is a commercial-format course film in which I led the team, performed voice-over and appeared on camera."
+      },
+      "detail": {
+        "vi": "Dự án kết nối tổ chức nhóm, diễn đạt thông điệp và biểu diễn trong một sản phẩm video hoàn chỉnh. Theo thông tin tôi cung cấp, video đạt kết quả cao nhất học phần và thu hút hàng nghìn lượt xem trên Facebook cá nhân; đây không phải chiến dịch quảng cáo thương mại được khách hàng thuê.",
+        "en": "The project brought coordination, messaging and performance together in a finished film. The owner reports the top result in the course and thousands of views on a personal Facebook post; it was not presented as a commissioned brand campaign."
+      },
+      "contributions": [
+        {
+          "vi": "Điều phối nhóm và sản phẩm hoàn chỉnh",
+          "en": "Led the team and final production"
+        },
+        {
+          "vi": "Lồng tiếng và trình diễn trước máy quay",
+          "en": "Performed voice-over and on camera"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Đạt kết quả cao nhất học phần và hàng nghìn lượt xem Facebook cá nhân (do chủ dự án báo cáo).",
+          "en": "Top course result and thousands of personal Facebook views (owner-reported)."
+        },
+        "basis": "owner_reported"
+      },
+      "links": [
+        {
+          "label": "Xem video gốc",
+          "url": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "que-qua-quao",
+        "motivational-voiceover"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "neu-ngay-mai",
+      "title": {
+        "vi": "Nếu Ngày Mai",
+        "en": "Nếu Ngày Mai"
+      },
+      "section": "music-performance",
+      "tier": "featured",
+      "kind": "published-song",
+      "status": "published_music",
+      "year": 2026,
+      "role": {
+        "vi": "Giọng hát cùng Hồ Đá Chà Gươm",
+        "en": "Vocalist with Hồ Đá Chà Gươm"
+      },
+      "tagline": {
+        "vi": "Bản thu đã phát hành",
+        "en": "Officially released recording"
+      },
+      "headline": {
+        "vi": "Một giọng hát trong tập thể âm nhạc.",
+        "en": "One voice in a shared musical story."
+      },
+      "summary": {
+        "vi": "“Nếu ngày mai” đánh dấu phần đóng góp giọng hát của tôi trong một tác phẩm đã phát hành cùng Hồ Đá Chà Gươm, có thể nghe trên Spotify và xem lyric video chính thức.",
+        "en": "“Nếu ngày mai” documents my vocal contribution to a released work with Hồ Đá Chà Gươm, available on Spotify and in the official lyric video."
+      },
+      "detail": {
+        "vi": "Đây là một tác phẩm cộng tác: phần credit cần tôn trọng đầy đủ các thành viên và ekip, không chuyển vai trò giọng hát thành tác giả ca khúc hay người thể hiện duy nhất. Tác phẩm âm nhạc nên được nghe qua nguồn chính thức, không tái phát hành file nhạc trên portfolio.",
+        "en": "This is a collaborative release with multiple credited artists and production contributors. The portfolio should attribute my vocal role precisely, without claiming songwriting or sole performance, and use official listening links rather than rehosting audio."
+      },
+      "contributions": [
+        {
+          "vi": "Tham gia thể hiện giọng hát trong bản phát hành",
+          "en": "Contributed vocals to the released track"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Có bản phát hành và lyric video chính thức.",
+          "en": "Official streaming release and lyric video are available."
+        },
+        "basis": "public_artifact"
+      },
+      "links": [
+        {
+          "label": "Spotify",
+          "url": "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12",
+          "kind": "listen"
+        },
+        {
+          "label": "Official lyric video",
+          "url": "https://www.youtube.com/watch?v=179btG24VE8",
+          "kind": "watch"
+        }
+      ],
+      "media": [
+        {
+          "kind": "audio_link",
+          "url": "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        },
+        {
+          "kind": "original_link",
+          "url": "https://www.youtube.com/watch?v=179btG24VE8",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "live-performance",
+        "mua-ha-thu-18"
+      ],
+      "source_files": [
+        "music-performance/works/neu-ngay-mai-ho-da-cha-guom-2026.json"
+      ]
+    },
+    {
+      "id": "get-downtown-2023",
+      "title": {
+        "vi": "GET DOWNTOWN 2023",
+        "en": "GET DOWNTOWN 2023"
+      },
+      "section": "live-production",
+      "tier": "selected",
+      "kind": "live-concert",
+      "status": "completed_event",
+      "year": 2023,
+      "role": {
+        "vi": "Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện",
+        "en": "Pre-event logistics · Risk handling · Production support"
+      },
+      "tagline": {
+        "vi": "Live concert · UEH · 09.12.2023",
+        "en": "Live concert · UEH · 09 Dec 2023"
+      },
+      "headline": {
+        "vi": "Trước ánh đèn là cả một quá trình chuẩn bị.",
+        "en": "The work behind the show begins before the lights go up."
+      },
+      "summary": {
+        "vi": "Tôi tham gia hậu cần, xử lý rủi ro và hỗ trợ những đầu việc tiền sự kiện cho GET DOWNTOWN 2023, một live concert được triển khai theo mô hình tập thể.",
+        "en": "I supported logistics, risk handling and pre-event operations for GET DOWNTOWN 2023, a collaboratively produced live concert."
+      },
+      "detail": {
+        "vi": "Vai trò của tôi thuộc phần chuẩn bị và hỗ trợ sản xuất — những công việc làm nền cho sân khấu vận hành. Không có ảnh cá nhân tại hiện trường và chưa có hồ sơ xác minh chức danh chính thức, nên tác phẩm được trình bày bằng ngữ cảnh sự kiện và phạm vi công việc do tôi xác nhận.",
+        "en": "My contribution sits in preparation and practical production support. There are no individual action photographs and no confirmed formal title, so the case focuses on the event context and owner-described scope."
+      },
+      "contributions": [
+        {
+          "vi": "Hỗ trợ hậu cần và các đầu việc trước show",
+          "en": "Supported pre-show logistics"
+        },
+        {
+          "vi": "Phối hợp xử lý rủi ro phát sinh",
+          "en": "Supported risk-handling tasks"
+        }
+      ],
+      "outcome": null,
+      "links": [
+        {
+          "label": "UEH Youth — Tổng kết chương trình",
+          "url": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+          "kind": "event_context"
+        }
+      ],
+      "media": [],
+      "related": [
+        "mot-chut-yeu-thuong-3",
+        "eventflow"
+      ],
+      "source_files": [
+        "events/get-downtown-2023.json"
+      ]
+    },
+    {
+      "id": "ban-giao-huong-xanh",
+      "title": {
+        "vi": "Bản Giao Hưởng Xanh",
+        "en": "Bản Giao Hưởng Xanh"
+      },
+      "section": "live-production",
+      "tier": "selected",
+      "kind": "public-show",
+      "status": "completed_event",
+      "year": 2026,
+      "role": {
+        "vi": "Điều phối cánh sân khấu · Phối hợp cue",
+        "en": "Stage-side operations · Cue coordination"
+      },
+      "tagline": {
+        "vi": "Chương trình nghệ thuật · 28.04.2026",
+        "en": "Civic performance programme · 28 Apr 2026"
+      },
+      "headline": {
+        "vi": "Điều phối biểu diễn trong một sự kiện nhiều lớp vận hành.",
+        "en": "Stage-side coordination within a larger civic programme."
+      },
+      "summary": {
+        "vi": "Trong Bản Giao Hưởng Xanh, tôi hỗ trợ điều phối hoạt động biểu diễn tại cánh sân khấu, theo dõi thứ tự nghệ sĩ và phối hợp cue qua bộ đàm.",
+        "en": "At Bản Giao Hưởng Xanh, I supported performance-side operations, tracking performer order and coordinating cues through radio communication."
+      },
+      "detail": {
+        "vi": "Chương trình nghệ thuật diễn ra trong bối cảnh lễ khai mạc Tháng Công nhân 2026. Đóng góp của tôi thuộc phần điều phối biểu diễn, không đại diện cho công tác tổ chức toàn bộ chương trình cộng đồng hay những chỉ tiêu của ban tổ chức.",
+        "en": "The performance formed part of a broader Workers' Month opening ceremony. My contribution was in the performance-side production workflow, not overall programme leadership or the organiser's public outcomes."
+      },
+      "contributions": [
+        {
+          "vi": "Theo dõi lượt ra vào và chuẩn bị tiết mục",
+          "en": "Tracked entry, exit and readiness"
+        },
+        {
+          "vi": "Hỗ trợ vị trí và phối hợp qua bộ đàm",
+          "en": "Assisted positioning and radio coordination"
+        }
+      ],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Báo Người Lao Động",
+          "url": "https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm",
+          "kind": "event_context"
+        }
+      ],
+      "media": [],
+      "related": [
+        "mot-chut-yeu-thuong-3",
+        "get-downtown-2023"
+      ],
+      "source_files": [
+        "events/ban-giao-huong-xanh-2026.json"
+      ]
+    },
+    {
+      "id": "ragnarok-the-last-island",
+      "title": {
+        "vi": "Ragnarok: The Last Island",
+        "en": "Ragnarok: The Last Island"
+      },
+      "section": "games-interactive",
+      "tier": "selected",
+      "kind": "survival-game",
+      "status": "active_development",
+      "year": 2026,
+      "role": {
+        "vi": "Định hướng sáng tạo · Thiết kế hệ thống · Phát triển có AI hỗ trợ",
+        "en": "Creative direction · Systems design · AI-assisted development"
+      },
+      "tagline": {
+        "vi": "Thế giới sinh tồn đang phát triển",
+        "en": "An evolving survival world"
+      },
+      "headline": {
+        "vi": "Một hòn đảo nơi những lựa chọn để lại hậu quả.",
+        "en": "A survival world built around consequences."
+      },
+      "summary": {
+        "vi": "Ragnarok: The Last Island đang được phát triển như một trải nghiệm sinh tồn có quy luật: khám phá, thu thập, chế tạo, chiến đấu và tiến trình dài hạn.",
+        "en": "Ragnarok: The Last Island is being developed as a systemic survival experience built around exploration, gathering, crafting, combat and long-term progression."
+      },
+      "detail": {
+        "vi": "Điểm hấp dẫn nằm trong mối quan hệ giữa các hệ thống và hành vi người chơi, không phải chỉ ở số lượng tính năng. Dự án hiện vẫn đang phát triển; hình ảnh hoặc bản chơi cũ không được trình bày như chất lượng và nội dung bản phát hành cuối.",
+        "en": "Its creative ambition is in the relationship between systems and player decisions, not simply a feature checklist. The game is still in development, and legacy screenshots or builds should never be presented as the final release."
+      },
+      "contributions": [
+        {
+          "vi": "Định hướng vòng lặp sinh tồn và các hệ thống trò chơi",
+          "en": "Directed survival loops and game systems"
+        },
+        {
+          "vi": "Điều phối thử nghiệm và vòng lặp xây dựng AI-assisted",
+          "en": "Coordinated iteration and AI-assisted building"
+        }
+      ],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Repository phát triển",
+          "url": "https://github.com/Khanh-glitch/Soul-of-Hero",
+          "kind": "source"
+        }
+      ],
+      "media": [],
+      "related": [
+        "apex-chaos",
+        "alphabet-engine"
+      ],
+      "source_files": [
+        "game-design/soul-of-hero.json"
+      ]
+    },
+    {
+      "id": "eventflow",
+      "title": {
+        "vi": "EventFlow",
+        "en": "EventFlow"
+      },
+      "section": "digital-products",
+      "tier": "selected",
+      "kind": "event-production-tool",
+      "status": "active_rebuild",
+      "year": 2026,
+      "role": {
+        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình · Phát triển có AI hỗ trợ",
+        "en": "Product direction · Workflow design · AI-assisted development"
+      },
+      "tagline": {
+        "vi": "Từ brief đến phạm vi và báo giá",
+        "en": "From event brief to actionable production scope"
+      },
+      "headline": {
+        "vi": "Biến kinh nghiệm sản xuất sự kiện thành một công cụ.",
+        "en": "Turning event-production knowledge into a working tool."
+      },
+      "summary": {
+        "vi": "EventFlow khám phá cách chuyển một brief sự kiện thành các nhu cầu sản xuất, BOQ, định giá có kiểm soát và quy trình rà soát trước khi bàn giao.",
+        "en": "EventFlow explores a structured path from an event brief to production needs, BOQ, human-reviewed pricing and delivery review."
+      },
+      "detail": {
+        "vi": "Dự án hình thành từ bài toán thật của lĩnh vực sản xuất sự kiện và từng có một browser-local workflow demo. Phiên bản mới đang được tái thiết; bản demo lịch sử là bằng chứng thiết kế quy trình, không phải bằng chứng một SaaS đã thương mại hóa.",
+        "en": "The product is grounded in event-production workflows and previously had a browser-local demo. A rebuild is ongoing; that historical demonstration establishes workflow experimentation, not a commercially deployed SaaS."
+      },
+      "contributions": [
+        {
+          "vi": "Xây dựng mô hình quy trình và nhu cầu người dùng",
+          "en": "Mapped workflow and user needs"
+        },
+        {
+          "vi": "Phát triển và thử nghiệm giải pháp có AI hỗ trợ",
+          "en": "Built and tested AI-assisted product iterations"
+        }
+      ],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Repository EventFlow",
+          "url": "https://github.com/Khanh-glitch/eventflow-pro",
+          "kind": "source"
+        }
+      ],
+      "media": [],
+      "related": [
+        "get-downtown-2023",
+        "mot-chut-yeu-thuong-3",
+        "mathpath"
+      ],
+      "source_files": [
+        "digital-products/eventflow-pro.json"
+      ]
+    },
+    {
+      "id": "mua-ha-thu-18",
+      "title": {
+        "vi": "Mùa Hạ Thứ 18",
+        "en": "Mùa Hạ Thứ 18"
+      },
+      "section": "music-performance",
+      "tier": "selected",
+      "kind": "composition",
+      "status": "published_platform_reel",
+      "year": null,
+      "role": {
+        "vi": "Sáng tác",
+        "en": "Composition"
+      },
+      "tagline": {
+        "vi": "Tác phẩm sáng tác",
+        "en": "Original composition"
+      },
+      "headline": {
+        "vi": "Một câu chuyện âm nhạc ở vai trò người viết.",
+        "en": "A musical idea from the composer's side."
+      },
+      "summary": {
+        "vi": "“Mùa Hạ Thứ 18” là tác phẩm tôi giới thiệu với vai trò người sáng tác, có bản reel được chia sẻ trên Facebook.",
+        "en": "“Mùa Hạ Thứ 18” is presented as a composition work, with a Facebook Reel supplied as the original viewing source."
+      },
+      "detail": {
+        "vi": "Khác với vai trò hát trong “Nếu ngày mai”, ở tác phẩm này phần đóng góp được xác nhận của tôi là sáng tác. Các credit thu âm và phát hành khác chưa được kiểm chứng, nên phần trình bày giữ đúng phạm vi đó.",
+        "en": "Unlike my vocal contribution to “Nếu ngày mai,” my confirmed role here is composition. Other recording and release credits remain unverified, so the portfolio stays within that scope."
+      },
+      "contributions": [
+        {
+          "vi": "Sáng tác ca khúc",
+          "en": "Composed the song"
+        }
+      ],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Reel gốc",
+          "url": "https://www.facebook.com/reel/848691413758411",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://www.facebook.com/reel/848691413758411",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "neu-ngay-mai",
+        "live-performance"
+      ],
+      "source_files": [
+        "music-performance/works/facebook-composer-reel-848691413758411.json"
+      ]
+    },
+    {
+      "id": "live-performance",
+      "title": {
+        "vi": "Biểu diễn trực tiếp",
+        "en": "Biểu diễn trực tiếp"
+      },
+      "section": "music-performance",
+      "tier": "selected",
+      "kind": "live-photography",
+      "status": "photo_documented",
+      "year": null,
+      "role": {
+        "vi": "Biểu diễn trực tiếp · Giọng hát",
+        "en": "Live performance · Vocals"
+      },
+      "tagline": {
+        "vi": "Âm nhạc trên sân khấu",
+        "en": "Performing in front of an audience"
+      },
+      "headline": {
+        "vi": "Những khoảnh khắc chỉ tồn tại một lần trên sân khấu.",
+        "en": "The moments that only exist on stage."
+      },
+      "summary": {
+        "vi": "Tuyển tập ảnh biểu diễn ghi lại phần thực hành âm nhạc trực tiếp của tôi, từ những khoảnh khắc cận cảnh đến biểu diễn cùng tập thể.",
+        "en": "A curated set of real performance photographs documents my live music practice, from close-up moments to collaborative stage settings."
+      },
+      "detail": {
+        "vi": "Hồ sơ gồm 28 ảnh từ một thư mục biểu diễn, trong đó NHP_0440.jpg là ứng viên ảnh mở đầu đã được tôi xác nhận nhận diện. Bộ ảnh không đồng nghĩa 28 chương trình riêng biệt; ngày diễn, tên show và bản quyền nhiếp ảnh cần xác nhận trước khi ghi chú hoặc đăng tải.",
+        "en": "The inventory contains 28 photographs, with NHP_0440.jpg confirmed by the owner as a hero candidate. It does not document 28 distinct events; photographer rights, event attribution and dates must be verified before publication."
+      },
+      "contributions": [
+        {
+          "vi": "Biểu diễn trực tiếp",
+          "en": "Performed live"
+        }
+      ],
+      "outcome": null,
+      "links": [],
+      "media": [
+        {
+          "kind": "photo_collection_reference",
+          "source_folder": "https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu",
+          "hero_filename": "NHP_0440.jpg",
+          "binary_in_repository": false,
+          "thumbnail_url": null,
+          "rights": "photographer_permission_unverified"
+        }
+      ],
+      "related": [
+        "neu-ngay-mai",
+        "mua-ha-thu-18"
+      ],
+      "source_files": [
+        "music-performance/performance-photo-inventory-2026-11-08.json"
+      ]
+    },
+    {
+      "id": "crowd-effect-experiment",
+      "title": {
+        "vi": "Crowd Effect Experiment",
+        "en": "Crowd Effect Experiment"
+      },
+      "section": "film-content",
+      "tier": "selected",
+      "kind": "social-experiment-film",
+      "status": "completed_student_experiment",
+      "year": null,
+      "role": {
+        "vi": "Ý tưởng · Kịch bản · Thiết kế thử nghiệm · Voice-over · Lên hình",
+        "en": "Concept · Script · Experiment design · Voice-over · On-camera"
+      },
+      "tagline": {
+        "vi": "Quan sát hành vi qua một thử nghiệm",
+        "en": "Exploring behaviour through an experiment"
+      },
+      "headline": {
+        "vi": "Biến một câu hỏi về đám đông thành câu chuyện trên màn hình.",
+        "en": "Turning a question about crowds into an on-camera experiment."
+      },
+      "summary": {
+        "vi": "Tôi tham gia từ ý tưởng, kịch bản đến thiết kế thử nghiệm và thể hiện bằng giọng nói, hình ảnh trong một video về hành vi đám đông.",
+        "en": "I developed the concept, script and experiment structure, then contributed voice and on-camera presentation for a crowd-behaviour video."
+      },
+      "detail": {
+        "vi": "Điểm đáng giới thiệu là cách biến một câu hỏi xã hội thành sản phẩm có cấu trúc và thể hiện được. Kết quả thực nghiệm chưa được thẩm định độc lập, nên video được giới thiệu như một dự án sáng tạo học thuật, không phải công bố khoa học.",
+        "en": "The value of the work lies in translating a behavioural question into a structured presentation. Its methodology and results have not been independently reviewed, so it is shown as an academic creative experiment rather than a scientific finding."
+      },
+      "contributions": [],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Video nguyên bản",
+          "url": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "china-town",
+        "ai-event-visual-research"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "war-remnants-documentary",
+      "title": {
+        "vi": "War Remnants Documentary",
+        "en": "War Remnants Documentary"
+      },
+      "section": "film-content",
+      "tier": "selected",
+      "kind": "documentary",
+      "status": "completed_course_project",
+      "year": null,
+      "role": {
+        "vi": "Trưởng nhóm · Biên tập video",
+        "en": "Project lead · Video editing"
+      },
+      "tagline": {
+        "vi": "Dự án phim tư liệu thực địa",
+        "en": "A field-based documentary assignment"
+      },
+      "headline": {
+        "vi": "Khi tư liệu, hiện trường và nhịp dựng cùng kể chuyện.",
+        "en": "Building a documentary through fieldwork and editing."
+      },
+      "summary": {
+        "vi": "Dự án tư liệu tại Bảo tàng Chứng tích Chiến tranh được thực hiện với vai trò trưởng nhóm và biên tập video của tôi.",
+        "en": "A field-based documentary project at the War Remnants Museum, with my contribution in team leadership and video editing."
+      },
+      "detail": {
+        "vi": "Tác phẩm thể hiện năng lực tổ chức một dự án nội dung và biên tập tư liệu thực địa. Đây là bài tập/dự án học thuật, không phải một bộ phim do bảo tàng đặt hàng.",
+        "en": "The work reflects coordinating a content project and editing field material. It is an academic project, not a museum-commissioned film."
+      },
+      "contributions": [],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Video nguyên bản",
+          "url": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "china-town",
+        "crowd-effect-experiment"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "veinora-interior-film",
+      "title": {
+        "vi": "VEINORA Interior Film",
+        "en": "VEINORA Interior Film"
+      },
+      "section": "film-content",
+      "tier": "selected",
+      "kind": "interior-concept-film",
+      "status": "completed_editing_work",
+      "year": null,
+      "role": {
+        "vi": "Biên tập video",
+        "en": "Video editing"
+      },
+      "tagline": {
+        "vi": "Biên tập phim giới thiệu concept nội thất",
+        "en": "Editing an interior-design concept film"
+      },
+      "headline": {
+        "vi": "Dựng nhịp để một ý tưởng không gian dễ hình dung hơn.",
+        "en": "Helping an interior concept come alive through editing."
+      },
+      "summary": {
+        "vi": "Tôi phụ trách biên tập video giới thiệu một concept thiết kế nội thất, tập trung vào nhịp dựng và cách truyền đạt ý tưởng không gian.",
+        "en": "I edited a presentation film for an interior-design concept, focusing on pacing and communicating spatial ideas."
+      },
+      "detail": {
+        "vi": "Đây là công việc biên tập cho dự án học phần của người học thiết kế nội thất khác. Phạm vi đóng góp là video editing; không nhận mình là tác giả thiết kế nội thất hoặc đơn vị thực hiện chiến dịch thương mại.",
+        "en": "This was editing work for another student's interior-design course project. My contribution was video editing, not architectural authorship or a commissioned advertising campaign."
+      },
+      "contributions": [],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Video nguyên bản",
+          "url": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "original_link",
+          "url": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "china-town"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "motivational-voiceover",
+      "title": {
+        "vi": "Motivational Voice-over",
+        "en": "Motivational Voice-over"
+      },
+      "section": "film-content",
+      "tier": "selected",
+      "kind": "voice-sample",
+      "status": "source_link_available",
+      "year": null,
+      "role": {
+        "vi": "Voice-over",
+        "en": "Voice-over"
+      },
+      "tagline": {
+        "vi": "Giọng kể giàu năng lượng",
+        "en": "Expressive motivational narration"
+      },
+      "headline": {
+        "vi": "Nhịp kể tạo lực cho thông điệp.",
+        "en": "Giving a message momentum through voice."
+      },
+      "summary": {
+        "vi": "Một mẫu voice-over theo hướng truyền cảm hứng, được lưu dưới dạng tác phẩm nguyên bản để nghe và đánh giá trực tiếp.",
+        "en": "A motivational voice-over sample retained in its original form for direct listening."
+      },
+      "detail": {
+        "vi": "Mẫu này chứng minh phạm vi chất liệu giọng được chủ portfolio cung cấp; chưa có vòng nghe độc lập để đánh giá kỹ thuật thu âm hoặc âm sắc.",
+        "en": "This source demonstrates a category of narration supplied by the owner. Sound quality and vocal performance have not yet been independently audited."
+      },
+      "contributions": [],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Nghe bản gốc",
+          "url": "https://drive.google.com/file/d/1cvvIfw154wCIpcGK_S4fpzkUlRDmplkb/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "audio_link",
+          "url": "https://drive.google.com/file/d/1cvvIfw154wCIpcGK_S4fpzkUlRDmplkb/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "historical-voiceover",
+        "china-town"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "historical-voiceover",
+      "title": {
+        "vi": "Historical Voice-over",
+        "en": "Historical Voice-over"
+      },
+      "section": "film-content",
+      "tier": "selected",
+      "kind": "voice-sample",
+      "status": "source_link_available",
+      "year": null,
+      "role": {
+        "vi": "Voice-over",
+        "en": "Voice-over"
+      },
+      "tagline": {
+        "vi": "Giọng kể tư liệu và lịch sử",
+        "en": "Narration for history and reportage"
+      },
+      "headline": {
+        "vi": "Một sắc thái khác của giọng kể.",
+        "en": "A different register of storytelling."
+      },
+      "summary": {
+        "vi": "Mẫu voice-over theo phong cách lịch sử/phóng sự, phù hợp trình bày song song với voice-over truyền cảm hứng để thể hiện phạm vi thể loại.",
+        "en": "A historical and reportage-style voice-over sample, complementing the motivational narration work."
+      },
+      "detail": {
+        "vi": "Giữ nguyên bản nguồn và để người nghe tự đánh giá; không tự gán nhận xét kỹ thuật về chất giọng khi chưa kiểm tra audio.",
+        "en": "The original is preserved for listening. Technical judgements about vocal fidelity or sound design are reserved until the recording can be reviewed."
+      },
+      "contributions": [],
+      "outcome": null,
+      "links": [
+        {
+          "label": "Nghe bản gốc",
+          "url": "https://drive.google.com/file/d/1uKsSNLJGACpJOpttvteuexWEZr-Oj8NH/view",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "kind": "audio_link",
+          "url": "https://drive.google.com/file/d/1uKsSNLJGACpJOpttvteuexWEZr-Oj8NH/view",
+          "full_length": true,
+          "rehost_permission": "not_granted",
+          "thumbnail_url": null,
+          "playback_verified": false
+        }
+      ],
+      "related": [
+        "motivational-voiceover"
+      ],
+      "source_files": [
+        "social-media/SOCIAL_MEDIA_MASTER_CURATION_2026-11-08.json"
+      ]
+    },
+    {
+      "id": "ai-event-visual-research",
+      "title": {
+        "vi": "Nghiên cứu AI & hình ảnh quảng bá sự kiện",
+        "en": "Nghiên cứu AI & hình ảnh quảng bá sự kiện"
+      },
+      "section": "research-experiments",
+      "tier": "selected",
+      "kind": "qualitative-research",
+      "status": "thesis_working_draft",
+      "year": 2026,
+      "role": {
+        "vi": "Nghiên cứu học thuật · Phân tích định tính",
+        "en": "Academic research · Qualitative analysis"
+      },
+      "tagline": {
+        "vi": "AI tạo sinh trong hình ảnh quảng bá sự kiện",
+        "en": "Generative AI in event-promotion visuals"
+      },
+      "headline": {
+        "vi": "Khi người làm sự kiện và khán giả nhìn cùng một hình ảnh.",
+        "en": "How producers and audiences read the same visual."
+      },
+      "summary": {
+        "vi": "Đề tài khóa luận đang triển khai tìm hiểu sự khác biệt trong đánh giá hình ảnh quảng bá sự kiện có AI tạo sinh giữa phía sản xuất và người tham dự tại TP.HCM.",
+        "en": "An ongoing thesis explores differences between event producers' and attendees' evaluations of generative-AI-assisted promotional visuals in Ho Chi Minh City."
+      },
+      "detail": {
+        "vi": "Tài liệu nghiên cứu đề xuất phỏng vấn bán cấu trúc, kích thích bằng hình ảnh và phân tích Framework Method. Đây là bản thảo học thuật, chưa phải kết quả nghiên cứu đã xuất bản hoặc được nghiệm thu; dữ liệu người tham gia phải được giữ kín.",
+        "en": "The working research design includes semi-structured interviews, photo elicitation and Framework Method analysis. It is not a published or accepted research finding; participant data remain private."
+      },
+      "contributions": [
+        {
+          "vi": "Xác định câu hỏi và thiết kế nghiên cứu",
+          "en": "Framed the question and study design"
+        },
+        {
+          "vi": "Xây dựng hướng so sánh giữa nhóm sản xuất và khán giả",
+          "en": "Designed a producer–audience comparison"
+        }
+      ],
+      "outcome": null,
+      "links": [],
+      "media": [],
+      "related": [
+        "mathpath",
+        "crowd-effect-experiment"
+      ],
+      "source_files": [
+        "learning-research/learning-and-academic-research.json"
+      ]
+    },
+    {
+      "id": "advanced-math-tutoring",
+      "title": {
+        "vi": "Advanced Mathematics Tutoring",
+        "en": "Advanced Mathematics Tutoring"
+      },
+      "section": "research-experiments",
+      "tier": "selected",
+      "kind": "one-to-one-tutoring",
+      "status": "owner_reported_case",
+      "year": null,
+      "role": {
+        "vi": "Gia sư Toán cao cấp 1:1",
+        "en": "One-on-one Advanced Mathematics tutor"
+      },
+      "tagline": {
+        "vi": "Hỗ trợ học tập cá nhân hóa",
+        "en": "Individualized learning support"
+      },
+      "headline": {
+        "vi": "Bắt đầu từ những lỗ hổng kiến thức căn bản.",
+        "en": "Starting where foundational understanding needs rebuilding."
+      },
+      "summary": {
+        "vi": "Tôi hỗ trợ một người học Toán cao cấp theo hình thức 1:1, tập trung củng cố kiến thức nền và hướng tới mục tiêu môn học đã đặt ra.",
+        "en": "I tutored one Advanced Mathematics learner individually, focusing on foundational understanding and the learner's course objective."
+      },
+      "detail": {
+        "vi": "Theo thông tin tôi cung cấp, người học đã đạt mục tiêu môn học. Không có số liệu hay giấy tờ xác nhận độc lập về điểm số, nên câu chuyện nằm ở cách tiếp cận hỗ trợ người học, không phải biểu đồ tỷ lệ thành công.",
+        "en": "The owner reports the learner achieved their course objective. No independent grades or records are available; this is a learning-support example, not a cohort success statistic."
+      },
+      "contributions": [
+        {
+          "vi": "Hỗ trợ một học viên theo tiến độ cá nhân",
+          "en": "Supported one learner's individual progression"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Một người học đạt mục tiêu môn học theo ghi nhận của chủ portfolio.",
+          "en": "One learner reached their course objective, as reported by the owner."
+        },
+        "basis": "owner_reported"
+      },
+      "links": [],
+      "media": [],
+      "related": [
+        "mathpath",
+        "ai-event-visual-research"
+      ],
+      "source_files": [
+        "learning-research/learning-and-academic-research.json"
+      ]
+    }
+  ],
+  "social": {
+    "linkedin": null,
+    "facebook": null,
+    "instagram": null,
+    "tiktok": "https://www.tiktok.com/@quequaquao",
+    "github": "https://github.com/Khanh-glitch",
+    "discord": null
+  },
+  "policies": {
+    "no_broken_images": true,
+    "no_fabricated_photos": true,
+    "all_video_audio_original": true,
+    "archive_hidden": true,
+    "hold_hidden": true,
+    "owner_reported_qualifications": true,
+    "do_not_use_legacy_brand_in_UI": true
+  }
+}

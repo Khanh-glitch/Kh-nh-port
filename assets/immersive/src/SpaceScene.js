@@ -1,4 +1,3 @@
-import { portfolio } from 'ship/portfolioData';
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
@@ -664,9 +663,6 @@ export default function SpaceScene() {
         let rendererFailed = false;
         let cancelled = false;
         let parked = false;
-        let briefVisible = false;
-        const briefState = event => { briefVisible = event.detail === true; };
-        window.addEventListener('orbita-hx9-brief-state',briefState);
         let cockpitEnvironment = null;
         let modelReady = false;
         let startModel = false;
@@ -789,12 +785,10 @@ export default function SpaceScene() {
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
-            const hit=screenRaycaster.intersectObjects(interactiveScreens.map(s=>s.mesh),false)[0];
+            const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
-            if (screen.index===0 || screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
-            else if (screen.index===3) window.open(hit.uv.y > .23 ? portfolio.links.linkedin : portfolio.links.github,'_blank','noopener,noreferrer');
-            else window.dispatchEvent(new CustomEvent('orbita-hx9-brief',{detail:screen.index===2?displays.selectedWork():'stage'}));
+            if (screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
         };
         renderer.domElement.addEventListener('click',onScreenClick);
         const orbitPosition = new THREE.Vector3();
@@ -865,7 +859,7 @@ export default function SpaceScene() {
         };
         renderer.domElement.addEventListener('webglcontextlost', onContextLost);
         const off = onFrame((f, dt) => {
-            if (rendererFailed || parked || briefVisible)
+            if (rendererFailed || parked)
                 return;
             const t = f.time;
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
@@ -910,6 +904,7 @@ export default function SpaceScene() {
             pivot.worldToLocal(camObj);
             try {
                 renderer.render(scene, camera);
+                displays.project(camera,size.w,size.h,introCompleted,f.warp);
             }
             catch (error) {
                 rendererFailed = true;
@@ -944,7 +939,7 @@ export default function SpaceScene() {
             f.targetR = (PLANET_R / dist) * camera.projectionMatrix.elements[5] * size.h * 0.5;
             f.targetVisible = tmp.z < 1;
         });
-        const park = () => { parked = true; };
+        const park = () => { parked = true; displays.park(); };
         window.addEventListener('ORBITA_SPACE_PARK',park);
         const retireMessage = event => {
             if (event.source === window.parent && event.origin === location.origin &&
@@ -959,7 +954,6 @@ export default function SpaceScene() {
             window.removeEventListener('ORBITA_SPACE_RELEASE', release);
             window.removeEventListener('ORBITA_SPACE_PARK',park);
             window.removeEventListener('message',retireMessage);
-            window.removeEventListener('orbita-hx9-brief-state',briefState);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);

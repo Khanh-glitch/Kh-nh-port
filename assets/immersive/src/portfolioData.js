@@ -1,51 +1,26 @@
-// Central content for the cockpit screens and the accessible recruiter brief.
-// Project roles and reference paths are mapped in docs/HX9_RECRUITER_SCREENS.md.
-export const portfolio = Object.freeze({
-  name: 'LÊ QUỐC KHÁNH',
-  focus: 'SỰ KIỆN · GAME · ÂM NHẠC',
-  headline: 'TỪ HẬU TRƯỜNG ĐẾN SÁNG TẠO SỐ',
-  introduction: 'Tôi kết nối tư duy vận hành với cảm quan âm nhạc và thiết kế trải nghiệm.',
-  signature: ['Ý tưởng có nhịp.', 'Thực thi có dấu ấn.'],
-  photographs: {
-    stage: '../../assets/stage/mcyt-crew-stage.jpg',
-    game: '../../01_ai_prompt_to_play.jpg',
-  },
-  works: [
-    { id:'stage', number:'01', category:'SÂN KHẤU', title:'Một Chút Yêu Thương 3',
-      shortTitle:['MỘT CHÚT','YÊU THƯƠNG 3'], image:'stage',
-      role:'Điều phối cánh sân khấu',
-      contribution:'Theo dõi cue, phối hợp cùng kỹ thuật và điều phối cánh sân khấu để các phần việc nối tiếp nhau đúng nhịp.',
-      evidence:'Ảnh cùng ê-kíp tại chương trình. Recap ghi lại sự kiện; phần đóng góp cá nhân được trình bày theo hồ sơ dự án.',
-      tags:['Điều phối','Theo dõi cue','Phối hợp kỹ thuật'],
-      url:'https://www.youtube.com/watch?v=qVI16ejLXS0', action:'Xem recap chương trình' },
-    { id:'game', number:'02', category:'GAME · PROMPT TO PLAY', title:'CoravaMaris',
-      shortTitle:['CORAVA','MARIS'], image:'game',
-      role:'Audio · Pitch · Level Design',
-      contribution:'Đóng góp vào âm thanh, phần trình bày ý tưởng và thiết kế màn chơi — kết nối cảm xúc với cách người chơi trải nghiệm dự án.',
-      evidence:'Ảnh hoạt động Prompt to Play. Video giới thiệu dự án CoravaMaris, không phải tuyên bố tác giả duy nhất.',
-      tags:['Âm thanh','Trình bày ý tưởng','Thiết kế màn chơi'],
-      url:'../../portfolio/films/coravamaris.mp4', action:'Xem video dự án' },
-    { id:'music', number:'03', category:'ÂM NHẠC · SÁNG TÁC', title:'Mùa Hạ Thứ 18',
-      shortTitle:['MÙA HẠ','THỨ 18'], role:'Sáng tác âm nhạc',
-      contribution:'Một tác phẩm âm nhạc của tôi. Trong ORBITA, bài hát tiếp tục trở thành điểm khởi đầu cho không gian ký ức trên đảo.',
-      evidence:'Nghe đoạn nhạc từ mốc 1:54 của bản gốc trong portfolio.',
-      tags:['Sáng tác','Âm nhạc','Cảm xúc'], audio:'../../reality/mua-ha-thu-18.mp3', cue:114,
-      url:'https://www.facebook.com/reel/848691413758411', action:'Mở reel gốc' },
-  ],
-  summary: ['Sân khấu: điều phối & theo dõi cue', 'Game: Audio · Pitch · Level Design'],
-  connectIntro: ['Cùng trò chuyện về', 'cơ hội hợp tác.'],
-  labels: { profile: 'ORBITA  /  HỒ SƠ CÁ NHÂN', project: '01  /  DẤU ẤN', connect: '02  /  KẾT NỐI', enter: 'KHÁM PHÁ PORTFOLIO', hint: 'CHẠM MÀN HÌNH ĐỂ MỞ' },
-  corava: { title: 'CORAVAMARIS', role: 'Audio · Pitch · Level Design' },
-  music: { title: 'MÙA HẠ THỨ 18', role: 'Sáng tác âm nhạc' },
-  project: { title: 'APEX CHAOS', description: 'Game đấu trường 2D', action: 'CHƠI BẢN DEMO', url: 'https://apex-chaos.pages.dev/' },
-  highlights: [
-    { category: 'SÂN KHẤU', title: 'Một Chút Yêu Thương 3', role: 'Điều phối cánh sân khấu, theo dõi cue và phối hợp cùng kỹ thuật.', linkLabel: 'Xem recap chương trình', url: 'https://www.youtube.com/watch?v=qVI16ejLXS0' },
-    { category: 'GAME · PROMPT TO PLAY', title: 'CoravaMaris', role: 'Audio, pitch và thiết kế màn chơi.', linkLabel: 'Xem video dự án', url: '../../portfolio/films/coravamaris.mp4' },
-    { category: 'ÂM NHẠC', title: 'Mùa Hạ Thứ 18', role: 'Sáng tác.', linkLabel: 'Xem reel gốc', url: 'https://www.facebook.com/reel/848691413758411' },
-    { category: 'NỘI DUNG', title: 'Thanh Âm Của Hòa Bình', role: 'Biên soạn mở đầu và chỉnh sửa hậu kỳ.', linkLabel: 'Khám phá trong Mini Cinema' },
-  ],
-  links: {
-    linkedin: 'https://www.linkedin.com/in/quockhanh-le/',
-    github: 'https://github.com/Khanh-glitch',
-  },
-});
+import content from 'ship/content';
+// Facts are embedded verbatim from the mandatory prepared content branch.
+export const portfolio = content;
+export const media = {
+ portrait:{src:'portfolio/portrait_from_cv.webp',credit:'Ảnh gốc từ CV / Original CV portrait'},
+ 'que-qua-quao':{src:'portfolio/que_qua_quao.png',position:'50% 42%',color:'#e9ddd6',credit:'Artwork gốc do Khánh cung cấp / Owner-supplied artwork'},
+ 'mot-chut-yeu-thuong-3':{src:'../stage/mcyt-crew-stage.jpg',position:'50% 48%',color:'#463d66',credit:'Ảnh cùng ê-kíp / Crew photograph'},
+ 'neu-ngay-mai':{src:'portfolio/neu_ngay_mai.jpg',color:'#465c51',credit:'Artwork: vess · Hồ Đá Chà Gươm · Spotify'},
+ 'china-town':{src:'portfolio/china_town.png',position:'50% 45%',color:'#a74b37',credit:'TRAVEL.png nguyên bản / Original owner artwork'},
+ mathpath:{src:'portfolio/mathpath.png',color:'#24554b',credit:'Living Board · Ảnh sản phẩm do Khánh cung cấp'},
+ 'apex-chaos':{src:'portfolio/apex_chaos_historical.webp',position:'30% 50%',color:'#8b5e32',credit:'Ảnh bản lịch sử / Historical build artwork'},
+ 'live-performance':{src:'portfolio/live_performance_NHP_0440.webp',position:'50% 35%',color:'#474250',credit:'NHP_0440 · Ảnh biểu diễn gốc / Original performance photograph'},
+};
+// Owner-supplied, indexed profile in the intake's music-performance/social-source-index.json.
+// Other nulls stay unavailable; no handle is inferred from a person's name.
+export const social={...content.social,instagram:'https://www.instagram.com/menisrealforeverbae/'};
+export const statuses={
+ active_channel:['Kênh đang hoạt động','Active channel'],playable_demo:['Demo có thể chơi','Playable demo'],
+ completed_event:['Sự kiện đã diễn ra','Completed event'],release_candidate_not_commercially_verified:['Bản ứng viên phát hành','Release candidate'],
+ completed_course_project:['Dự án học phần','Course project'],published_music:['Đã phát hành','Published release'],
+ active_development:['Đang phát triển','In development'],active_rebuild:['Đang xây dựng lại','Active rebuild'],
+ published_platform_reel:['Đã đăng bản reel','Published reel'],photo_documented:['Tư liệu ảnh gốc','Original photographs'],
+ completed_student_experiment:['Thử nghiệm đã thực hiện','Completed experiment'],completed_editing_work:['Tác phẩm biên tập','Completed editing work'],
+ source_link_available:['Có bản gốc để nghe','Original available'],thesis_working_draft:['Khóa luận đang triển khai','Thesis working draft'],
+ owner_reported_case:['Trường hợp do chủ hồ sơ ghi nhận','Owner-reported case'],
+};

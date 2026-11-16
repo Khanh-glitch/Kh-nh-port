@@ -2,6 +2,7 @@
 // source/immersive (the legacy cockpit) when synchronizing the island.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
+import {createHash} from 'node:crypto'
 const root=new URL('../',import.meta.url)
 const path=new URL('assets/immersive/index.html',root)
 let html=readFileSync(path,'utf8')
@@ -15,9 +16,16 @@ html=html.replace(pattern,(_,json)=>{
   }
   map.imports['ship/prepareModel']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/prepareModel.js',root)).toString('base64')
   map.imports['ship/displays']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/displays.js',root)).toString('base64')
-  map.imports['ship/Brief']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/Brief.js',root)).toString('base64')
+  delete map.imports['ship/Brief']
+  map.imports['ship/exhibition']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exhibition.js',root)).toString('base64')
+  const content=JSON.parse(readFileSync(new URL('assets/immersive/portfolio/cockpit_content.json',root),'utf8'))
+  if(content.works.length!==19 || content.sections.length!==6)throw Error('Incomplete cockpit content')
+  map.imports['ship/content']='data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(content)+';').toString('base64')
   return '<script type="importmap">'+JSON.stringify(map)+'</script>'
 })
-if(!html.includes('src/cockpit.css'))html=html.replace('</head>','<link rel="stylesheet" href="src/cockpit.css"></head>')
+const cssVersion=createHash('sha256').update(readFileSync(new URL('assets/immersive/src/cockpit.css',root))).digest('hex').slice(0,12)
+const stylesheet='<link rel="stylesheet" href="src/cockpit.css?v='+cssVersion+'">'
+if(html.includes('src/cockpit.css'))html=html.replace(/<link\b[^>]*href="src\/cockpit\.css(?:\?[^"]*)?"[^>]*>/,stylesheet)
+else html=html.replace('</head>',stylesheet+'</head>')
 writeFileSync(path,html)
 console.log('HX9_RUNTIME_SYNCED '+fileURLToPath(path))
