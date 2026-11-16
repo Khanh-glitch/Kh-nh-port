@@ -1,26 +1,35 @@
-# ORBITA — Content cleanup round 1 (17 November 2026)
+# ORBITA — Cumulative content cleanup (17 November 2026)
 
-Base: `arena/8d41fca9-kh-nh-port` @ `7fdd9859f6d39ebfede05b6b420aa3302dcb65f7`.
-Working branch: `cleanup/orbita-content-truth-20261117`. Never silently switch to the older `main`.
+**Baseline:** `arena/8d41fca9-kh-nh-port` @ `7fdd9859f6d39ebfede05b6b420aa3302dcb65f7`  
+**Working branch:** `cleanup/orbita-content-truth-20261117`  
+**Authority:** `assets/immersive/portfolio/cockpit_content.json` for 19 selected works; `source/src/stage/shows.ts` for three live event case studies; `source/src/reality/tracks.ts` for published songs. Personal competition data remains CV-reported unless independent organizer evidence appears.
 
-## Already changed
-- All island dossiers and the island HUD now use LÊ QUỐC KHÁNH and real project/evidence descriptions, drawing from the existing truthful portfolio dossier branch with editorial correction.
-- Product Lab's five physical screens now feature EventFlow Pro, MathPath, ORBITA, Alphabet Engine, APEX CHAOS. The 3D geometry/interaction is preserved.
-- Cinema placeholder titles, project-name hashes, VNG slide wording, FOH's SHOWTIME LOCK, and fake contact feedback are corrected.
-- Discord is inactive instead of misleadingly linking to Drive; verified personal social links no longer conflate the Que Quá Quao project TikTok with the owner's personal account.
-- HX-9 without images uses typographic artwork, not a visible production note; missing links aren't reported as a public-site defect.
+## Completed — island and cockpit source
+- Replaced fictional ORBITA Studio owner, unsourced metrics and 11 gallery dossiers with the real LÊ QUỐC KHÁNH portfolio; the public role is Creative Producer · Interactive Creator.
+- Replaced five fabricated Product Lab app screens with EventFlow Pro, MathPath, ORBITA, Alphabet Engine and APEX CHAOS without changing their 3D hardware.
+- Cleaned Cinema project names and credits against the curated records: China Town (group lead, voice-over, on-camera), War Remnants Documentary / Thanh Âm Của Hòa Bình (group lead and editing), Crowd Effect Experiment (idea, script, experimental design, voice-over and on-camera). CoravaMaris remains clearly a team project.
+- Replaced the VNG-themed projector's four placeholder slides with a Prompt To Play 2026 game-jam case; removed “MY WORK AT VNG”, fake corporate employment slogans, made-up hardware performance readouts and other unearned claims from physical desk, screen, projector, books, mug and vinyl props. Clicking the installation now cycles genuine case-study content, rather than implying a generic Drive folder is a contest proof link.
+- Replaced apologetic/internal language in the island dossiers with concise reader-facing work narratives, while preserving material qualifiers such as Ragnarok being in development and the contest Top 26 being reported in the owner's CV.
+- Added the documented playable HTML5 APEX CHAOS link; retained its GitHub source separately.
+- Simplified Atlas/Station repetitive navigation copy.
+- Disabled pointer links for unconfirmed socials (notably Discord), retained physical icon geometry; separated owner social accounts from the Que Quá Quao channel.
+- Removed visible “NO PHOTO”/“no public link” production notices from the HX-9 artwork area, without inventing images or links.
+- FOH's public “SHOWTIME LOCK” status has been replaced; stage footage and visuals remain untouched.
 
-## Review build (no deployment or merge)
-From a **full checkout of this branch**, run:
+## Preview / delivery behavior
+All changed island TypeScript modules required for embedded production have been added to `scripts/sync-portfolio-standalone.mjs`, including `vng/types`, `vng/textures`, `vng/models/stuffCollection`, `content`, `scene/Products`, `scene/Station`, `scene/Cinema`, `scene/SocialDrops`, `scene/FohStation`, `scene/VngGallery` and `layout`.
 
+From a full checkout of this branch:
 ```bash
 node scripts/build-content-preview.mjs
 ```
+The helper installs source TypeScript dependencies if necessary, synchronizes both the root island and the embedded HX-9, validates model presence and emits `dist-pages/`.
 
-The helper installs the locked source compiler if necessary, refreshes the root island module map and the HX-9 import map, rejects embedded fictional copy, requires the six original GLB files and outputs `dist-pages/`. Use this as a Pages preview build command if needed; the existing production `node scripts/build-pages.mjs` contract was not changed.
+**Important:** commits update authored source, not regenerated `index.html`. Cloudflare's preexisting `node scripts/build-pages.mjs` alone still copies the old root HTML until the new sync step is run. No live deployment, full browser rendering or visual acceptance has been claimed.
 
-## Not yet done
-- This branch contains edited source, not committed regenerated root `index.html`; **normal production build alone remains stale** until the sync helper is run.
-- No live cloud deployment or visual acceptance is claimed.
-- Media licensing (`MEDIA_POLICY='review'`), deeper film-title/rights reconciliation, official contest evidence and visual quality are separate finalization tasks.
-- Stage choreography, native 3D geometry, music playback and the flight/warp experience have not been redesigned.
+## Open / explicit non-scope
+- Verify the preview build inside a complete clone with original GLBs and video assets.
+- Confirm rights before public publication of third-party event photographs (`MEDIA_POLICY='review'` remains unchanged).
+- Contest Top 26 remains a CV-reported result, not organizer-certified; don't silently promote it.
+- Further visual curation, layout fitting and asset quality will be assessed separately.
+- Preserve full stage show choreography, island geometry, HX-9 camera/flight/warp and audio playback.
