@@ -39,11 +39,11 @@ export interface SceneItemMeta {
 export const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'overview',
-    label: 'Toàn Cảnh Studio',
+    label: 'Toàn cảnh triển lãm',
     shortLabel: 'Overview',
     position: [7.6, 5.4, 9.2],
     target: [0, 1.05, 0],
-    description: 'Góc nhìn tổng thể bàn studio với Logo VNG trung tâm, Máy trình chiếu 4K và toàn bộ bộ sưu tập đồ công nghệ.',
+    description: 'Góc nhìn không gian triển lãm bài dự thi Prompt To Play với bàn trưng bày và màn hình trình chiếu.',
   },
   {
     id: 'vng-logo',
@@ -51,15 +51,15 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     shortLabel: 'VNG Logo',
     position: [0.3, 2.25, 3.65],
     target: [0, 1.35, -1.55],
-    description: 'Tượng đài Logo VNG chế tác CNC theo vector chính thức (#E65A26) với lõi titan và viền phát sáng.',
+    description: 'Logo VNGGames trong khu trưng bày bối cảnh cuộc thi Prompt To Play 2026.',
   },
   {
     id: 'projector',
-    label: 'Máy Trình Chiếu 4K',
+    label: 'Máy chiếu triển lãm',
     shortLabel: 'Projector',
     position: [-1.15, 1.95, 3.35],
     target: [-2.95, 0.45, 1.05],
-    description: 'Máy chiếu Laser 4K với thấu kính đa lớp sapphire, vòng lấy nét khía CNC, khe tản nhiệt đồng và chùm tia chiếu thật.',
+    description: 'Mô hình máy chiếu 3D đưa bốn trang giới thiệu bài dự thi lên màn hình.',
   },
   {
     id: 'screen',

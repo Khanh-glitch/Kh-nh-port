@@ -49,9 +49,8 @@ export const EXHIBIT_LIST = Object.values(EXHIBITS)
 //
 // Quy tắc:
 //   1. URL do chủ dự án đưa thì dùng nguyên văn, không rút gọn, không đoán.
-//   2. Nền tảng chưa biết link thật thì trỏ về thư mục Drive, KHÔNG trỏ vào
-//      link chết và KHÔNG đoán tài khoản của người khác.
-//      Tìm `TODO(profile)` để thay handle thật.
+//   2. Nếu chưa có hồ sơ cá nhân xác thực, giữ URL trống và vô hiệu hóa click.
+//      Không chuyển hướng icon chưa xác minh sang thư mục Drive.
 //   3. Thời điểm là giây, lấy từ chính mốc chủ dự án đưa.
 // ---------------------------------------------------------------------------
 

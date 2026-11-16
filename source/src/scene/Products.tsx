@@ -16,7 +16,7 @@ const TW = 360
 const TH = 740
 const R = 4.7
 const APPS = [
-  { name:'EventFlow Pro',sub:'Event agency workspace',color:'#ff4fd8',tag:'TESTED DEMO',
+  { name:'EventFlow Pro',sub:'Event agency workspace',color:'#ff4fd8',tag:'WORKFLOW PROTOTYPE',
     headline:'EVENT PRODUCTION',
     facts:['Client brief → scope','Production needs → BOQ','Quotation → PDF proposal'] },
   { name:'MathPath',sub:'Learning platform',color:'#38d9ff',tag:'WEB PROJECT',

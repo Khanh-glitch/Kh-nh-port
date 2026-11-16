@@ -165,14 +165,14 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
         {/* The icon is a real link now. The target lives in the icon's own
             group so it inherits the descent, the settle and the hover scale;
             `Hit` is invisible but raycastable from the crosshair. */}
-        <Hit
+        {PROFILES[entry.slug]?.confirmed && <Hit
           id={`social-${entry.slug}`}
           label={entry.slug.toUpperCase()}
-          hint={PROFILES[entry.slug]?.confirmed ? 'Mở trang cá nhân' : 'Chưa có liên kết xác minh'}
+          hint="Mở trang cá nhân"
           maxDist={34}
           size={[1.6, 1.6, 1.2]}
-          onClick={() => openExternal(PROFILES[entry.slug]?.url ?? '')}
-        />
+          onClick={() => openExternal(PROFILES[entry.slug].url)}
+        />}
       </group>
       <mesh ref={(r)=>{rings.current[i]=r}} visible={false} rotation={[-Math.PI/2,0,0]}>
         <ringGeometry args={[.68,.75,32]}/>

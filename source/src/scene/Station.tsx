@@ -80,9 +80,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
   overview(c, W, H) {
     panelBase(c, W, H, ACCENT, 'PORTFOLIO · GIỚI THIỆU', 'LÊ QUỐC KHÁNH')
     c.fillStyle = '#c9d8ea'; c.font = `500 29px ${FONT}`
-    wrap(c, 'Khám phá các công trình và tác phẩm trực tiếp trên hòn đảo 3D.', 40, 175, W - 100, 43, 2)
+    wrap(c, 'Chín không gian tương tác, từ sân khấu đến phim, âm nhạc, game và sản phẩm số.', 40, 175, W - 100, 43, 2)
     c.fillStyle = '#829ab0'; c.font = `400 23px ${FONT}`
-    wrap(c, 'Chọn một địa điểm trên bản đồ mô phỏng bên dưới để tìm hiểu thêm.', 40, 300, W - 100, 36, 2)
+    wrap(c, 'Chọn một công trình trên Atlas để xem vai trò và tác phẩm ở khu vực đó.', 40, 300, W - 100, 36, 2)
   },
   domains(c, W, H) {
     panelBase(c, W, H, '#b66bff', 'BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực')
@@ -108,9 +108,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
   },
   achievements(c, W, H) {
     // Do not claim counts/awards until real source data is verified.
-    panelBase(c, W, H, '#ffd27a', 'THÔNG TIN CÓ DẪN CHỨNG', 'Tác phẩm trước, kết quả sau')
+    panelBase(c, W, H, '#ffd27a', 'THÔNG TIN CÓ DẪN CHỨNG', 'Mỗi tác phẩm đều có câu chuyện')
     c.fillStyle = '#c9d8ea'; c.font = `500 28px ${FONT}`
-    wrap(c, 'Chọn từng khu vực để xem tác phẩm, vai trò và các nguồn tham khảo đi kèm.', 40, 185, W - 100, 40, 3)
+    wrap(c, 'Xem nội dung trước, tìm hiểu đóng góp và truy cập nguồn gốc ngay tại từng công trình.', 40, 185, W - 100, 40, 3)
   },
   connect(c, W, H) {
     panelBase(c, W, H, '#6aa8ff', 'CÁC KÊNH KẾT NỐI', 'Liên hệ')
@@ -128,15 +128,15 @@ function drawFocus(c: CanvasRenderingContext2D, W: number, H: number, id: Exhibi
   if (!id) {
     panelBase(c, W, H, ACCENT, 'ATLAS', 'Chọn một công trình')
     c.fillStyle = '#9fb4cc'; c.font = `400 25px ${FONT}`
-    wrap(c, 'Mô hình ở trung tâm phản chiếu các địa điểm thật trên hòn đảo. Chạm một nút sáng để chọn công trình tương ứng.', 40, 175, W - 80, 38, 4)
+    wrap(c, 'Chạm một điểm sáng trên Atlas để chọn công trình; chạm lần nữa để mở hồ sơ.', 40, 175, W - 80, 38, 4)
     return
   }
   const e = EXHIBITS[id]
   panelBase(c, W, H, e.color, 'CÔNG TRÌNH TRÊN ĐẢO', e.name)
   c.fillStyle = '#c9d8ea'; c.font = `500 26px ${FONT}`
-  wrap(c, 'Địa điểm tương tác — đến trực tiếp công trình để xem tác phẩm và thông tin chi tiết.', 40, 165, W - 80, 38, 3)
+  wrap(c, 'Khám phá khu trưng bày tại vị trí này hoặc mở hồ sơ để xem tác phẩm liên quan.', 40, 165, W - 80, 38, 3)
   c.fillStyle = '#839ab5'; c.font = `400 19px ${FONT}`
-  wrap(c, 'Chọn lần nữa để mở hồ sơ hiện có của khu vực.', 40, 315, W - 80, 28, 2)
+  wrap(c, 'Chạm lại điểm đã chọn để mở hồ sơ.', 40, 315, W - 80, 28, 2)
 }
 
 function plazaTexture() {

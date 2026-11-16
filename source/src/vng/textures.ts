@@ -370,20 +370,20 @@ export function createMonitorScreenTexture(): THREE.CanvasTexture {
   ctx.fillText('PROJECT ELEMENTS', 1265, 110);
 
   const bars = [
-    { label: 'GAME DESIGN', val: 1, col: '#E65A26' },
-    { label: 'PATHFINDING', val: 1, col: '#38bdf8' },
-    { label: 'PUZZLE LOGIC', val: 1, col: '#fbbf24' },
-    { label: 'PROTOTYPE', val: 1, col: '#a78bfa' },
+    { label: 'GAME DESIGN', col: '#E65A26' },
+    { label: 'PATHFINDING', col: '#38bdf8' },
+    { label: 'PUZZLE LOGIC', col: '#fbbf24' },
+    { label: 'PROTOTYPE', col: '#a78bfa' },
   ];
   bars.forEach((b, i) => {
     const by = 160 + i * 90;
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 16px "JetBrains Mono", monospace';
     ctx.fillText(b.label, 1265, by);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(1265, by + 16, 290, 16);
+    ctx.fillStyle = 'rgba(148,163,184,.16)';
+    ctx.fillRect(1265, by + 18, 290, 2);
     ctx.fillStyle = b.col;
-    ctx.fillRect(1265, by + 16, 290 * b.val, 16);
+    ctx.fillRect(1265, by + 15, 36, 8);
   });
 
   // Audio waveform at bottom right
