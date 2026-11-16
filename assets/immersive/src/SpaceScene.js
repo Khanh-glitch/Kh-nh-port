@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { onFrame, VIEW_CENTER_Y } from 'ship/lib/flight';
 import { batchStaticPart, uploadPart } from 'ship/prepareModel';
 import { createDisplays } from 'ship/displays';
+import { createReadingView } from 'ship/readingView';
 /* ────────────────────────────────────────────────────────────────────────────
    Deep-space view outside the canopy.
    • nebula: fbm shader baked once into a cubemap (zero per-frame cost)
@@ -795,6 +796,7 @@ export default function SpaceScene() {
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const orbitLook = new THREE.Vector3(0, -.1, -5);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
+        const readingView = createReadingView(camera,screens,dockPosition,dockLook);
         const lookTarget = new THREE.Vector3();
         const canopyPosition = new THREE.Vector3(0,1.35,-4.58);
         const originPosition = new THREE.Vector3();
@@ -867,16 +869,14 @@ export default function SpaceScene() {
             sky.rotation.set(f.pitch, f.yaw, 0);
             const shake = f.reduced ? 0 : Math.max(0, f.speed - 1.5) * 0.0007;
             animateCockpit(t, dt);
+            const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
             if (introCompleted) {
-                camera.rotation.x += -f.lookY * .028 + Math.sin(t * 47.3) * shake;
-                camera.rotation.y += -f.lookX * .05 + Math.sin(t * 59.1 + 1.7) * shake;
-                camera.rotation.z -= f.bank;
+                camera.rotation.x += (-f.lookY * .028 + Math.sin(t * 47.3) * shake)*(1-readingBlend);
+                camera.rotation.y += (-f.lookX * .05 + Math.sin(t * 59.1 + 1.7) * shake)*(1-readingBlend);
+                camera.rotation.z -= f.bank*(1-readingBlend);
             }
             const fov = 58 + rush * 24;
-            if (Math.abs(fov - camera.fov) > 0.01) {
-                camera.fov = fov;
-                camera.updateProjectionMatrix();
-            }
+            readingView.projection(fov,size.w,size.h);
             starMat.uniforms.uTime.value = t;
             planetMat.uniforms.uSpin.value = t * 0.012;
             dustUniforms.uTravel.value = f.travel % DEPTH;
@@ -958,6 +958,7 @@ export default function SpaceScene() {
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
             displays.dispose();
+            readingView.dispose();
             const resources = new Set(disposables);
             cockpitRoot.traverse(o => {
                 if (o.geometry) resources.add(o.geometry);

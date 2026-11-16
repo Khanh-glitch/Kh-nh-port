@@ -18,6 +18,7 @@ html=html.replace(pattern,(_,json)=>{
   map.imports['ship/displays']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/displays.js',root)).toString('base64')
   delete map.imports['ship/Brief']
   map.imports['ship/exhibition']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exhibition.js',root)).toString('base64')
+  map.imports['ship/readingView']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/readingView.js',root)).toString('base64')
   const content=JSON.parse(readFileSync(new URL('assets/immersive/portfolio/cockpit_content.json',root),'utf8'))
   if(content.works.length!==19 || content.sections.length!==6)throw Error('Incomplete cockpit content')
   map.imports['ship/content']='data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(content)+';').toString('base64')

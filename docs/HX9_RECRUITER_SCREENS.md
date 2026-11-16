@@ -1,5 +1,10 @@
 # ORBITA cockpit exhibition · 2026-11-16
 
+The subsequent art-direction and E camera revision is documented in
+[HX9_EXHIBITION_ART_DIRECTION.md](HX9_EXHIBITION_ART_DIRECTION.md). It supersedes
+the typography, home visual hierarchy and font/camera details below; the source
+content, interaction contract and resource handoff remain the same.
+
 ## Source of truth
 
 `assets/immersive/portfolio/cockpit_content.json` is copied without editorial
@@ -89,7 +94,8 @@ text can be readable at once; detail areas scroll within their physical screen.
   transforms; interrupted movement resumes from its computed current rectangle.
   Reduced-motion removes reflow animation. No per-frame DOM bounds/layout reads.
 - Three projection transforms share the existing render loop. No second RAF or
-  CSS renderer, layout animation loop, external font, UI library or video iframe.
+  CSS renderer, layout animation loop, remote font service, UI library or video
+  iframe. The revised local font subsets are warmed independently of readiness.
 - At most two initial asynchronous image decodes at a time with a paint gap;
   media preparation never gates ship readiness. Nonfeatured media loads on demand.
 - Hover requires real pointer movement and a 65 ms intent interval. Tiles moving

@@ -190,6 +190,23 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     return ()=>{window.clearInterval(timer);window.clearTimeout(fallback)}
   },[retiring,onRetired])
 
+  // A key pressed before clicking the ship still targets the parent document.
+  // Forward only this explicit cockpit command, never keys during island play.
+  useEffect(()=>{
+    if(retiring)return
+    const key=(event:KeyboardEvent)=>{
+      if(event.code!=='KeyE'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
+      const target=event.target
+      if(target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select')))return
+      if(!spacePainted.current||engaged.current||failureRef.current)return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      frame.current?.contentWindow?.postMessage({type:'ORBITA_READING_TOGGLE'},location.origin)
+    }
+    window.addEventListener('keydown',key,true)
+    return ()=>window.removeEventListener('keydown',key,true)
+  },[retiring])
+
   const requestFallback = () => {
     if (!fallbackRequested) {
       setFallbackRequested(true)

@@ -11,6 +11,8 @@ export default function App() {
   const [jump,setJump]=useState('idle');
   const [spooled,setSpooled]=useState(false);
   const [selection,setSelection]=useState('');
+  const [reading,setReading]=useState(false);
+  useEffect(()=>{const change=e=>setReading(e.detail);window.addEventListener('orbita-reading-state',change);return ()=>window.removeEventListener('orbita-reading-state',change)},[]);
   const [journey,setJourney]=useState({progress:0,stage:'Đang mở không gian'});
   useEffect(()=>{window.dispatchEvent(new CustomEvent('orbita-exhibition-flight',{detail:jump}));},[jump]);
   useEffect(()=>{
@@ -70,7 +72,7 @@ export default function App() {
   useEffect(()=>{ window.addEventListener('orbita-hx9-enter',engage); return ()=>window.removeEventListener('orbita-hx9-enter',engage); },[engage]);
   useEffect(()=>{const change=e=>setSelection(e.detail.title);window.addEventListener('orbita-exhibition-selection',change);return ()=>window.removeEventListener('orbita-exhibition-selection',change)},[]);
   const command=value=>window.dispatchEvent(new CustomEvent('orbita-exhibition-command',{detail:value}));
-  return jsxs('div',{className:'app hx9-app','data-space-painted':painted?'true':'false','data-jump':jump,'data-island-ready':gate?'true':'false',children:[
+  return jsxs('div',{className:'app hx9-app','data-reading':reading?'true':'false','data-space-painted':painted?'true':'false','data-jump':jump,'data-island-ready':gate?'true':'false',children:[
     h(SpaceScene,{}),
     jsxs('div',{className:'hx9-status'+(cockpitReady?' hx9-status-ready':''),role:'status','aria-live':cockpitReady?'off':'polite',children:[
       h('div',{className:'hx9-eyebrow',children:'ORBITA · HX-9'}),
@@ -85,6 +87,7 @@ export default function App() {
     ]}),
     cockpitReady && h('p',{className:'hx9-sr-only','aria-live':'polite',children:selection||portfolio.person.name+'. '+portfolio.person.role.vi+'. '+portfolio.person.lead.vi}),
     cockpitReady && jump === 'idle' && jsxs('nav',{className:'hx9-actions','aria-label':'Điều khiển triển lãm trong cockpit',children:[
+      h('button',{type:'button',className:'hx9-reading-toggle','aria-pressed':reading,onClick:()=>window.dispatchEvent(new Event('orbita-reading-toggle')),children:reading?'E · TRỞ VỀ GHẾ LÁI':'E · TIẾN GẦN TRIỂN LÃM'}),
       h('button',{type:'button',onClick:()=>command('next'),children:'TÁC PHẨM TIẾP →'}),
       h('button',{type:'button',onClick:()=>command('reset'),children:'TRỞ VỀ GALLERY · ESC'}),
       h('button',{type:'button',onClick:()=>command('language'),children:'VI / EN'})
