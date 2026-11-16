@@ -12,6 +12,8 @@ export default function App() {
   const [spooled,setSpooled]=useState(false);
   const [selection,setSelection]=useState('');
   const [reading,setReading]=useState(false);
+  const [cameraMode,setCameraMode]=useState('dock');
+  useEffect(()=>{const change=e=>setCameraMode(e.detail);window.addEventListener('orbita-camera-mode',change);return ()=>window.removeEventListener('orbita-camera-mode',change)},[]);
   useEffect(()=>{const change=e=>setReading(e.detail);window.addEventListener('orbita-reading-state',change);return ()=>window.removeEventListener('orbita-reading-state',change)},[]);
   const [journey,setJourney]=useState({progress:0,stage:'Đang mở không gian'});
   useEffect(()=>{window.dispatchEvent(new CustomEvent('orbita-exhibition-flight',{detail:jump}));},[jump]);
@@ -87,9 +89,9 @@ export default function App() {
     ]}),
     cockpitReady && h('p',{className:'hx9-sr-only','aria-live':'polite',children:selection||portfolio.person.name+'. '+portfolio.person.role.vi+'. '+portfolio.person.lead.vi}),
     cockpitReady && jump === 'idle' && jsxs('nav',{className:'hx9-actions','aria-label':'Điều khiển triển lãm trong cockpit',children:[
-      h('button',{type:'button',className:'hx9-reading-toggle','aria-pressed':reading,onClick:()=>window.dispatchEvent(new Event('orbita-reading-toggle')),children:reading?'E · TRỞ VỀ GHẾ LÁI':'E · TIẾN GẦN TRIỂN LÃM'}),
-      h('button',{type:'button',onClick:()=>command('next'),children:'TÁC PHẨM TIẾP →'}),
-      h('button',{type:'button',onClick:()=>command('reset'),children:'TRỞ VỀ GALLERY · ESC'}),
+      h('button',{type:'button',className:'hx9-reading-toggle','aria-pressed':reading,onClick:()=>window.dispatchEvent(new Event('orbita-reading-toggle')),children:cameraMode==='all'?'E · GHẾ LÁI':'E · BA MÀN HÌNH'}),
+      ...[[2,'HỒ SƠ'],[0,'TÁC PHẨM'],[3,'BẰNG CHỨNG']].map(([index,label])=>h('button',{type:'button','aria-pressed':cameraMode===index,onClick:()=>window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:index})),children:label},String(index))),
+      h('button',{type:'button',onClick:()=>command('reset'),children:'BỎ GHIM · ESC'}),
       h('button',{type:'button',onClick:()=>command('language'),children:'VI / EN'})
     ]}),
     h('div',{className:'flash','aria-hidden':'true'})

@@ -13,14 +13,14 @@ export function createDisplays(renderer){
  function paint(d){
   const {c,canvas,index}=d,w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.fillStyle='#0c151e';c.fillRect(0,0,w,h);
   if(index===5){
-   text(c,'ĐẢO ORBITA',38,64,37,'#e0c49f',750);
+   text(c,'ĐẢO ORBITA',38,64,37,'#ff9f4a',750);
    const km=(12*(1-journey.progress/100)).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
-   text(c,km,28,239,178,'#fff8eb',750);text(c,'km',610,233,52,'#c3d2dd');text(c,`${Math.floor(journey.progress)}%`,824,223,67,'#e0c49f',650);
+   text(c,km,28,239,178,'#fff8eb',750);text(c,'km',610,233,52,'#c3d2dd');text(c,`${Math.floor(journey.progress)}%`,824,223,67,'#ff9f4a',650);
    text(c,journey.ready?'SẴN SÀNG ĐÓN BẠN':journey.stage.toUpperCase(),38,320,31);
-   c.fillStyle='#34404d';c.fillRect(38,354,948,12);c.fillStyle='#e0c49f';c.fillRect(38,354,948*journey.progress/100,12);
+   c.fillStyle='#34404d';c.fillRect(38,354,948,12);c.fillStyle='#ff9f4a';c.fillRect(38,354,948*journey.progress/100,12);
    text(c,'KHOẢNG CÁCH HÀNH TRÌNH',38,410,22,'#bdcbc3');
   }else if(index===1){text(c,'K',62,182,174,'#e9e4d8',750);}
-  else if(index===6){text(c,'ORBITA',32,78,50,'#e9e4d8',650);for(const [i,s] of ['XEM.','NGHE.','CHƠI.'].entries())text(c,s,32,185+i*104,66,'#e0c49f',600);}
+  else if(index===6){text(c,'ORBITA',32,78,50,'#e9e4d8',650);for(const [i,s] of ['XEM.','NGHE.','CHƠI.'].entries())text(c,s,32,185+i*104,66,'#ff9f4a',600);}
   else{ // Quiet boot plates during assembly, then the exact same surfaces go live.
    const labels=index===0?['LÊ QUỐC KHÁNH','Creative Producer · Interactive Creator']:index===2?['IDENTITY','LÊ QUỐC KHÁNH']:['EXPLORE','Sáu lĩnh vực · 19 tác phẩm'];
    text(c,labels[0],30,110,index===0?57:40,'#e9e4d8',650);text(c,labels[1],30,175,index===0?25:22,'#c3d2dd');

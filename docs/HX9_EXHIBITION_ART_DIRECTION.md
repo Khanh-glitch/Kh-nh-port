@@ -1,5 +1,9 @@
 # HX-9 — illuminated triptych / 16 November 2026
 
+Historical direction, superseded after user feedback by
+[HX9_TECH_COCKPIT.md](HX9_TECH_COCKPIT.md). The active design no longer uses
+serif type, champagne styling or the single overview-only camera.
+
 ## Problem and direction
 
 The previous layout fulfilled the content contract but looked like three

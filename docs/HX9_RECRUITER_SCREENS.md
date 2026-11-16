@@ -1,5 +1,9 @@
 # ORBITA cockpit exhibition · 2026-11-16
 
+Current visual design and individual-screen camera behavior:
+[HX9_TECH_COCKPIT.md](HX9_TECH_COCKPIT.md). The content provenance below remains
+valid; subsequent design revisions supersede its visual description.
+
 The subsequent art-direction and E camera revision is documented in
 [HX9_EXHIBITION_ART_DIRECTION.md](HX9_EXHIBITION_ART_DIRECTION.md). It supersedes
 the typography, home visual hierarchy and font/camera details below; the source
