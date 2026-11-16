@@ -10,10 +10,10 @@ export interface ProjectorSlideInfo {
 }
 
 export const PROJECTOR_SLIDES: ProjectorSlideInfo[] = [
-  { id: 0, title: 'Prompt To Play 2026', subtitle: 'VNGGames · Bài dự thi', accentHex: '#E65A26' },
-  { id: 1, title: 'Puzzle-RPG Prototype', subtitle: 'Dự án thực hiện trong 24 giờ', accentHex: '#F18D55' },
-  { id: 2, title: 'Quá trình thực hiện', subtitle: 'Thiết kế · Thử nghiệm · Hoàn thiện', accentHex: '#38BDF8' },
-  { id: 3, title: 'Tư liệu dự thi', subtitle: 'Hồ sơ cá nhân · Nguồn gốc tác phẩm', accentHex: '#A78BFA' },
+  { id: 0, title: 'Prompt To Play', subtitle: 'VNGGames 2026 · Bài dự thi', accentHex: '#E65A26' },
+  { id: 1, title: 'Puzzle-RPG Prototype', subtitle: 'Game jam · 24 giờ', accentHex: '#F18D55' },
+  { id: 2, title: 'Game Design', subtitle: 'Gameplay · Puzzle · Pathfinding', accentHex: '#38BDF8' },
+  { id: 3, title: 'Project Record', subtitle: 'Kết quả theo CV cá nhân', accentHex: '#A78BFA' },
 ];
 
 export interface CameraPreset {
@@ -39,11 +39,11 @@ export interface SceneItemMeta {
 export const CAMERA_PRESETS: CameraPreset[] = [
   {
     id: 'overview',
-    label: 'Toàn cảnh triển lãm',
+    label: 'Toàn Cảnh Studio',
     shortLabel: 'Overview',
     position: [7.6, 5.4, 9.2],
     target: [0, 1.05, 0],
-    description: 'Góc nhìn không gian triển lãm bài dự thi Prompt To Play với bàn trưng bày và màn hình trình chiếu.',
+    description: 'Góc nhìn tổng thể bàn studio với Logo VNG trung tâm, Máy trình chiếu 4K và toàn bộ bộ sưu tập đồ công nghệ.',
   },
   {
     id: 'vng-logo',
@@ -51,15 +51,15 @@ export const CAMERA_PRESETS: CameraPreset[] = [
     shortLabel: 'VNG Logo',
     position: [0.3, 2.25, 3.65],
     target: [0, 1.35, -1.55],
-    description: 'Logo VNGGames trong khu trưng bày bối cảnh cuộc thi Prompt To Play 2026.',
+    description: 'Tượng đài Logo VNG chế tác CNC theo vector chính thức (#E65A26) với lõi titan và viền phát sáng.',
   },
   {
     id: 'projector',
-    label: 'Máy chiếu triển lãm',
+    label: 'Máy Trình Chiếu 4K',
     shortLabel: 'Projector',
     position: [-1.15, 1.95, 3.35],
     target: [-2.95, 0.45, 1.05],
-    description: 'Mô hình máy chiếu 3D đưa bốn trang giới thiệu bài dự thi lên màn hình.',
+    description: 'Máy chiếu Laser 4K với thấu kính đa lớp sapphire, vòng lấy nét khía CNC, khe tản nhiệt đồng và chùm tia chiếu thật.',
   },
   {
     id: 'screen',

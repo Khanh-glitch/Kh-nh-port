@@ -8,13 +8,16 @@
 - Replaced fictional ORBITA Studio owner, unsourced metrics and 11 gallery dossiers with the real LÊ QUỐC KHÁNH portfolio; the public role is Creative Producer · Interactive Creator.
 - Replaced five fabricated Product Lab app screens with EventFlow Pro, MathPath, ORBITA, Alphabet Engine and APEX CHAOS without changing their 3D hardware.
 - Cleaned Cinema project names and credits against the curated records: China Town (group lead, voice-over, on-camera), War Remnants Documentary / Thanh Âm Của Hòa Bình (group lead and editing), Crowd Effect Experiment (idea, script, experimental design, voice-over and on-camera). CoravaMaris remains clearly a team project.
-- Replaced the VNG-themed projector's four placeholder slides with a Prompt To Play 2026 game-jam case; removed “MY WORK AT VNG”, fake corporate employment slogans, made-up hardware performance readouts and other unearned claims from physical desk, screen, projector, books, mug and vinyl props. Clicking the installation now cycles genuine case-study content, rather than implying a generic Drive folder is a contest proof link.
+- **Correction:** Restored the original VNG Studio visual-art textures and brand details on the desk, monitor OS, projector chassis, hardware labels, mug, vinyl and book covers. These props are part of the authored 3D exhibition, not claims of employer experience. Only the projector's four portfolio slide messages were edited to describe the Prompt To Play contest entry without pretending employment or showing 'pending' filler. The existing original photo on slide 0 and the authentic studio visuals remain. Its central hotspot cycles slides rather than opening an unrelated generic Drive folder.
 - Replaced apologetic/internal language in the island dossiers with concise reader-facing work narratives, while preserving material qualifiers such as Ragnarok being in development and the contest Top 26 being reported in the owner's CV.
 - Added the documented playable HTML5 APEX CHAOS link; retained its GitHub source separately.
 - Simplified Atlas/Station repetitive navigation copy.
 - Disabled pointer links for unconfirmed socials (notably Discord), retained physical icon geometry; separated owner social accounts from the Que Quá Quao channel.
 - Removed visible “NO PHOTO”/“no public link” production notices from the HX-9 artwork area, without inventing images or links.
 - FOH's public “SHOWTIME LOCK” status has been replaced; stage footage and visuals remain untouched.
+
+- Preserve physical fictional technical labels as visual world-building; do not rebrand them as evidence or project outcomes.
+- Prompt To Play / Colossus game presentation still requires the owner's actual playable footage/source; these textual slides are a factual overview, not a finished gameplay showcase.
 
 ## Preview / delivery behavior
 All changed island TypeScript modules required for embedded production have been added to `scripts/sync-portfolio-standalone.mjs`, including `vng/types`, `vng/textures`, `vng/models/stuffCollection`, `content`, `scene/Products`, `scene/Station`, `scene/Cinema`, `scene/SocialDrops`, `scene/FohStation`, `scene/VngGallery` and `layout`.

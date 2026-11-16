@@ -172,13 +172,13 @@ export function VngGallery() {
     </group>
     <primitive object={assets.desk} />
     <primitive object={assets.monument.group} />
-    <Hit id="vng-project-link" label="Prompt To Play · Bài dự thi" hint="Xem nội dung trình chiếu" maxDist={16}
+    <Hit id="vng-project-link" label="VNG Studio · Trình chiếu" hint="Xem hồ sơ bài dự thi" maxDist={16}
       size={[3.3, 2.3, 1.2]} position={[0, 1.7, -1.55]} onClick={() => changeSlide(1)} />
     <primitive object={assets.projection.group} />
     <primitive object={assets.collection.group} />
     <pointLight position={[0, 3.8, 2.4]} color="#ff9655" intensity={12} distance={12} decay={2} />
     <pointLight position={[3.5, 4.1, -2]} color="#8fb8ff" intensity={8} distance={11} decay={2} />
-    <Label title="Prompt To Play" sub="VNGGames 2026 · Bài dự thi" color="#e65a26"
+    <Label title="VNG Studio" sub="Prompt To Play · Game Jam" color="#e65a26"
       position={[0, 6.0, 0]} scale={0.9} fadeNear={4} fadeFar={60} />
     <MiniConsoleButton x={-0.78} color="#e65a26" text="PREV" onClick={() => changeSlide(-1)} />
     <MiniConsoleButton x={0.78} color="#38bdf8" text="NEXT" onClick={() => changeSlide(1)} />
