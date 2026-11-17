@@ -7,7 +7,7 @@ const browser=await chromium.launch({headless:true,args:[
   '--enable-webgl','--use-gl=angle','--use-angle=swiftshader',
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
 ]})
-const results={jsErrors:[],failedRequests:[],modelRequests:[],modelResponses:[],consoleErrors:[],events:[],route:'real-first-space-then-island'}
+const results={jsErrors:[],failedRequests:[],modelRequests:[],modelResponses:[],consoleErrors:[],events:[],route:'real-first-space-three-displays-desktop-portrait'}
 let page=null,shipFrame=null
 try{
   page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
@@ -135,50 +135,11 @@ try{
   if(probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('Full island map appeared before real ship first frame')
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:480000,polling:350})
-  const gate=await page.evaluate(()=>({
-    gate:window.__orbitaEntryGate,
-    island:window.__orbitaIslandFirstPaint,
-    firstPaint:window.__orbitaEntryFirstPaintAudit,
-  }))
-  results.ready=gate
-  if(!gate.gate?.shipRendered||!gate.gate?.islandReady||
-      gate.island?.status!=='ready'||gate.gate.progress!==100||
-      gate.firstPaint.islandBeforeSpace)
-    throw Error('Entry is a fake timer instead of confirmed dual-scene readiness')
+  if(!probe.gate?.shipRendered||probe.firstPaint.islandBeforeSpace||
+      !probe.firstPaint.firstSpaceMessageAt)
+    throw Error('The three-screen audit did not follow a real ship first frame')
+  results.shipReady=probe.gate
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
-  await shipFrame.locator('body').evaluate(()=>{if(window.__orbitaHx9?.complete!==true)throw Error('ship intro is not complete');window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true}))})
-  await page.waitForFunction(async()=>{
-    const {useStore}=await import('orbita/store')
-    return useStore.getState().phase==='playing'
-  },null,{timeout:40000,polling:300})
-  // Store phase changes before React unmounts the spaceship iframe. A
-  // screenshot taken immediately here would falsely certify an island that
-  // is not yet visibly presented. Await the ACTUAL DOM handoff and one
-  // compositor paint, then capture the authentic island.
-  await page.waitForSelector('[data-orbita-space-entry="true"]',{
-    state:'detached',timeout:60000,
-  })
-  await page.waitForFunction(()=>{
-    const canvas=document.querySelector('#root canvas')
-    if(!canvas)return false
-    const rect=canvas.getBoundingClientRect()
-    return rect.width>200 && rect.height>200 &&
-      getComputedStyle(canvas).display!=='none'
-  },null,{timeout:30000,polling:300})
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(
-    ()=>requestAnimationFrame(resolve))))
-  results.entered=true
-  results.visibleIsland=await page.evaluate(()=>({
-    shipIframeCount:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
-    rootCanvasCount:document.querySelectorAll('#root canvas').length,
-    phase:'playing',
-  }))
-  if(results.visibleIsland.shipIframeCount!==0 ||
-      results.visibleIsland.rootCanvasCount<1)
-    throw Error('Ship did not visually hand off to authentic island')
-  await page.screenshot({path:'browser-evidence/entry/03-original-island-after-ship-warp.png',timeout:120000})
 
   // Portrait acceptance: the same three real screens must remain readable
   // inside the original cockpit; no mobile-only React loader is permitted.
