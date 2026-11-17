@@ -84,7 +84,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'piano',
     kicker:'MUSIC · COMPOSITION · VOCALS',
     title:'Music & Recordings',
-    subtitle:'Những bản thu âm, sáng tác và phần đóng góp giọng hát của tôi.'
+    subtitle:'Những bản thu âm, sáng tác và phần đóng góp giọng hát của tôi.',
     body:[
       'Mùa Hạ Thứ 18 là tác phẩm tôi sáng tác. Trong Nếu ngày mai của Hồ Đá Chà Gươm, tôi tham gia với vai trò giọng hát.',
       'Nghe những bản ghi hoàn chỉnh trong không gian âm nhạc; cây piano 3D là nhạc cụ tương tác riêng của đảo.',
