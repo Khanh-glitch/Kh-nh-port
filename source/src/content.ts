@@ -69,7 +69,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Performance Gallery',
     subtitle:'Ảnh biểu diễn trực tiếp, chân dung sân khấu và khoảnh khắc cùng tập thể.',
     body:[
-      'Tám khung ảnh thật được trưng bày theo vòng cung quanh Singularity Orb. Hãy đến gần từng khung và mở ảnh gốc để xem toàn cảnh.',
+      'Tám khung ảnh thật được trưng bày theo vòng cung quanh khối cầu trung tâm. Hãy đến gần từng khung và mở ảnh gốc để xem toàn cảnh.',
       'Bộ ảnh mở rộng gồm 28 tấm trong kho ảnh do tôi cung cấp. Các ảnh không gắn tên show, thời điểm hoặc thành tích khi chưa có dữ liệu xác minh.',
     ],
     stats:[{k:'Ảnh trưng bày',v:'8'},{k:'Kho ảnh gốc',v:'28'},{k:'Trọng tâm',v:'Live vocals'}],
