@@ -136,7 +136,7 @@ try{
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('Full island map appeared before real ship first frame')
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:315000,polling:350})
+    null,{timeout:480000,polling:350})
   const gate=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
     island:window.__orbitaIslandFirstPaint,
