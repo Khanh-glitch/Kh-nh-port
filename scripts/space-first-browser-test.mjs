@@ -80,6 +80,16 @@ try{
     return g?.shipRendered===true || g?.status==='ship-failed'
   },null,{timeout:85000,polling:400}).then(v=>v.jsonValue())
   if(spaceship===false)throw Error('Ship intro did not resolve')
+  const probe=await page.evaluate(()=>({
+    gate:window.__orbitaEntryGate,
+    firstPaint:window.__orbitaEntryFirstPaintAudit,
+    island:window.__orbitaIslandFirstPaint??null,
+  }))
+  if(probe.gate?.status==='ship-failed'){
+    results.first=probe
+    throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
+  }
+  results.first=probe
   await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
   const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),
@@ -95,16 +105,6 @@ try{
   const shipBody=await shipFrame.locator('body').innerText()
   if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
     throw Error('A blocking React loader or duplicate entry CTA remains visible')
-  const probe=await page.evaluate(()=>({
-    gate:window.__orbitaEntryGate,
-    firstPaint:window.__orbitaEntryFirstPaintAudit,
-    island:window.__orbitaIslandFirstPaint??null,
-  }))
-  if(probe.gate?.status==='ship-failed'){
-    results.first=probe
-    throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
-  }
-  results.first=probe
   await page.screenshot({path:'browser-evidence/entry/01-real-spaceship-first.png',timeout:120000})
   if(probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
