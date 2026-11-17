@@ -139,3 +139,12 @@ navigation screen and in the screen-reader status line.
   whose part has not landed, so a late part can never appear half-scanned.
 - Timings land in `window.__orbitaShipStages` (module, parseMs, batchMs, parts,
   showStarted, uploaded) and are published with the browser gate report.
+
+### Rendered evidence
+
+![Destination takeover](images/hx9-destination-ready.png)
+
+![Identity screen](images/hx9-identity-screen.png)
+
+Both are painted by the real painters (`exhibition.js`) through Skia at the
+texture resolution the glass actually uses.
