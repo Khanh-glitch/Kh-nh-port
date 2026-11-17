@@ -44,7 +44,22 @@ try{
  data.gate=await page.evaluate(()=>({gate:window.__orbitaEntryGate,order:window.__hx9Order}))
  if(!data.gate.order.ship||data.gate.order.island<data.gate.order.ship)throw Error('Orbita mounted before completed cinematic')
  await page.waitForSelector('[data-orbita-space-entry="true"]',{state:'detached',timeout:120000})
+ await page.waitForFunction(()=>{
+  const canvas=document.querySelector('#root canvas')
+  if(!canvas)return false
+  const rect=canvas.getBoundingClientRect()
+  return rect.width>200&&rect.height>200&&getComputedStyle(canvas).display!=='none'
+ },null,{timeout:30000})
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
  data.entered=true
+ data.visibleIsland=await page.evaluate(()=>({
+  shipIframeCount:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+  rootCanvasCount:document.querySelectorAll('#root canvas').length,
+  phase:'playing',
+ }))
+ if(data.visibleIsland.shipIframeCount!==0||data.visibleIsland.rootCanvasCount<1)
+  throw Error('Ship did not visually hand off to the authentic island')
+ await page.screenshot({path:'hx9-evidence/island-after-ship-warp.png',timeout:120000})
  if(data.errors.length||data.failed.length)throw Error('Browser error or model request failed')
  console.log('HX9_CINEMATIC_PASS '+JSON.stringify(data))
 }catch(e){try{const f=page.frames().find(f=>f.url().includes('immersive'));data.diagnostic=f?await f.evaluate(()=>({hx:window.__orbitaHx9,painted:window.__orbitaSpacePainted,text:document.body.innerText,frames:window.__hx9Frames?.length})):null}catch{}data.error=String(e);console.error('HX9_CINEMATIC_FAILED '+JSON.stringify(data));process.exitCode=1}finally{writeFileSync('hx9-evidence/result.json',JSON.stringify(data,null,2));await browser.close()}
