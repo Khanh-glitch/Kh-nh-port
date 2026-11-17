@@ -393,7 +393,7 @@ export function Piano() {
     <group position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]} userData={{ rwKeep: true }}>
       <PadRing radius={6.2} color={ex.color} />
       <Spot position={[2, 15, 3]} target={[0, 0.8, 0]} color="#ffe2b8" intensity={750} angle={0.42} distance={45} />
-      <Label title="Grand Piano" sub="Live Music · Âm thanh 3D" color={ex.color} position={[0, 5.4, 0]} scale={1.1} visible={realityPhase === 'idle'} />
+      <Label title="Music & Performance" sub="Grand Piano · Original Music" color={ex.color} position={[0, 5.4, 0]} scale={1.1} visible={realityPhase === 'idle'} />
 
       <group scale={S}>
         <group position={[0, 0, 1.4]}>

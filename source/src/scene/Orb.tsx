@@ -311,7 +311,7 @@ export function Orb() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={8.2} color={ex.color} />
       <PadRing radius={5.6} color="#38d9ff" y={0.08} tube={0.05} />
-      <Label title="Singularity Orb" sub="VFX · Lighting · Laser" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
+      <Label title="Creative Engine" sub="Singularity Orb · Ideas to Prototypes" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
 
       {/* bệ */}
       <mesh position={[0, 0.3, 0]} material={mats.darkMetal} castShadow receiveShadow>

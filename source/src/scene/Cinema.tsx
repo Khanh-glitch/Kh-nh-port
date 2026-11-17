@@ -722,7 +722,7 @@ export function Cinema() {
         ctx.shadowBlur = 8
         ctx.font = `600 32px ${FONT}`
         ctx.fillStyle = '#ff8a8a'
-        ctx.fillText('MINI CINEMA · TÁC PHẨM VIDEO', w / 2, 163)
+        ctx.fillText('FILM · SOCIAL · VOICE · EDITING', w / 2, 163)
       }).tex,
     [],
   )
@@ -732,7 +732,7 @@ export function Cinema() {
       <LocalCinemaFilm index={projectFilm} onNext={advanceFilm} />
       <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={advanceFilm} />
       <PadRing radius={10.2} color={ex.color} />
-      <Label title="Mini Cinema" sub="Film · Motion · Aftermovie" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
+      <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
       {/* Geometry-only import from architecture (1): keep existing video components & event handlers. */}
       <CinemaArchitecture

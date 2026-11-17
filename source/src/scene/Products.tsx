@@ -214,7 +214,7 @@ export function Products() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={7.2} color={ex.color} />
       <PadRing radius={5.1} color="#ffffff" y={0.08} tube={0.03} intensity={1.2} />
-      <Label title="Product Lab" sub="Digital Products" color={ex.color} position={[0, 8.6, 0]} scale={1.1} />
+      <Label title="Product Lab" sub="Web Tools · Digital Products" color={ex.color} position={[0, 8.6, 0]} scale={1.1} />
 
       <mesh position={[0, 0.3, 0]} material={mats.darkMetal} castShadow receiveShadow>
         <cylinderGeometry args={[1.5, 1.8, 0.6, 40]} />

@@ -637,7 +637,7 @@ export function Stage() {
       <LedVideo stageGroup={root} />
       <ShowFX beamGeo={beamGeo} />
       <PadRing radius={13.4} color={ex.color} />
-      <Label title="Main Stage" sub="Live Production · LED · Sound" color={ex.color} position={[0, 13.5, 2]} scale={1.4} fadeFar={110} />
+      <Label title="Main Stage" sub="Live Events · Stage Production" color={ex.color} position={[0, 13.5, 2]} scale={1.4} fadeFar={110} />
 
       {/* sân khấu */}
       <mesh position={[0, 0.6, -0.8]} geometry={rbox(16.4, 1.2, 8.6, 0.12)} material={mats.darkMetal} castShadow receiveShadow />

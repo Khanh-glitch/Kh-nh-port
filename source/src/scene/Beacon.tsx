@@ -290,7 +290,7 @@ export function Beacon() {
   return (
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={7.6} color={ex.color} />
-      <Label title="Signal Beacon" sub="Liên hệ · Phát tín hiệu" color={ex.color} position={[0, Y1 + 15.5, 0]} scale={1.5} fadeFar={110} />
+      <Label title="Signal Beacon" sub="Contact · Collaboration" color={ex.color} position={[0, Y1 + 15.5, 0]} scale={1.5} fadeFar={110} />
 
       {/* ---- nền móng: bê tông đổ tại chỗ, dầm vòng thép, 18 chân neo ---- */}
       <mesh geometry={base.plinth} material={K.concrete} castShadow receiveShadow />
@@ -489,9 +489,9 @@ export function Beacon() {
       ))}
 
       <SocialDrops signal={st} />
-      <Hit id="beacon" label="Signal Beacon" hint="Phát tín hiệu liên hệ" panel="beacon" maxDist={70} shape="cylinder" size={[2.8, Y1, 0]} position={[0, Y1 / 2, 0]} onClick={send} />
-      <Hit id="beacon-dish" label="Signal Beacon" hint="Phát tín hiệu liên hệ" panel="beacon" maxDist={80} shape="sphere" size={[3.2, 0, 0]} position={[0, PIVOT_Y, 0]} onClick={send} />
-      <Hit id="beacon-base" label="Signal Beacon" hint="Phát tín hiệu liên hệ" panel="beacon" maxDist={30} shape="cylinder" size={[1.5, 2.4, 0]} position={[Math.cos(CAB_ANGLE) * 6.6, 1.2, Math.sin(CAB_ANGLE) * 6.6]} onClick={send} />
+      <Hit id="beacon" label="Signal Beacon" hint="Kích hoạt hiệu ứng tín hiệu" panel="beacon" maxDist={70} shape="cylinder" size={[2.8, Y1, 0]} position={[0, Y1 / 2, 0]} onClick={send} />
+      <Hit id="beacon-dish" label="Signal Beacon" hint="Kích hoạt hiệu ứng tín hiệu" panel="beacon" maxDist={80} shape="sphere" size={[3.2, 0, 0]} position={[0, PIVOT_Y, 0]} onClick={send} />
+      <Hit id="beacon-base" label="Signal Beacon" hint="Kích hoạt hiệu ứng tín hiệu" panel="beacon" maxDist={30} shape="cylinder" size={[1.5, 2.4, 0]} position={[Math.cos(CAB_ANGLE) * 6.6, 1.2, Math.sin(CAB_ANGLE) * 6.6]} onClick={send} />
     </group>
   )
 }

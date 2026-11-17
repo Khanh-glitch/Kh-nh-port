@@ -665,7 +665,7 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
       </mesh>
       <mesh ref={holoBeamRef} position={[0, 0.42, 0]} geometry={scanBeamGeo} material={scanBeamMat} visible={false} />
 
-      <Label title="APEX CHAOS" sub="NEWBOT · Arena Combat Demo" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+      <Label title="APEX CHAOS" sub="NEWBOT · Character Showcase" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
 
       {/* Materialized Game Showcase Content */}
       <group ref={exhibitRef} name="apex-exhibit-content">

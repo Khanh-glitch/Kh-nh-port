@@ -283,7 +283,7 @@ export function Station() {
       c.fillStyle = '#04070c'; c.fillRect(0, 0, W, H)
       c.fillStyle = ACCENT; c.fillRect(0, H / 2 - 2, W, 4)
       c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `800 120px ${FONT}`; c.fillText('LÊ QUỐC KHÁNH', W / 2, H / 2 - 28)
-      c.fillStyle = ACCENT; c.font = `600 34px ${FONT}`; c.fillText('CENTRAL INFORMATION STATION', W / 2, H / 2 + 70)
+      c.fillStyle = ACCENT; c.font = `600 34px ${FONT}`; c.fillText('ORBITA ATLAS · INFORMATION STATION', W / 2, H / 2 + 70)
       c.fillStyle = '#6a86a8'; c.font = `500 22px ${FONT}`; c.fillText('KHÁM PHÁ CÁC CÔNG TRÌNH', W / 2, H / 2 + 122)
     }),
     [],
@@ -463,7 +463,7 @@ export function Station() {
   return (
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={10.3} color={ex.color} />
-      <Label title="Central Information Station" sub="Overview · Domains · Projects" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
+      <Label title="ORBITA Atlas" sub="Portfolio · Explore · Navigate" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
 
       {/* ---- quảng trường ---- */}
       <mesh geometry={G.plazaDisc} material={K.titanium} receiveShadow />

@@ -835,7 +835,7 @@ export function Robot() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={13.8} color={ex.color} />
       <PadRing radius={10.2} color="#ffffff" y={0.08} tube={0.04} intensity={1.1} />
-      <Label title="Colossus" sub="Game Showcase · Laser Summoning" color={ex.color} position={[0, 17.5, 0]} scale={1.5} fadeFar={140} />
+      <Label title="Colossus" sub="Game Worlds · APEX · Ragnarok" color={ex.color} position={[0, 17.5, 0]} scale={1.5} fadeFar={140} />
       <Spot position={[10, 26, 28]} target={[0, 6, 0]} color="#ffe6cc" intensity={3200} angle={0.36} distance={110} />
       <pointLight position={[0, 13, -11]} color="#ff8a3d" intensity={900} distance={50} decay={2} />
 
