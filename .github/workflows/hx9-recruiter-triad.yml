@@ -1,0 +1,35 @@
+name: HX-9 recruiter triad — actual preview build and source invariants
+on:
+  push:
+    branches: [feat/hx9-recruiter-triad-20261117]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Verify unchanged original six GLB models
+        run: |
+          git diff --exit-code 0b99b1279799e4f003fc3ed1256e09fb21ea3499 HEAD -- assets/immersive/model/
+          for name in seat dashboard controls structure shell glass; do test -s "assets/immersive/model/$name.glb"; done
+      - name: Source and content invariants
+        run: node scripts/check-hx9-recruiter-triad.mjs
+      - name: Build the ACTUAL combined island and ship preview
+        run: node scripts/build-content-preview.mjs
+      - name: Verify embedded current sources after packaging
+        run: node scripts/check-hx9-recruiter-triad.mjs --built
+      - name: Upload complete preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbita-hx9-recruiter-triad-preview
+          path: dist-pages/
+          if-no-files-found: error
+          retention-days: 7
