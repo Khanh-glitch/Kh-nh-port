@@ -15,12 +15,16 @@ const data=read('assets/immersive/src/portfolioData.js');
 const overlaySource=read('source/src/ui/Overlay.tsx');
 const realitySource=read('source/src/ui/RealityHud.tsx');
 const sheets=read('source/src/reality/Sheets.tsx');
+const islandContent=read('source/src/content.ts');
 
 assert.equal(content.person.name,'LÊ QUỐC KHÁNH');
 assert.equal(content.person.role.vi,'Creative Producer · Interactive Creator');
 assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện và giải trí · 2023–2026 (dự kiến theo CV)');
 assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)');
 assert.equal(content.works.length,19);
+assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
+assert(islandContent.includes("v:'8'")&&islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 8/28 source');
+assert(!islandContent.includes('480+')&&!islandContent.includes('POW RGB'),'legacy unverified performance metrics remain in the source');
 assert.equal(content.sections.length,6);
 assert.equal(content.home_order.length,6);
 assert.equal(new Set(content.works.map(w=>w.id)).size,19);
@@ -97,6 +101,9 @@ if(built){
  assert(rootMatch,'root island module map missing');
  const rootMap=JSON.parse(rootMatch[1]);
  const overlay=decode(rootMap['orbita/ui/Overlay'],'orbita/ui/Overlay');
+ const rootContent=decode(rootMap['orbita/content'],'orbita/content');
+ assert(rootContent.includes('Performance Gallery')&&!rootContent.includes('480+')&&!rootContent.includes('POW RGB'),
+  'stale performance-gimmick copy is still embedded in the root standalone');
  const reality=decode(rootMap['orbita/ui/RealityHud'],'orbita/ui/RealityHud');
  assert(!overlay.includes('STUDIO.name')&&!overlay.includes('quality.toUpperCase'),
   'fixed React corner branding or keyboard HUD is still deployed');
