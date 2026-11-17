@@ -36,3 +36,7 @@ The helper installs source TypeScript dependencies if necessary, synchronizes bo
 - Contest Top 26 remains a CV-reported result, not organizer-certified; don't silently promote it.
 - Further visual curation, layout fitting and asset quality will be assessed separately.
 - Preserve full stage show choreography, island geometry, HX-9 camera/flight/warp and audio playback.
+
+## Spatial naming correction — Performance Gallery
+
+The orb is the **Performance Gallery** (live vocal / stage-photo exhibition), not a Creative Engine or prototype lab. The world/Atlas heading, object label, interaction name and island dossier now agree. Existing purple orb lighting and interactive spectacle remain intact as architecture; they are not evidence of an actual concert. The verified NHP_0440 performance photo is already in the repo; a full 8–12-image curated photo wall and 28-image archive have **not** yet been integrated on the physical orb and must not be claimed as complete. Music releases and composition remain at the Piano/HEX exhibit. Reference: the user's performance-photo-led curation decision from 8 Nov 2026.

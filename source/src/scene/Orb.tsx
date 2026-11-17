@@ -220,7 +220,7 @@ export function Orb() {
     if (t - st.t0 < 2.6) return
     st.t0 = t
     if (busRef.current) audio.orbCharge(busRef.current)
-    toast('Singularity Orb: tích năng lượng…')
+    toast('Performance Gallery · hiệu ứng ánh sáng được kích hoạt')
   }
 
   const shock = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color('#9f8bff').multiplyScalar(2.4), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), [])
@@ -311,7 +311,7 @@ export function Orb() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={8.2} color={ex.color} />
       <PadRing radius={5.6} color="#38d9ff" y={0.08} tube={0.05} />
-      <Label title="Creative Engine" sub="Singularity Orb · Ideas to Prototypes" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
+      <Label title="Performance Gallery" sub="Live Vocals · Stage Photography" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
 
       {/* bệ */}
       <mesh position={[0, 0.3, 0]} material={mats.darkMetal} castShadow receiveShadow>
@@ -359,8 +359,8 @@ export function Orb() {
         <ringGeometry args={[0.95, 1, 128]} />
       </mesh>
 
-      <Hit id="orb" label="Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={trigger} />
-      <Hit id="orb-base" label="Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={trigger} />
+      <Hit id="orb" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={trigger} />
+      <Hit id="orb-base" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={trigger} />
     </group>
   )
 }
