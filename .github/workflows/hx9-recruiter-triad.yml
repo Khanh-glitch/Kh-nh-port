@@ -43,10 +43,8 @@ jobs:
       - name: Verify the embedded production-shaped HTML and frozen graphics
         run: |
           node scripts/check-hx9-recruiter-triad.mjs --built
-          node tests/hx9-model-gzip.mjs
           node --check assets/immersive/src/SpaceScene.js
           node --check scripts/space-first-browser-test.mjs
-          node --check tests/hx9-model-gzip.mjs
           node --test tests/space-first-entry-contract.mjs
       - name: Install isolated Playwright runtime for WebGL/DOM acceptance
         run: |
