@@ -47,6 +47,8 @@ assert(data.includes('discord:null'));
 assert(app.includes('data-space-painted'));
 assert(app.includes("window.addEventListener('orbita-hx9-enter'"));
 assert(app.includes("e.code!=='Enter'"));
+assert(app.includes('window.__orbitaHx9?.complete!==true'));
+assert(displays.includes('journey.ready&&complete'));
 assert(app.includes('hx9-sr-only'));
 assert(!app.includes('className:\'hx9-status\''));
 assert(!app.includes('className:\'hx9-actions\''));
