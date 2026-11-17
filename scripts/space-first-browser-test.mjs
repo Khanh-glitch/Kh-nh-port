@@ -8,7 +8,7 @@ const browser=await chromium.launch({headless:true,args:[
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
 ]})
 const results={jsErrors:[],failedRequests:[],modelRequests:[],modelResponses:[],consoleErrors:[],events:[],route:'real-first-space-three-displays-desktop-portrait'}
-let page=null,shipFrame=null
+let page=null,shipFrame=null,mobilePage=null
 try{
   page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
   page.setDefaultTimeout(100000)
@@ -140,7 +140,7 @@ try{
 
   // Portrait acceptance: the same three real screens must remain readable
   // inside the original cockpit; no mobile-only React loader is permitted.
-  const mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
+  mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
   mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
   await mobilePage.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:90000})
   await mobilePage.waitForSelector('[data-orbita-space-entry="true"]',{timeout:90000})
@@ -155,8 +155,33 @@ try{
   if(mobileEarly.status||mobileEarly.actions||mobileEarly.buttons)
     throw Error('Portrait ship has a blocking React overlay: '+JSON.stringify(mobileEarly))
   await mobilePage.screenshot({path:'browser-evidence/entry/04-mobile-assembly-no-react-overlay.png',timeout:120000})
-  await mobilePage.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
-    null,{timeout:315000,polling:400})
+  results.mobileEarly=mobileEarly
+  try{
+    await mobilePage.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
+      null,{timeout:315000,polling:400})
+  }catch(error){
+    // Portrait boot is the only phase that can stall without a JavaScript error,
+    // so capture the same evidence the desktop phase uses before failing.
+    results.mobileGate=await mobilePage.evaluate(()=>({
+      gate:window.__orbitaEntryGate??null,
+      firstPaint:window.__orbitaEntryFirstPaintAudit??null,
+      island:window.__orbitaIslandFirstPaint??null,
+      frames:window.__orbitaHx9Frames??null,
+      iframes:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+    })).catch(e=>({probeError:String(e)}))
+    const ship=mobilePage.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+    if(ship)results.mobileShipDiagnostic=await ship.evaluate(()=>({
+      hx:window.__orbitaHx9??null,
+      painted:window.__orbitaSpacePainted===true,
+      localFailed:document.querySelector('.space-host')?.dataset.fallback||null,
+      batches:Object.keys(window.__orbitaHx9Batches??{}),
+      diagnostics:window.__orbitaShipDiagnostics??null,
+      canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,visible:c.getBoundingClientRect().width>0})),
+      body:document.body.innerText.slice(0,700),
+    })).catch(e=>({probeError:String(e)}))
+    await mobilePage.screenshot({path:'browser-evidence/entry/06-mobile-ship-timeout.png',timeout:120000}).catch(()=>{})
+    throw error
+  }
   await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:150000})
   const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),

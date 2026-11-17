@@ -78,6 +78,8 @@ jobs:
               failedRequests: (d.failedRequests || []).slice(0, 6),
               earlyUI: d.earlyUI,
               mobileEarly: d.mobileEarly,
+              mobileGate: d.mobileGate,
+              mobileShipDiagnostic: d.mobileShipDiagnostic,
             };
             require("node:fs").writeFileSync(
               "/tmp/browser-gate.md",
