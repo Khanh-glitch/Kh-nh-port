@@ -25,6 +25,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const frame = useRef<HTMLIFrameElement>(null)
   const warpStarted = useRef(false)
   const engaged = useRef(false)
+  const shipHtmlAlive = useRef(false)
+  const shipReadyAt = useRef(0)
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
   const entry = useRef({ ready: false })
@@ -52,9 +54,14 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
       const data = event.data as { type?: string }
+      if (data?.type === 'ORBITA_SPACE_HTML_ALIVE') {
+        shipHtmlAlive.current = true
+        return
+      }
       if (data?.type === 'ORBITA_SPACE_FRAME_READY') {
         if (spacePainted.current || fallbackReported.current) return
         spacePainted.current = true
+        shipReadyAt.current = performance.now()
         setFailure(null)
         onSpacePresented()
       }
@@ -98,19 +105,36 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
         ready, progress, status,
       }, origin)
 
-      if (!shipRendered && !fallbackReported.current && now-started>18000)
+      const bootLimit = shipHtmlAlive.current ? 240000 : 18000
+      if (!shipRendered && !fallbackReported.current && now-started>bootLimit)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
+      const islandSince = shipReadyAt.current || started
       if ((shipRendered || fallbackReported.current) && !current.ready &&
-          now-started>35000) setIslandTrouble(true)
+          now-islandSince>60000) setIslandTrouble(true)
       if (current.ready) setIslandTrouble(false)
     }
     const heartbeat = window.setInterval(update, 150)
     update()
+    const onParentKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+      const target = event.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,button,a'))) return
+      if (!spacePainted.current || engaged.current || failureRef.current) return
+      if (event.code === 'KeyE') {
+        event.preventDefault()
+        frame.current?.contentWindow?.postMessage({ type: 'ORBITA_READING_TOGGLE' }, origin)
+      } else if (event.code === 'Enter' && entry.current.ready) {
+        event.preventDefault()
+        frame.current?.contentWindow?.postMessage({ type: 'ORBITA_SPACE_ENTER_KEY' }, origin)
+      }
+    }
+    window.addEventListener('keydown', onParentKey, true)
     return () => {
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
+      window.removeEventListener('keydown', onParentKey, true)
     }
   }, [attempt, onSpacePresented, failSpace])
 
@@ -131,6 +155,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     setIslandTrouble(false)
     setFallbackRequested(false)
     fallbackReported.current = false
+    shipHtmlAlive.current = false
+    shipReadyAt.current = 0
     spacePainted.current = false
     entry.current.ready = false
     engaged.current = false

@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { oversizedPagesAssets, PAGES_MAX_ASSET_BYTES } from './pages-asset-limit.mjs'
 
 // ORBITA Cloudflare Pages: publish the integrated standalone root HTML, NOT
 // a fresh Vite build from the older source/ workspace.
@@ -19,7 +20,7 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'index.html'), html)
 
-// Keep public art, project media and optional future MP3/MP4 files available.
+// Keep public art, HX-9 cockpit + models, project media and optional future MP3/MP4 files available.
 // Never publish source/, large reference ZIPs, or superseded robot builds.
 if (existsSync(join(root, 'assets'))) {
   cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true })
@@ -37,6 +38,17 @@ for (const name of readdirSync(root)) {
   cpSync(path, join(out, name))
 }
 
-writeFileSync(join(out, '_headers'), '/index.html\n  Cache-Control: no-cache, must-revalidate\n')
+const oversized = oversizedPagesAssets(out)
+if (oversized.length) {
+  const files = oversized.map(({ path, bytes }) => `  ${path}: ${(bytes / 1024 / 1024).toFixed(2)} MiB`).join('\n')
+  throw new Error(`Cloudflare Pages rejects assets over ${PAGES_MAX_ASSET_BYTES / 1024 / 1024} MiB. Reduce these files before deploying:\n${files}`)
+}
+
+writeFileSync(
+  join(out, '_headers'),
+  '/index.html\n  Cache-Control: no-cache, must-revalidate\n' +
+  '/assets/immersive/index.html\n  Cache-Control: no-cache, must-revalidate\n' +
+  '/assets/immersive/model/*.glb\n  Cache-Control: public, max-age=86400\n',
+)
 console.log(`[ORBITA Pages] Ready: ${out} — standalone HTML ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MiB`)
 console.log('[ORBITA Pages] Build output: dist-pages | Production branch: main')
