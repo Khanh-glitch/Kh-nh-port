@@ -63,7 +63,7 @@ function PerformancePhotoFrame({ index, photo }: {
         loaded = next
         setTexture(next)
       }, undefined, () => {
-        // Keep the honest unfilled frame and the working original-source link.
+        // Keep the unfilled frame; its click still opens the published local file.
       })
     }, index * 160)
     return () => {
@@ -108,10 +108,10 @@ function PerformancePhotoFrame({ index, photo }: {
       <Hit
         id={`performance-photo-${index + 1}`}
         label={`Performance Gallery · Ảnh ${index + 1}/${PERFORMANCE_PHOTOS.length}`}
-        hint="Mở ảnh biểu diễn gốc"
+        hint="Mở ảnh đầy đủ trong tab mới"
         maxDist={15}
         size={[2.88, 3.73, 0.4]}
-        onClick={() => openExternal(photo.source)}
+        onClick={() => openExternal(photo.src)}
       />
     </group>
   )
