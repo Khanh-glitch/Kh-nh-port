@@ -117,14 +117,13 @@ try{
     null,{timeout:240000,polling:350})
   if(!report.failedRequests?.length)throw Error('Did not exercise a failed 3D part request')
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
-  const button=page.frameLocator('iframe[title*="spaceship cockpit"]')
-    .locator('.energy-gate button.btn-primary')
-  await button.waitFor({state:'visible',timeout:90000})
-  if(await button.isDisabled())throw Error('No entry despite both real 3D scenes ready')
+  // Entry is physical: the canopy screen, or the J (accelerate) key inside the
+  // cockpit. The legacy React `.energy-gate` button no longer exists in the
+  // HX-9 ship, so waiting for it was an assertion that could never pass.
   await page.screenshot({path:'browser-evidence/entry-recovery/mobile-recovered-cockpit.png'})
-  await button.click()
+  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('body').press('KeyJ')
   await page.waitForSelector('iframe[title*="spaceship cockpit"]',
-    {state:'detached',timeout:60000})
+    {state:'detached',timeout:90000})
   const island=await page.waitForFunction(()=>{
     const canvas=document.querySelector('#root canvas')
     return !!canvas && canvas.getBoundingClientRect().width>250
