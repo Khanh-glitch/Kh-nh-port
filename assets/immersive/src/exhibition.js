@@ -1519,7 +1519,7 @@ export function createExhibition(renderer) {
         `<ul class="ex-channels">${social.map(channel =>
           `<li><a href="${esc(channel.url)}" rel="noopener noreferrer" target="_blank">${esc(channel.label)}</a></li>`).join('')}</ul>` +
         `<button type="button" class="ex-launch" data-launch="true"${ready ? '' : ' aria-disabled="true"'}>` +
-        `${lang() === 'vi' ? 'KHÁM PHÁ ORBITA · KHỞI HÀNH' : 'EXPLORE ORBITA · LAUNCH'}</button>` +
+        `${lang() === 'vi' ? 'KHÁM PHÁ ORBITA · ẤN J ĐỂ KHỞI HÀNH' : 'EXPLORE ORBITA · PRESS J TO LAUNCH'}</button>` +
         `<p class="ex-keys">${ready ? (lang() === 'vi' ? 'Đảo đã sẵn sàng' : 'Island ready') : (lang() === 'vi' ? 'Đang mở đảo ORBITA' : 'Preparing ORBITA island')}</p>`;
     }
   }
