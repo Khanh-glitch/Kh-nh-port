@@ -142,7 +142,7 @@
 .ex-outcome { font-size:23px; line-height:1.45; margin:18px 0; color:#c4d3df; }
 .ex-proof-links { display:flex; flex-wrap:wrap; gap:10px; }
 .ex-credit,.ex-note { color:#8197a8; font-size:16px; line-height:1.45; margin:14px 0 0; }
-.ex-socials { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; border-top:1px solid #abc0cf3b; padding-top:15px; margin-top:7px; flex:none; }
+.ex-socials { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; border-top:1px solid #abc0cf3b; padding-top:15px; margin-top:7px; flex:none; }
 .ex-social { display:flex; align-items:center; flex-direction:column; gap:10px; padding:14px 5px 12px; border:1px solid #758d9e42; border-radius:9px; background:linear-gradient(#35414d47,#14212c4d); color:#e3edf7!important; }
 .ex-social:hover { border-color:#ff9c46; background:#a7622424; }
 .ex-social svg { width:43px; height:43px; padding:7px; border-radius:10px; stroke-width:1.8; background:#10171e; box-shadow:inset 0 1px #fff5,0 3px 9px #0005; }
@@ -153,7 +153,6 @@
 .ex-social[data-platform=github] svg { background:#e6edf3; color:#111a25; }
 .ex-social[data-platform=discord] svg { background:linear-gradient(#8293ff,#5865f2); }
 .ex-social-label { font-size:14px; font-weight:600; }
-.ex-unverified { opacity:.36; cursor:help; }
 
 /* Cockpit feedback only: focus and transition flash. No screen-space text panels. */
 .hx9-app button:focus-visible { outline:2px solid #ffb970; outline-offset:3px; }
@@ -269,7 +268,6 @@
 .ex-social {gap:8px;padding:11px 2px;border-radius:6px;background:#132331;
  border-color:#9bb4c058;}
 .ex-social-label {font-size:12px;}
-.ex-unverified {opacity:.28;}
 .ex-panel :is(button,a,summary):hover {transition:border-color .17s ease,color .17s ease;}
 .ex-panel :is(button,a,summary):focus-visible {outline:3px solid #ffca90;outline-offset:2px;}
 @media(prefers-reduced-motion:reduce) {
