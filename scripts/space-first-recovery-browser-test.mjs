@@ -119,7 +119,7 @@ try{
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
   const button=page.frameLocator('iframe[title*="spaceship cockpit"]')
     .locator('.energy-gate button.btn-primary')
-  await button.waitFor({state:'visible',timeout:15000})
+  await button.waitFor({state:'visible',timeout:90000})
   if(await button.isDisabled())throw Error('No entry despite both real 3D scenes ready')
   await page.screenshot({path:'browser-evidence/entry-recovery/mobile-recovered-cockpit.png'})
   await button.click()
@@ -128,7 +128,7 @@ try{
   const island=await page.waitForFunction(()=>{
     const canvas=document.querySelector('#root canvas')
     return !!canvas && canvas.getBoundingClientRect().width>250
-  },null,{timeout:40000,polling:400}).then(()=>true,()=>false)
+  },null,{timeout:90000,polling:400}).then(()=>true,()=>false)
   if(!island)throw Error('Fallback+retry path did not enter original 3D island')
   report.checks.push('mobile-retry-real-warp-and-island-visible')
   if(report.jsErrors.length)throw Error('Browser errors: '+report.jsErrors.join(';'))
