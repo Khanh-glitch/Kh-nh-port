@@ -2,7 +2,7 @@
 
 ## 1. Repository authority and cross-branch source reconciliation
 
-The baseline is the newest repository branch head identified before this work, not the default branch:
+The repository branch list was enumerated before work began and the branch-head commit dates compared. The baseline is the newest pre-work branch head, not the default branch:
 
 - Repository: `Khanh-glitch/Kh-nh-port`.
 - Baseline branch: `cleanup/orbita-content-truth-20261117`.
@@ -24,7 +24,7 @@ The prepared cockpit content blob is the same curated record carried into the cl
 **Identity and contact provenance**
 - The portfolio owner is LÊ QUỐC KHÁNH; the role is Creative Producer · Interactive Creator.
 - UEH study is shown as 2023–2026, expected per the supplied CV. It is not represented as an awarded degree.
-- Owner-supplied personal LinkedIn, Facebook, Instagram and TikTok destinations remain available. The Que Quá Quao project TikTok stays separate in the curated project record. Discord remains unavailable.
+- Owner-supplied personal LinkedIn, Facebook, Instagram, TikTok and GitHub destinations remain available. The Que Quá Quao project TikTok stays separate in the curated project record. Discord has no owner-sourced destination and is omitted from the visible channel row.
 - Owner-reported outcomes retain their qualifiers and original evidence links.
 
 **Performance gallery distinction**
