@@ -132,9 +132,6 @@ try{
   if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
     throw Error('A blocking React loader or duplicate entry CTA remains visible')
   await page.screenshot({path:'browser-evidence/entry/01-real-spaceship-first.png',timeout:120000})
-  if(probe.firstPaint.islandBeforeSpace||
-      !probe.firstPaint.firstSpaceMessageAt)
-    throw Error('Full island map appeared before real ship first frame')
   if(!probe.gate?.shipRendered||probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('The three-screen audit did not follow a real ship first frame')
