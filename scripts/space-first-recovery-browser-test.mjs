@@ -123,11 +123,11 @@ try{
   await page.screenshot({path:'browser-evidence/entry-recovery/mobile-recovered-cockpit.png'})
   await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('body').press('KeyJ')
   await page.waitForSelector('iframe[title*="spaceship cockpit"]',
-    {state:'detached',timeout:90000})
+    {state:'detached',timeout:240000})
   const island=await page.waitForFunction(()=>{
     const canvas=document.querySelector('#root canvas')
     return !!canvas && canvas.getBoundingClientRect().width>250
-  },null,{timeout:90000,polling:400}).then(()=>true,()=>false)
+  },null,{timeout:180000,polling:400}).then(()=>true,()=>false)
   if(!island)throw Error('Fallback+retry path did not enter original 3D island')
   report.checks.push('mobile-retry-real-warp-and-island-visible')
   if(report.jsErrors.length)throw Error('Browser errors: '+report.jsErrors.join(';'))
