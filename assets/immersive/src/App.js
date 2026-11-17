@@ -75,7 +75,8 @@ export default function App() {
   },[cockpitReady,gate,jump]);
 
   // The physical canopy control remains the primary touch/mouse action.
-  // Enter is its keyboard equivalent; no floating DOM button is needed.
+  // J (accelerate) and Enter are its keyboard equivalents; no floating DOM
+  // button is needed.
   useEffect(()=>{
     window.addEventListener('orbita-hx9-enter',engage);
     return ()=>window.removeEventListener('orbita-hx9-enter',engage);
@@ -85,7 +86,7 @@ export default function App() {
     const onKey=e=>{
       const target=e.target;
       const editing=target?.isContentEditable || target?.closest?.('button,a,input,textarea,select,[role="button"]');
-      if(e.code!=='Enter' || e.repeat || e.defaultPrevented || e.isComposing ||
+      if((e.code!=='Enter' && e.code!=='KeyJ') || e.repeat || e.defaultPrevented || e.isComposing ||
         e.altKey || e.ctrlKey || e.metaKey || editing || !cockpitReady || !gate || window.__orbitaHx9?.complete!==true || jump!=='idle')return;
       e.preventDefault();
       engage();
@@ -102,7 +103,7 @@ export default function App() {
 
   const accessibleText=gate
     ? [selection,portfolio.person.name,portfolio.person.role.vi,portfolio.person.lead.vi,
-       'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn Enter để khởi hành.'].filter(Boolean).join('. ')
+       'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo ORBITA.'].filter(Boolean).join('. ')
     : cockpitReady ? 'Buồng lái HX—9 đang hoàn tất trình tự khởi động.' : '';
 
   return jsxs('div',{

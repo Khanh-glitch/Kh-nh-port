@@ -56,8 +56,8 @@ jobs:
           node scripts/space-first-browser-test.mjs
       - name: Mobile recovery if the cockpit's 3D part requests initially fail
         run: node scripts/space-first-recovery-browser-test.mjs
-      - name: Publish the browser gate diagnostics on the pull request
-        if: failure() && github.event_name == 'pull_request'
+      - name: Publish the browser gate report on the pull request
+        if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -78,12 +78,15 @@ jobs:
               failedRequests: (d.failedRequests || []).slice(0, 6),
               earlyUI: d.earlyUI,
               mobileEarly: d.mobileEarly,
+              cockpitView: d.cockpitView,
+              cockpitTrail: d.cockpitTrail,
+              shipStages: d.shipStages,
               mobileGate: d.mobileGate,
               mobileShipDiagnostic: d.mobileShipDiagnostic,
             };
             require("node:fs").writeFileSync(
               "/tmp/browser-gate.md",
-              "Browser gate diagnostics\n\n\`\`\`json\n" + JSON.stringify(pick, null, 1).slice(0, 12000) + "\n\`\`\`\n",
+              "Browser gate report\n\n\`\`\`json\n" + JSON.stringify(pick, null, 1).slice(0, 12000) + "\n\`\`\`\n",
             );
           '
           test -f browser-evidence/entry-recovery/recovery.json && node -e '

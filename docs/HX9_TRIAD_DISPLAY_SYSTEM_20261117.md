@@ -92,3 +92,59 @@ not reproduce a recoverable state: Chromium answers an aborted iframe navigation
 with a browser error page and never fires the iframe `error` event, so the
 parent's recovery UI is unreachable in that scenario. The retry path, the real
 `ORBITA_SPACE_RENDERER_FAILED` channel and the island fallback are unchanged.
+
+## Cockpit pass 2 · inside camera, gaze zoom, J, destination takeover
+
+### The camera lives in the pilot seat
+
+`animateCockpit` no longer starts outside the hull. The eye is the documented
+dock pose from the first frame, so the empty cabin and the destination are seen
+from inside while the six parts are fabricated *around* the visitor. For each
+`ASSEMBLY_CUES` entry the head turns to that part's real bounding-box centre
+(clamped to 62°, so it never cranes past a comfortable angle), leans a few
+centimetres toward it, eases back before the next cue, and settles exactly on
+the reading-view origin when `hx.cameraDock()` finishes — no jump at hand-off.
+
+The ship frame records `window.__orbitaCockpitView` (stage, cue, eye, look) and a
+compact `window.__orbitaCockpitTrail`, so the browser gate can prove the head
+followed each part without shipping a screenshot.
+
+### Cursor-driven zoom
+
+`exhibition.js` ray-casts the pointer and requests
+`orbita-screen-focus-request` for display 0, 2 or 3 after a 170 ms dwell; the
+existing `readingView` then flies the real camera into that glass. Leaving the
+cockpit surface returns the eye to the pilot pose (`dock`). Hover never steals
+the camera from a screen the pointer is already resting on.
+
+### Destination takeover and J
+
+When the island reports its real first paint, all three recruiter screens hand
+over to one shared flight-computer page — `ĐIỂM ĐẾN ĐÃ SẴN SÀNG` / `hãy ấn J để
+tăng tốc` — for eight seconds, then return to the portfolio they were showing.
+`J` is now the accelerate key (Enter still works), reflected on the canopy
+navigation screen and in the screen-reader status line.
+
+### Faster preparation, same admission rules
+
+- The six GLB requests start with the scene instead of after `import('ship/hx9')`
+  so they overlap the first space paints and the module import.
+- Parts are parsed one ahead of the part being prepared.
+- Each part still links its own programs (`compileAsync`) and uploads its own
+  textures before it can appear, with the original 3 ms yield so the space frames
+  keep running.
+- **The show no longer waits for all six.** It starts once `seat`, `dashboard`
+  and `controls` are admitted (`SHOW_STARTS_AFTER = 3`); the other three are
+  prepared behind the scan effect. The cinematic clock never advances past a cue
+  whose part has not landed, so a late part can never appear half-scanned.
+- Timings land in `window.__orbitaShipStages` (module, parseMs, batchMs, parts,
+  showStarted, uploaded) and are published with the browser gate report.
+
+### Rendered evidence
+
+![Destination takeover](images/hx9-destination-ready.png)
+
+![Identity screen](images/hx9-identity-screen.png)
+
+Both are painted by the real painters (`exhibition.js`) through Skia at the
+texture resolution the glass actually uses.

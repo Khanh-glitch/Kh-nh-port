@@ -672,6 +672,9 @@ export default function SpaceScene() {
         let fabricationReady = false;
         let lastCueName = '';
         const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
+        // seat, dashboard and controls are admitted before the camera shows
+        // the build; the remaining three land behind the scan effect.
+        const SHOW_STARTS_AFTER = 3;
         let introCompleted = false;
         const parts = new Map();
         const fabrication = new Map();
@@ -679,6 +682,17 @@ export default function SpaceScene() {
         const cockpitRoot = new THREE.Group();
         cockpitRoot.position.set(0, 0, -5);
         scene.add(cockpitRoot);
+        // The six GLB requests belong to the first frame, not to buildModel():
+        // they overlap the space paint and the HX-9 module import instead of
+        // queueing behind them. Errors become values so nothing rejects early.
+        const modelNames = ['seat', 'dashboard', 'controls', 'structure', 'shell', 'glass'];
+        const modelDownloads = modelNames.map((name, index) => fetch(
+            new URL('model/' + name + '.glb', document.baseURI),
+            { priority: index === 0 ? 'high' : 'low' }
+        ).then(response => {
+            if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
+            return response.arrayBuffer();
+        }).then(buffer => ({ buffer }), error => ({ error })));
         const progress = text => window.dispatchEvent(new CustomEvent('orbita-hx9-progress', {detail:text}));
         const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         let sliceStarted = performance.now();
@@ -691,22 +705,11 @@ export default function SpaceScene() {
         async function buildModel() {
             try {
                 progress('Đang chuẩn bị ghế phi công HX-9…');
+                const stages = window.__orbitaShipStages = { started: performance.now() };
                 await nextPaint();
                 hx = await import('ship/hx9');
                 if (cancelled) return;
-                const names = ['seat', 'dashboard', 'controls', 'structure', 'shell', 'glass'];
-                // Fetch in parallel, then prepare in reveal order. Start the
-                // continuous cinematic only when every scheduled part is ready;
-                // the old per-cue cap repeatedly froze already-visible scans.
-                // Turn failures into values so later requests cannot reject before
-                // the ordered consumer reaches them.
-                const downloads = names.map((name, index) => fetch(
-                    new URL('model/' + name + '.glb', document.baseURI),
-                    { priority: index === 0 ? 'high' : 'low' }
-                ).then(response => {
-                    if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
-                    return response.arrayBuffer();
-                }).then(buffer => ({ buffer }), error => ({ error })));
+                stages.module = performance.now();
                 void displays.prepare();
                 const envSource = hx.environmentTexture();
                 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -722,11 +725,28 @@ export default function SpaceScene() {
                 cockpitRoot.userData.fill = fillCabin;
                 camera.layers.enable(1);
                 const loader = new hx.GLTFLoader();
-                for (const [index, name] of names.entries()) {
+                // Parse one part ahead while the previous one is prepared: the
+                // loader yields to the driver, so the frame loop keeps running
+                // without long main-thread stretches.
+                let parseCursor = 0;
+                const parseNext = () => {
+                    if (parseCursor >= modelNames.length) return null;
+                    const index = parseCursor++;
+                    const pending = modelDownloads[index].then(download => {
+                        if (download.error) throw download.error;
+                        return loader.parseAsync(download.buffer, new URL('model/', document.baseURI).href);
+                    });
+                    pending.catch(() => {});
+                    return pending;
+                };
+                let ahead = parseNext();
+                let parseMs = 0, batchMs = 0;
+                for (const [index, name] of modelNames.entries()) {
                     if (cancelled || rendererFailed) return;
-                    const download = await downloads[index];
-                    if (download.error) throw download.error;
-                    const result = await loader.parseAsync(download.buffer, new URL('model/', document.baseURI).href);
+                    const parseStarted = performance.now();
+                    const result = await ahead;
+                    ahead = parseNext();
+                    parseMs += performance.now() - parseStarted;
                     if (cancelled || rendererFailed) return;
                     const part = result.scene;
                     const uniforms = hx.createFabricationUniforms();
@@ -755,7 +775,9 @@ export default function SpaceScene() {
                     for (const screen of screens) {
                         if (!interactiveScreens.includes(screen) && displays.attach(screen)) interactiveScreens.push(screen);
                     }
+                    const batchStarted = performance.now();
                     const batching = await batchStaticPart(part,yieldPreparation,preparationCancelled);
+                    batchMs += performance.now() - batchStarted;
                     if (preparationCancelled()) return;
                     window.__orbitaHx9Batches ??= {};
                     window.__orbitaHx9Batches[name] = batching;
@@ -766,13 +788,24 @@ export default function SpaceScene() {
                         await renderer.compileAsync(part, camera, scene);
                         if (cancelled || rendererFailed) return;
                     }
-                    // compileAsync prepares programs only. Submit the original
-                    // maps and geometry before this part can become visible.
+                    // Submit the original maps and geometry before this part can
+                    // become visible.
                     await uploadPart(renderer,scene,camera,part,yieldPreparation,preparationCancelled);
                     if (preparationCancelled()) return;
                     parts.set(name, part);
+                    stages.parseMs = parseMs;
+                    stages.batchMs = batchMs;
+                    stages.parts = parts.size;
+                    // The show starts as soon as the first half of the ship is
+                    // admitted; the rest is prepared behind the scan effect, and
+                    // the clock below never runs past a part that has not landed.
+                    if (parts.size >= SHOW_STARTS_AFTER && !fabricationReady) {
+                        fabricationReady = true;
+                        stages.showStarted = performance.now();
+                    }
                     await nextPaint();
                 }
+                stages.uploaded = performance.now();
                 fabricationReady = true;
             } catch (error) { if (!cancelled) reportFailure('cockpit-load: ' + String(error)); }
         }
@@ -792,66 +825,149 @@ export default function SpaceScene() {
             if (screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
         };
         renderer.domElement.addEventListener('click',onScreenClick);
-        const orbitPosition = new THREE.Vector3();
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
-        const orbitLook = new THREE.Vector3(0, -.1, -5);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
         const readingView = createReadingView(camera,screens,dockPosition,dockLook);
         const lookTarget = new THREE.Vector3();
-        const canopyPosition = new THREE.Vector3(0,1.35,-4.58);
-        const originPosition = new THREE.Vector3();
-        const initialLook = new THREE.Vector3(.53,.63,-5);
+        // The visitor sits in the pilot seat from the very first frame, so the
+        // whole assembly is watched from inside the cabin. The head turns toward
+        // each part while it forms and settles back into the dock eye.
+        const forwardLook = dockLook.clone().sub(dockPosition).normalize();
+        const smoothEye = dockPosition.clone();
+        const smoothLook = dockLook.clone();
+        const wantedEye = new THREE.Vector3(), wantedLook = new THREE.Vector3();
+        const partCenter = new THREE.Vector3(), partDir = new THREE.Vector3(), aimDir = new THREE.Vector3();
+        const MAX_HEAD_TURN = THREE.MathUtils.degToRad(62);
+        const trail = window.__orbitaCockpitTrail ??= [];
+        let lastTrailAt = -1;
+        function lookFromCockpit(t, dt) {
+            if (fabricationReady) {
+                // Follow the cue that is being fabricated right now.
+                let cue = null;
+                for (let i = hx.ASSEMBLY_CUES.length - 1; i >= 0; i--) {
+                    const candidate = hx.ASSEMBLY_CUES[i];
+                    if (parts.has(candidate.name) && cinematicTime >= candidate.start) { cue = candidate; break; }
+                }
+                wantedEye.copy(dockPosition);
+                wantedLook.copy(dockLook);
+                if (cue) {
+                    const state = fabrication.get(cue.name);
+                    const phase = THREE.MathUtils.clamp((cinematicTime - cue.start) / cue.duration, 0, 1);
+                    // Keep watching until the scan finishes, then let the head
+                    // come back before the next part starts.
+                    if (state && phase < .96) {
+                        state.bounds.getCenter(partCenter);
+                        partDir.copy(partCenter).sub(dockPosition);
+                        const distance = Math.max(.4, partDir.length());
+                        partDir.multiplyScalar(1 / distance);
+                        // Never crane past a comfortable neck angle.
+                        aimDir.copy(partDir);
+                        const turn = Math.acos(THREE.MathUtils.clamp(aimDir.dot(forwardLook), -1, 1));
+                        if (turn > MAX_HEAD_TURN) aimDir.lerp(forwardLook, 1 - MAX_HEAD_TURN / turn).normalize();
+                        wantedLook.copy(dockPosition).addScaledVector(aimDir, 1.6);
+                        wantedEye.addScaledVector(partDir, Math.min(.09, distance * .05));
+                        const settle = THREE.MathUtils.smoothstep(phase, .82, .96);
+                        wantedLook.lerp(dockLook, settle);
+                        wantedEye.lerp(dockPosition, settle);
+                    }
+                }
+                // Documented hand-off: by the end of the dock ramp the eye is
+                // exactly the reading-view origin, so nothing jumps afterwards.
+                const dock = hx.cameraDock(cinematicTime);
+                if (dock > 0) {
+                    wantedEye.lerp(dockPosition, dock);
+                    wantedLook.lerp(dockLook, dock);
+                }
+            } else {
+                // Still empty: the seat looks slowly across the destination.
+                wantedEye.copy(dockPosition);
+                wantedEye.y += Math.sin(t * .19) * .012;
+                wantedLook.copy(dockLook);
+                wantedLook.x += Math.sin(t * .17) * .42;
+                wantedLook.y += Math.sin(t * .13 + 1.1) * .13;
+            }
+            const step = 1 - Math.exp(-3.6 * Math.min(dt, .05));
+            smoothEye.lerp(wantedEye, step);
+            smoothLook.lerp(wantedLook, step);
+            camera.position.copy(smoothEye);
+            camera.lookAt(smoothLook);
+            // Compact trail so the browser gate can prove the head actually
+            // followed each part without shipping a screenshot.
+            if (!introCompleted && (lastTrailAt < 0 || t - lastTrailAt >= .7)) {
+                lastTrailAt = t;
+                if (trail.length < 30) trail.push({
+                    t: Number(t.toFixed(1)),
+                    stage: fabricationReady ? 'assembly' : 'loading',
+                    cue: cueNameOf(),
+                    eye: [smoothEye.x, smoothEye.y, smoothEye.z].map(v => Number(v.toFixed(3))),
+                    look: [smoothLook.x, smoothLook.y, smoothLook.z].map(v => Number(v.toFixed(3))),
+                    yaw: Number((Math.atan2(smoothLook.x - smoothEye.x, smoothEye.z - smoothLook.z) * 180 / Math.PI).toFixed(1)),
+                    pitch: Number((Math.atan2(smoothLook.y - smoothEye.y, Math.hypot(smoothLook.x - smoothEye.x, smoothLook.z - smoothEye.z)) * 180 / Math.PI).toFixed(1)),
+                });
+            }
+            window.__orbitaCockpitView = {
+                stage: introCompleted ? 'dock' : fabricationReady ? 'assembly' : 'loading',
+                time: Number(cinematicTime.toFixed(2)),
+                cue: cueNameOf(),
+                eye: [smoothEye.x, smoothEye.y, smoothEye.z],
+                look: [smoothLook.x, smoothLook.y, smoothLook.z],
+            };
+        }
+        function cueNameOf() {
+            if (!hx) return null;
+            for (let i = hx.ASSEMBLY_CUES.length - 1; i >= 0; i--) {
+                const cue = hx.ASSEMBLY_CUES[i];
+                if (parts.has(cue.name) && cinematicTime >= cue.start) return cue.name;
+            }
+            return null;
+        }
         function animateCockpit(t, dt) {
             if (introCompleted) {
                 camera.position.copy(dockPosition);
                 camera.lookAt(dockLook);
                 return;
             }
-            const angle = -.95 + Math.sin(t*.075)*.12;
-            orbitPosition.set(Math.sin(angle)*3.5, 1.55+Math.sin(t*.12)*.10, -5+Math.cos(angle)*3.5);
-            if (hx) {
-                if (fabricationReady) cinematicTime = Math.min(hx.CINEMATIC_END, cinematicTime + Math.min(dt,.05)*diagnosticSpeed);
-                let cueNow;
-                for (let i=hx.ASSEMBLY_CUES.length-1;i>=0;i--) {
-                    const cue=hx.ASSEMBLY_CUES[i];
-                    if (parts.has(cue.name) && cinematicTime>=cue.start) { cueNow=cue; break; }
-                }
-                if (cueNow && cueNow.name !== lastCueName) {
-                    lastCueName = cueNow.name;
-                    const labels = { structure:'Khung kết cấu đang hình thành…', shell:'Vỏ tàu đang hình thành…', seat:'Ghế phi công đang hình thành…', dashboard:'Bảng điều khiển đang hình thành…', controls:'Thiết bị điều khiển đang hình thành…', glass:'Kính buồng lái đang hình thành…' };
-                    progress(labels[lastCueName]);
-                }
-                window.__orbitaHx9 = {time:cinematicTime, cue:lastCueName, loaded:parts.size, complete:introCompleted};
-                for (const cue of hx.ASSEMBLY_CUES) {
-                    const part = parts.get(cue.name), state=fabrication.get(cue.name);
-                    if (!part || !state) continue;
-                    const phase=THREE.MathUtils.clamp((cinematicTime-cue.start)/cue.duration,0,1);
-                    part.visible=cinematicTime>=cue.start;
-                    state.uniforms.uTime.value=t;
-                    state.uniforms.uComplete.value=phase>=1?1:0;
-                    state.uniforms.uScanY.value=hx.fabricationScan(state.bounds.min.y,state.bounds.max.y,phase);
-                }
-                const dock = hx.cameraDock(cinematicTime);
-                // Cross above the canopy before settling into the pilot eye,
-                // avoiding the solid aft bulkhead during the camera transition.
-                if (dock < .55) camera.position.copy(orbitPosition).lerp(canopyPosition, dock / .55);
-                else camera.position.copy(canopyPosition).lerp(dockPosition, (dock - .55) / .45);
-                lookTarget.copy(orbitLook).lerp(dockLook,dock);
-                // First see the unchanged distant planet, then reveal the work bay.
-                const reveal = THREE.MathUtils.smoothstep(cinematicTime, .4, 3.4);
-                camera.position.lerp(originPosition, 1-reveal);
-                lookTarget.lerp(initialLook, 1-reveal);
-                camera.lookAt(lookTarget);
-                for (const screen of screens) screen.mesh.material.color.copy(screen.base).multiplyScalar(hx.screenPower(cinematicTime,screen.index));
-                if (cockpitRoot.userData.fill) cockpitRoot.userData.fill.intensity=3.6*hx.screenPower(cinematicTime,0);
-                if (cinematicTime >= hx.CINEMATIC_END && !introCompleted && parts.size === 6) {
-                    introCompleted = true;
-                    window.__orbitaHx9.complete = true;
-                    progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
-                    modelReady = true;
-                }
-            } else {
-                camera.position.set(0,0,0); camera.lookAt(.53,.63,-5);
+            if (!hx) {
+                // Deep space is watched through the empty canopy frame.
+                lookFromCockpit(t, dt);
+                return;
+            }
+            if (fabricationReady) {
+                let next = cinematicTime + Math.min(dt,.05)*diagnosticSpeed;
+                // Never run past a cue whose part is still being prepared: the
+                // scan of a late part would otherwise start half finished.
+                for (const cue of hx.ASSEMBLY_CUES)
+                    if (!parts.has(cue.name) && next > cue.start) next = Math.min(next, cue.start);
+                cinematicTime = Math.min(hx.CINEMATIC_END, next);
+            }
+            let cueNow;
+            for (let i=hx.ASSEMBLY_CUES.length-1;i>=0;i--) {
+                const cue=hx.ASSEMBLY_CUES[i];
+                if (parts.has(cue.name) && cinematicTime>=cue.start) { cueNow=cue; break; }
+            }
+            if (cueNow && cueNow.name !== lastCueName) {
+                lastCueName = cueNow.name;
+                const labels = { structure:'Khung kết cấu đang hình thành…', shell:'Vỏ tàu đang hình thành…', seat:'Ghế phi công đang hình thành…', dashboard:'Bảng điều khiển đang hình thành…', controls:'Thiết bị điều khiển đang hình thành…', glass:'Kính buồng lái đang hình thành…' };
+                progress(labels[lastCueName]);
+            }
+            window.__orbitaHx9 = {time:cinematicTime, cue:lastCueName, loaded:parts.size, complete:introCompleted};
+            for (const cue of hx.ASSEMBLY_CUES) {
+                const part = parts.get(cue.name), state=fabrication.get(cue.name);
+                if (!part || !state) continue;
+                const phase=THREE.MathUtils.clamp((cinematicTime-cue.start)/cue.duration,0,1);
+                part.visible=cinematicTime>=cue.start;
+                state.uniforms.uTime.value=t;
+                state.uniforms.uComplete.value=phase>=1?1:0;
+                state.uniforms.uScanY.value=hx.fabricationScan(state.bounds.min.y,state.bounds.max.y,phase);
+            }
+            lookFromCockpit(t, dt);
+            for (const screen of screens) screen.mesh.material.color.copy(screen.base).multiplyScalar(hx.screenPower(cinematicTime,screen.index));
+            if (cockpitRoot.userData.fill) cockpitRoot.userData.fill.intensity=3.6*hx.screenPower(cinematicTime,0);
+            if (cinematicTime >= hx.CINEMATIC_END && !introCompleted && parts.size === 6) {
+                introCompleted = true;
+                window.__orbitaHx9.complete = true;
+                progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
+                modelReady = true;
             }
         }
         const onContextLost = (e) => {

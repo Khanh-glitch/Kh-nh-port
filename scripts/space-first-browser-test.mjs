@@ -137,10 +137,23 @@ try{
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('The three-screen audit did not follow a real ship first frame')
   results.shipReady=probe.gate
+  // Evidence for the inside-the-cockpit camera and the preparation pipeline:
+  // the ship frame records a compact trail while the assembly is filmed.
+  const shipFrameObj=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+  if(shipFrameObj){
+    results.cockpitTrail=await shipFrameObj.evaluate(()=>window.__orbitaCockpitTrail??null).catch(()=>null)
+    results.cockpitView=await shipFrameObj.evaluate(()=>window.__orbitaCockpitView??null).catch(()=>null)
+    results.shipStages=await shipFrameObj.evaluate(()=>window.__orbitaShipStages??null).catch(()=>null)
+  }
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
 
   // Portrait acceptance: the same three real screens must remain readable
   // inside the original cockpit; no mobile-only React loader is permitted.
+  // The desktop page is closed first: a phone does not hold two live copies of
+  // a 52 MB cockpit, and keeping both starves the software renderer so that the
+  // second navigation fails for reasons that have nothing to do with portrait.
+  await page.close()
+  page=null
   mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
   mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
   mobilePage.on('console',m=>{if(m.type()==='error')results.consoleErrors.push('mobile: '+m.text().slice(0,300))})
