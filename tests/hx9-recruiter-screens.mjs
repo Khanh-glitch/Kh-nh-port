@@ -56,6 +56,7 @@ assert(exhibition.includes('ex-screen-acquired'))
 assert(exhibition.includes('orbita-screen-focus-request'))
 assert(css.includes('RECRUITER TRIAD / 17 NOV'))
 assert(css.includes('prefers-reduced-motion'))
+for(const stale of ['.hx9-status','.hx9-actions','.hx9-enter'])assert(!css.includes(stale),'obsolete cockpit React HUD CSS remains: '+stale)
 
 // Remove fixed corner branding/keyboard HUD; keep contextual hover and recovery.
 assert(!overlay.includes("import { STUDIO }"))
