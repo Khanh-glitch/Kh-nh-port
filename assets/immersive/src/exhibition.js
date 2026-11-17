@@ -901,6 +901,68 @@ function paintEvidence(p) {
 // ═════════════════════════════════════════════════════════════════════════
 // Auxiliary displays (canopy navigation, K roundel, ORBITA tag): same language
 // ═════════════════════════════════════════════════════════════════════════
+// The island reported a real first paint: the three recruiter surfaces hand
+// over to one shared "destination ready" readout for a few seconds, then return
+// to the portfolio they were showing. Nothing here fakes progress - it can only
+// appear because the parent said the island is ready.
+function paintDestination(p) {
+    const { c, w, h, s, regions } = p;
+    c.drawImage(p.backdrop, 0, 0);
+    const vi = s.lang === 'vi';
+    const accent = C.amber, accentAlt = C.cyan;
+    rail(p, 'HX—9 / DESTINATION LOCK', vi ? 'ĐIỂM ĐẾN ĐÃ SẴN SÀNG' : 'DESTINATION READY', accent);
+    // faint engineering grid so the takeover reads as a flight-computer page
+    c.save();
+    c.strokeStyle = 'rgba(150,196,224,.10)';
+    c.lineWidth = 1;
+    for (let x = 48; x < w - 48; x += 64) { c.beginPath(); c.moveTo(x, 96); c.lineTo(x, h - 96); c.stroke(); }
+    for (let y = 100; y < h - 96; y += 64) { c.beginPath(); c.moveTo(48, y); c.lineTo(w - 48, y); c.stroke(); }
+    c.restore();
+    const cx = w / 2;
+    // accelerating chevrons: the destination is already within reach
+    const chevY = h * 0.40, chevSize = Math.min(74, h * 0.10);
+    for (let i = 0; i < 4; i++) {
+        const x = cx - 250 + i * 138;
+        const hot = i === 3;
+        c.save();
+        c.globalAlpha = hot ? 1 : 0.22 + i * 0.18;
+        c.strokeStyle = hot ? accentAlt : accent;
+        c.lineWidth = hot ? 9 : 6;
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+        if (hot) { c.shadowColor = alpha(accentAlt, 0.65); c.shadowBlur = 24; }
+        c.beginPath();
+        c.moveTo(x, chevY - chevSize / 2);
+        c.lineTo(x + chevSize * 0.62, chevY);
+        c.lineTo(x, chevY + chevSize / 2);
+        c.stroke();
+        c.restore();
+    }
+    const title = vi ? 'ĐIỂM ĐẾN ĐÃ SẴN SÀNG' : 'DESTINATION READY';
+    const cw = w - 120;
+    fit(c, title, cx, h * 0.615, cw, 66, '#fff', 800, 'center', -1.4, 24);
+    const hint = vi ? 'hãy ấn J để tăng tốc' : 'press J to accelerate';
+    fit(c, hint, cx, h * 0.615 + 60, cw, 34, C.amberHi, 800, 'center', 0.6, 16);
+    // J keycap
+    const keyW = 62, keyH = 54, keyX = cx - keyW / 2, keyY = h * 0.615 + 88;
+    c.save();
+    c.shadowColor = alpha(accent, 0.55);
+    c.shadowBlur = 26;
+    rr(c, keyX, keyY, keyW, keyH, 12);
+    c.fillStyle = 'rgba(255,214,150,.16)';
+    c.fill();
+    c.restore();
+    rr(c, keyX, keyY, keyW, keyH, 12);
+    c.strokeStyle = C.amberHi;
+    c.lineWidth = 2;
+    c.stroke();
+    text(c, 'J', cx, keyY + 40, 34, '#fff', 800, 'center', 0);
+    const sub = vi ? 'ORBITA ĐÃ MỞ · ENTER HOẶC CHẠM MÀN HÌNH NÀY' : 'ORBITA IS OPEN · PRESS ENTER OR TOUCH THIS SCREEN';
+    fit(c, sub, cx, keyY + keyH + 44, cw, 18, C.mute, 700, 'center', 2.6, 12);
+    if (s.embedded && s.islandReady)
+        regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
+}
+const DESTINATION_SCREENS = new Set([0, 2, 3]);
 function paintNav(p) {
     const { c, w, h, s, regions } = p;
     c.drawImage(p.backdrop, 0, 0);
@@ -923,7 +985,7 @@ function paintNav(p) {
     const statusText = !s.embedded
         ? (vi ? 'TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG' : 'ROUTE WATCH · LISTEN · PLAY READY')
         : ready
-            ? (vi ? 'ĐÃ SẴN SÀNG · NHẤN HOẶC ENTER ĐỂ KHỞI HÀNH' : 'READY · CLICK OR PRESS ENTER TO LAUNCH')
+            ? (vi ? 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC' : 'READY · PRESS J TO ACCELERATE')
             : (vi ? 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA' : 'PREPARING ORBITA ISLAND');
     fit(c, statusText, 82, 225, 560, 20, hot && ready ? '#fff' : statusCol, 800, 'left', 1.6, 14);
     rr(c, 56, 262, 520, 10, 5);
@@ -1073,6 +1135,8 @@ const SIZES = {
 };
 const INTERACTIVE = new Set([0, 2, 3, 5]);
 const IDLE_BEFORE_AUTOPLAY = 11;
+const DESTINATION_HOLD = 8;
+const GAZE_DWELL = 170; // ms of cursor rest before the eye leans in
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
 /**
@@ -1092,6 +1156,8 @@ class TriadSurfaces {
         embedded: IS_EMBEDDED,
         islandReady: !IS_EMBEDDED,
         islandProgress: IS_EMBEDDED ? 0 : 100,
+        destination: false,
+        destinationAt: 0,
     };
     onChange;
     onLaunch;
@@ -1206,7 +1272,8 @@ class TriadSurfaces {
             s.c.save();
             if (s.scale !== 1)
                 s.c.scale(s.scale, s.scale);
-            s.paint(p);
+            const takeover = st.destination && DESTINATION_SCREENS.has(s.index) && st.embedded;
+            (takeover ? paintDestination : s.paint)(p);
             s.c.restore();
             s.texture.needsUpdate = true;
         }
@@ -1296,8 +1363,14 @@ class TriadSurfaces {
         const pct = ready ? 100 : Math.max(0, Math.min(99, Math.round(progress)));
         if (this.state.islandReady === ready && this.state.islandProgress === pct)
             return;
+        const arriving = ready && !this.state.islandReady;
         this.state.islandReady = ready;
         this.state.islandProgress = pct;
+        if (arriving) {
+            this.state.destination = true;
+            this.state.destinationAt = performance.now() / 1000 + DESTINATION_HOLD;
+            this.mark(0, 2, 3);
+        }
         this.mark(5);
     }
     key(code) {
@@ -1328,6 +1401,10 @@ class TriadSurfaces {
     setFocus(f) { this.state.focused = f; this.mark(0); }
     tick(_t, dt) {
         const st = this.state;
+        if (st.destination && performance.now() / 1000 > st.destinationAt) {
+            st.destination = false;
+            this.mark(0, 2, 3);
+        }
         if (st.transition < 1) {
             st.transition = Math.min(1, st.transition + dt / 0.6);
             this.mark(0, 3);
@@ -1394,6 +1471,7 @@ export function createExhibition(renderer) {
   let mode = 'dock';
   let selected = triad.state.selected;
   let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress };
+  let gazeIndex = null, gazeAt = 0, gazeSent = null;
 
   const isFocused = index => mode === index || index === 5;
 
@@ -1480,12 +1558,25 @@ export function createExhibition(renderer) {
     if (index === undefined) return null;
     return { index, u: hit.uv.x, v: hit.uv.y };
   }
+  // Cursor-driven lean-in: the visitor looks at the screen the pointer rests
+  // on. A short dwell keeps a pointer that merely crosses the cockpit from
+  // yanking the camera, and a screen that is already read is never re-requested.
+  function gaze() {
+    const hit = pick(pointer.x, pointer.y);
+    const want = hit && (hit.index === 0 || hit.index === 2 || hit.index === 3) ? hit.index : null;
+    if (want !== gazeIndex) { gazeIndex = want; gazeAt = performance.now(); }
+    if (gazeIndex === null || gazeIndex === gazeSent) return;
+    if (performance.now() - gazeAt < GAZE_DWELL) return;
+    gazeSent = gazeIndex;
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: gazeIndex }));
+  }
   function hover() {
     if (parked || disposed || !introCompleted || !pointer.inside) { triad.leave(); return; }
     const hit = pick(pointer.x, pointer.y);
-    if (!hit) { triad.leave(); canvas.style.cursor = 'default'; return; }
+    if (!hit) { triad.leave(); canvas.style.cursor = 'default'; gaze(); return; }
     const result = triad.pointer(hit.index, hit.u, hit.v, isFocused(hit.index));
     canvas.style.cursor = result?.cursor ?? 'default';
+    gaze();
   }
   function activate(hit) {
     const result = triad.click(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -1496,7 +1587,12 @@ export function createExhibition(renderer) {
 
   /* ── input ────────────────────────────────────────────────────────────── */
   const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; };
-  const onPointerLeave = () => { pointer.inside = false; pointer.dirty = true; };
+  const onPointerLeave = () => {
+    pointer.inside = false; pointer.dirty = true;
+    gazeIndex = null; gazeSent = null;
+    // Leaving the cockpit surface returns the eye to the pilot pose.
+    if (introCompleted) window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
+  };
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
     const hit = pick(event.clientX, event.clientY);
@@ -1580,6 +1676,7 @@ export function createExhibition(renderer) {
     cameraRef = camera;
     if (parked || !introCompleted) return;
     if (pointer.dirty) { pointer.dirty = false; hover(); }
+    else if (pointer.inside && gazeIndex !== null && gazeIndex !== gazeSent) gaze();
   }
   function park() {
     parked = true;

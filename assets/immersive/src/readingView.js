@@ -12,7 +12,10 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  const announce=()=>{settled=false;window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
  function setMode(next){if(!ready||warping||next===mode)return;mode=next;dirty=true;announce();}
  function toggle(){setMode(mode==='dock'?'all':mode==='all'?'dock':'all');}
- const focus=e=>{if([0,2,3].includes(e.detail))setMode(e.detail);};
+ // Cursor-driven focus requests: a screen index leans the eye into that
+ // display, 'overview' frames the triad and 'dock' returns to the pilot eye.
+ const focus=e=>{const d=e.detail;if([0,2,3].includes(d))setMode(d);
+  else if(d==='all'||d==='overview')setMode('all');else if(d==='dock')setMode('dock');};
  const key=e=>{
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}

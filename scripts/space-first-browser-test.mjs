@@ -137,6 +137,14 @@ try{
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('The three-screen audit did not follow a real ship first frame')
   results.shipReady=probe.gate
+  // Evidence for the inside-the-cockpit camera and the preparation pipeline:
+  // the ship frame records a compact trail while the assembly is filmed.
+  const shipFrameObj=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+  if(shipFrameObj){
+    results.cockpitTrail=await shipFrameObj.evaluate(()=>window.__orbitaCockpitTrail??null).catch(()=>null)
+    results.cockpitView=await shipFrameObj.evaluate(()=>window.__orbitaCockpitView??null).catch(()=>null)
+    results.shipStages=await shipFrameObj.evaluate(()=>window.__orbitaShipStages??null).catch(()=>null)
+  }
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
 
   // Portrait acceptance: the same three real screens must remain readable
