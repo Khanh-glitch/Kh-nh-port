@@ -1134,9 +1134,9 @@ class TriadSurfaces {
         const c = canvas.getContext('2d', { alpha: false });
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 8;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.generateMipmaps = true;
+        texture.anisotropy = 1;
+        texture.minFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
         const accent = index === 0 ? C.amber : index === 2 ? C.cyan : index === 3 ? C.amber : C.amber;
         const paint = index === 0 ? paintWorks : index === 2 ? paintIdentity : index === 3 ? paintEvidence
             : index === 5 ? paintNav : index === 1 ? paintLogo : paintTagline;
@@ -1545,14 +1545,20 @@ export function createExhibition(renderer) {
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
     const still = reducedQuery?.matches === true;
+    let lit = 0;
     for (const { mesh, fx } of surfaces.values()) {
       if (!fx) continue;
       fx.uTriadTime.value = still ? 0 : time;
       // Reuse the untouched power-up ramp instead of duplicating its cue table.
       const color = mesh.material.color;
-      fx.uTriadPower.value = Math.min(1, Math.max(0, Math.max(color.r, color.g, color.b)));
+      const power = Math.min(1, Math.max(0, Math.max(color.r, color.g, color.b)));
+      fx.uTriadPower.value = power;
       fx.uTriadFocus.value = isFocused(mesh.userData.hx9TriadIndex) ? 1 : 0;
+      lit = Math.max(lit, power);
     }
+    // The screens are black until the fabrication build powers them on, so no
+    // canvas work is spent while the ship is still being assembled.
+    if (!lit && !introCompleted) return;
     // The ZIP's idle autoplay belongs to a settled dock, never to the build
     // cinematic: keep the featured work stable until the cockpit is ready.
     const gate = introCompleted ? mode : 'paused';
