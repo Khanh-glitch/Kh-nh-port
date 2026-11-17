@@ -86,6 +86,18 @@ jobs:
               "Browser gate diagnostics\n\n\`\`\`json\n" + JSON.stringify(pick, null, 1).slice(0, 12000) + "\n\`\`\`\n",
             );
           '
+          test -f browser-evidence/entry-recovery/recovery.json && node -e '
+            const r = require("./browser-evidence/entry-recovery/recovery.json");
+            const fs = require("node:fs");
+            fs.appendFileSync(
+              "/tmp/browser-gate.md",
+              "\nrecovery gate\n\n\`\`\`json\n" +
+                JSON.stringify({ error: r.error, checks: r.checks, blocked: r.blocked,
+                  debug: r.debug, jsErrors: (r.jsErrors || []).slice(0, 6),
+                  failedRequests: (r.failedRequests || []).slice(0, 6) }, null, 1).slice(0, 6000) +
+                "\n\`\`\`\n",
+            );
+          ' || true
           gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -F body=@/tmp/browser-gate.md
       - name: Commit only TESTED public HTML into the same draft PR branch
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/space-first-real-readiness-entry-20261112'
