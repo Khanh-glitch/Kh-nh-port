@@ -34,7 +34,7 @@ for(const url of [
  'https://www.tiktok.com/@menisrealforeverbae'
 ])assert(data.includes(url),'owner-supplied profile missing '+url)
 assert(data.includes('discord:null'))
-assert(data.includes('https://github.com/Khanh-glitch'))
+assert.equal(content.social.github,'https://github.com/Khanh-glitch')
 assert(exhibition.includes("for(const id of ['linkedin','facebook','instagram','tiktok','github'])"))
 assert(!exhibition.includes('discord:'))
 assert(!exhibition.includes('Chưa xác thực liên kết')&&!exhibition.includes('Link not verified'))
