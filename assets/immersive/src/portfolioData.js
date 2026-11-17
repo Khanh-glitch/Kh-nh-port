@@ -11,8 +11,9 @@ export const media = {
  'apex-chaos':{src:'portfolio/apex_chaos_historical.webp',position:'30% 50%',color:'#8b5e32',credit:'Ảnh bản lịch sử / Historical build artwork'},
  'live-performance':{src:'portfolio/live_performance_NHP_0440.webp',position:'50% 35%',color:'#474250',credit:'NHP_0440 · Ảnh biểu diễn gốc / Original performance photograph'},
 };
-// Owner-supplied, indexed profile in the intake's music-performance/social-source-index.json.
-// Other nulls stay unavailable; no handle is inferred from a person's name.
+// Owner-supplied personal profiles. Keep the Que Quá Quao project account in
+// cockpit_content.json and the work dossier; it is not the owner's personal TikTok.
+// Discord remains unconfirmed and is deliberately unavailable.
 export const social={...content.social,linkedin:'https://www.linkedin.com/in/quockhanh-le/',facebook:'https://www.facebook.com/menisrealforeverbae',instagram:'https://www.instagram.com/menisrealforeverbae/',tiktok:'https://www.tiktok.com/@menisrealforeverbae',discord:null};
 export const statuses={
  active_channel:['Kênh đang hoạt động','Active channel'],playable_demo:['Demo có thể chơi','Playable demo'],

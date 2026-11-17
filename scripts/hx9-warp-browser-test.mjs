@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const {chromium}=createRequire(import.meta.url)('../source/node_modules/playwright')
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || '../source/node_modules/playwright')
 mkdirSync('hx9-warp-evidence',{recursive:true})
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-angle=metal']})
 const page=await browser.newPage({viewport:{width:800,height:600},deviceScaleFactor:1})
@@ -54,7 +54,7 @@ await page.addInitScript(()=>{
  })
 })
 try{
- await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=25',{waitUntil:'domcontentloaded',timeout:120000})
+ await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:120000})
  await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,null,{timeout:240000})
  const frame=page.frames().find(f=>f.url().includes('immersive/index.html'))
  if(!frame)throw Error('Spaceship frame missing')
@@ -69,7 +69,9 @@ try{
      parent.postMessage({type:'HX9_TEST_AUDIT',event:{type:state,at:performance.timeOrigin+performance.now(),ready:node.dataset.islandReady==='true',speed:flight.speed,canvas:!!document.querySelector('canvas'),shipFrameCount:frames,shipMaxGapMs:Math.round(maxGap),shipDurationMs:Math.round(last-first)}},location.origin)
    }).observe(node,{attributes:true,attributeFilter:['data-jump']})
  })
- await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('.hx9-enter').click({timeout:90000})
+ await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,null,{timeout:240000})
+ await frame.waitForFunction(()=>window.__orbitaHx9?.complete===true,null,{timeout:120000})
+ await frame.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})))
  await page.waitForSelector('[data-orbita-space-entry="true"]',{state:'detached',timeout:120000})
  await page.waitForTimeout(1200)
  const result=await page.evaluate(()=>({audit:window.__warpAudit,paint:window.__orbitaIslandFirstPaint,gate:window.__orbitaEntryGate,incremental:window.__orbitaIslandIncremental,profile:window.__warpProfile}))

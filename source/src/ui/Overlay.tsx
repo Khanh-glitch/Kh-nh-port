@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { STUDIO } from '../content'
 import { EXHIBIT_LIST, DISC_R } from '../layout'
 import { player, input } from '../world'
 import { audio } from '../audio'
@@ -158,7 +157,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         ready, progress, status, stage,
       }, origin)
 
-      if (!shipRendered && !fallbackReported.current && now-started>240000)
+      if (!shipRendered && !fallbackReported.current && now-started>300000)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
@@ -319,8 +318,6 @@ function Minimap() {
 function Hud() {
   const hover = useStore((s) => s.hover)
   const toast = useStore((s) => s.toast)
-  const muted = useStore((s) => s.muted)
-  const quality = useStore((s) => s.quality)
   const touch = useStore((s) => s.touch)
   const panel = useStore((s) => s.panel)
   const paused = useStore((s) => s.paused)
@@ -355,38 +352,12 @@ function Hud() {
           )}
         </div>
       )}
-      {/* brand */}
-      <div className="absolute left-5 top-5 flex items-center gap-3">
-        <div className="h-8 w-8 rounded-full bg-[conic-gradient(from_200deg,#38d9ff,#a06bff,#ff4fd8,#38d9ff)] shadow-[0_0_24px_rgba(120,140,255,0.7)]" />
-        <div>
-          <div className="text-sm font-bold tracking-[0.35em]">{STUDIO.name}</div>
-          <div className="text-[10px] tracking-[0.2em] text-white/55">{STUDIO.tagline.toUpperCase()}</div>
-        </div>
-      </div>
-      {/* key hints */}
-      {!touch && (
-        <div className="absolute right-5 top-5 flex items-center gap-3 text-[11px] text-white/60">
-          <span className="flex items-center gap-1">
-            <Kbd>I</Kbd> giới thiệu
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>M</Kbd> {muted ? 'bật tiếng' : 'tắt tiếng'}
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>Q</Kbd> {quality.toUpperCase()} · <Kbd>H</Kbd> HIGH
-          </span>
-        </div>
-      )}
-      <div className="pointer-events-auto absolute right-4 top-16 flex gap-2 text-xs">
-        <button className="rounded-full border border-white/30 bg-black/60 px-3 py-2" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' }))} aria-label="Đổi chất lượng HIGH, LOW hoặc PERFORMANCE">{quality.toUpperCase()}</button>
-        <button className="rounded-full border border-white/30 bg-black/60 px-3 py-2" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyH' }))}>HIGH</button>
-      </div>
+      {/* The world itself carries the owner identity; no fixed corner branding. */}
+      {/* Navigation stays in the scene; no persistent keyboard HUD. */}
       <div className={`absolute bottom-5 left-5 transition-opacity duration-300 ${focus ? 'opacity-0' : 'opacity-100'}`}>
         <Minimap />
       </div>
-      {toast && (
-        <div className="absolute left-1/2 top-20 -translate-x-1/2 animate-[fadeUp_0.3s_ease-out_both] rounded-full border border-white/15 bg-black/55 px-6 py-2 text-xs tracking-[0.2em] backdrop-blur-md">{toast}</div>
-      )}
+      <span className="sr-only" role="status" aria-live="polite">{toast}</span>
     </div>
   )
 }

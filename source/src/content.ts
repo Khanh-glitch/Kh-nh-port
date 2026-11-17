@@ -69,7 +69,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Performance Gallery',
     subtitle:'Ảnh biểu diễn trực tiếp, chân dung sân khấu và khoảnh khắc cùng tập thể.',
     body:[
-      'Tám khung ảnh thật được trưng bày theo vòng cung quanh Singularity Orb. Hãy đến gần từng khung và mở ảnh gốc để xem toàn cảnh.',
+      'Tám khung ảnh thật được trưng bày theo vòng cung quanh khối cầu trung tâm. Hãy đến gần từng khung và mở ảnh gốc để xem toàn cảnh.',
       'Bộ ảnh mở rộng gồm 28 tấm trong kho ảnh do tôi cung cấp. Các ảnh không gắn tên show, thời điểm hoặc thành tích khi chưa có dữ liệu xác minh.',
     ],
     stats:[{k:'Ảnh trưng bày',v:'8'},{k:'Kho ảnh gốc',v:'28'},{k:'Trọng tâm',v:'Live vocals'}],
@@ -84,7 +84,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'piano',
     kicker:'MUSIC · COMPOSITION · VOCALS',
     title:'Music & Recordings',
-    subtitle:'Những bản thu âm, sáng tác và phần đóng góp giọng hát của tôi.'
+    subtitle:'Những bản thu âm, sáng tác và phần đóng góp giọng hát của tôi.',
     body:[
       'Mùa Hạ Thứ 18 là tác phẩm tôi sáng tác. Trong Nếu ngày mai của Hồ Đá Chà Gươm, tôi tham gia với vai trò giọng hát.',
       'Nghe những bản ghi hoàn chỉnh trong không gian âm nhạc; cây piano 3D là nhạc cụ tương tác riêng của đảo.',

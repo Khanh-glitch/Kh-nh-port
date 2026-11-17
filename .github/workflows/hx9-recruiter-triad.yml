@@ -1,0 +1,88 @@
+name: HX-9 recruiter triad — source, build and browser acceptance
+on:
+  push:
+    branches: [feat/hx9-recruiter-triad-20261117]
+    paths-ignore:
+      - index.html
+      - assets/immersive/index.html
+      - tests/integration-original-modules.json
+  workflow_dispatch:
+concurrency:
+  group: hx9-recruiter-triad-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  validate-build-and-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Prove all original 3D models and HX-9 fabrication code are untouched
+        run: |
+          git diff --exit-code 0b99b1279799e4f003fc3ed1256e09fb21ea3499 HEAD -- assets/immersive/model/ assets/immersive/src/SpaceScene.js assets/immersive/hx9.js assets/immersive/src/optics.js source/src/intro-hx9/ source/src/scene/
+          for name in seat dashboard controls structure shell glass; do test -s "assets/immersive/model/$name.glb"; done
+      - name: Synchronize source into the real HX-9 standalone display
+        run: node scripts/sync-hx9-runtime.mjs
+      - name: Audit owner-sourced content and the three physical startup displays
+        run: |
+          node tests/hx9-recruiter-screens.mjs
+          node scripts/check-hx9-recruiter-triad.mjs
+      - name: Refresh frozen module hashes from the actual latest repo-wide baseline
+        run: node scripts/refresh-original-module-baseline.mjs 0b99b1279799e4f003fc3ed1256e09fb21ea3499
+      - name: Build the actual root island and HX-9 standalone entry
+        run: node scripts/build-content-preview.mjs
+      - name: Verify the embedded production-shaped HTML and frozen graphics
+        run: |
+          node scripts/check-hx9-recruiter-triad.mjs --built
+          node --check assets/immersive/src/SpaceScene.js
+          node --check scripts/space-first-browser-test.mjs
+          node --test tests/space-first-entry-contract.mjs
+      - name: Install isolated Playwright runtime for WebGL/DOM acceptance
+        run: |
+          npm install --prefix /tmp/orbita-playwright --no-save --no-package-lock --no-audit --no-fund playwright@1.60.0
+          mkdir -p source/node_modules/.bin
+          ln -sfn /tmp/orbita-playwright/node_modules/playwright source/node_modules/playwright
+          ln -sfn /tmp/orbita-playwright/node_modules/.bin/playwright source/node_modules/.bin/playwright
+          source/node_modules/.bin/playwright install chromium --with-deps
+      - name: Serve the complete built site
+        run: |
+          python3 -m http.server 4173 --directory dist-pages > /tmp/orbita-preview.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/orbita-preview.log
+          exit 1
+      - name: Verify real first paint and all three recruiter displays on desktop and portrait
+        run: node scripts/space-first-browser-test.mjs
+      - name: Capture HX-9 assembly and inspect the physical display surfaces
+        run: node scripts/hx9-cinematic-browser-test.mjs
+      - name: Commit generated standalone HTML only after every gate passes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/immersive/index.html tests/integration-original-modules.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build: sync reviewed portfolio and HX-9 source into standalone HTML"
+            git push origin HEAD:feat/hx9-recruiter-triad-20261117
+          fi
+      - name: Upload the complete preview and visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbita-hx9-recruiter-triad-preview
+          path: |
+            dist-pages/
+            browser-evidence/entry/
+            hx9-evidence/
+          if-no-files-found: warn
+          retention-days: 14

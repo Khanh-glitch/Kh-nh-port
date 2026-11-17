@@ -17,7 +17,7 @@ const svgPaths={
  instagram:'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5ZM17 7h.01M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
  tiktok:'M14 3v12a5 5 0 1 1-5-5M14 3c0 4 3 6 7 6',
  github:'M9 21v-4c-4 1-6-1-6-4M15 21v-4c4-1 5-3 5-6 0-2-1-3-2-4l.1-4-4 2a10 10 0 0 0-4 0L6 3v4c-1 1-2 2-2 4 0 3 2 5 5 6',
- discord:'M8 4 4 5 1 18l5 3 2-3M16 4l4 1 3 13-5 3-2-3M5 8c4-3 10-3 14 0M6 17c4 2 8 2 12 0M8 12v2M16 12v2',
+
 };
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
 function button(text,action,cls=''){const n=el('button',cls,text);n.type='button';n.addEventListener('click',action);return n;}
@@ -39,7 +39,7 @@ export function createExhibition(){
  const section=id=>portfolio.sections.find(s=>s.id===id);
  const accent=id=>media[id]?.color??palette[works.get(id)?.section]??'#476457';
  const left=el('section','ex-panel ex-identity'),center=el('section','ex-panel ex-center'),right=el('section','ex-panel ex-proof');
- left.setAttribute('aria-label','Identity · Lê Quốc Khánh');center.setAttribute('aria-label','Living Bento Gallery');right.setAttribute('aria-label','Explore & Proof');root.append(left,center,right);
+ left.setAttribute('aria-label','Hồ sơ cá nhân · Lê Quốc Khánh');center.setAttribute('aria-label','Tác phẩm tiêu biểu');right.setAttribute('aria-label','Lĩnh vực và bằng chứng dự án');root.append(left,center,right);
  const surfaces=new Map([[2,{element:left,w:1024,h:758}],[0,{element:center,w:1536,h:730}],[3,{element:right,w:1024,h:758}]]);
  const optics=createOptics(surfaces,reduced);
  // First click acquires this physical screen. A second click can activate its
@@ -54,7 +54,7 @@ export function createExhibition(){
  const galleryHead=el('header','ex-gallery-head'),galleryTitle=el('span'),galleryHint=el('span');
  const reset=button('↶',()=>resetFocus(),'ex-reset');reset.title='Escape · Trở về gallery';reset.setAttribute('aria-label','Trở về gallery');
  const language=button('EN',()=>{lang=lang==='vi'?'en':'vi';renderAll();},'ex-language');
- const brand=el('div','ex-gallery-brand');brand.append(el('strong','',portfolio.person.name+' // PORTFOLIO'),galleryTitle);galleryHead.append(brand,galleryHint,reset,language);
+ const brand=el('div','ex-gallery-brand');brand.append(el('span','ex-display-id','HX—9 / DISPLAY 02'),el('strong','',portfolio.person.name),galleryTitle);galleryHead.append(brand,galleryHint,reset,language);reset.title='Escape · Đóng tác phẩm';reset.setAttribute('aria-label','Đóng tác phẩm đang xem');
  const viewport=el('div','ex-gallery-viewport'),board=el('div','ex-board');board.setAttribute('role','list');viewport.append(board);
  const caption=el('footer','ex-gallery-caption');center.append(galleryHead,viewport,caption);
  const readingHint=button('E · XEM CẢ BA MÀN HÌNH',()=>window.dispatchEvent(new Event('orbita-reading-toggle')),'ex-reading-hint');center.append(readingHint);
@@ -104,25 +104,25 @@ export function createExhibition(){
  }
  function renderIdentity(){
   if(identityLang!==lang){
-   const top=el('div','ex-person'),portrait=el('figure','ex-portrait');portrait.append(imageFor('portrait',''),el('figcaption','',say('CHÂN DUNG GỐC','ORIGINAL PORTRAIT')));
+   const top=el('div','ex-person'),portrait=el('figure','ex-portrait');portrait.append(imageFor('portrait',''),el('figcaption','',say('LÊ QUỐC KHÁNH / CREATOR','LÊ QUỐC KHÁNH / CREATOR')));
    const name=el('div','ex-name'),heading=el('h1');heading.setAttribute('aria-label',portfolio.person.name);heading.append(el('span','ex-given','LÊ QUỐC'),el('span','ex-surname','KHÁNH'));
-   name.append(el('span','ex-kicker',say('HỒ SƠ / IDENTITY','PROFILE / IDENTITY')),heading,el('p','ex-profession',tx(portfolio.person.role)),el('p','ex-person-intro',tx(portfolio.person.lead)));top.append(portrait,name);
+   name.append(el('span','ex-display-id','HX—9 / DISPLAY 01'),el('span','ex-kicker',say('NGƯỜI ĐỨNG SAU CÁC DỰ ÁN','THE PERSON BEHIND THE WORK')),heading,el('p','ex-profession',tx(portfolio.person.role)),el('p','ex-person-intro',tx(portfolio.person.lead)));top.append(portrait,name);
    identityContribution=el('div','ex-contribution');identityContribution.setAttribute('aria-live','polite');
-   left.replaceChildren(top,identityContribution,el('footer','ex-education',portfolio.person.education));identityLang=lang;
+   left.replaceChildren(top,identityContribution,el('footer','ex-education',tx(portfolio.person.education)));identityLang=lang;
   }
   const contribution=identityContribution;contribution.replaceChildren();
-  const w=works.get(focus);contribution.append(el('span','ex-kicker',w?'MY CONTRIBUTION':say('THỰC HÀNH ĐA LĨNH VỰC','MULTIDISCIPLINARY PRACTICE')));
+  const w=works.get(focus);contribution.append(el('span','ex-kicker',w?say('TÔI ĐÓNG GÓP GÌ','MY CONTRIBUTION'):say('SÁU LĨNH VỰC THỰC HÀNH','SIX AREAS OF PRACTICE')));
   if(w){contribution.append(el('h2','',tx(w.title)),el('p','ex-role',tx(w.role)));const list=el('ul');for(const item of w.contributions??[])list.append(el('li','',tx(item)));contribution.append(list);}
   else{contribution.append(el('p','ex-intro',tx(portfolio.person.intro)));const areas=el('div','ex-capabilities');for(const s of portfolio.sections){const chip=el('span','');chip.append(icon(s.id),el('span','',tx(s.label)));areas.append(chip);}contribution.append(areas);}
   optics.mount();if(focus)reveal(contribution,'identity',60);
  }
  function renderProof(){
-  const head=el('header','ex-explore-title');head.append(el('span','ex-kicker',say('LĨNH VỰC','DISCIPLINES')),button(say('Tất cả ↗','Selected ↗'),()=>setFilter('home'),'ex-home'));
+  const head=el('header','ex-explore-title');const headCopy=el('div','ex-proof-heading');headCopy.append(el('span','ex-display-id','HX—9 / DISPLAY 03'),el('span','ex-kicker',say('KHÁM PHÁ & KIỂM CHỨNG','EXPLORE & VERIFY')));head.append(headCopy,button(say('Tác phẩm nổi bật','Featured works'),()=>setFilter('home'),'ex-home'));
   const filters=el('nav','ex-filters');filters.setAttribute('aria-label',say('Sáu lĩnh vực','Six disciplines'));
   for(const s of portfolio.sections){const b=button('',()=>setFilter(s.id));b.append(icon(s.id),el('span','',tx(s.label)));b.setAttribute('aria-pressed',String(filter===s.id));filters.append(b);}
   const proof=el('div','ex-evidence');proof.setAttribute('aria-live','polite');const w=works.get(focus??visible[0]);
   if(w){
-   proof.append(el('span','ex-kicker',focus?say('ĐANG XEM / PROOF','IN FOCUS / PROOF'):say('GỢI Ý KHÁM PHÁ / PROOF','START EXPLORING / PROOF')));
+   proof.append(el('span','ex-kicker',focus?say('ĐANG XEM · HỒ SƠ NGUỒN','IN FOCUS · SOURCE DOSSIER'):say('BẮT ĐẦU TỪ TÁC PHẨM NÀY','START WITH THIS WORK')));
    const caseHead=el('div','ex-proof-case'),thumb=el('div','ex-proof-thumb'),art=imageFor(w.id,'');if(art)thumb.append(art);else thumb.append(icon(w.section));
    const copy=el('div','ex-proof-copy');copy.append(el('h2','',tx(w.title)),el('p','ex-proof-role',tx(w.role)));const status=statuses[w.status];copy.append(el('p','ex-status',status?.[lang==='vi'?0:1]??w.status));caseHead.append(thumb,copy);proof.append(caseHead);
    proof.append(el('p','ex-outcome',tx(w.outcome?.text)||tx(w.tagline)));
@@ -130,11 +130,12 @@ export function createExhibition(){
    // No fabricated CTA: absence of a public source link leaves this area clear.
    if(media[w.id])proof.append(el('p','ex-credit',media[w.id].credit));
   }
-  const socials=el('nav','ex-socials');socials.setAttribute('aria-label','Social profiles');
-  for(const id of ['linkedin','facebook','instagram','tiktok','github','discord']){
-   const url=social[id],n=el(url?'a':'span','ex-social'+(url?'':' ex-unverified')),label=id[0].toUpperCase()+id.slice(1);n.dataset.platform=id;
-   if(url){n.href=url;n.target='_blank';n.rel='noopener noreferrer';}else{n.setAttribute('aria-disabled','true');n.tabIndex=0;}
-   n.title=label+(url?'':say(' · Chưa xác thực liên kết',' · Link not verified'));n.setAttribute('aria-label',n.title);
+  const socials=el('nav','ex-socials');socials.setAttribute('aria-label',say('Kênh và hồ sơ đã xác minh','Verified accounts and channels'));
+  for(const id of ['linkedin','facebook','instagram','tiktok','github']){
+   const url=social[id];if(!url)continue;
+   const label=id[0].toUpperCase()+id.slice(1),n=el('a','ex-social',label);n.dataset.platform=id;
+   n.href=url;n.target='_blank';n.rel='noopener noreferrer';
+   n.title=label;n.setAttribute('aria-label',label);
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',svgPaths[id]);svg.append(path);n.append(svg,el('span','ex-social-label',label));socials.append(n);
   }
   right.replaceChildren(head,filters,proof,socials);optics.mount();if(focus)reveal(proof,'proof',120);
@@ -183,14 +184,14 @@ export function createExhibition(){
    t.rect=r;
   }
   board.style.height=visible.length>6&&!focus?'1030px':'640px';if(focus)viewport.scrollTop=0;
-  galleryHint.textContent=focus?(pinned?say('ĐÃ GHIM · ESC ĐỂ TRỞ VỀ','PINNED · ESC TO RETURN'):say('CLICK ĐỂ GHIM · ESC ĐỂ TRỞ VỀ','CLICK TO PIN · ESC TO RETURN')):say('HOVER ĐỂ KHÁM PHÁ · CLICK ĐỂ GHIM','HOVER TO EXPLORE · CLICK TO PIN');
-  caption.textContent=focus?tx(works.get(focus).tagline):visible.length>6?say('Cuộn trong gallery để khám phá đủ 7 tác phẩm ↓','Scroll inside the gallery to explore all 7 works ↓'):say('Một thế giới sáng tạo, nhiều cách chạm tới khán giả.','One creative practice, many ways to reach an audience.');
+  galleryHint.textContent=focus?(pinned?say('ĐÃ GHIM · ESC ĐỂ ĐÓNG','PINNED · ESC TO CLOSE'):say('NHẤN ĐỂ GIỮ TÁC PHẨM','CLICK TO KEEP THIS WORK')):say('DI CHUỘT HOẶC CHỌN MỘT DỰ ÁN','HOVER OR SELECT A PROJECT');
+  caption.textContent=focus?tx(works.get(focus).tagline):visible.length>6?say('Cuộn để xem tất cả tác phẩm trong lĩnh vực này','Scroll to see all projects in this discipline'):say('XEM · NGHE · CHƠI · SỬ DỤNG','WATCH · LISTEN · PLAY · USE');
  }
  function select(id,pin){if(disposed||charging||!visible.includes(id))return;clearTimeout(hoverTimer);hoverKey=null;if(focus===id&&pinned===pin)return;const changed=focus!==id;focus=id;pinned=pin;theme();if(changed){renderIdentity();renderProof();}layout();if(changed){reveal(tiles.get(id).detail,'story',100);optics.pulse(0);}announce();}
  function resetFocus(){clearTimeout(hoverTimer);hoverKey=null;focus=null;pinned=false;theme();renderIdentity();renderProof();layout();announce();}
  function setFilter(id){filter=id;focus=null;pinned=false;visible=id==='home'?[...portfolio.home_order]:[...section(id).work_ids];viewport.scrollTop=0;renderAll();if(prepared)for(const id of visible)void load(id);}
  function announce(){window.dispatchEvent(new CustomEvent('orbita-exhibition-selection',{detail:{title:focus?tx(works.get(focus).title):'',pinned}}));}
- function renderAll(){clearTimeout(hoverTimer);hoverKey=null;for(const t of tiles.values())t.animation?.cancel();tiles.clear();for(let i=pendingImages.length-1;i>=0;i--)if(!left.contains(pendingImages[i].img))pendingImages.splice(i,1);board.replaceChildren();theme();root.lang=lang;language.textContent=lang==='vi'?'EN':'VI';language.setAttribute('aria-label',lang==='vi'?'Switch to English':'Chuyển sang tiếng Việt');galleryTitle.textContent=filter==='home'?say('TUYỂN TẬP / 06','SELECTED / 06'):tx(section(filter)?.label).toUpperCase();visible.forEach((id,i)=>tiles.set(id,makeTile(id,i)));renderIdentity();renderProof();layout(false);}
+ function renderAll(){clearTimeout(hoverTimer);hoverKey=null;for(const t of tiles.values())t.animation?.cancel();tiles.clear();for(let i=pendingImages.length-1;i>=0;i--)if(!left.contains(pendingImages[i].img))pendingImages.splice(i,1);board.replaceChildren();theme();root.lang=lang;language.textContent=lang==='vi'?'EN':'VI';language.setAttribute('aria-label',lang==='vi'?'Switch to English':'Chuyển sang tiếng Việt');galleryTitle.textContent=filter==='home'?say('06 DỰ ÁN TIÊU BIỂU · 19 HỒ SƠ','06 FEATURED · 19 PROJECT FILES'):tx(section(filter)?.label).toUpperCase();visible.forEach((id,i)=>tiles.set(id,makeTile(id,i)));renderIdentity();renderProof();layout(false);}
  renderAll();
 
  function attach(screen){
