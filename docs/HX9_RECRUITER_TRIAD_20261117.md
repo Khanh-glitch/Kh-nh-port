@@ -103,11 +103,13 @@ The branch workflow:
 2. Verifies owner data, the 19-work / six-discipline source record, the three boot displays and no visible React status/action HUD.
 3. Runs `scripts/build-content-preview.mjs`, which synchronizes the actual root and ship standalone HTML and creates `dist-pages/`.
 4. Runs the embedded-module and frozen-graphics contract tests.
-5. Runs Chromium/WebGL first-paint and cinematic tests. Evidence includes:
+5. Runs Chromium/WebGL first-paint, cinematic and portrait smoke tests. Evidence includes:
    - `00-assembly-no-react-overlay.png`
    - `01-real-spaceship-first.png`
    - `02-loaded-three-physical-displays.png`
    - `03-original-island-after-ship-warp.png`
+   - `04-mobile-assembly-no-react-overlay.png`
+   - `05-mobile-three-physical-displays.png`
    - `hx9-evidence/assembly-without-screen-space-copy.png`
    - `hx9-evidence/pilot.png`
 6. Only after the tests pass, commits the generated standalone HTML and uploads the complete preview/evidence artifact.
