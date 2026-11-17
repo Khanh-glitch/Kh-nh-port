@@ -122,7 +122,7 @@ try{
       gate.firstPaint.islandBeforeSpace)
     throw Error('Entry is a fake timer instead of confirmed dual-scene readiness')
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
-  await shipFrame.locator('body').press('Enter')
+  await shipFrame.locator('body').evaluate(()=>{if(window.__orbitaHx9?.complete!==true)throw Error('ship intro is not complete');window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true}))})
   await page.waitForFunction(async()=>{
     const {useStore}=await import('orbita/store')
     return useStore.getState().phase==='playing'
