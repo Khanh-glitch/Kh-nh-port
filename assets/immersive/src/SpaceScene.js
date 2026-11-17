@@ -730,6 +730,7 @@ export default function SpaceScene() {
                                 window.__orbitaHx9Transfers ??= {};
                                 window.__orbitaHx9Transfers[name] = {
                                     encoding: 'gzip', bytes: buffer.byteLength,
+                                    wireBytes: Number(compressed.headers.get('content-length')) || null,
                                     elapsedMs: performance.now() - started,
                                 };
                                 return { buffer };
@@ -749,7 +750,7 @@ export default function SpaceScene() {
                     const buffer = await response.arrayBuffer();
                     window.__orbitaHx9Transfers ??= {};
                     window.__orbitaHx9Transfers[name] = {
-                        encoding: 'raw', bytes: buffer.byteLength,
+                        encoding: 'raw', bytes: buffer.byteLength, wireBytes: buffer.byteLength,
                         elapsedMs: performance.now() - started,
                     };
                     return { buffer };
