@@ -61,6 +61,7 @@ for(const label of ['HX—9 / DISPLAY 01','HX—9 / DISPLAY 02','HX—9 / DISPLA
 assert(exhibition.includes('tx(portfolio.person.education)'));
 assert(exhibition.includes('ex-screen-acquired'));
 assert(css.includes('prefers-reduced-motion'));
+for(const stale of ['.hx9-status','.hx9-actions','.hx9-enter'])assert(!css.includes(stale),'obsolete cockpit React HUD CSS remains: '+stale);
 
 // No fixed screen-corner brand/keyboard HUD; interactive objects remain in 3D.
 assert(!overlaySource.includes("import { STUDIO }"));
