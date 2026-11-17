@@ -700,64 +700,13 @@ export default function SpaceScene() {
                 // the old per-cue cap repeatedly froze already-visible scans.
                 // Turn failures into values so later requests cannot reject before
                 // the ordered consumer reaches them.
-                const compressedModels = new Set(
-                    (document.querySelector('meta[name="orbita-glb-gzip"]')?.content || '')
-                        .split(',').map(name => name.trim()).filter(Boolean)
-                );
-                const fetchModel = async (name, index) => {
-                    const priority = index === 0 ? 'high' : 'low';
-                    const started = performance.now();
-                    if (compressedModels.has(name) && typeof DecompressionStream === 'function') {
-                        try {
-                            const compressed = await fetch(
-                                new URL('model/' + name + '.glb.gz', document.baseURI),
-                                { priority }
-                            );
-                            if (compressed.ok && compressed.body) {
-                                // Pages publishes lossless gzip sidecars. Decode in
-                                // the browser, then feed the exact original GLB bytes
-                                // to GLTFLoader; geometry/materials are never changed.
-                                const alreadyDecoded = /gzip/i.test(compressed.headers.get('content-encoding') || '');
-                                const buffer = alreadyDecoded
-                                    ? await compressed.arrayBuffer()
-                                    : await new Response(
-                                        compressed.body.pipeThrough(new DecompressionStream('gzip'))
-                                    ).arrayBuffer();
-                                if (buffer.byteLength < 12 ||
-                                    new DataView(buffer).getUint32(0, true) !== 0x46546c67) {
-                                    throw new Error(name + ': gzip sidecar did not decode to a GLB');
-                                }
-                                window.__orbitaHx9Transfers ??= {};
-                                window.__orbitaHx9Transfers[name] = {
-                                    encoding: 'gzip', bytes: buffer.byteLength,
-                                    wireBytes: Number(compressed.headers.get('content-length')) || null,
-                                    elapsedMs: performance.now() - started,
-                                };
-                                return { buffer };
-                            }
-                        } catch (error) {
-                            window.__orbitaHx9Transfers ??= {};
-                            window.__orbitaHx9Transfers[name] = {
-                                encoding: 'raw-fallback', gzipError: String(error),
-                            };
-                        }
-                    }
-                    const response = await fetch(
-                        new URL('model/' + name + '.glb', document.baseURI),
-                        { priority }
-                    );
+                const downloads = names.map((name, index) => fetch(
+                    new URL('model/' + name + '.glb', document.baseURI),
+                    { priority: index === 0 ? 'high' : 'low' }
+                ).then(response => {
                     if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
-                    const buffer = await response.arrayBuffer();
-                    window.__orbitaHx9Transfers ??= {};
-                    window.__orbitaHx9Transfers[name] = {
-                        encoding: 'raw', bytes: buffer.byteLength, wireBytes: buffer.byteLength,
-                        elapsedMs: performance.now() - started,
-                    };
-                    return { buffer };
-                };
-                const downloads = names.map((name, index) =>
-                    fetchModel(name, index).then(({ buffer }) => ({ buffer }), error => ({ error }))
-                );
+                    return response.arrayBuffer();
+                }).then(buffer => ({ buffer }), error => ({ error })));
                 void displays.prepare();
                 const envSource = hx.environmentTexture();
                 const pmrem = new THREE.PMREMGenerator(renderer);
