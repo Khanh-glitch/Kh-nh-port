@@ -29,7 +29,7 @@ The prepared cockpit content blob is the same curated record carried into the cl
 
 **Performance gallery distinction**
 - The live-performance exhibit is titled **Performance Gallery**, with eight featured photographs and a 28-image owner-provided archive.
-- “Singularity Orb” remains the name of the physical installation/shader object only; it is not presented as a fictitious studio, service, client or performance metric.
+- The original 3D orb object remains untouched; its unverified “Singularity Orb” label has been removed from visitor-facing copy. It is not presented as a fictitious studio, service, client or performance metric.
 - The legacy 480+/POW RGB-style performance copy is not part of the current owner-sourced content.
 
 ## 2. What the visitor sees in the first ship
@@ -83,7 +83,7 @@ External technical references reviewed:
 ## 5. Files changed and deliberately preserved
 
 Authored changes:
-- `assets/immersive/src/App.js`: remove blocking React text; preserve first-paint and warp gates; keyboard Enter equivalent.
+- `assets/immersive/src/App.js`: remove blocking React text; preserve first-paint and island-ready signals; require the existing ship-intro-complete signal before the physical start action or Enter shortcut can engage the warp.
 - `assets/immersive/src/displays.js`: owner-data-driven identity, gallery and evidence boot plates on existing display meshes; physical canopy start cue.
 - `assets/immersive/src/exhibition.js`: bilingual, source-backed education rendering.
 - `assets/immersive/src/portfolioData.js`: keep owner personal channels distinct from the Que Quá Quao project channel.
@@ -103,7 +103,7 @@ The branch workflow:
 2. Verifies owner data, the 19-work / six-discipline source record, the three boot displays and no visible React status/action HUD.
 3. Runs `scripts/build-content-preview.mjs`, which synchronizes the actual root and ship standalone HTML and creates `dist-pages/`.
 4. Runs the embedded-module and frozen-graphics contract tests.
-5. Runs Chromium/WebGL first-paint, cinematic and portrait smoke tests. Evidence includes:
+5. Runs Chromium/WebGL first-paint, cinematic and portrait smoke tests. CI alone uses the existing `hx9DiagnosticSpeed=6` diagnostic query to keep software-rendered acceptance bounded; the production URL does not set this query and retains the original cinematic speed. Evidence includes:
    - `00-assembly-no-react-overlay.png`
    - `01-real-spaceship-first.png`
    - `02-loaded-three-physical-displays.png`
