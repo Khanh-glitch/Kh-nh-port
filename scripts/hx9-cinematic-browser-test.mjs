@@ -1,6 +1,6 @@
 import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const require=createRequire(import.meta.url),{chromium}=require('../source/node_modules/playwright')
+const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE || '../source/node_modules/playwright')
 mkdirSync('hx9-evidence',{recursive:true})
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
 const data={errors:[],phases:[],failed:[]}
