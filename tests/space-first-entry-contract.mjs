@@ -33,6 +33,8 @@ test('first ship paints before island is even mounted',()=>{
   assert.match(shipApp,/data-space-painted/)
   assert.match(shipApp,/orbita-hx9-enter/)
   assert.match(shipApp,/e.code!=='Enter'/)
+  assert.match(shipApp,/window.__orbitaHx9\?\.complete!==true/)
+  assert.match(shipApp,/!gate/)
   assert.match(shipApp,/hx9-sr-only/)
   assert.doesNotMatch(shipApp,/className\s*:\s*['"]hx9-(?:status|actions|enter)['"]/)
   assert.doesNotMatch(shipApp,/Hành trình đang hình thành|BƯỚC VÀO ORBITA/)
