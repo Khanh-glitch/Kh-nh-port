@@ -1,12 +1,11 @@
 /**
- * Keep the ONE public Cloudflare root HTML byte-faithful outside the three
- * reviewed entry modules, and build the HX-9 cockpit single-file runtime into
- * assets/immersive/index.html.
+ * Keep the ONE public Cloudflare root HTML and the existing standalone ship
+ * byte-faithful outside five reviewed modules. This is NOT a Vite rebuild.
+ * Node 22 + npm ci --prefix source, then node scripts/sync-space-first-standalone.mjs
  */
 import assert from 'node:assert/strict'
-import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {dirname,relative,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
@@ -76,6 +75,11 @@ if(!html.includes('id="orbita-first-paint-document"')){
   assert(m,'Root HTML head is missing')
   html=html.replace(m[0],m[0]+firstPaintStyle)
 }
+// The original single-file root contains an old pre-React, full-screen
+// ORBITA text loader. It appears BEFORE the spaceship and obscures its first
+// real WebGL frame, violating the user-facing ship-first experience. Keep
+// its CDN import-map bootstrapping and error/retry logic, but NEVER render
+// its spinner/ORBITA title or loading text during a normal launch.
 const legacyBootStyle='<style id="orbita-no-legacy-loader">'+
   '#orbita-loading:not(.is-error){display:none!important}'+
   '#orbita-loading.is-error>.orbit,'+
@@ -87,6 +91,11 @@ if(!html.includes('id="orbita-no-legacy-loader"')){
   assert(m,'Original HTML head missing; cannot suppress old visual loader')
   html=html.replace(m[0],m[0]+legacyBootStyle)
 }
+// The old loader also waited for #root canvas to mount before allowing its
+// CDN watchdog to stop. Now the island Canvas is intentionally NOT mounted
+// until AFTER actual ship-first paint. Recognize the new React ship root,
+// not a hidden island Canvas, while retaining existing real module-failure
+// recovery and the separate IslandFirstPaintGate for entry authorization.
 const bootstrapAnchor='window.__orbitaImported = function () {'
 const at=html.indexOf(bootstrapAnchor)
 assert(at>=0,'Original CDN error/retry module bootstrap missing')
@@ -102,34 +111,53 @@ if(tail.includes(legacyCheck)){
 }
 assert(html.includes('id="orbita-no-legacy-loader"') &&
   html.includes(nextCheck),'Legacy spinner must remain hidden and bootstrap ship-aware')
-
-// Build the HX-9 Triad + Three.js cockpit from source/immersive into assets/immersive/index.html
-const viteCli=resolve(root,'source/immersive/node_modules/vite/bin/vite.js')
-assert(existsSync(viteCli),'Missing Vite compiler in source/immersive/node_modules')
-const buildRes=spawnSync(process.execPath,[viteCli,'build'],{
-  cwd:resolve(root,'source/immersive'),
-  encoding:'utf8',
-  timeout:180000,
-})
-if(buildRes.error)throw buildRes.error
-assert.equal(buildRes.status,0,'HX-9 cockpit Vite build failed:\n'+buildRes.stdout+'\n'+buildRes.stderr)
-const builtShipPath=resolve(root,'source/immersive/dist/index.html')
-assert(existsSync(builtShipPath),'Missing built HX-9 cockpit dist/index.html')
-const ship=readFileSync(builtShipPath,'utf8')
-assert(ship.includes('ORBITA_SPACE_FRAME_READY') && ship.includes('ORBITA_SPACE_WARP_COMPLETE'),
-  'Built HX-9 cockpit is missing ORBITA entry/warp handshake')
-for(const part of ['dashboard','controls','structure','shell','seat','glass']){
-  assert(existsSync(resolve(root,'assets/immersive/model',part+'.glb')),
-    'Missing HX-9 GLB model part: '+part+'.glb')
-}
-
 const shipPath=resolve(root,'assets/immersive/index.html')
-if(!existsSync(shipPath)||ship!==readFileSync(shipPath,'utf8'))writeFileSync(shipPath,ship)
+let ship=readFileSync(shipPath,'utf8')
+const match=ship.match(/<script type="importmap">([\s\S]*?)<\/script>/i)
+assert(match,'Original standalone spaceship import map missing')
+const shipMap=JSON.parse(match[1])
+const shipModules=['App','components/SpaceScene','components/Panels']
+const shipRoot=resolve(root,'source/immersive/src')
+const existingShipMap=shipMap.imports
+// The cockpit was re-authored in assets/immersive/src and is published by
+// scripts/sync-hx9-runtime.mjs, so its modules no longer descend from the
+// legacy React ship. Only rebuild that legacy ship when it is still embedded;
+// otherwise verify the authored runtime instead of silently regenerating it.
+const legacyShip=Boolean(existingShipMap['ship/components/Cockpit'])
+const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView']
+if(legacyShip){
+  for(const path of shipModules){
+    const key='ship/'+path
+    assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
+      'Missing built ship source module '+key)
+    existingShipMap[key]=compileFile(shipRoot,path,'ship/',shipMap.imports)
+  }
+  ship=ship.replace(match[0],'<script type="importmap">'+
+    JSON.stringify(shipMap)+'</script>')
+}else{
+  for(const key of authoredShipModules)
+    assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
+      'Authored cockpit module missing '+key)
+  assert(existingShipMap['ship/hx9']==='./hx9.js',
+    'Authored cockpit fabrication module must stay a real file beside the HTML')
+}
+// A cosmetic reveal, not a preloader. It only delays original cockpit HUD
+// until actual full-quality space has painted; it never covers the galaxy.
+const cockpitStyle='<style id="orbita-space-first-hud">'+
+  '.app[data-space-painted="false"] > :not(.space-host):not(.vignette)'+
+  '{opacity:0;pointer-events:none}'+
+  '.app[data-space-painted="true"] > :not(.space-host):not(.vignette)'+
+  '{transition:opacity .7s ease-out}</style>'
+if(!ship.includes('id="orbita-space-first-hud"')){
+  assert(ship.includes('</style>'),'Original cockpit CSS missing')
+  ship=ship.replace('</style>','</style>'+cockpitStyle)
+}
 if(html!==readFileSync(rootPath,'utf8'))writeFileSync(rootPath,html)
 const nextFrozen=JSON.stringify(frozen,null,2)+'\n'
 if(nextFrozen!==readFileSync(frozenPath,'utf8'))writeFileSync(frozenPath,nextFrozen)
+if(ship!==readFileSync(shipPath,'utf8'))writeFileSync(shipPath,ship)
 console.log('SPACE_FIRST_PUBLISHED_STANDALONE_OK '+JSON.stringify({
-  islandModules:rootModules,
+  islandModules:rootModules,shipModules,
   unchangedIslandModules:Object.keys(original).length-rootModules.length,
   rootBytes:Buffer.byteLength(html),shipBytes:Buffer.byteLength(ship),
   bootTextRemovedFromReviewedOverlay:true,

@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pull-requests: write
 jobs:
   original-visual-and-entry:
     runs-on: ubuntu-24.04
@@ -35,7 +36,14 @@ jobs:
           node tests/integration-regression.mjs
           node scripts/build-pages.mjs
           cmp -s index.html dist-pages/index.html
-          cmp -s assets/immersive/index.html dist-pages/assets/immersive/index.html
+          # The deployed cockpit opts into pre-compressed GLBs with exactly one
+          # extra meta tag; every other byte must match the reviewed HTML.
+          if grep -q 'orbita-glb-gzip' dist-pages/assets/immersive/index.html; then
+            sed 's|<meta name="orbita-glb-gzip"[^>]*>||' dist-pages/assets/immersive/index.html \
+              | cmp -s assets/immersive/index.html -
+          else
+            cmp -s assets/immersive/index.html dist-pages/assets/immersive/index.html
+          fi
       - name: Install Playwright GPU browser
         run: cd source && npx playwright install --with-deps chromium
       - name: Actual cold Galaxy before island, 2 live renderers, real transition
@@ -46,8 +54,52 @@ jobs:
             sleep 1
           done
           node scripts/space-first-browser-test.mjs
-      - name: Mobile recovery if spacecraft WebGL/HTML request initially fails
+      - name: Mobile recovery if the cockpit's 3D part requests initially fail
         run: node scripts/space-first-recovery-browser-test.mjs
+      - name: Publish the browser gate diagnostics on the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f browser-evidence/entry/first-paint-test.json || exit 0
+          node -e '
+            const d = require("./browser-evidence/entry/first-paint-test.json");
+            const pick = {
+              error: d.error,
+              gate: d.gate,
+              firstGate: d.first?.gate,
+              firstPaint: d.first?.firstPaint,
+              screens: d.screens,
+              mobileScreens: d.mobileScreens,
+              shipDiagnostic: d.shipDiagnostic,
+              parentDiagnostic: d.parentDiagnostic,
+              jsErrors: (d.jsErrors || []).slice(0, 6),
+              consoleErrors: (d.consoleErrors || []).slice(0, 6),
+              failedRequests: (d.failedRequests || []).slice(0, 6),
+              earlyUI: d.earlyUI,
+              mobileEarly: d.mobileEarly,
+              mobileGate: d.mobileGate,
+              mobileShipDiagnostic: d.mobileShipDiagnostic,
+            };
+            require("node:fs").writeFileSync(
+              "/tmp/browser-gate.md",
+              "Browser gate diagnostics\n\n\`\`\`json\n" + JSON.stringify(pick, null, 1).slice(0, 12000) + "\n\`\`\`\n",
+            );
+          '
+          test -f browser-evidence/entry-recovery/recovery.json && node -e '
+            const r = require("./browser-evidence/entry-recovery/recovery.json");
+            const fs = require("node:fs");
+            fs.appendFileSync(
+              "/tmp/browser-gate.md",
+              "\nrecovery gate\n\n\`\`\`json\n" +
+                JSON.stringify({ error: r.error, checks: r.checks, blocked: r.blocked,
+                  retryDebug: r.retryDebug, retryShipDebug: r.retryShipDebug,
+                  debug: r.debug, jsErrors: (r.jsErrors || []).slice(0, 6),
+                  failedRequests: (r.failedRequests || []).slice(0, 6) }, null, 1).slice(0, 6000) +
+                "\n\`\`\`\n",
+            );
+          ' || true
+          gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -F body=@/tmp/browser-gate.md
       - name: Commit only TESTED public HTML into the same draft PR branch
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'fix/space-first-real-readiness-entry-20261112'
         run: |

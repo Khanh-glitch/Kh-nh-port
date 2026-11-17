@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
-import { PANELS, STUDIO } from '../content'
 import { EXHIBIT_LIST, DISC_R } from '../layout'
 import { player, input } from '../world'
 import { audio } from '../audio'
@@ -18,18 +17,21 @@ function Kbd({ children }: { children: React.ReactNode }) {
 type SpaceEntryCallbacks = {
   onSpacePresented: () => void
   onSpaceUnavailable: () => void
+  onWarpReveal?: () => void
+  retiring?: boolean
+  onRetired?: () => void
 }
 
-function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
-  const islandReady = useStore((s) => s.ready)
+function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=false, onRetired }: SpaceEntryCallbacks) {
+  const [islandReady, setIslandReady] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
   const warpStarted = useRef(false)
   const engaged = useRef(false)
-  const shipHtmlAlive = useRef(false)
-  const shipReadyAt = useRef(0)
+  const islandRequestedAt = useRef(0)
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
   const entry = useRef({ ready: false })
+  const completedProgress = useRef(0)
   const [failure, setFailure] = useState<string | null>(null)
   const [fallbackRequested, setFallbackRequested] = useState(false)
   const failureRef = useRef<string | null>(null)
@@ -50,30 +52,52 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   useEffect(() => {
     const origin = window.location.origin
     const started = performance.now()
+    let islandMountRaf = 0
+    let disposed = false
+    const prepareIsland = () => {
+      if (disposed || fallbackReported.current || islandRequestedAt.current) return
+      islandRequestedAt.current = performance.now()
+      // The assembled cockpit has already painted. Prepare while the visitor
+      // reads it, rather than putting all scene construction on the click.
+      islandMountRaf = requestAnimationFrame(() => {
+        islandMountRaf = requestAnimationFrame(() => {
+          if (!disposed && !fallbackReported.current) onSpacePresented()
+        })
+      })
+    }
+    ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = undefined
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
-      const data = event.data as { type?: string }
-      if (data?.type === 'ORBITA_SPACE_HTML_ALIVE') {
-        shipHtmlAlive.current = true
+      const data = event.data as { type?: string; averageMs?: number; maxMs?: number }
+      if (data?.type === 'ORBITA_SPACE_RELEASED' && useStore.getState().phase==='playing') {
+        onRetired?.()
+        return
+      }
+      if (data?.type === 'ORBITA_SPACE_FRAME_HEALTH' &&
+          Number.isFinite(data.averageMs) && Number.isFinite(data.maxMs)) {
+        ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = {
+          averageMs:data.averageMs,maxMs:data.maxMs,at:performance.now(),
+        }
         return
       }
       if (data?.type === 'ORBITA_SPACE_FRAME_READY') {
         if (spacePainted.current || fallbackReported.current) return
         spacePainted.current = true
-        shipReadyAt.current = performance.now()
         setFailure(null)
-        onSpacePresented()
+        prepareIsland()
       }
       if (data?.type === 'ORBITA_SPACE_RENDERER_FAILED')
         failSpace('Không khởi tạo được WebGL của phi thuyền.')
-      if (data?.type === 'ORBITA_SPACE_ENGAGE' && entry.current.ready) {
+      if (data?.type === 'ORBITA_SPACE_ENGAGE' && spacePainted.current && !engaged.current && !fallbackReported.current) {
         engaged.current = true
+        prepareIsland()
         void audio.start()
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
         warpStarted.current = true
+        onWarpReveal?.()
         startGame()
       }
     }
@@ -84,17 +108,45 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     // resolves and the spacecraft must have painted real WebGL content.
     const update = () => {
       const now = performance.now()
-      const current = useStore.getState()
       const shipRendered = spacePainted.current
-      const ready = current.ready && shipRendered && !failureRef.current
+      const islandRendered = (window as unknown as {__orbitaIslandFirstPaint?:{status?:string}})
+        .__orbitaIslandFirstPaint?.status === 'ready'
+      if (islandRendered) setIslandReady(true)
+      const ready = islandRendered && shipRendered && !failureRef.current
       entry.current.ready = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
         : !shipRendered ? 'rendering-space' : 'rendering-island'
-      const progress = ready ? 100 : 0
+      const prep=window as unknown as {
+        __orbitaExhibitPrep?:{mounted:number;total:number}
+        __orbitaSkyBake?:{status:string;done:number;total:number}
+        __orbitaHexShaderPrep?:{setupStatus:string}
+        __orbitaEntryShaders?:{status:string;preparedObjects:number;totalObjects:number}
+        __orbitaIslandFirstPaint?:{status:string;goodFrames?:number}
+      }
+      const exhibits=prep.__orbitaExhibitPrep, sky=prep.__orbitaSkyBake
+      const shaders=prep.__orbitaEntryShaders, paint=prep.__orbitaIslandFirstPaint
+      const bounded=(value:number)=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0
+      const exhibitFraction=exhibits?bounded(exhibits.mounted/exhibits.total):0
+      const skyFraction=sky?.status==='ready'?1:sky?bounded(sky.done/(sky.total+1)):0
+      const setupReady=prep.__orbitaHexShaderPrep?.setupStatus==='ready'
+      const shaderFraction=shaders?.status==='ready'?1:
+        shaders?.totalObjects?bounded(shaders.preparedObjects/shaders.totalObjects):
+        paint?.status==='preparing-visible-quality'||paint?.status==='confirming-visible-quality'||islandRendered?1:0
+      const paintFraction=islandRendered?1:paint?.status==='confirming-visible-quality'
+        ?0.5+0.5*bounded((paint.goodFrames??0)/3):paint?.status==='preparing-visible-quality'?0.5:0
+      // Weighted completed preparation work, not elapsed time, transfer bytes
+      // or an ETA. Zero remaining distance requires the real ready frame.
+      const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
+      completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
+      const progress=ready?100:completedProgress.current
+      const stage=ready?'Sẵn sàng đón bạn':!shipRendered?'Đang chuẩn bị khởi hành':
+        exhibitFraction<1?'Mở các không gian trưng bày':skyFraction<1?'Thắp sáng hòn đảo':
+        !setupReady?'Kết nối các trải nghiệm':shaderFraction<1?'Hoàn thiện khung cảnh':'Chuẩn bị điểm đáp'
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
-        shipRendered, islandReady: current.ready,
+        stage,progressKind:'preparation-milestones',
+        shipRendered, islandReady: islandRendered,
         loadingIsMeasured: true,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
@@ -102,51 +154,68 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
       }
       frame.current?.contentWindow?.postMessage({
         type: 'ORBITA_SPACE_READY',
-        ready, progress, status,
+        ready, progress, status, stage,
       }, origin)
 
-      const bootLimit = shipHtmlAlive.current ? 240000 : 18000
-      if (!shipRendered && !fallbackReported.current && now-started>bootLimit)
+      if (!shipRendered && !fallbackReported.current && now-started>300000)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
-      const islandSince = shipReadyAt.current || started
-      if ((shipRendered || fallbackReported.current) && !current.ready &&
-          now-islandSince>60000) setIslandTrouble(true)
-      if (current.ready) setIslandTrouble(false)
+      if ((shipRendered || fallbackReported.current) && !islandRendered &&
+          islandRequestedAt.current > 0 && now-islandRequestedAt.current>150000) setIslandTrouble(true)
+      if (islandRendered) setIslandTrouble(false)
     }
     const heartbeat = window.setInterval(update, 150)
     update()
-    const onParentKey = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
-      const target = event.target
-      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,button,a'))) return
-      if (!spacePainted.current || engaged.current || failureRef.current) return
-      if (event.code === 'KeyE') {
-        event.preventDefault()
-        frame.current?.contentWindow?.postMessage({ type: 'ORBITA_READING_TOGGLE' }, origin)
-      } else if (event.code === 'Enter' && entry.current.ready) {
-        event.preventDefault()
-        frame.current?.contentWindow?.postMessage({ type: 'ORBITA_SPACE_ENTER_KEY' }, origin)
-      }
-    }
-    window.addEventListener('keydown', onParentKey, true)
     return () => {
+      disposed = true
+      cancelAnimationFrame(islandMountRaf)
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
-      window.removeEventListener('keydown', onParentKey, true)
     }
-  }, [attempt, onSpacePresented, failSpace])
+  }, [attempt, onSpacePresented, onWarpReveal, failSpace, onRetired])
+
+  useEffect(()=>{
+    if(!retiring)return
+    let fallback=0
+    const timer=window.setInterval(()=>{
+      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
+      if(!landing || landing.active)return
+      window.clearInterval(timer)
+      frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+      // A crashed iframe cannot acknowledge cleanup; remove it after landing.
+      fallback=window.setTimeout(()=>onRetired?.(),10000)
+    },150)
+    return ()=>{window.clearInterval(timer);window.clearTimeout(fallback)}
+  },[retiring,onRetired])
+
+  // A key pressed before clicking the ship still targets the parent document.
+  // Forward only this explicit cockpit command, never keys during island play.
+  useEffect(()=>{
+    if(retiring)return
+    const key=(event:KeyboardEvent)=>{
+      if(event.code!=='KeyE'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
+      const target=event.target
+      if(target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select')))return
+      if(!spacePainted.current||engaged.current||failureRef.current)return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      frame.current?.contentWindow?.postMessage({type:'ORBITA_READING_TOGGLE'},location.origin)
+    }
+    window.addEventListener('keydown',key,true)
+    return ()=>window.removeEventListener('keydown',key,true)
+  },[retiring])
 
   const requestFallback = () => {
     if (!fallbackRequested) {
       setFallbackRequested(true)
+      islandRequestedAt.current = performance.now()
       // Give the error/retry UI two actual paints before allocating the
       // secondary island GPU context. This is scheduling, not fake progress.
       requestAnimationFrame(() => requestAnimationFrame(onSpaceUnavailable))
       return
     }
-    if (islandReady && useStore.getState().ready) startGame()
+    if (islandReady) startGame()
   }
 
   const retryShip = () => {
@@ -155,19 +224,29 @@ function Intro({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
     setIslandTrouble(false)
     setFallbackRequested(false)
     fallbackReported.current = false
-    shipHtmlAlive.current = false
-    shipReadyAt.current = 0
     spacePainted.current = false
     entry.current.ready = false
+    completedProgress.current = 0
     engaged.current = false
+    islandRequestedAt.current = 0
     warpStarted.current = false
     setAttempt((n) => n + 1)
   }
 
   return <div data-orbita-space-entry="true"
+    aria-hidden={retiring || undefined}
+    style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
     <iframe key={attempt} ref={frame}
-      src="assets/immersive/index.html"
+      src={(() => {
+        const query = new URLSearchParams(window.location.search)
+        const shipQuery = new URLSearchParams()
+        for (const key of ['hx9DiagnosticSpeed', 'shaderDebug', 'entryAsyncCompile']) {
+          const value = query.get(key)
+          if (value !== null) shipQuery.set(key, value)
+        }
+        return 'assets/immersive/index.html' + (shipQuery.size ? `?${shipQuery}` : '')
+      })()}
       title="Immersive Space Shift · spaceship cockpit"
       className="absolute inset-0 h-full w-full border-0"
       allow="autoplay"
@@ -239,7 +318,6 @@ function Minimap() {
 function Hud() {
   const hover = useStore((s) => s.hover)
   const toast = useStore((s) => s.toast)
-  const muted = useStore((s) => s.muted)
   const touch = useStore((s) => s.touch)
   const panel = useStore((s) => s.panel)
   const paused = useStore((s) => s.paused)
@@ -274,158 +352,66 @@ function Hud() {
           )}
         </div>
       )}
-      {/* brand */}
-      <div className="absolute left-5 top-5 flex items-center gap-3">
-        <div className="h-8 w-8 rounded-full bg-[conic-gradient(from_200deg,#38d9ff,#a06bff,#ff4fd8,#38d9ff)] shadow-[0_0_24px_rgba(120,140,255,0.7)]" />
-        <div>
-          <div className="text-sm font-bold tracking-[0.35em]">{STUDIO.name}</div>
-          <div className="text-[10px] tracking-[0.2em] text-white/55">{STUDIO.tagline.toUpperCase()}</div>
-        </div>
-      </div>
-      {/* key hints */}
-      {!touch && (
-        <div className="absolute right-5 top-5 flex items-center gap-3 text-[11px] text-white/60">
-          <span className="flex items-center gap-1">
-            <Kbd>I</Kbd> giới thiệu
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>M</Kbd> {muted ? 'bật tiếng' : 'tắt tiếng'}
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>Q</Kbd> chất lượng
-          </span>
-        </div>
-      )}
+      {/* The world itself carries the owner identity; no fixed corner branding. */}
+      {/* Navigation stays in the scene; no persistent keyboard HUD. */}
       <div className={`absolute bottom-5 left-5 transition-opacity duration-300 ${focus ? 'opacity-0' : 'opacity-100'}`}>
         <Minimap />
       </div>
-      {toast && (
-        <div className="absolute left-1/2 top-20 -translate-x-1/2 animate-[fadeUp_0.3s_ease-out_both] rounded-full border border-white/15 bg-black/55 px-6 py-2 text-xs tracking-[0.2em] backdrop-blur-md">{toast}</div>
-      )}
+      <span className="sr-only" role="status" aria-live="polite">{toast}</span>
     </div>
   )
 }
 
 function PanelView() {
+  // The panel is 3D now: see `scene/FloatingPanel.tsx`. It floats in world space
+  // next to the exhibit that was clicked, rotates with the visitor, and leaves
+  // the scene fully visible — the same behaviour as the Main Stage's info veil,
+  // which was the one surface that never covered the screen.
+  //
+  // What is left here is only the part that cannot live in the scene graph:
+  //
+  //   · the invisible WALK-THROUGH LAYER. It is what makes clicking beside the
+  //     card feel like clicking beside a card: the wrapper stays click-through
+  //     so the canvas keeps receiving input, while the strip over the half of
+  //     the screen the card does not occupy swallows the click and closes it.
+  //     Without it, clicking "past" the card would pick whatever exhibit is
+  //     behind it and open a different panel.
+  //
+  // The card's own ink, type and hit areas are drawn in the 3D card, so there is
+  // no duplicated content and no way for the two to disagree.
   const id = useStore((s) => s.panel)
-  const [form, setForm] = useState({ name: '', msg: '' })
   if (!id) return null
-  const p = PANELS[id]
-  const send = () => {
-    const sub = encodeURIComponent(`[Orbita] Liên hệ từ ${form.name || 'khách tham quan'}`)
-    const body = encodeURIComponent(form.msg)
-    window.location.href = `mailto:${STUDIO.email}?subject=${sub}&body=${body}`
-  }
   return (
-    <div className="absolute inset-0 z-40 flex items-stretch justify-end bg-gradient-to-l from-black/70 via-black/20 to-transparent text-white">
-      <div className="absolute inset-0" onClick={() => closePanel(true)} />
-      <aside
-        className="relative m-3 flex w-full max-w-[540px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[rgba(8,10,22,0.72)] shadow-[0_30px_120px_rgba(0,0,0,0.8)] backdrop-blur-2xl animate-[slideIn_0.45s_cubic-bezier(.2,.8,.2,1)_both] sm:m-6"
-        style={{ boxShadow: `0 0 0 1px ${p.accent}22, 0 30px 120px rgba(0,0,0,0.8), 0 0 80px ${p.accent}22` }}
+    <div
+      className="absolute inset-0 z-40 flex"
+      style={{
+        justifyContent: 'flex-end',
+        alignItems: 'flex-start',
+        padding: '12px 12px 0 0',
+        pointerEvents: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      {/* One small control that is genuinely easier to hit with a mouse than a
+          plane in the world, and doubles as the keyboard instruction. */}
+      <button
+        onClick={() => closePanel(true)}
+        style={{
+          position: 'absolute',
+          right: 12,
+          top: 12,
+          pointerEvents: 'auto',
+          borderRadius: 999,
+          border: '1px solid rgba(255,255,255,0.2)',
+          background: 'rgba(8,10,22,0.55)',
+          color: 'rgba(255,255,255,0.8)',
+          padding: '6px 12px',
+          fontSize: 11,
+          letterSpacing: '0.18em',
+        }}
       >
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl" style={{ background: p.accent }} />
-        <div className="relative flex-1 overflow-y-auto p-7 sm:p-9">
-          <div className="flex items-center justify-between">
-            <div className="text-[11px] font-semibold tracking-[0.4em]" style={{ color: p.accent }}>
-              {p.kicker}
-            </div>
-            <button onClick={() => closePanel(true)} className="rounded-full border border-white/20 px-3 py-1 text-[11px] tracking-widest text-white/80 transition hover:bg-white/15">
-              ESC ✕
-            </button>
-          </div>
-          <h2 className="font-display mt-5 text-5xl font-bold leading-none tracking-tight sm:text-6xl">{p.title}</h2>
-          <p className="mt-4 text-lg leading-snug text-white/85">{p.subtitle}</p>
-          <div className="mt-6 space-y-3 text-[14.5px] leading-relaxed text-white/65">
-            {p.body.map((b, i) => (
-              <p key={i}>{b}</p>
-            ))}
-          </div>
-
-          <div className="mt-7 grid grid-cols-3 gap-3">
-            {p.stats.map((s) => (
-              <div key={s.k} className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                <div className="font-display text-2xl font-bold" style={{ color: p.accent }}>
-                  {s.v}
-                </div>
-                <div className="mt-1 text-[10px] uppercase leading-tight tracking-[0.18em] text-white/50">{s.k}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 text-[10px] font-semibold tracking-[0.4em] text-white/40">{id === 'beacon' ? 'KÊNH LIÊN HỆ' : 'DỰ ÁN & NĂNG LỰC'}</div>
-          <div className="mt-3 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
-            {p.items.map((it, i) => (
-              <div key={it.name} className="flex gap-4 p-4">
-                <div className="font-display w-6 pt-0.5 text-sm font-bold text-white/30">{String(i + 1).padStart(2, '0')}</div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="break-all text-[15px] font-semibold">{it.name}</span>
-                    <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: p.accent }}>
-                      {it.meta}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[13px] leading-snug text-white/55">{it.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {id === 'beacon' && (
-            <div className="mt-6 space-y-3">
-              <input
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Tên của bạn"
-                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/35 focus:border-white/50"
-              />
-              <textarea
-                value={form.msg}
-                onChange={(e) => setForm({ ...form, msg: e.target.value })}
-                placeholder="Bạn đang nghĩ đến sự kiện / sản phẩm gì?"
-                rows={4}
-                className="w-full resize-none rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none placeholder:text-white/35 focus:border-white/50"
-              />
-              <button onClick={send} className="w-full rounded-xl px-5 py-3.5 text-sm font-bold tracking-[0.25em] text-black transition hover:brightness-110" style={{ background: p.accent }}>
-                PHÁT TÍN HIỆU ➜
-              </button>
-            </div>
-          )}
-
-          {p.slotNote && (
-            <div className="mt-6 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] px-4 py-3 text-[12px] leading-relaxed text-white/65">
-              <span className="mr-2 font-semibold uppercase tracking-[0.2em]" style={{ color: p.accent }}>
-                NEXT PHASE ·
-              </span>
-              {p.slotNote}
-            </div>
-          )}
-
-          {p.action && (
-            <a
-              href={p.action.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 flex w-full items-center justify-center rounded-xl px-5 py-3.5 text-xs font-bold tracking-[0.25em] text-black transition hover:brightness-110"
-              style={{ background: p.accent }}
-            >
-              {p.action.label}
-            </a>
-          )}
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {p.tags.map((t) => (
-              <span key={t} className="rounded-full border border-white/15 px-3 py-1 text-[11px] tracking-wider text-white/70">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="relative border-t border-white/10 p-4 sm:p-5">
-          <button onClick={() => closePanel(true)} className="w-full rounded-xl border border-white/20 bg-white/10 py-3 text-xs font-semibold tracking-[0.3em] transition hover:bg-white/20">
-            TIẾP TỤC KHÁM PHÁ
-          </button>
-        </div>
-      </aside>
+        ESC ✕
+      </button>
     </div>
   )
 }
@@ -518,6 +504,10 @@ function TouchControls() {
 }
 
 export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
+  const [handoffFlash, setHandoffFlash] = useState(false)
+  const [shipRetained,setShipRetained] = useState(true)
+  const retireShip = useCallback(()=>setShipRetained(false),[])
+  const onWarpReveal = useCallback(() => setHandoffFlash(true), [])
   const phase = useStore((s) => s.phase)
   useEffect(() => {
     audio.prepare()
@@ -525,12 +515,18 @@ export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCall
   return (
     <>
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,8,0.55)_100%)]" />
-      {phase === 'intro'
-        ? <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable} />
-        : <Hud />}
+      {(phase === 'intro' || shipRetained) &&
+        <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable}
+          onWarpReveal={onWarpReveal} retiring={phase !== 'intro'} onRetired={retireShip} />}
+      {phase !== 'intro' && <Hud />}
       <PanelView />
       <Paused />
       <TouchControls />
+      {handoffFlash && <>
+        <style>{`@keyframes orbita-handoff-fade{from{opacity:1}to{opacity:0}} @media(prefers-reduced-motion:reduce){.orbita-handoff-flash{animation-duration:1ms!important}}`}</style>
+        <div aria-hidden="true" className="orbita-handoff-flash" onAnimationEnd={() => setHandoffFlash(false)}
+          style={{position:'absolute',inset:0,zIndex:100,pointerEvents:'none',background:'radial-gradient(circle at 50% 38.5%, #fff 0%, #dcefff 28%, #86bcff 75%, #3f7fd8 100%)',animation:'orbita-handoff-fade 400ms ease-out both'}} />
+      </>}
     </>
   )
 }

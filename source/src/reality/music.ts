@@ -4,8 +4,9 @@
 //   giọng "ooh/aah" tổng hợp) — luôn được gắn nhãn DEMO, KHÔNG phải tác phẩm thật.
 // Mọi thế giới đọc cùng một giao diện: bass / mid / high / kick / energy / progress.
 import { audio } from '../audio'
+import { toast } from '../store'
 import { rt } from './state'
-import { TRACKS, probeMedia, type TrackId } from './tracks'
+import { TRACKS, probePlayable, type TrackId } from './tracks'
 
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 function mulberry(seed: number) {
@@ -69,6 +70,7 @@ class Music {
   elapsed = 0
   dur = 60
   private out: GainNode | null = null
+  private send: GainNode | null = null
   private an: AnalyserNode | null = null
   private fft = new Uint8Array(128)
   private timer = 0
@@ -83,6 +85,27 @@ class Music {
   private rainGain: GainNode | null = null
   private rainSrc: AudioBufferSourceNode | null = null
   private token = 0
+  private retryCleanup: (() => void) | null = null
+  private videoClock: { element: HTMLVideoElement; cue: number } | null = null
+  private preparedMedia = new Map<TrackId, HTMLAudioElement>()
+
+  preload(id: TrackId) {
+    const track = TRACKS[id]
+    if (!track.audioSrc || this.preparedMedia.has(id)) return
+    const el = new Audio()
+    el.crossOrigin = 'anonymous'
+    el.preload = 'auto'
+    el.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(el.duration) && track.highlight.start < el.duration)
+        el.currentTime = track.highlight.start
+    }, { once: true })
+    el.src = track.audioSrc
+    this.preparedMedia.set(id, el)
+    el.load()
+  }
+
+  followVideo(element: HTMLVideoElement, cue: number) { this.videoClock = { element, cue } }
+  unfollowVideo(element: HTMLVideoElement) { if (this.videoClock?.element === element) this.videoClock = null }
 
   private ensureRainBed() {
     if (this.rainGain || !audio.prepared || !audio.noise) return
@@ -109,10 +132,10 @@ class Music {
 
   async start(id: TrackId, delay = 0, crossfade = 0.08) {
     this.stop(crossfade)
-    this.ensureRainBed()
     const tr = TRACKS[id]
     const tok = ++this.token
     audio.prepare()
+    this.ensureRainBed()
     const ctx = audio.ctx
     if (ctx.state === 'suspended') ctx.resume().catch(() => {})
     this.trackId = id
@@ -121,6 +144,9 @@ class Music {
     this.progress = 0
     this.elapsed = 0
     this.dur = tr.highlight.dur
+    // Media probing is async; do not let a previous track's clock end this one.
+    this.t0 = ctx.currentTime + delay
+    this.demo = false
     this.kicks = []
     this.out = ctx.createGain()
     this.out.gain.value = 0.0001
@@ -130,22 +156,74 @@ class Music {
     this.out.connect(this.an)
     this.an.connect(audio.master)
     const send = ctx.createGain()
+    this.send = send
     send.gain.value = 0.22
     this.out.connect(send).connect(audio.reverbSend)
     this.out.gain.setTargetAtTime(0.9, ctx.currentTime + delay, 0.6)
 
-    const real = tr.audioSrc && (await probeMedia(tr.audioSrc, 'audio'))
+    // Wait for metadata before seeking to the owner's cue; a successful HEAD
+    // request alone does not prove that the browser can decode the file.
+    // The original lyric video (or official YouTube alternative) owns this
+    // song's audio; never play the DEMO arrangement on top of it.
+    if (tr.videoId) {
+      this.demo = false
+      this.t0 = ctx.currentTime + delay
+      return
+    }
+    let el: HTMLAudioElement | null = null
+    if (tr.audioSrc) {
+      this.preload(id)
+      const candidate = this.preparedMedia.get(id)!
+      this.preparedMedia.delete(id)
+      const playable = await probePlayable(candidate)
+      if (tok !== this.token) {
+        candidate.pause()
+        candidate.removeAttribute('src')
+        candidate.load()
+        return
+      }
+      // Keep the supplied track even after a timeout/error. Never substitute a
+      // synthetic arrangement for the owner's audio. A later user gesture can
+      // retry this same element if the browser/network temporarily blocked it.
+      el = candidate
+      if (!playable) toast('Audio chưa sẵn sàng · bấm để thử phát lại', 4000)
+    }
     if (tok !== this.token) return
     this.t0 = ctx.currentTime + delay
-    if (real) {
+    if (el) {
       this.demo = false
-      const el = new Audio(tr.audioSrc)
-      el.crossOrigin = 'anonymous'
-      el.currentTime = tr.highlight.start
+      // Only a same-origin/CORS-clean element may enter the WebAudio graph, and
+      // that is exactly what probePlayable confirmed above.
+      const seekCue = () => {
+        if (tok === this.token && el && el.currentTime < tr.highlight.start) el.currentTime = tr.highlight.start
+      }
+      if (el.readyState >= 1) seekCue()
+      else el.addEventListener('loadedmetadata', seekCue, { once: true })
+      if (Number.isFinite(el.duration)) this.dur = Math.max(0.01, el.duration - tr.highlight.start)
       this.el = el
+      el.addEventListener('ended', () => { if (tok === this.token) this.ended = true }, { once: true })
       this.src = ctx.createMediaElementSource(el)
       this.src.connect(this.out)
-      window.setTimeout(() => tok === this.token && el.play().catch(() => {}), delay * 1000)
+      const retry = () => {
+        if (tok !== this.token || !el) return
+        if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+        void el.play().then(() => { if (tok === this.token) this.retryCleanup?.() }).catch(() => {})
+      }
+      const armRetry = () => {
+        if (tok !== this.token || this.retryCleanup) return
+        toast('Bấm hoặc nhấn phím để phát audio Mùa Hạ', 4000)
+        window.addEventListener('pointerdown', retry)
+        window.addEventListener('keydown', retry)
+        this.retryCleanup = () => {
+          window.removeEventListener('pointerdown', retry)
+          window.removeEventListener('keydown', retry)
+          this.retryCleanup = null
+        }
+      }
+      window.setTimeout(() => {
+        if (tok !== this.token || !el) return
+        void el.play().catch(armRetry)
+      }, delay * 1000)
     } else {
       this.demo = true
       const s = SONGS[id]
@@ -158,6 +236,7 @@ class Music {
 
   stop(fade = 2.5) {
     this.token++
+    this.retryCleanup?.()
     this.playing = false
     window.clearInterval(this.timer)
     const out = this.out
@@ -168,12 +247,14 @@ class Music {
       const el = this.el
       const src = this.src
       const an = this.an
+      const send = this.send
       window.setTimeout(() => {
         el?.pause()
         try {
           src?.disconnect()
           out.disconnect()
           an?.disconnect()
+          send?.disconnect()
         } catch {
           /* noop */
         }
@@ -185,6 +266,7 @@ class Music {
     this.el = null
     this.src = null
     this.out = null
+    this.send = null
     this.kick = 0
     void this.rainSrc
   }
@@ -199,9 +281,14 @@ class Music {
       return
     }
     const ctx = audio.ctx
-    this.elapsed = Math.max(0, ctx.currentTime - this.t0)
+    this.elapsed = this.el && !this.demo
+      ? Math.max(0, this.el.currentTime - TRACKS[this.trackId!].highlight.start)
+      : this.trackId === 'ngay-mai' && this.videoClock
+        ? Math.max(0, this.videoClock.element.currentTime - this.videoClock.cue)
+        : Math.max(0, ctx.currentTime - this.t0)
     this.progress = Math.min(1, this.elapsed / this.dur)
-    if (!this.ended && this.elapsed >= this.dur) this.ended = true
+    // Real media ends on its own event, not at the demo's fixed duration.
+    if (!this.ended && this.demo && this.elapsed >= this.dur) this.ended = true
     this.an.getByteFrequencyData(this.fft)
     const avg = (a: number, b: number) => {
       let s = 0
@@ -235,6 +322,11 @@ class Music {
     const s = SONGS[id]
     const spb = 60 / s.bpm
     const s16 = spb / 4
+    // A resumed tab must not create minutes of already-expired oscillator
+    // nodes in one turn. Keep the exact musical timeline and next live beat.
+    const missed = Math.max(0, Math.floor((ctx.currentTime - this.nextStep) / s16))
+    this.step += missed
+    this.nextStep += missed * s16
     while (this.nextStep < ctx.currentTime + 0.3) {
       const when = this.nextStep
       const st = this.step

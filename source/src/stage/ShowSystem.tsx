@@ -1,3 +1,5 @@
+import { DomOcclusion } from '../scene/domOcclusion'
+import { useReality } from '../reality/state'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -994,9 +996,12 @@ const VIDEO_WORLD_W = (LED_WORLD_H * VID_W) / LED_H
 export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Group | null> }) {
   const active = useShow((s) => s.active)
   const clip = useShow((s) => s.clip)
+  const realityPhase = useReality((s) => s.phase)
   const videoMuted = useShow((s) => s.videoMuted)
   const globalMuted = useStore((s) => s.muted)
-  const { gl } = useThree()
+  const { gl, scene } = useThree()
+  const occlusion = useMemo(() => new DomOcclusion(), [])
+  const worldCorners = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector3()), [])
   // lớp DOM chứa iframe, được chiếu đúng lên mặt LED bằng homography (CSS matrix3d)
   const dom = useMemo(() => {
     const d = document.createElement('div')
@@ -1018,7 +1023,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
   const c = show?.clips[clip]
 
   useEffect(() => {
-    if (!c || !hostEl) return
+    if (!c || !hostEl || realityPhase !== 'idle') return
     let cancelled = false
     const setVideo = useShow.getState().setVideo
     setVideo('loading')
@@ -1095,7 +1100,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
       player.current = null
       host.innerHTML = ''
     }
-  }, [c, hostEl])
+  }, [c, hostEl, realityPhase])
 
   useEffect(() => {
     const p = player.current
@@ -1115,7 +1120,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
     const w = dom.d
     const s = useShow.getState()
     const p = localCam(stageGroup.current, state.camera)
-    let visible = !!s.active && s.video === 'playing' && showElapsed() > 2.6 && !s.focus
+    let visible = realityPhase === 'idle' && !!s.active && s.video === 'playing' && showElapsed() > 2.6 && !s.focus
     if (p) {
       // chỉ hiện khi đứng trước sân khấu (iframe là lớp DOM nên không thể bị che bởi vật thể 3D)
       const ang = Math.atan2(Math.abs(p.x), p.z + 4.7)
@@ -1140,11 +1145,15 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
         g.localToWorld(v)
         const cz = v.clone().applyMatrix4(state.camera.matrixWorldInverse).z
         if (cz > -0.2) behind = true
+        worldCorners[k].copy(v)
         v.project(state.camera)
         pts.push(((v.x + 1) / 2) * cw, ((1 - v.y) / 2) * ch)
       })
       if (behind) visible = false
-      else w.style.transform = homography(VIDEO_PX_W, VIDEO_PX_H, pts)
+      else {
+        w.style.transform = homography(VIDEO_PX_W, VIDEO_PX_H, pts)
+        occlusion.update(w, state.camera, scene, worldCorners, performance.now() / 1000)
+      }
     }
     st.vis = damp(st.vis, visible ? 1 : 0, 3, dt)
     w.style.opacity = st.vis.toFixed(3)

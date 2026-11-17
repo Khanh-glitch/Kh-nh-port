@@ -79,7 +79,6 @@ export function Player() {
   const hovered = useRef<{ it: Interactive; hit: THREE.Intersection } | null>(null)
   const hoverKey = useRef('')
   const vel = useRef(new THREE.Vector3()).current
-  const yVel = useRef(0)
   const bob = useRef(0)
   const lastStep = useRef(0)
   const trans = useRef({ active: false, t: 0, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion(), lastPhase: 'intro' }).current
@@ -88,6 +87,11 @@ export function Player() {
   const tmpV = useMemo(() => new THREE.Vector3(), [])
   const lookTarget = useMemo(() => new THREE.Vector3(0, 8, 0), [])
   const center = useMemo(() => new THREE.Vector2(0, 0), [])
+  const landing = useRef({active:true}).current
+  useEffect(()=>{
+    ;(window as unknown as {__orbitaLanding?:typeof landing}).__orbitaLanding=landing
+    return ()=>{delete (window as unknown as {__orbitaLanding?:typeof landing}).__orbitaLanding}
+  },[landing])
 
   const pick = (usePointer: boolean) => {
     if (usePointer) ray.setFromCamera(pointer, camera)
@@ -97,7 +101,7 @@ export function Player() {
     for (const h of hits) {
       if (!passesInteractiveFilter(h.object)) continue
       const it = getInteractive(h.object)
-      if (it && h.distance <= it.maxDist) return { it, hit: h }
+      if (it && h.distance <= it.maxDist && (!useStore.getState().panel || it.id.startsWith('panel-'))) return { it, hit: h }
     }
     return null
   }
@@ -173,7 +177,7 @@ export function Player() {
     }
     const onDown = (e: PointerEvent) => {
       const s = st.getState()
-      if (s.phase !== 'playing' || s.panel || s.paused) return
+      if (s.phase !== 'playing' || s.paused) return
       if (document.pointerLockElement === el) {
         activate('click', hovered.current)
         return
@@ -218,7 +222,7 @@ export function Player() {
                 best = ex.id
               }
             }
-            if (best) openPanel(best as PanelId)
+            if (best) openPanel((best === 'station' ? 'about' : best) as PanelId)
           }
         } else if (e.code === 'Escape' && s.panel) closePanel(false)
       }
@@ -259,6 +263,7 @@ export function Player() {
     const t = state.clock.elapsedTime
 
     if (s.phase === 'intro') {
+      landing.active = true
       const a = 0.6 + t * 0.045
       camera.position.set(Math.sin(a) * 88, 17 + Math.sin(t * 0.17) * 4, Math.cos(a) * 88)
       lookTarget.set(0, 6, 0)
@@ -276,7 +281,7 @@ export function Player() {
     }
 
     // ---- input & chuyển động ----
-    const canMove = !s.paused && !s.panel && !trans.active
+    const canMove = !s.paused && !trans.active
     let fx = 0
     let fz = 0
     if (canMove) {
@@ -295,14 +300,21 @@ export function Player() {
     const sin = Math.sin(player.yaw)
     const cos = Math.cos(player.yaw)
     // forward = (-sin, -cos), right = (cos, -sin)
-    const wx = (-sin * fz + cos * fx) * speed
-    const wz = (-cos * fz - sin * fx) * speed
+    // Free flight follows the look vector; strafing stays horizontal. Space
+    // and Ctrl provide precise ascent/descent independently of camera pitch.
+    const horizontal = Math.cos(player.pitch)
+    const wx = (-sin * horizontal * fz + cos * fx) * speed
+    const wz = (-cos * horizontal * fz - sin * fx) * speed
+    const vertical = canMove ? ((keys.Space ? 1 : 0) - (keys.ControlLeft || keys.ControlRight ? 1 : 0)) : 0
+    const wy = (Math.sin(player.pitch) * fz + vertical) * speed
     const k = 1 - Math.exp(-9 * dt)
     vel.x += (wx - vel.x) * k
     vel.z += (wz - vel.z) * k
+    vel.y += (wy - vel.y) * k
     player.pos.x += vel.x * dt
     player.pos.z += vel.z * dt
-    resolveCollisions(player.pos)
+    player.pos.y = THREE.MathUtils.clamp(player.pos.y + vel.y * dt, EYE, 150)
+    if (player.pos.y < EYE + 3) resolveCollisions(player.pos)
     const rr = Math.hypot(player.pos.x, player.pos.z)
     const maxR = DISC_R - 1.6
     if (rr > maxR) {
@@ -311,22 +323,8 @@ export function Player() {
     }
     player.speed = Math.hypot(vel.x, vel.z)
 
-    // nhảy (trọng lực thấp)
-    if (canMove && keys.Space && player.grounded) {
-      yVel.current = 6.4
-      player.grounded = false
-      audio.jump()
-    }
-    if (!player.grounded) {
-      yVel.current -= 10.5 * dt
-      player.pos.y += yVel.current * dt
-      if (player.pos.y <= EYE) {
-        player.pos.y = EYE
-        player.grounded = true
-        yVel.current = 0
-        audio.land()
-      }
-    }
+    // No gravity: release movement to hover at the current altitude.
+    player.grounded = player.pos.y <= EYE + 0.02
 
     // bob + bước chân
     if (player.grounded && player.speed > 0.6) {
@@ -353,9 +351,10 @@ export function Player() {
       camera.position.copy(targetP)
       camera.quaternion.copy(tmpQ)
     }
+    landing.active = trans.active
 
     // ---- hover ----
-    if (!s.panel && !s.paused && !trans.active) {
+    if (!s.paused && !trans.active) {
       const found = pick(!s.locked && !s.touch ? true : false)
       hovered.current = found
       const key = found ? found.it.id + found.it.label + (found.it.hint ?? '') : ''

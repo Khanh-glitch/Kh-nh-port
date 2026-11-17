@@ -47,6 +47,7 @@ export function RealityHost() {
   const { scene, camera, gl } = useThree()
   const ueh = useRef<THREE.Group>(null)
   const hostRoot = useRef<THREE.Group>(null)
+  const entryAsyncCompile = new URLSearchParams(window.location.search).get('entryAsyncCompile') !== '0'
   // Diagnostic only: the default page has no opt-in flags or visual changes.
   const hexGpuDiag = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('hexGpuDiag') : null
@@ -78,6 +79,30 @@ export function RealityHost() {
     lastSwitchSeq: 0,
     ignT: 0,
     warmStarted: false,
+    warmSetupComplete: false,
+    warmSetup: null as null | {
+      stage:'scan-keep'|'clone-keep'|'patch'|'queue'|'sort'|'variants'
+      stack:THREE.Object3D[]
+      keep:THREE.Mesh[]
+      outside:Set<THREE.Material>
+      copies:Map<THREE.Material,THREE.Material>
+      seenTex:Set<THREE.Texture>
+      seenMat:Set<THREE.Material>
+      variants:Set<string>
+      other:THREE.Object3D[]
+      index:number
+      started:number
+    },
+    triggerPrepared: false,
+    triggerPrepareQueued: false,
+    snapshotScan: null as null | {
+      stack: THREE.Object3D[]
+      managed: Managed[]
+      lights: {o: THREE.Light; color: THREE.Color; gcolor?: THREE.Color; inten: number}[]
+      started: number
+    },
+    triggerWarmNotice: false,
+    ignitionStartedAt: 0,
     warmTex: [] as THREE.Texture[],
     warmMesh: [] as THREE.Object3D[],
     warmCritical: [] as THREE.Object3D[],
@@ -195,7 +220,7 @@ export function RealityHost() {
             const a=geom.getAttribute(k)
             return [k,a.itemSize,a.normalized,a.array.constructor.name].join(':')
           }).join(',')
-          const key=[m.material.uuid,m.castShadow,m.receiveShadow,
+          const key=[(m.material as THREE.Material).uuid,m.castShadow,m.receiveShadow,
             m.renderOrder,m.frustumCulled,m.layers.mask,signature].join('|')
           const group=buckets.get(key)??[]
           group.push(m)
@@ -206,8 +231,8 @@ export function RealityHost() {
           mergeGroups++
           savedCalls+=group.length-1
           if(samples.length<40)samples.push({
-            parent:parent.name||parent.type,material:group[0].material.name||
-              group[0].material.type,count:group.length,saved:group.length-1
+            parent:parent.name||parent.type,material:(group[0].material as THREE.Material).name||
+              (group[0].material as THREE.Material).type,count:group.length,saved:group.length-1
           })
         }
       }
@@ -527,90 +552,213 @@ export function RealityHost() {
 
   // Tách riêng vật liệu dùng chung trên các đối tượng cần giữ nguyên (như Grand Piano dùng chung mats.lacquer/gold/silver)
   // để patchOld KHÔNG bao giờ vô tình cắt mất thân đàn, nắp đàn, chân và bàn đạp!
-  const isolateKeepMaterials = () => {
-    const keepObjs: THREE.Mesh[] = []
-    const outsideMats = new Set<THREE.Material>()
-
-    const visit = (o: THREE.Object3D) => {
-      if (o === hostRoot.current) return
-      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-      if (m) {
-        if (underKeep(o)) keepObjs.push(o as THREE.Mesh)
-        else (Array.isArray(m) ? m : [m]).forEach((mat) => outsideMats.add(mat))
-      }
-      o.children.forEach(visit)
+  // A material patch traversal and warm-queue discovery used to run as
+  // multiple complete synchronous walks at the first HEX host mount. This
+  // multi-phase job preserves that order but yields after ~1.3ms per frame.
+  const beginWarmSetup = () => {
+    if (S.warmSetup || S.warmSetupComplete) return
+    S.warmSetup = {
+      stage: 'scan-keep' as 'scan-keep'|'clone-keep'|'patch'|'queue'|'sort'|'variants',
+      stack: [scene] as THREE.Object3D[],
+      keep: [] as THREE.Mesh[],
+      outside: new Set<THREE.Material>(),
+      copies: new Map<THREE.Material,THREE.Material>(),
+      seenTex: new Set<THREE.Texture>(),
+      seenMat: new Set<THREE.Material>(),
+      variants: new Set<string>(),
+      other: [] as THREE.Object3D[],
+      index: 0,
+      started: performance.now(),
     }
-    visit(scene)
-
-    const clonedMap = new Map<THREE.Material, THREE.Material>()
-    const getIsolated = (mat: THREE.Material) => {
-      if (mat.userData?.__rwIsolated) return mat
-      if (!outsideMats.has(mat)) return mat
-      let copy = clonedMap.get(mat)
-      if (!copy) {
-        copy = mat.clone()
-        copy.userData = { ...copy.userData, __rwIsolated: true }
-        clonedMap.set(mat, copy)
-      }
-      return copy
-    }
-
-    keepObjs.forEach((o) => {
-      const m = o.material
-      if (Array.isArray(m)) o.material = m.map(getIsolated)
-      else o.material = getIsolated(m)
-    })
   }
 
-  const patchAll = () => {
-    const started = performance.now()
-    isolateKeepMaterials()
-    const visit = (o: THREE.Object3D) => {
-      if (o.userData?.rwKeep) return
-      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-      if (m) patchOld(m)
-      o.children.forEach(visit)
+  const advanceWarmSetup = () => {
+    const job = S.warmSetup
+    if (!job) return
+    const begun = performance.now()
+    let iterations = 0
+    const children = (o:THREE.Object3D) => {
+      for(let i=o.children.length-1;i>=0;i--)job.stack.push(o.children[i])
     }
-    visit(scene)
-    recordHexTiming('patch-all', started)
+    while(iterations++<48 && performance.now()-begun<1.3){
+      if(job.stage==='scan-keep'){
+        const o=job.stack.pop()
+        if(!o){job.stage='clone-keep';job.index=0;continue}
+        if(o===hostRoot.current)continue
+        const m=(o as THREE.Mesh).material as THREE.Material|THREE.Material[]|undefined
+        if(m){
+          if(underKeep(o))job.keep.push(o as THREE.Mesh)
+          else for(const mat of Array.isArray(m)?m:[m])job.outside.add(mat)
+        }
+        children(o)
+      }else if(job.stage==='clone-keep'){
+        if(job.index>=job.keep.length){
+          job.stage='patch';job.stack=[scene];continue
+        }
+        const o=job.keep[job.index++]
+        const isolated=(m:THREE.Material)=>{
+          if(m.userData?.__rwIsolated||!job.outside.has(m))return m
+          let copy=job.copies.get(m)
+          if(!copy){
+            copy=m.clone()
+            copy.userData={...copy.userData,__rwIsolated:true}
+            job.copies.set(m,copy)
+          }
+          return copy
+        }
+        o.material=Array.isArray(o.material)?o.material.map(isolated):isolated(o.material)
+      }else if(job.stage==='patch'){
+        const o=job.stack.pop()
+        if(!o){
+          job.stage='queue'
+          const roots:THREE.Object3D[]=hostRoot.current
+            ?hostRoot.current.children.filter(c=>c!==ueh.current):[]
+          if(ueh.current)roots.push(ueh.current)
+          job.stack=roots.reverse()
+          continue
+        }
+        if(o.userData?.rwKeep)continue
+        const m=(o as THREE.Mesh).material as THREE.Material|THREE.Material[]|undefined
+        if(m)patchOld(m)
+        children(o)
+      }else if(job.stage==='queue'){
+        const o=job.stack.pop()
+        if(!o){job.stage='sort';continue}
+        const m=(o as THREE.Mesh).material as THREE.Material|THREE.Material[]|undefined
+        if(m){
+          const list=Array.isArray(m)?m:[m]
+          let needCompile=false
+          for(const mat of list){
+            if(!job.seenMat.has(mat)){job.seenMat.add(mat);needCompile=true}
+            const rec=mat as unknown as Record<string,unknown>
+            for(const k of ['map','bumpMap','roughnessMap','normalMap','emissiveMap']){
+              const t=rec[k]
+              if(t instanceof THREE.Texture && !job.seenTex.has(t)){
+                job.seenTex.add(t);S.warmTex.push(t)
+              }
+            }
+            const uniforms=(mat as THREE.ShaderMaterial).uniforms
+            if(uniforms)for(const u of Object.values(uniforms)){
+              if(u?.value instanceof THREE.Texture && !job.seenTex.has(u.value)){
+                job.seenTex.add(u.value);S.warmTex.push(u.value)
+              }
+            }
+          }
+          if(needCompile)S.warmMesh.push(o)
+        }
+        children(o)
+      }else if(job.stage==='sort'){
+        scene.updateMatrixWorld(true)
+        const p=new THREE.Vector3()
+        const distance=(obj:THREE.Object3D)=>{
+          obj.getWorldPosition(p)
+          return Math.hypot(p.x-CENTER.x,p.z-CENTER.z)
+        }
+        S.warmMesh.sort((a,b)=>distance(a)-distance(b))
+        job.index=0
+        job.stage='variants'
+      }else if(job.stage==='variants'){
+        if(job.index>=S.warmMesh.length){
+          S.warmMesh=job.other
+          S.warmShaderTotal=S.warmMesh.length+S.warmCritical.length
+          S.warmTextureTotal=S.warmTex.length
+          S.warmStarted=true
+          S.warmSetupComplete=true
+          S.warmSetup=null
+          ;(window as unknown as {__orbitaHexWarmSetup?:unknown}).__orbitaHexWarmSetup={
+            phase:'ready',remaining:0,finished:true,
+            totalShaders:S.warmShaderTotal,totalTextures:S.warmTextureTotal,
+          }
+          recordHexTiming('warm-setup-cooperative',job.started)
+          return
+        }
+        const o=S.warmMesh[job.index++] as THREE.Mesh
+        const mats=Array.isArray(o.material)?o.material:o.material?[o.material]:[]
+        const variant=[
+          (o as THREE.InstancedMesh).isInstancedMesh?'instanced':'plain',
+          ...mats.map(mat=>{
+            const p=mat as THREE.MeshStandardMaterial
+            return [mat.type,mat.customProgramCacheKey(),
+              mat instanceof THREE.ShaderMaterial?
+                mat.vertexShader+'@@'+mat.fragmentShader:'',
+              p.map?'map':'nomap',p.normalMap?'normal':'',
+              p.bumpMap?'bump':'',p.roughnessMap?'rough':'',
+              p.alphaMap?'alpha':'',p.emissiveMap?'emissive':'',
+              mat.transparent?'blend':'opaque',mat.side].join(':')
+          })
+        ].join('|')
+        if(!job.variants.has(variant)){
+          job.variants.add(variant)
+          S.warmCritical.push(o)
+        }else job.other.push(o)
+      }
+    }
+    ;(window as unknown as {__orbitaHexWarmSetup?:unknown}).__orbitaHexWarmSetup={
+      phase:job.stage,remaining:job.stack.length,
+      visited:iterations,finished:false,
+    }
   }
 
   const collect = () => {
-    const started = performance.now()
-    S.managed.length = 0
-    S.lights.length = 0
-    scene.updateMatrixWorld(true)
-    const visit = (o: THREE.Object3D) => {
-      if (o.userData?.rwKeep) return
-      const any = o as THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean; isLight?: boolean; geometry?: THREE.BufferGeometry }
+    // Never traverse the entire world on a visitor's HEX click.
+    // Both the normal approach and an immediate click use the same bounded job.
+    if (S.snapshotScan) return
+    S.triggerPrepared = false
+    S.triggerPrepareQueued = true
+    S.snapshotScan = {
+      stack: [scene], managed: [] as Managed[],
+      lights: [] as {o: THREE.Light; color: THREE.Color; gcolor?: THREE.Color; inten: number}[],
+      started: performance.now(),
+    }
+  }
+
+  const advanceCollect = () => {
+    const job = S.snapshotScan
+    if (!job) return
+    const slice = performance.now()
+    let visited = 0
+    while (job.stack.length && (visited === 0 || performance.now() - slice < 1.5)) {
+      const o = job.stack.pop()!
+      visited++
+      if (o.userData?.rwKeep) continue
+      const any = o as THREE.Object3D & {
+        isMesh?: boolean; isPoints?: boolean; isLine?: boolean;
+        isSprite?: boolean; isLight?: boolean; geometry?: THREE.BufferGeometry
+      }
       if (any.isLight) {
         if (any instanceof THREE.PointLight || any instanceof THREE.SpotLight) {
           const p = new THREE.Vector3().setFromMatrixPosition(any.matrixWorld)
-          S.managed.push({ o, kind: 'light', c: p, r: 0, far: false, hid: false, castOrig: false, inten: any.intensity })
+          job.managed.push({o,kind:'light',c:p,r:0,far:false,hid:false,castOrig:false,inten:any.intensity})
         } else if (any instanceof THREE.DirectionalLight || any instanceof THREE.HemisphereLight || any instanceof THREE.AmbientLight) {
           const l = any as THREE.Light
-          S.lights.push({ o: l, color: l.color.clone(), gcolor: l instanceof THREE.HemisphereLight ? l.groundColor.clone() : undefined, inten: l.intensity })
+          job.lights.push({o:l,color:l.color.clone(),gcolor:l instanceof THREE.HemisphereLight?l.groundColor.clone():undefined,inten:l.intensity})
         }
       } else if (any.isSprite) {
-        S.managed.push({ o, kind: 'sprite', c: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), r: 0, far: false, hid: false, castOrig: false, inten: 0 })
+        job.managed.push({o,kind:'sprite',c:new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),r:0,far:false,hid:false,castOrig:false,inten:0})
       } else if ((any.isMesh || any.isPoints || any.isLine) && o.visible && any.geometry) {
         const g = any.geometry
         const im = o as THREE.InstancedMesh
-        if ((o as THREE.InstancedMesh).isInstancedMesh) im.computeBoundingSphere()
-        const bs = (o as THREE.InstancedMesh).isInstancedMesh && im.boundingSphere ? im.boundingSphere : (g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere))
+        if (im.isInstancedMesh && !im.boundingSphere) im.computeBoundingSphere()
+        const bs = im.isInstancedMesh && im.boundingSphere ? im.boundingSphere :
+          (g.boundingSphere ?? (g.computeBoundingSphere(),g.boundingSphere))
         if (bs) {
           const c = bs.center.clone().applyMatrix4(o.matrixWorld)
           const sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld)
-          const r = bs.radius * Math.max(sc.x, sc.y, sc.z)
+          const r = bs.radius * Math.max(sc.x,sc.y,sc.z)
           const d3 = c.distanceTo(CENTER)
-          S.managed.push({ o, kind: 'mesh', c, r, far: d3 > 120 || r > 200, hid: false, castOrig: (o as THREE.Mesh).castShadow, inten: 0 })
+          job.managed.push({o,kind:'mesh',c,r,far:d3>120||r>200,hid:false,castOrig:(o as THREE.Mesh).castShadow,inten:0})
         }
       }
-      o.children.forEach(visit)
+      for (let i = o.children.length - 1; i >= 0; i--) job.stack.push(o.children[i])
     }
-    visit(scene)
-    S.envI = (scene as unknown as { environmentIntensity?: number }).environmentIntensity ?? 1
-    recordHexTiming('collect', started)
+    if (job.stack.length) return
+    S.managed = job.managed
+    S.lights = job.lights
+    S.envI = (scene as unknown as {environmentIntensity?:number}).environmentIntensity ?? 1
+    S.snapshotScan = null
+    S.triggerPrepared = true
+    S.triggerPrepareQueued = false
+    recordHexTiming('collect-cooperative',job.started)
   }
 
   const restoreAll = () => {
@@ -634,15 +782,14 @@ export function RealityHost() {
     }
   }
 
-  // Test-only successor to the REJECTED one-shot 32-variant Linear precompile.
-  // Keep the EXISTING one-material-per-healthy-frame schedule, but use the
+  // Keep the existing one-material-per-healthy-frame schedule, but use the
   // same Linear-sRGB output variant as the native postprocessing composer.
   // gl.compileAsync is called with the private target bound synchronously;
   // every R3F renderer state is restored before the callback returns.
   // No original mesh, PBR material, texture, shadow or final framebuffer
-  // is replaced. Normal portfolio visits do not enable this experiment.
+  // is replaced. The backbuffer variant remains an explicit diagnostic only.
   const hexCooperativeLinear = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexCooperativeLinear') === '1'
+    new URLSearchParams(window.location.search).get('hexCooperativeLinear') !== '0'
   const hexCooperativeTarget = useRef<THREE.WebGLRenderTarget | null>(null)
   useEffect(()=>{
     if(!hexCooperativeLinear)return
@@ -789,101 +936,11 @@ export function RealityHost() {
   },[scene,hexShadowProgramWarm])
 
   // Hàng đợi chuẩn bị tài nguyên UEH phân bổ đều (texture + shader) để KHÔNG khựng khi lại gần đàn lần đầu
-  const buildWarmQueues = () => {
-    if (S.warmStarted) return
-    const started = performance.now()
-    S.warmStarted = true
-    const seenTex = new Set<THREE.Texture>()
-    const seenMat = new Set<THREE.Material>()
-    const scan = (root: THREE.Object3D | null) => {
-      if (!root) return
-      root.traverse((o) => {
-        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined
-        if (!m) return
-        const list = Array.isArray(m) ? m : [m]
-        let needCompile = false
-        list.forEach((mat) => {
-          if (!seenMat.has(mat)) {
-            seenMat.add(mat)
-            needCompile = true
-          }
-          const rec = mat as unknown as Record<string, unknown>
-          ;['map', 'bumpMap', 'roughnessMap', 'normalMap', 'emissiveMap'].forEach((k) => {
-            const t = rec[k]
-            if (t instanceof THREE.Texture && !seenTex.has(t)) {
-              seenTex.add(t)
-              S.warmTex.push(t)
-            }
-          })
-          const unif = (mat as THREE.ShaderMaterial).uniforms
-          if (unif) {
-            Object.values(unif).forEach((u) => {
-              if (u?.value instanceof THREE.Texture && !seenTex.has(u.value)) {
-                seenTex.add(u.value)
-                S.warmTex.push(u.value)
-              }
-            })
-          }
-        })
-        if (needCompile) S.warmMesh.push(o)
-      })
-    }
-    // Prepare Piano sheets and GoldZone before the hidden UEH campus.
-    if (hostRoot.current) for (const child of hostRoot.current.children) if (child !== ueh.current) scan(child)
-    scan(ueh.current)
-    // Shader programs must be compiled BEFORE 41 texture uploads. The old
-    // texture-first queue reached a visitor click with 0/83 shaders ready.
-    // Use exact source meshes/materials but prime the nearby unique program
-    // variants first, rather than compiling the same GLSL 83 times.
-    scene.updateMatrixWorld(true)
-    const position = new THREE.Vector3()
-    const distance = (obj: THREE.Object3D) => {
-      obj.getWorldPosition(position)
-      return Math.hypot(position.x-CENTER.x,position.z-CENTER.z)
-    }
-    S.warmMesh.sort((a,b)=>distance(a)-distance(b))
-    const variantKey = (obj: THREE.Object3D) => {
-      const m = (obj as THREE.Mesh).material
-      const mats = Array.isArray(m) ? m : m ? [m] : []
-      return [
-        (obj as THREE.InstancedMesh).isInstancedMesh ? 'instanced' : 'plain',
-        ...mats.map(mat => {
-          const p = mat as THREE.MeshStandardMaterial
-          return [mat.type,mat.customProgramCacheKey(),
-            // Two custom ShaderMaterials can share the same default cache key
-            // while containing completely different GLSL (rain/reel/sparks).
-            // Compile BOTH original programs rather than wrongly deduplicating.
-            mat instanceof THREE.ShaderMaterial ?
-              mat.vertexShader+'@@'+mat.fragmentShader : '',
-            p.map?'map':'nomap',p.normalMap?'normal':'',
-            p.bumpMap?'bump':'',p.roughnessMap?'rough':'',
-            p.alphaMap?'alpha':'',p.emissiveMap?'emissive':'',
-            mat.transparent?'blend':'opaque',mat.side
-          ].join(':')
-        }),
-      ].join('|')
-    }
-    const seenVariants = new Set<string>()
-    S.warmCritical = S.warmMesh.filter(obj=>{
-      const key=variantKey(obj)
-      if(seenVariants.has(key))return false
-      seenVariants.add(key)
-      return true
-    })
-    const critical=new Set(S.warmCritical)
-    S.warmMesh=S.warmMesh.filter(obj=>!critical.has(obj))
-    S.warmShaderTotal = S.warmMesh.length + S.warmCritical.length
-    S.warmTextureTotal = S.warmTex.length
-    recordHexTiming('warm-queue-build', started)
-  }
-
   useEffect(() => {
-    patchAll()
-    buildWarmQueues()
-    const t = window.setTimeout(patchAll, 2500)
+    beginWarmSetup()
+    music.preload('mua-ha')
     if (camera instanceof THREE.PerspectiveCamera) S.baseFov = camera.fov
     return () => {
-      window.clearTimeout(t)
       music.stop(0.1)
       RW.uRW.value.z = 0
       rt.suppressAutoPlay = false
@@ -920,12 +977,39 @@ export function RealityHost() {
     const pendingShaderInput = (navigator as Navigator & {
       scheduling?:{isInputPending?:()=>boolean}
     }).scheduling?.isInputPending?.() ?? false
-    const shaderHealthy = rawDt > 0 && rawDt <= 0.10 &&
-      document.visibilityState === 'visible' && !pendingShaderInput
+    // Performance mode continues incremental warming on slower devices too;
+    // otherwise a 10fps machine never even starts its preparation queue.
+    const shaderBudget = useStore.getState().quality === 'performance' ? 0.25 : 0.10
+    // Hidden preparation is deliberately slower than the real ship rAF.
+    // Never mistake the island's artificial ~90ms cadence for HX-9 headroom:
+    // defer GPU shader/texture uploads until the live ship is actually smooth.
+    const shipHealth=(window as unknown as {
+      __orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}
+    }).__orbitaSpaceFrameHealth
+    const duringWarp=useStore.getState().phase==='intro'
+    // One compiler owns material.currentProgram at a time. Concurrent
+    // backbuffer warmups can replace the program compileAsync is awaiting.
+    const entryOwnsCompiler=entryAsyncCompile &&
+      (window as unknown as {__orbitaEntryShaders?:{status:string}})
+        .__orbitaEntryShaders?.status!=='unsupported'
+    const shipHasHeadroom=!duringWarp || (!entryOwnsCompiler &&
+      !!shipHealth && performance.now()-shipHealth.at<2200 &&
+      shipHealth.averageMs<19.5 && shipHealth.maxMs<28
+    )
+    const shaderHealthy = rawDt > 0 && rawDt <= shaderBudget &&
+      document.visibilityState === 'visible' && !pendingShaderInput && shipHasHeadroom &&
+      !(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding?.active
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
     const warmOpportunity = S.warmHealthyPaints >= 2
     if (warmOpportunity) S.warmHealthyPaints = 0
-    if (S.warmPass < 2 && (st.phase === 'idle' || st.phase === 'ignite') && warmOpportunity) {
+    if (S.warmSetup) advanceWarmSetup()
+    // Never submit one large GPU resource while either CPU traversal is active.
+    if (st.phase === 'ignite' && S.warmSetupComplete &&
+        !S.triggerPrepared && !S.snapshotScan) collect()
+    if (S.snapshotScan && S.warmSetupComplete &&
+        (st.phase === 'ignite' || shaderHealthy)) advanceCollect()
+    if (S.warmPass < 2 && S.warmSetupComplete && !S.snapshotScan &&
+        (st.phase === 'idle' || st.phase === 'ignite') && warmOpportunity) {
       // Interleave critical program compilation and texture uploads. An
       // all-shader-first queue can leave every large UEH texture cold when a
       // visitor activates the piano after only a few seconds.
@@ -1041,6 +1125,11 @@ export function RealityHost() {
       criticalRemaining: S.warmCritical.length,
       remainingTextures: S.warmTex.length,
       errors: S.warmErrors,
+      shipHasHeadroom,
+      shipFrameHealth:shipHealth??null,
+      setupStatus: S.warmSetupComplete ? 'ready' : S.warmSetup?.stage ?? 'pending',
+      snapshotStatus: S.triggerPrepared ? 'ready' : S.snapshotScan ? 'scanning' : 'pending',
+      snapshotRemaining: S.snapshotScan?.stack.length ?? 0,
       preflightTarget: hexCooperativeLinear?'linear-per-material':'default',
       linearSubmissions:S.warmLinearSubmissions,
       linearMaxSubmitMs:Math.round(S.warmLinearMaxSubmitMs),
@@ -1062,18 +1151,29 @@ export function RealityHost() {
     // before the visitor could reach the piano. That forced first-HEX
     // material compilation on the interaction frame. There is no more
     // full-world visibility preflight to clean up at intro exit.
-    if (S.warmPass < 2 &&
-        (st.phase === 'sweep' || st.phase === 'active' || st.phase === 'retract')) {
-      // Stop GPU prep when the first visible HEX sweep begins; all future
-      // rendering follows the authentic HEX sweep/materialization state.
-      S.warmTex.length = 0
-      S.warmMesh.length = 0
-      S.warmCritical.length = 0
-      S.warmPrimeQueue.length=0
-      S.warmPass = 2
-    }
+    // Pause preparation during the visible sweep; retain unfinished work so
+    // returning to idle can resume it instead of permanently losing the queue.
     // --- 2. Hiện diện của người chơi quanh đàn ---
     const dist = Math.hypot(player.pos.x - CENTER.x, player.pos.z - CENTER.z)
+    // Build the expensive world snapshot before the visitor clicks a sheet.
+    // Never run it during a HEX transition, and keep a synchronous fallback for
+    // visitors who trigger instantly before preparation has had a chance to run.
+    if (useStore.getState().phase === 'playing' && dist < 80 &&
+        st.phase === 'idle' && S.warmSetupComplete &&
+        !S.triggerPrepared && !S.triggerPrepareQueued) {
+      S.triggerPrepareQueued = true
+      const prepare = () => {
+        S.triggerPrepareQueued = false
+        if (useStore.getState().phase !== 'playing' ||
+            useReality.getState().phase !== 'idle' || S.triggerPrepared || S.snapshotScan) return
+        // Source material isolation and patching were already completed in
+        // the bounded boot job. Prepare only the geometry snapshot here.
+        collect()
+      }
+      if (typeof window.requestIdleCallback === 'function')
+        window.requestIdleCallback(prepare, {timeout: 750})
+      else window.setTimeout(prepare, 0)
+    }
     const pt = 1 - ease.smooth(8, 15, dist)
     rt.presence += (pt - rt.presence) * (1 - Math.exp(-dt * 3))
 
@@ -1081,11 +1181,12 @@ export function RealityHost() {
     if (st.phase !== S.lastPhase) {
       if (st.phase === 'ignite') {
         S.ignT = 0
+        S.ignitionStartedAt = performance.now()
+        S.triggerWarmNotice = false
         S.u = 0
         rt.ignite = 0
         audio.prepare()
-        collect()
-        patchAll()
+        if (S.warmSetupComplete && !S.triggerPrepared && !S.snapshotScan) collect()
         const reelStarted = performance.now()
         reel.use(st.track!)
         recordHexTiming('reel-use-call', reelStarted)
@@ -1100,7 +1201,7 @@ export function RealityHost() {
         rt.suppressAutoPlay = true
         music.start(st.track!, 0.35, 0.08)
         S.musicOn = true
-        useReality.getState().set({ demo: true })
+        useReality.getState().set({ demo: music.demo })
       }
       if (st.phase === 'retract') {
         S.u = Math.max(0.0001, Math.pow(rt.front / FRONT_MAX, 1 / 1.5))
@@ -1119,14 +1220,24 @@ export function RealityHost() {
       reel.use(st.track)
       music.start(st.track, 0.25, 0.85)
       S.musicOn = true
-      useReality.getState().set({ demo: true })
+      useReality.getState().set({ demo: music.demo })
       toast(`Chuyển sang · ${TRACKS[st.track].title}`, 2400)
     }
 
     if (st.phase === 'ignite') {
       S.ignT += dt / IGNITE_S
       rt.ignite = ease.inOut(Math.min(1, S.ignT))
-      if (S.ignT >= 1) useReality.getState().setPhase('sweep')
+      // The sweep reveals the expensive UEH GPU scene. Give in-flight critical
+      // shaders and textures extra ignition frames before that reveal rather
+      // than discarding a cold queue on the click. Never wait indefinitely on
+      // a broken driver; after 8 seconds proceed with the actual scene.
+      const criticalReady = S.triggerPrepared && S.warmCritical.length === 0 && S.warmTex.length === 0 && !S.warmCompilePending
+      if (S.ignT >= 1 && !criticalReady && !S.triggerWarmNotice) {
+        S.triggerWarmNotice = true
+        toast('Đang chuẩn bị hiệu ứng bài hát…', 2400)
+      }
+      if (S.ignT >= 1 && S.warmSetupComplete && S.triggerPrepared &&
+          (criticalReady || performance.now() - S.ignitionStartedAt >= 8000)) useReality.getState().setPhase('sweep')
     } else if (st.phase === 'sweep') {
       S.u += dt / SWEEP_S
       rt.front = curve(S.u)
@@ -1146,6 +1257,7 @@ export function RealityHost() {
         RW.uRW.value.z = 0
         restoreAll()
         S.managed.length = 0
+        S.triggerPrepared = false
         S.lastTrack = null
         useReality.getState().set({ track: null, phase: 'idle' })
         S.lastPhase = 'idle'
@@ -1302,11 +1414,6 @@ export function RealityHost() {
       // This runs last so local weather/foliage animation cannot re-enable
       // a deliberately isolated diagnostic drawable during its own useFrame.
       for (const d of hexProbeSuppressed) d.object.visible=false
-      if (reveal) {
-        S.warmPass = 2
-        S.warmTex.length = 0
-        S.warmMesh.length = 0
-      }
     }
   })
 

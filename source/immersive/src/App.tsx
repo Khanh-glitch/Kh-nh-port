@@ -1,251 +1,201 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { startCockpit, type CockpitHandle, type CockpitMode } from './cockpit/Cockpit';
-import { Triad } from './triad/Triad';
-import { portfolio, works } from './triad/data';
+import SpaceScene from './components/SpaceScene';
+import { CockpitFrame, Compass, Plx, Radar, Reticle, SpeedGauge, TargetMarker, TopHud } from './components/Cockpit';
+import { Brief, Comms, Console, Cta, Experience, Facts, LangToggle, PilotPhoto, Projects, Stack } from './components/Panels';
+import { profile, ui, type Lang } from './data/profile';
+import { flight } from './lib/flight';
+import { useViewport } from './lib/useViewport';
 
-type JumpState = 'idle' | 'charging' | 'flash';
-
-const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
+type Jump = 'idle' | 'charging' | 'flash' | 'notice';
 
 export default function App() {
-  const host = useRef<HTMLDivElement>(null);
-  const handle = useRef<CockpitHandle | null>(null);
-  const triadRef = useRef<Triad | null>(null);
+  const vp = useViewport();
+  const [lang, setLang] = useState<Lang>('vi');
+  const [live] = useState(true);
+  const [jump, setJump] = useState<Jump>('idle');
+  const [gate, setGate] = useState({ready:false,progress:0});
+  const [spacePainted, setSpacePainted] = useState(false);
   const timers = useRef<number[]>([]);
-  const [progress, setProgress] = useState(0.02);
-  const [label, setLabel] = useState('Đang mở không gian');
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [mode, setMode] = useState<CockpitMode>('dock');
-  const [selected, setSelected] = useState(portfolio.home_order[0]);
-  const [lang, setLang] = useState<'vi' | 'en'>('vi');
-  const [islandGate, setIslandGate] = useState({ ready: !IS_EMBEDDED, progress: IS_EMBEDDED ? 0 : 100 });
-  const [jump, setJump] = useState<JumpState>('idle');
 
-  const readyRef = useRef(false);
-  const gateRef = useRef(islandGate);
-  const jumpRef = useRef<JumpState>('idle');
-  readyRef.current = ready;
-  gateRef.current = islandGate;
-  jumpRef.current = jump;
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = lang === 'vi' ? `${profile.name} — Buồng lái Portfolio` : `${profile.name} — Portfolio Cockpit`;
+  }, [lang]);
 
-  const clearTimers = useCallback(() => {
-    timers.current.forEach((id) => window.clearTimeout(id));
-    timers.current = [];
+  // Fade the original full-quality HUD ON TOP of the real first space frame,
+  // not a timer or a fake boot screen. This leaves the finished HUD identical.
+  useEffect(() => {
+    const ready=()=>setSpacePainted(true);
+    if ((window as Window & {__orbitaSpacePainted?:boolean}).__orbitaSpacePainted)
+      ready();
+    window.addEventListener('ORBITA_SPACE_LOCAL_PAINTED',ready);
+    return ()=>window.removeEventListener('ORBITA_SPACE_LOCAL_PAINTED',ready);
+  },[]);
+
+  // The cockpit is the FIRST visible screen. Do not stack a second
+  // text-heavy boot/loading overlay above the spaceship or energy ring.
+  useEffect(() => {
+    flight.speed = flight.reduced ? 0.4 : 6;
   }, []);
 
+  useEffect(() => {
+    const onMessage=(event: MessageEvent)=>{
+      if(event.source!==window.parent || event.origin!==window.location.origin)return;
+      if(event.data?.type==='ORBITA_SPACE_READY')setGate({ready:event.data.ready===true,progress:Math.max(0,Math.min(100,Number(event.data.progress)||0))});
+    };
+    window.addEventListener('message',onMessage);
+    return ()=>window.removeEventListener('message',onMessage);
+  },[]);
+
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  };
+
+  /** Primary action: spool up, jump, then open the detailed portfolio. */
   const engage = useCallback(() => {
-    if (!readyRef.current || !gateRef.current.ready || jumpRef.current !== 'idle') return;
+    if (jump === 'charging' || jump === 'flash' || !gate.ready) return;
     clearTimers();
-    jumpRef.current = 'charging';
     setJump('charging');
-    handle.current?.setMode('dock');
-    handle.current?.setWarp(true);
-    if (IS_EMBEDDED) {
-      window.parent.postMessage({ type: 'ORBITA_SPACE_ENGAGE' }, window.location.origin);
-    }
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const spoolMs = reduced ? 250 : 1650;
-    const flashMs = reduced ? 40 : 480;
+    flight.warp = true;
+    window.parent.postMessage({type:'ORBITA_SPACE_ENGAGE'},window.location.origin);
+    const lead = flight.reduced ? 250 : 1900;
     timers.current.push(
       window.setTimeout(() => {
-        jumpRef.current = 'flash';
         setJump('flash');
         timers.current.push(
           window.setTimeout(() => {
-            handle.current?.setWarp(false);
-            if (IS_EMBEDDED) {
-              window.parent.postMessage({ type: 'ORBITA_SPACE_WARP_COMPLETE' }, window.location.origin);
+            flight.warp = false;
+            if(window.parent!==window){
+              window.parent.postMessage({type:'ORBITA_SPACE_WARP_COMPLETE'},window.location.origin);
             } else {
-              jumpRef.current = 'idle';
-              setJump('idle');
+              setJump('notice');
             }
-          }, flashMs),
+          }, 520),
         );
-      }, spoolMs),
+      }, lead),
     );
-  }, [clearTimers]);
+  }, [jump,gate.ready]);
 
   useEffect(() => {
-    if (IS_EMBEDDED) {
-      window.parent.postMessage({ type: 'ORBITA_SPACE_HTML_ALIVE' }, window.location.origin);
-    }
-    if (!host.current) return;
-    const triad = new Triad();
-    triadRef.current = triad;
-    triad.onChange = () => {
-      setSelected(triad.state.selected);
-      setLang(triad.state.lang);
-    };
-    triad.onLaunch = () => engage();
-
-    const h = startCockpit(host.current, {
-      triad,
-      onProgress: (r, l) => {
-        setProgress(r);
-        setLabel(l);
-      },
-      onReady: () => {
-        readyRef.current = true;
-        setReady(true);
-        (window as unknown as { __orbitaSpacePainted?: boolean }).__orbitaSpacePainted = true;
-        window.dispatchEvent(new Event('ORBITA_SPACE_LOCAL_PAINTED'));
-        if (IS_EMBEDDED) {
-          const stats = h.getStats();
-          window.parent.postMessage(
-            {
-              type: 'ORBITA_SPACE_FRAME_READY',
-              renderedFrames: stats.frames,
-              programCount: stats.programs,
-            },
-            window.location.origin,
-          );
-        }
-      },
-      onMode: (m) => {
-        setMode(m);
-        triad.setFocus(m);
-      },
-      onFail: (reason) => {
-        setFailed(reason);
-        window.dispatchEvent(new Event('ORBITA_SPACE_LOCAL_FAILED'));
-        if (IS_EMBEDDED) {
-          window.parent.postMessage({ type: 'ORBITA_SPACE_RENDERER_FAILED', reason }, window.location.origin);
-        }
-      },
-    });
-    handle.current = h;
-    (window as unknown as { __hx9?: unknown }).__hx9 = { cockpit: h, triad, engage };
-
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent || event.origin !== window.location.origin) return;
-      const data = event.data as { type?: string; ready?: boolean; progress?: number };
-      if (data?.type === 'ORBITA_SPACE_READY') {
-        const nextReady = data.ready === true;
-        const nextProg = Math.max(0, Math.min(100, Number(data.progress) || 0));
-        setIslandGate((prev) =>
-          prev.ready === nextReady && prev.progress === nextProg ? prev : { ready: nextReady, progress: nextProg },
-        );
-        triad.setIslandGate(nextReady, nextProg);
-      } else if (data?.type === 'ORBITA_READING_TOGGLE') {
-        h.setMode(h.getMode() === 'dock' ? 'all' : 'dock');
-      } else if (data?.type === 'ORBITA_SPACE_ENTER_KEY') {
-        engage();
-      } else if (data?.type === 'ORBITA_SPACE_RETIRE') {
-        clearTimers();
-        h.dispose();
-        window.parent.postMessage({ type: 'ORBITA_SPACE_RELEASED' }, window.location.origin);
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        flight.warp = false;
+        setJump('idle');
       }
     };
-    window.addEventListener('message', onMessage);
-
-    return () => {
-      clearTimers();
-      window.removeEventListener('message', onMessage);
-      h.dispose();
-      handle.current = null;
-    };
-  }, [clearTimers, engage]);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Enter' || e.repeat || e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.isContentEditable || target.closest('button,a,input,textarea,select,[role="button"]'))) return;
-      if (!readyRef.current || !gateRef.current.ready || jumpRef.current !== 'idle') return;
-      e.preventDefault();
-      engage();
+      if (e.key === 'Escape') setJump((j) => (j === 'notice' ? 'idle' : j));
     };
+    window.addEventListener('pageshow', onShow);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [engage]);
+    return () => {
+      window.removeEventListener('pageshow', onShow);
+      window.removeEventListener('keydown', onKey);
+      clearTimers();
+      flight.warp = false;
+    };
+  }, []);
 
-  const order = portfolio.home_order;
-  const at = order.indexOf(selected);
-  const go = (d: number) => triadRef.current?.select(order[(Math.max(0, at) + d + order.length) % order.length]);
-  const vi = lang === 'vi';
-  const sel = works.get(selected);
-  const canLaunch = ready && islandGate.ready && jump === 'idle';
+  const jumping = jump === 'charging' || jump === 'flash';
 
   return (
-    <div
-      className="relative h-full w-full overflow-hidden bg-[#02040a]"
-      data-space-painted={ready ? 'true' : 'false'}
-      data-island-ready={islandGate.ready ? 'true' : 'false'}
-      data-jump={jump}
-    >
-      <div ref={host} className="absolute inset-0" />
+    <div className="app" data-live={live} data-jump={jump}
+      data-space-painted={spacePainted}>
+      <SpaceScene />
+      <div className="vignette" aria-hidden="true" />
 
-      <p className="hx-sr" role="status" aria-live="polite">
-        {ready ? `${portfolio.person.name}. ${portfolio.person.role.vi}. ${sel?.title[lang] ?? ''}` : label}
-      </p>
+      {vp.mode === 'cockpit' ? (
+        <>
+          <Reticle />
+          <TargetMarker lang={lang} />
+          <CockpitFrame W={vp.W} H={vp.H} />
+          <main className="stage" style={{ ['--extra' as string]: `${Math.max(0, vp.H - 810) / 16}rem` }}>
+            <TopHud lang={lang} setLang={setLang} />
+            <Compass />
 
-      {/* minimal controls: the displays themselves carry all content */}
-      <div className="hx-dock pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-3" data-on={ready && jump === 'idle'}>
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-          <button type="button" className="hx-btn" aria-label={vi ? 'Tác phẩm trước' : 'Previous work'} onClick={() => go(-1)}>‹</button>
-          <div className="flex items-center gap-1.5 px-1" role="group" aria-label={vi ? 'Chọn tác phẩm' : 'Select work'}>
-            {order.map((id, i) => (
-              <button
-                key={id}
-                type="button"
-                className="hx-dot"
-                data-on={id === selected}
-                aria-label={works.get(id)?.title[lang]}
-                onClick={() => triadRef.current?.select(id)}
-                style={{ transitionDelay: `${i * 10}ms` }}
-              />
-            ))}
-          </div>
-          <button type="button" className="hx-btn" aria-label={vi ? 'Tác phẩm kế tiếp' : 'Next work'} onClick={() => go(1)}>›</button>
-          <span className="mx-1 h-4 w-px bg-white/20" />
-          <button type="button" className="hx-btn" onClick={() => handle.current?.setMode(mode === 'dock' ? 'all' : 'dock')}>
-            {mode === 'dock' ? (vi ? 'Cả ba màn' : 'All displays') : (vi ? 'Buồng lái' : 'Cockpit')}
-          </button>
-          {IS_EMBEDDED && (
-            <>
-              <span className="mx-1 h-4 w-px bg-white/20" />
-              <span className="energy-gate inline-flex">
-                <button
-                  type="button"
-                  className="hx-btn hx-btn-launch btn-primary"
-                  disabled={!canLaunch}
-                  onClick={engage}
-                >
-                  {jump !== 'idle'
-                    ? (vi ? 'Đang khởi hành…' : 'Launching…')
-                    : islandGate.ready
-                      ? (vi ? 'Khởi hành ORBITA ↗' : 'Enter ORBITA ↗')
-                      : (vi ? 'Đang mở đảo…' : 'Preparing island…')}
-                </button>
+            {/* nameplate + primary action come first in reading / tab order */}
+            <div className="dash-centre">
+              <Console lang={lang} delay={60} onEngage={engage} jumping={jumping} entryReady={gate.ready} entryProgress={gate.progress} />
+            </div>
+
+            <Plx depth={0.6} className="col col-left">
+              <PilotPhoto lang={lang} delay={150} />
+              <Facts lang={lang} delay={330} />
+            </Plx>
+
+            <Plx depth={0.32} className="centre">
+              <Brief lang={lang} delay={520} />
+            </Plx>
+
+            <Plx depth={0.6} className="col col-right">
+              <Experience lang={lang} delay={240} />
+              <Projects lang={lang} delay={420} />
+            </Plx>
+
+            <div className="dash-left">
+              <Stack lang={lang} delay={600} />
+            </div>
+            <div className="dash-right">
+              <Comms lang={lang} delay={680} />
+            </div>
+            <SpeedGauge lang={lang} delay={760} />
+            <Radar lang={lang} delay={760} />
+          </main>
+        </>
+      ) : (
+        <div className="compact">
+          <header className="c-top">
+            <div className="tophud-group">
+              <span className="badge">{profile.callsign}</span>
+              <span className="avail">
+                <span className="dot" aria-hidden="true" />
+                {profile.availability[lang]}
               </span>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div
-        className="hx-veil absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-[#02040a]"
-        data-done={ready || !!failed}
-        aria-hidden={ready}
-      >
-        <div className="text-[11px] font-extrabold tracking-[.5em] text-[#ff9a3c]">HX—9 · ORBITA</div>
-        <div className="text-2xl font-extrabold tracking-wide text-white">LÊ QUỐC KHÁNH</div>
-        <div className="hx-bar h-[3px] w-64 overflow-hidden rounded bg-white/10">
-          <i style={{ transform: `scaleX(${progress})`, width: '100%' }} />
-        </div>
-        <div className="text-xs tracking-[.2em] text-slate-400 uppercase">{label}</div>
-      </div>
-
-      <div className="hx-flash pointer-events-none absolute inset-0 z-25" data-on={jump === 'flash'} aria-hidden="true" />
-
-      {failed && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#02040a] p-8 text-center">
-          <div className="text-xl font-extrabold text-white">Không thể khởi tạo buồng lái 3D</div>
-          <div className="max-w-md text-sm text-slate-400">Trình duyệt của bạn cần hỗ trợ WebGL để hiển thị HX—9. Hãy bật tăng tốc phần cứng hoặc thử Chrome / Edge / Safari mới.</div>
-          <div className="text-xs text-slate-600">{failed}</div>
+            </div>
+            <LangToggle lang={lang} setLang={setLang} />
+          </header>
+          <main className="c-main">
+            <div className="span-2">
+              <PilotPhoto lang={lang} delay={100} />
+            </div>
+            <div className="span-2">
+              <Brief lang={lang} delay={200} />
+            </div>
+            <Facts lang={lang} delay={280} />
+            <div className="o-exp">
+              <Experience lang={lang} delay={340} />
+            </div>
+            <div className="o-prj">
+              <Projects lang={lang} delay={400} />
+            </div>
+            <div className="o-stack">
+              <Stack lang={lang} delay={460} />
+            </div>
+            <div className="span-2 o-comms">
+              <Comms lang={lang} delay={520} />
+            </div>
+          </main>
+          <footer className="c-console">
+            <div className="c-console-inner">
+              <h1 className="name">{profile.name}</h1>
+              <Cta lang={lang} onEngage={engage} jumping={jumping} entryReady={gate.ready} entryProgress={gate.progress} />
+            </div>
+          </footer>
         </div>
       )}
+
+      {jump === 'notice' && (
+        <div className="holo notice" role="alert">
+          <h2>{ui.noticeTitle[lang]}</h2>
+          <p>{ui.noticeBody[lang]}</p>
+          <button type="button" onClick={() => setJump('idle')}>
+            {ui.dismiss[lang]}
+          </button>
+        </div>
+      )}
+      <div className="flash" aria-hidden="true" />
+
     </div>
   );
 }

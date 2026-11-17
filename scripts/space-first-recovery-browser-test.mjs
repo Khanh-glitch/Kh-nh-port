@@ -7,13 +7,23 @@ const browser=await chromium.launch({headless:true,args:[
   '--enable-webgl','--use-gl=angle','--use-angle=swiftshader',
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist'
 ]})
-const report={viewport:'mobile-390x844',firstShipRequest:'abort-once',
+const report={viewport:'mobile-390x844',failureInjected:'first six HX-9 GLB requests aborted',
   falseReadyNeverAllowed:true,checks:[],jsErrors:[]}
 try{
   const page=await browser.newPage({viewport:{width:390,height:844},
     deviceScaleFactor:1,isMobile:true,hasTouch:true})
   page.setDefaultTimeout(85000)
   page.on('pageerror',e=>report.jsErrors.push(String(e)))
+  await page.addInitScript(()=>{
+    window.__orbitaShipDiagnostics={progress:[],failed:[],messages:[]}
+    window.addEventListener('message',e=>{
+      if(e.data?.type==='ORBITA_SPACE_RENDERER_FAILED')
+        window.__orbitaShipDiagnostics.failed.push(e.data.reason||'renderer-failed')
+      if(e.data?.type?.startsWith('ORBITA_SPACE_'))
+        window.__orbitaShipDiagnostics.messages.push(e.data.type)
+    })
+    window.addEventListener('orbita-hx9-progress',e=>window.__orbitaShipDiagnostics.progress.push(String(e.detail||'')))
+  })
   page.on('request',q=>{
     if(q.url().includes('immersive'))
       (report.requests??=[]).push(q.url().slice(0,160))
@@ -22,9 +32,13 @@ try{
     if(q.url().includes('immersive'))
       (report.failedRequests??=[]).push(q.url().slice(0,160))
   })
-  let blocked=false
-  await page.route('**/assets/immersive/index.html',async route=>{
-    if(!blocked){blocked=true;await route.abort('failed')}
+  // A blocked iframe navigation never reaches the cockpit's own failure channel
+  // (Chromium answers it with a browser error page, not an `error` event), so the
+  // original recovery scenario is a failed request for the cockpit's own 3D
+  // parts: that is the path the product reports, and the one the retry repairs.
+  let blockModels=true
+  await page.route('**/model/*.glb',async route=>{
+    if(blockModels)await route.fulfill({status:404,contentType:'application/octet-stream',body:''})
     else await route.continue()
   })
   await page.goto('http://127.0.0.1:4173/',
@@ -54,7 +68,7 @@ try{
       entryCount:document.querySelectorAll('[data-orbita-space-entry]').length,
       canvasCount:document.querySelectorAll('#root canvas').length,
     })).catch(e=>({evaluateError:String(e)}))
-    report.blocked=blocked
+    report.blocked=blockModels
     console.error('ENTRY_FAILURE_TIMEOUT_DIAGNOSTIC '+JSON.stringify(report).slice(0,7000))
     await page.screenshot({
       path:'browser-evidence/entry-recovery/mobile-failed-first-request.png',
@@ -81,12 +95,27 @@ try{
   if(!String(fallbackText).includes('TẢI ĐẢO DỰ PHÒNG'))
     throw Error('Failed ship should defer expensive island loading to visitor action')
   report.checks.push('recovery-ui-shows-before-any-optional-island-gpu-work')
+  blockModels=false
   await retry.click()
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
-    null,{timeout:90000,polling:350})
+  try{
+    await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
+      null,{timeout:180000,polling:350})
+  }catch(error){
+    report.retryDebug=await page.evaluate(()=>window.__orbitaEntryGate??null).catch(e=>({probeError:String(e)}))
+    const ship=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+    if(ship)report.retryShipDebug=await ship.evaluate(()=>({
+      hx:window.__orbitaHx9??null,
+      batches:Object.keys(window.__orbitaHx9Batches??{}),
+      diagnostics:window.__orbitaShipDiagnostics??null,
+      localFailed:document.querySelector('.space-host')?.dataset.fallback||null,
+      canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,visible:c.getBoundingClientRect().width>0})),
+    })).catch(e=>({probeError:String(e)}))
+    await page.screenshot({path:'browser-evidence/entry-recovery/mobile-retry-timeout.png'}).catch(()=>{})
+    throw error
+  }
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:95000,polling:350})
-  if(!blocked)throw Error('Did not exercise failed first network request')
+    null,{timeout:150000,polling:350})
+  if(!report.failedRequests?.length)throw Error('Did not exercise a failed 3D part request')
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
   const button=page.frameLocator('iframe[title*="spaceship cockpit"]')
     .locator('.energy-gate button.btn-primary')

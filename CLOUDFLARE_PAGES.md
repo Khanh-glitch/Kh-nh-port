@@ -31,6 +31,10 @@ The custom build step has **zero npm dependencies**: it validates the integrated
 
 The website's ESM/Three.js runtime uses external JavaScript CDNs, and Google Fonts also require Internet from the visitor's browser.
 
+## HX-9: mô hình gốc, truyền tải không mất dữ liệu
+
+Lệnh build Cloudflare Pages tự tạo bản gzip cho từng GLB HX-9 khi tiết kiệm ít nhất 8%. Trang triển khai nhận manifest để giải nén bằng DecompressionStream; trình duyệt không hỗ trợ hoặc sidecar hỏng tự tải GLB gốc. Toàn bộ mesh, texture, vật liệu và shader không bị thay đổi. Log build ghi rõ MiB thực tế; mở file standalone trực tiếp vẫn tải GLB nguyên bản.
+
 ## Checks / troubleshooting
 
 - `node scripts/build-pages.mjs` locally should print `Build output: dist-pages`; verify `dist-pages/index.html` exists.

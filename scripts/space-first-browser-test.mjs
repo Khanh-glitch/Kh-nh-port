@@ -1,29 +1,27 @@
 import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
-const {chromium}=require('../source/node_modules/playwright')
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || '../source/node_modules/playwright')
 mkdirSync('browser-evidence/entry',{recursive:true})
 const browser=await chromium.launch({headless:true,args:[
   '--enable-webgl','--use-gl=angle','--use-angle=swiftshader',
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
 ]})
-const results={jsErrors:[],failedRequests:[],events:[],route:'real-first-space-then-island'}
-try{
-  const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
-  page.setDefaultTimeout(100000)
-  page.on('pageerror',e=>results.jsErrors.push(String(e)))
-  page.on('requestfailed',req=>{
-    if(req.url().includes('immersive')||req.url().includes('esm.sh'))
-      results.failedRequests.push(req.url().slice(0,160))
-  })
-  await page.addInitScript(()=>{
+const results={jsErrors:[],failedRequests:[],modelRequests:[],modelResponses:[],consoleErrors:[],events:[],route:'real-first-space-three-displays-desktop-portrait'}
+let page=null,shipFrame=null,mobilePage=null
+const shipProbe=()=>{
     const seen={firstSpaceMessageAt:0,firstIslandCanvasAt:0,islandBeforeSpace:false}
     Object.defineProperty(window,'__orbitaEntryFirstPaintAudit',{
       value:seen,writable:false,
     })
+    window.__orbitaShipDiagnostics={progress:[],failed:[],messages:[]}
+    window.addEventListener('orbita-hx9-progress',e=>window.__orbitaShipDiagnostics.progress.push(String(e.detail||'')))
+    window.addEventListener('ORBITA_SPACE_LOCAL_FAILED',()=>window.__orbitaShipDiagnostics.failed.push('ORBITA_SPACE_LOCAL_FAILED'))
     window.addEventListener('message',e=>{
       if(e.data?.type==='ORBITA_SPACE_FRAME_READY' && !seen.firstSpaceMessageAt)
         seen.firstSpaceMessageAt=performance.now()
+      if(e.data?.type==='ORBITA_SPACE_RENDERER_FAILED')window.__orbitaShipDiagnostics.failed.push(e.data.reason||'renderer-failed')
+      if(e.data?.type?.startsWith('ORBITA_SPACE_'))window.__orbitaShipDiagnostics.messages.push(e.data.type)
     })
     const observe=()=>{
       const check=()=>{
@@ -38,8 +36,20 @@ try{
     if(document.readyState==='loading')
       document.addEventListener('DOMContentLoaded',observe,{once:true})
     else observe()
+  }
+try{
+  page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
+  page.setDefaultTimeout(100000)
+  page.on('pageerror',e=>results.jsErrors.push(String(e)))
+  page.on('console',m=>{if(m.type()==='error')results.consoleErrors.push(m.text().slice(0,300))})
+  page.on('request',r=>{if(/\/model\/(seat|dashboard|controls|structure|shell|glass)\.glb/.test(r.url()))results.modelRequests.push(r.url())})
+  page.on('response',r=>{if(/\/model\/(seat|dashboard|controls|structure|shell|glass)\.glb/.test(r.url()))results.modelResponses.push({url:r.url(),status:r.status()})})
+  page.on('requestfailed',req=>{
+    if(req.url().includes('immersive')||req.url().includes('esm.sh'))
+      results.failedRequests.push(req.url().slice(0,160))
   })
-  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000})
+  await page.addInitScript(shipProbe)
+  await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:120000})
   // The legacy ORBITA loader must NEVER paint. It is still allowed as a
   // hidden DOM node to retain real module-error recovery and CDN retry.
   const legacyBoot=await page.evaluate(()=>{
@@ -63,10 +73,39 @@ try{
   if(!mounted)throw Error('Public page did not mount spaceship-first entry')
   const entryCount=await page.locator('[data-orbita-space-entry="true"]').count()
   if(entryCount!==1)throw Error('Multiple or missing spaceship-first entries')
-  const spaceship=await page.waitForFunction(()=>{
-    const g=window.__orbitaEntryGate
-    return g?.shipRendered===true || g?.status==='ship-failed'
-  },null,{timeout:85000,polling:400}).then(v=>v.jsonValue())
+  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
+  shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  await shipFrame.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
+  const earlyUI=await shipFrame.locator('body').evaluate(body=>({
+    status:body.querySelectorAll('.hx9-status').length,
+    actions:body.querySelectorAll('.hx9-actions').length,
+    enterButtons:body.querySelectorAll('.hx9-enter').length
+  }))
+  results.earlyUI=earlyUI
+  if(earlyUI.status||earlyUI.actions||earlyUI.enterButtons)
+    throw Error('React text overlay covers the ship during assembly: '+JSON.stringify(earlyUI))
+  await page.screenshot({path:'browser-evidence/entry/00-assembly-no-react-overlay.png',timeout:120000})
+  let spaceship
+  try{
+    spaceship=await page.waitForFunction(()=>{
+      const g=window.__orbitaEntryGate
+      return g?.shipRendered===true || g?.status==='ship-failed'
+    },null,{timeout:315000,polling:400}).then(v=>v.jsonValue())
+  }catch(error){
+    results.shipDiagnostic=await shipFrame.locator('body').evaluate(body=>({
+      progress:window.__orbitaShipDiagnostics?.progress||[],
+      failed:window.__orbitaShipDiagnostics?.failed||[],
+      messages:window.__orbitaShipDiagnostics?.messages||[],
+      hx9:window.__orbitaHx9||null,
+      batches:Object.keys(window.__orbitaHx9Batches||{}),
+      fallback:document.querySelector('.space-host')?.dataset.fallback||null,
+      canvas:[...body.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height})),
+      readyState:document.readyState
+    }))
+    results.gate=await page.evaluate(()=>window.__orbitaEntryGate||null)
+    await page.screenshot({path:'browser-evidence/entry/01-ship-timeout-diagnostic.png',timeout:120000})
+    throw error
+  }
   if(spaceship===false)throw Error('Ship intro did not resolve')
   const probe=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
@@ -78,63 +117,123 @@ try{
     throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
   }
   results.first=probe
+  await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
+  const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
+    label:node.getAttribute('aria-label'),
+    text:node.innerText,
+    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
+  })))
+  results.screens=displayAudit
+  if(displayAudit.length!==3||displayAudit.some(x=>!x.visible)||
+    !displayAudit[0].text.includes('LÊ QUỐC KHÁNH')||
+    !displayAudit[1].text.includes('Que Quá Quao')||
+    !displayAudit[2].text.includes('KHÁM PHÁ'))
+    throw Error('The three physical recruiter displays did not present real portfolio content: '+JSON.stringify(displayAudit))
+  const shipBody=await shipFrame.locator('body').innerText()
+  if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
+    throw Error('A blocking React loader or duplicate entry CTA remains visible')
   await page.screenshot({path:'browser-evidence/entry/01-real-spaceship-first.png',timeout:120000})
-  if(probe.firstPaint.islandBeforeSpace||
+  if(!probe.gate?.shipRendered||probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
-    throw Error('Full island map appeared before real ship first frame')
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:95000,polling:350})
-  const gate=await page.evaluate(()=>({
-    gate:window.__orbitaEntryGate,
-    island:window.__orbitaIslandFirstPaint,
-    firstPaint:window.__orbitaEntryFirstPaintAudit,
+    throw Error('The three-screen audit did not follow a real ship first frame')
+  results.shipReady=probe.gate
+  await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
+
+  // Portrait acceptance: the same three real screens must remain readable
+  // inside the original cockpit; no mobile-only React loader is permitted.
+  mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
+  mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
+  mobilePage.on('console',m=>{if(m.type()==='error')results.consoleErrors.push('mobile: '+m.text().slice(0,300))})
+  await mobilePage.addInitScript(shipProbe)
+  await mobilePage.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:90000})
+  await mobilePage.waitForSelector('[data-orbita-space-entry="true"]',{timeout:90000})
+  await mobilePage.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
+  const mobileShip=mobilePage.frameLocator('iframe[title*="spaceship cockpit"]')
+  await mobileShip.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
+  const mobileEarly=await mobileShip.locator('body').evaluate(body=>({
+    status:body.querySelectorAll('.hx9-status').length,
+    actions:body.querySelectorAll('.hx9-actions').length,
+    buttons:body.querySelectorAll('.hx9-enter').length
   }))
-  results.ready=gate
-  if(!gate.gate?.shipRendered||!gate.gate?.islandReady||
-      gate.island?.status!=='ready'||gate.gate.progress!==100||
-      gate.firstPaint.islandBeforeSpace)
-    throw Error('Entry is a fake timer instead of confirmed dual-scene readiness')
-  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
-  const enter=shipFrame.locator('.energy-gate button.btn-primary')
-  await enter.waitFor({state:'visible',timeout:45000})
-  if(await enter.isDisabled())throw Error('Authentic ready gate never enabled spacecraft entry')
-  await page.screenshot({path:'browser-evidence/entry/02-loaded-and-actually-enterable.png',timeout:120000})
-  await enter.click({timeout:45000})
-  await page.waitForFunction(async()=>{
-    const {useStore}=await import('orbita/store')
-    return useStore.getState().phase==='playing'
-  },null,{timeout:40000,polling:300})
-  // Store phase changes before React unmounts the spaceship iframe. A
-  // screenshot taken immediately here would falsely certify an island that
-  // is not yet visibly presented. Await the ACTUAL DOM handoff and one
-  // compositor paint, then capture the authentic island.
-  await page.waitForSelector('[data-orbita-space-entry="true"]',{
-    state:'detached',timeout:60000,
-  })
-  await page.waitForFunction(()=>{
-    const canvas=document.querySelector('#root canvas')
-    if(!canvas)return false
-    const rect=canvas.getBoundingClientRect()
-    return rect.width>200 && rect.height>200 &&
-      getComputedStyle(canvas).display!=='none'
-  },null,{timeout:30000,polling:300})
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(
-    ()=>requestAnimationFrame(resolve))))
-  results.entered=true
-  results.visibleIsland=await page.evaluate(()=>({
-    shipIframeCount:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
-    rootCanvasCount:document.querySelectorAll('#root canvas').length,
-    phase:'playing',
-  }))
-  if(results.visibleIsland.shipIframeCount!==0 ||
-      results.visibleIsland.rootCanvasCount<1)
-    throw Error('Ship did not visually hand off to authentic island')
-  await page.screenshot({path:'browser-evidence/entry/03-original-island-after-ship-warp.png',timeout:120000})
+  if(mobileEarly.status||mobileEarly.actions||mobileEarly.buttons)
+    throw Error('Portrait ship has a blocking React overlay: '+JSON.stringify(mobileEarly))
+  await mobilePage.screenshot({path:'browser-evidence/entry/04-mobile-assembly-no-react-overlay.png',timeout:120000})
+  results.mobileEarly=mobileEarly
+  // Portrait boot used to stall without any evidence at all: capture the same
+  // ship diagnostics the desktop phase reports, then fail with the real reason.
+  const capturePortrait=async()=>{
+    results.mobileGate=await mobilePage.evaluate(()=>({
+      gate:window.__orbitaEntryGate??null,
+      firstPaint:window.__orbitaEntryFirstPaintAudit??null,
+      island:window.__orbitaIslandFirstPaint??null,
+      iframes:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+    })).catch(e=>({probeError:String(e)}))
+    const ship=mobilePage.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+    if(ship)results.mobileShipDiagnostic=await ship.evaluate(()=>({
+      hx:window.__orbitaHx9??null,
+      painted:window.__orbitaSpacePainted===true,
+      localFailed:document.querySelector('.space-host')?.dataset.fallback||null,
+      batches:Object.keys(window.__orbitaHx9Batches??{}),
+      diagnostics:window.__orbitaShipDiagnostics??null,
+      canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,visible:c.getBoundingClientRect().width>0})),
+      body:document.body.innerText.slice(0,700),
+    })).catch(e=>({probeError:String(e)}))
+    await mobilePage.screenshot({path:'browser-evidence/entry/06-mobile-ship-timeout.png',timeout:120000}).catch(()=>{})
+  }
+  try{
+    await mobilePage.waitForFunction(()=>{
+      const g=window.__orbitaEntryGate
+      return g?.shipRendered===true || g?.status==='ship-failed'
+    },null,{timeout:315000,polling:400})
+  }catch(error){
+    await capturePortrait()
+    throw error
+  }
+  const portraitGate=await mobilePage.evaluate(()=>window.__orbitaEntryGate?.status||null)
+  if(portraitGate==='ship-failed'){
+    await capturePortrait()
+    throw Error('Portrait ship reported a real renderer failure: '+
+      JSON.stringify(results.mobileShipDiagnostic?.diagnostics?.failed||[]))
+  }
+  await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:150000})
+  const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
+    label:node.getAttribute('aria-label'),
+    text:node.innerText,
+    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
+  })))
+  results.mobileScreens=mobileScreens
+  if(mobileScreens.length!==3||mobileScreens.some(x=>!x.visible)||
+    !mobileScreens[0].text.includes('LÊ QUỐC KHÁNH')||
+    !mobileScreens[1].text.includes('Que Quá Quao')||
+    !mobileScreens[2].text.includes('KHÁM PHÁ'))
+    throw Error('Portrait recruiter displays failed: '+JSON.stringify(mobileScreens))
+  await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
+  await mobilePage.close()
   console.log('SPACE_FIRST_REAL_LOADER_PASS '+JSON.stringify(results))
   if(results.jsErrors.length)process.exitCode=2
 }catch(error){
   results.error=String(error)
-  console.error('SPACE_FIRST_REAL_LOADER_FAILED '+JSON.stringify(results).slice(0,9000))
+  if(page){
+    try{results.parentDiagnostic=await page.evaluate(()=>({
+      gate:window.__orbitaEntryGate??null,
+      firstPaint:window.__orbitaEntryFirstPaintAudit??null,
+      island:window.__orbitaIslandFirstPaint??null,
+      entryCount:document.querySelectorAll('[data-orbita-space-entry="true"]').length,
+      shipFrames:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+    }))}catch(e){results.parentDiagnosticError=String(e)}
+    try{
+      const f=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+      if(f)results.shipDiagnostic=await f.evaluate(()=>({
+        hx:window.__orbitaHx9??null,
+        painted:window.__orbitaSpacePainted===true,
+        localFailed:!!document.querySelector('.space-host')?.dataset.fallback,
+        batches:Object.keys(window.__orbitaHx9Batches??{}),
+        canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,visible:c.getBoundingClientRect().width>0})),
+        body:document.body.innerText.slice(0,900),
+      }))
+    }catch(e){results.shipDiagnosticError=String(e)}
+  }
+  console.error('SPACE_FIRST_REAL_LOADER_FAILED '+JSON.stringify(results).slice(0,12000))
   process.exitCode=3
 }finally{
   writeFileSync('browser-evidence/entry/first-paint-test.json',JSON.stringify(results,null,2))

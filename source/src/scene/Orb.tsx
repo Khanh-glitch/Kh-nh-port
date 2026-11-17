@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { EXHIBITS } from '../layout'
+import { EXHIBITS, openExternal } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
 import { NOISE_GLSL, beamGeometry, beamMaterial, glowTexture, rand } from '../gfx'
@@ -17,6 +17,105 @@ const N_ARCS = 9
 const ARC_PTS = 24
 
 const PALETTE = ['#9a5bff', '#38d9ff', '#ff4fd8', '#b8c8ff', '#6a7bff'].map((c) => new THREE.Color(c))
+
+
+/**
+ * Physical stage-photo gallery. Photographs originate from the owner's curated
+ * performance folder; a frame is an exhibit image, not an unverified show credit.
+ * The original Singularity Orb, shaders, wave/ray choreography and controls stay intact.
+ */
+const PERFORMANCE_PHOTOS = [
+  { src: './portfolio/performance/stage-04.jpg', source: 'https://drive.google.com/file/d/1VogzHhyjCCoyr5wY05Z2hC7MpU-7BH22/view' },
+  { src: './portfolio/performance/stage-01.jpg', source: 'https://drive.google.com/file/d/1SQ5KdbykDwPevovWjoJuq0FU2GWA8hHk/view' },
+  { src: './portfolio/performance/stage-02.jpg', source: 'https://drive.google.com/file/d/1c9h-JgFumRCYOWlRBc8yI75V1MaJAkGH/view' },
+  { src: './assets/immersive/portfolio/live_performance_NHP_0440.webp', source: 'https://drive.google.com/file/d/1whRPXloNzN9SjDlkhWOtyY0cPGjzulTZ/view' },
+  { src: './portfolio/performance/stage-06.jpg', source: 'https://drive.google.com/file/d/1d6jRhZatajisN_NfqVtZrfe5_X3VgOdo/view' },
+  { src: './portfolio/performance/stage-03.jpg', source: 'https://drive.google.com/file/d/16JFK_Fgh_ayDX9EJ5olaiiyBwnFiKNd0/view' },
+  { src: './portfolio/performance/stage-05.jpg', source: 'https://drive.google.com/file/d/1O-riCQ7W1b5SdaTbmGZ4wlsPLXA3bx13/view' },
+  { src: './portfolio/performance/stage-07.jpg', source: 'https://drive.google.com/file/d/1Z6lbR_1sywlj3p8cTQghgZP97bIbsv-6/view' },
+] as const
+
+function PerformancePhotoFrame({ index, photo }: {
+  index: number
+  photo: (typeof PERFORMANCE_PHOTOS)[number]
+}) {
+  const [approached, setApproached] = useState(false)
+  const [texture, setTexture] = useState<THREE.Texture | null>(null)
+
+  // Defer photo decoding until a visitor approaches. The 3D island initially
+  // mounts behind HX-9, and these image requests must never stall first paint.
+  useFrame(({ camera }) => {
+    if (approached) return
+    const dx = camera.position.x - ex.x
+    const dz = camera.position.z - ex.z
+    if (dx * dx + dz * dz < 46 * 46) setApproached(true)
+  })
+
+  useEffect(() => {
+    if (!approached) return
+    let cancelled = false
+    let loaded: THREE.Texture | null = null
+    const timer = window.setTimeout(() => {
+      new THREE.TextureLoader().load(photo.src, (next) => {
+        if (cancelled) { next.dispose(); return }
+        next.colorSpace = THREE.SRGBColorSpace
+        next.anisotropy = 4
+        loaded = next
+        setTexture(next)
+      }, undefined, () => {
+        // Keep the unfilled frame; its click still opens the published local file.
+      })
+    }, index * 160)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      loaded?.dispose()
+    }
+  }, [approached, photo.src, index])
+
+  // A single inward-facing crescent keeps every frame on the walkable side of
+  // Orb, entirely outside its glowing core/rings, not on the island rim.
+  const angle = -1.04 + (index * 2.08) / (PERFORMANCE_PHOTOS.length - 1)
+  const radius = index % 2 === 0 ? 11.7 : 11.3
+  const height = 3.38 + [0.06, 0.38, -0.22, 0.32, -0.14, 0.27, -0.3, 0.07][index]
+  const hero = index === 3
+  const size = hero ? 1.1 : 0.93
+  const x = Math.cos(angle) * radius
+  const z = Math.sin(angle) * radius
+  const image = texture?.image as { width?: number; height?: number } | undefined
+  const aspect = (image?.width && image?.height) ? image.width / image.height : 1
+  const imageW = Math.min(2.28, 2.95 * aspect)
+  const imageH = imageW / aspect
+
+  return (
+    <group position={[x, height, z]} rotation={[0, Math.PI / 2 - angle, 0]} scale={size}>
+      <mesh position={[0, 0, -0.09]}>
+        <boxGeometry args={[2.78, 3.63, 0.2]} />
+        <meshStandardMaterial color="#120f21" metalness={0.72} roughness={0.29} />
+      </mesh>
+      <mesh position={[0, 0, 0.017]}>
+        <planeGeometry args={[2.57, 3.41]} />
+        <meshBasicMaterial color="#090714" toneMapped={false} />
+      </mesh>
+      {texture && <mesh position={[0, 0, 0.031]}>
+        <planeGeometry args={[imageW, imageH]} />
+        <meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>}
+      <mesh position={[0, -1.7, 0.03]}>
+        <planeGeometry args={[1.07, 0.025]} />
+        <meshBasicMaterial color="#b68bff" toneMapped={false} />
+      </mesh>
+      <Hit
+        id={`performance-photo-${index + 1}`}
+        label={`Performance Gallery · Ảnh ${index + 1}/${PERFORMANCE_PHOTOS.length}`}
+        hint="Mở ảnh đầy đủ trong tab mới"
+        maxDist={15}
+        size={[2.88, 3.73, 0.4]}
+        onClick={() => openExternal(photo.src)}
+      />
+    </group>
+  )
+}
 
 export function Orb() {
   const busRef = useRef<Bus | null>(null)
@@ -220,7 +319,7 @@ export function Orb() {
     if (t - st.t0 < 2.6) return
     st.t0 = t
     if (busRef.current) audio.orbCharge(busRef.current)
-    toast('Singularity Orb: tích năng lượng…')
+    toast('Performance Gallery · hiệu ứng ánh sáng được kích hoạt')
   }
 
   const shock = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color('#9f8bff').multiplyScalar(2.4), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), [])
@@ -311,7 +410,7 @@ export function Orb() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={8.2} color={ex.color} />
       <PadRing radius={5.6} color="#38d9ff" y={0.08} tube={0.05} />
-      <Label title="Singularity Orb" sub="VFX · Lighting · Laser" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
+      <Label title="Performance Gallery" sub="Live Vocals · Stage Photography" color={ex.color} position={[0, 13.5, 0]} scale={1.3} fadeFar={110} />
 
       {/* bệ */}
       <mesh position={[0, 0.3, 0]} material={mats.darkMetal} castShadow receiveShadow>
@@ -352,6 +451,11 @@ export function Orb() {
         <pointLight ref={light} color="#a77bff" intensity={420} distance={90} decay={2} />
       </group>
 
+      {/* Real photographic exhibits around the original Orb, not new VFX. */}
+      {PERFORMANCE_PHOTOS.map((photo, index) => (
+        <PerformancePhotoFrame key={photo.src} index={index} photo={photo} />
+      ))}
+
       <mesh ref={wave1} position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false} material={shock}>
         <ringGeometry args={[0.95, 1, 128]} />
       </mesh>
@@ -359,8 +463,8 @@ export function Orb() {
         <ringGeometry args={[0.95, 1, 128]} />
       </mesh>
 
-      <Hit id="orb" label="Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={trigger} />
-      <Hit id="orb-base" label="Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={trigger} />
+      <Hit id="orb" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={trigger} />
+      <Hit id="orb-base" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={trigger} />
     </group>
   )
 }

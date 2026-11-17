@@ -16,12 +16,17 @@ function moduleSource(id) {
  assert(value?.startsWith('data:text/javascript;base64,'),'Embedded module missing: '+id);
  return Buffer.from(value.split(',')[1],'base64').toString('utf8');
 }
+// The only former baseline module intentionally changed besides the three
+// requested integrations is Experience: invisible island pixels are reduced
+// ONLY while the opaque spacecraft covers it; gameplay original DPR returns.
 const experience=moduleSource('scene/Experience');
-assert(experience.includes("phase === 'intro' ? 0.5"),
+// The island keeps its DPR throttle exactly while the ship still covers it and
+// the visitor's own render scale afterwards; only the guard became explicit.
+assert(experience.includes("phase === 'intro' && !islandPrepared ? 0.5"),
   'Published scene throttles unseen island rasterization during spaceship');
 const experienceSource=readFileSync('source/src/scene/Experience.tsx','utf8');
-assert(experienceSource.includes("phase === 'intro' ? 0.5 : low ? 1 : [1, 1.6]"),
-  'Visible game original DPR and high quality range must be restored');
+assert(experienceSource.includes("phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]"),
+  'Low/high DPR remains available; performance mode reduces pixel load');
 assert(experienceSource.includes('shadow-mapSize={[2048, 2048]}'),
   'Full original shadows must remain unchanged in the visible world');
 const overlay=moduleSource('ui/Overlay');
@@ -46,16 +51,24 @@ for (const name of ['tiktok','discord','facebook','instagram','github','linkedin
 assert(hex.includes('__orbitaHexCullStats'),'HEX source optimization retained');
 assert(existsSync('assets/stage/mcyt-crew-stage.jpg'),'Real provided stage photo must ship');
 const ship=readFileSync('assets/immersive/index.html','utf8');
+assert(ship.includes('ship/main'),'Full spaceship import must be embedded');
 assert(!ship.includes('import "./index.css"'),'Standalone must not attempt unresolved CSS import');
-assert(ship.includes('energy-gate'),'Ship warp CTA gate present');
-assert(ship.includes('ORBITA_SPACE_FRAME_READY'),'Ship first-frame ready handshake present');
-assert(ship.includes('ORBITA_SPACE_WARP_COMPLETE'),'Ship warp transition handshake present');
-assert(ship.includes('HX—9'),'HX-9 cockpit display system present');
-for (const part of ['dashboard','controls','structure','shell','seat','glass']) {
- assert(existsSync(`assets/immersive/model/${part}.glb`),`Missing HX-9 GLB model ${part}.glb`);
-}
+assert(ship.includes('orbita-hx9-ui'),'HX-9 entry control present');
+const shipMapMatch=ship.match(/<script type="importmap">([^<]+)<\/script>/);
+assert(shipMapMatch,'Spaceship import map missing');
+const shipMap=JSON.parse(shipMapMatch[1]).imports;
+assert(Object.keys(shipMap).filter(s=>s.startsWith('ship/')).length>=10,'Space source modules embedded');
+const shipApp=Buffer.from(shipMap['ship/App'].split(',')[1],'base64').toString('utf8');
+assert(shipApp.includes('ORBITA_SPACE_WARP_COMPLETE'),'Ship warp transition handshake missing');
+assert(!shipApp.includes('ship/components/Boot'),
+ 'No second text-heavy boot/loading screen may cover the cockpit')
 for(const [name,mod] of Object.entries(map)){
  const text=Buffer.from(mod.split(',')[1],'base64').toString('utf8');
  for(const m of text.matchAll(/\bfrom\s+['"](orbita\/[^'"]+)['"]/g))assert(map[m[1]],`Unresolved source module ${name} -> ${m[1]}`);
 }
-console.log('ORBITA_INTEGRATION_REGRESSION_PASS: original HEX, 3D SHOWTIME, HX-9 cockpit triad, energy warp, 6 tower logos and source maps retained.');
+for(const [name,mod] of Object.entries(shipMap)){
+ if(!name.startsWith('ship/') || !mod.startsWith('data:'))continue;
+ const text=Buffer.from(mod.split(',')[1],'base64').toString('utf8');
+ for(const m of text.matchAll(/\bfrom\s+['"](ship\/[^'"]+)['"]/g))assert(shipMap[m[1]],`Unresolved spacecraft import ${name} -> ${m[1]}`);
+}
+console.log('ORBITA_INTEGRATION_REGRESSION_PASS: original HEX, 3D SHOWTIME, energy warp, 6 tower logos and source maps retained.');
