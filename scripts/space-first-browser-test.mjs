@@ -153,6 +153,40 @@ try{
       results.visibleIsland.rootCanvasCount<1)
     throw Error('Ship did not visually hand off to authentic island')
   await page.screenshot({path:'browser-evidence/entry/03-original-island-after-ship-warp.png',timeout:120000})
+
+  // Portrait acceptance: the same three real screens must remain readable
+  // inside the original cockpit; no mobile-only React loader is permitted.
+  const mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
+  mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
+  await mobilePage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:90000})
+  await mobilePage.waitForSelector('[data-orbita-space-entry="true"]',{timeout:90000})
+  await mobilePage.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
+  const mobileShip=mobilePage.frameLocator('iframe[title*="spaceship cockpit"]')
+  await mobileShip.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
+  const mobileEarly=await mobileShip.locator('body').evaluate(body=>({
+    status:body.querySelectorAll('.hx9-status').length,
+    actions:body.querySelectorAll('.hx9-actions').length,
+    buttons:body.querySelectorAll('.hx9-enter').length
+  }))
+  if(mobileEarly.status||mobileEarly.actions||mobileEarly.buttons)
+    throw Error('Portrait ship has a blocking React overlay: '+JSON.stringify(mobileEarly))
+  await mobilePage.screenshot({path:'browser-evidence/entry/04-mobile-assembly-no-react-overlay.png',timeout:120000})
+  await mobilePage.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
+    null,{timeout:100000,polling:400})
+  await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
+  const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
+    label:node.getAttribute('aria-label'),
+    text:node.innerText,
+    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
+  })))
+  results.mobileScreens=mobileScreens
+  if(mobileScreens.length!==3||mobileScreens.some(x=>!x.visible)||
+    !mobileScreens[0].text.includes('LÊ QUỐC KHÁNH')||
+    !mobileScreens[1].text.includes('Que Quá Quao')||
+    !mobileScreens[2].text.includes('KHÁM PHÁ'))
+    throw Error('Portrait recruiter displays failed: '+JSON.stringify(mobileScreens))
+  await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
+  await mobilePage.close()
   console.log('SPACE_FIRST_REAL_LOADER_PASS '+JSON.stringify(results))
   if(results.jsErrors.length)process.exitCode=2
 }catch(error){
