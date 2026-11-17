@@ -1,18 +1,21 @@
 import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
-const {chromium}=require('../source/node_modules/playwright')
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || '../source/node_modules/playwright')
 mkdirSync('browser-evidence/entry',{recursive:true})
 const browser=await chromium.launch({headless:true,args:[
   '--enable-webgl','--use-gl=angle','--use-angle=swiftshader',
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
 ]})
-const results={jsErrors:[],failedRequests:[],events:[],route:'real-first-space-then-island'}
+const results={jsErrors:[],failedRequests:[],modelRequests:[],modelResponses:[],consoleErrors:[],events:[],route:'real-first-space-then-island'}
 let page=null,shipFrame=null
 try{
   page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
   page.setDefaultTimeout(100000)
   page.on('pageerror',e=>results.jsErrors.push(String(e)))
+  page.on('console',m=>{if(m.type()==='error')results.consoleErrors.push(m.text().slice(0,300))})
+  page.on('request',r=>{if(/\\/model\\/(seat|dashboard|controls|structure|shell|glass)\\.glb/.test(r.url()))results.modelRequests.push(r.url())})
+  page.on('response',r=>{if(/\\/model\\/(seat|dashboard|controls|structure|shell|glass)\\.glb/.test(r.url()))results.modelResponses.push({url:r.url(),status:r.status()})})
   page.on('requestfailed',req=>{
     if(req.url().includes('immersive')||req.url().includes('esm.sh'))
       results.failedRequests.push(req.url().slice(0,160))
@@ -22,9 +25,14 @@ try{
     Object.defineProperty(window,'__orbitaEntryFirstPaintAudit',{
       value:seen,writable:false,
     })
+    window.__orbitaShipDiagnostics={progress:[],failed:[],messages:[]}
+    window.addEventListener('orbita-hx9-progress',e=>window.__orbitaShipDiagnostics.progress.push(String(e.detail||'')))
+    window.addEventListener('ORBITA_SPACE_LOCAL_FAILED',()=>window.__orbitaShipDiagnostics.failed.push('ORBITA_SPACE_LOCAL_FAILED'))
     window.addEventListener('message',e=>{
       if(e.data?.type==='ORBITA_SPACE_FRAME_READY' && !seen.firstSpaceMessageAt)
         seen.firstSpaceMessageAt=performance.now()
+      if(e.data?.type==='ORBITA_SPACE_RENDERER_FAILED')window.__orbitaShipDiagnostics.failed.push(e.data.reason||'renderer-failed')
+      if(e.data?.type?.startsWith('ORBITA_SPACE_'))window.__orbitaShipDiagnostics.messages.push(e.data.type)
     })
     const observe=()=>{
       const check=()=>{
@@ -76,10 +84,27 @@ try{
   if(earlyUI.status||earlyUI.actions||earlyUI.enterButtons)
     throw Error('React text overlay covers the ship during assembly: '+JSON.stringify(earlyUI))
   await page.screenshot({path:'browser-evidence/entry/00-assembly-no-react-overlay.png',timeout:120000})
-  const spaceship=await page.waitForFunction(()=>{
-    const g=window.__orbitaEntryGate
-    return g?.shipRendered===true || g?.status==='ship-failed'
-  },null,{timeout:180000,polling:400}).then(v=>v.jsonValue())
+  let spaceship
+  try{
+    spaceship=await page.waitForFunction(()=>{
+      const g=window.__orbitaEntryGate
+      return g?.shipRendered===true || g?.status==='ship-failed'
+    },null,{timeout:180000,polling:400}).then(v=>v.jsonValue())
+  }catch(error){
+    results.shipDiagnostic=await shipFrame.locator('body').evaluate(body=>({
+      progress:window.__orbitaShipDiagnostics?.progress||[],
+      failed:window.__orbitaShipDiagnostics?.failed||[],
+      messages:window.__orbitaShipDiagnostics?.messages||[],
+      hx9:window.__orbitaHx9||null,
+      batches:Object.keys(window.__orbitaHx9Batches||{}),
+      fallback:document.querySelector('.space-host')?.dataset.fallback||null,
+      canvas:[...body.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height})),
+      readyState:document.readyState
+    }))
+    results.gate=await page.evaluate(()=>window.__orbitaEntryGate||null)
+    await page.screenshot({path:'browser-evidence/entry/01-ship-timeout-diagnostic.png',timeout:120000})
+    throw error
+  }
   if(spaceship===false)throw Error('Ship intro did not resolve')
   const probe=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
