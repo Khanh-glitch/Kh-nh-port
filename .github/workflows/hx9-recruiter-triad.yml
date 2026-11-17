@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: source/package-lock.json
       - name: Prove all original 3D models and HX-9 fabrication code are untouched
         run: |
-          git diff --exit-code 0b99b1279799e4f003fc3ed1256e09fb21ea3499 HEAD -- assets/immersive/model/ assets/immersive/src/SpaceScene.js assets/immersive/hx9.js assets/immersive/optics.js source/src/intro-hx9/ source/src/scene/
+          git diff --exit-code 0b99b1279799e4f003fc3ed1256e09fb21ea3499 HEAD -- assets/immersive/model/ assets/immersive/src/SpaceScene.js assets/immersive/hx9.js assets/immersive/src/optics.js source/src/intro-hx9/ source/src/scene/
           for name in seat dashboard controls structure shell glass; do test -s "assets/immersive/model/$name.glb"; done
       - name: Synchronize source into the real HX-9 standalone display
         run: node scripts/sync-hx9-runtime.mjs
