@@ -63,12 +63,23 @@ try{
   if(!mounted)throw Error('Public page did not mount spaceship-first entry')
   const entryCount=await page.locator('[data-orbita-space-entry="true"]').count()
   if(entryCount!==1)throw Error('Multiple or missing spaceship-first entries')
+  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
+  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  await shipFrame.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
+  const earlyUI=await shipFrame.locator('body').evaluate(body=>({
+    status:body.querySelectorAll('.hx9-status').length,
+    actions:body.querySelectorAll('.hx9-actions').length,
+    enterButtons:body.querySelectorAll('.hx9-enter').length
+  }))
+  results.earlyUI=earlyUI
+  if(earlyUI.status||earlyUI.actions||earlyUI.enterButtons)
+    throw Error('React text overlay covers the ship during assembly: '+JSON.stringify(earlyUI))
+  await page.screenshot({path:'browser-evidence/entry/00-assembly-no-react-overlay.png',timeout:120000})
   const spaceship=await page.waitForFunction(()=>{
     const g=window.__orbitaEntryGate
     return g?.shipRendered===true || g?.status==='ship-failed'
   },null,{timeout:85000,polling:400}).then(v=>v.jsonValue())
   if(spaceship===false)throw Error('Ship intro did not resolve')
-  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
   await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
   const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),
@@ -94,16 +105,6 @@ try{
     throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
   }
   results.first=probe
-  const shipEarly=page.frameLocator('iframe[title*="spaceship cockpit"]')
-  await shipEarly.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
-  const earlyUI=await shipEarly.locator('body').evaluate(body=>({
-    status:body.querySelectorAll('.hx9-status').length,
-    actions:body.querySelectorAll('.hx9-actions').length,
-    enterButtons:body.querySelectorAll('.hx9-enter').length
-  }))
-  results.earlyUI=earlyUI
-  if(earlyUI.status||earlyUI.actions||earlyUI.enterButtons)
-    throw Error('React text overlay covers the ship during assembly: '+JSON.stringify(earlyUI))
   await page.screenshot({path:'browser-evidence/entry/01-real-spaceship-first.png',timeout:120000})
   if(probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
