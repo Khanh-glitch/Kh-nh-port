@@ -11,10 +11,11 @@ interface Props {
   scale?: number
   fadeNear?: number
   fadeFar?: number
+  visible?: boolean
 }
 
 // Bảng tên lơ lửng, luôn xoay về phía người xem, mờ dần khi quá gần/quá xa.
-export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], scale = 1, fadeNear = 4, fadeFar = 85 }: Props) {
+export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], scale = 1, fadeNear = 4, fadeFar = 85, visible = true }: Props) {
   const ref = useRef<THREE.Mesh>(null)
   const { tex, aspect } = useMemo(() => {
     const W = 1024
@@ -25,13 +26,23 @@ export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], sca
       ctx.shadowColor = color
       ctx.shadowBlur = 24
       ctx.fillStyle = '#fff'
-      ctx.font = `700 96px ${FONT}`
-      ctx.fillText(title.toUpperCase(), W / 2, sub ? 118 : 150)
+      // Fit the complete landmark name into its physical display texture.
+      // A fixed 96px title clipped "CENTRAL INFORMATION STATION".
+      const drawFitted = (value: string, weight: number, initialSize: number, y: number) => {
+        const text = value.toUpperCase()
+        let size = initialSize
+        ctx.font = `${weight} ${size}px ${FONT}`
+        while (size > 46 && ctx.measureText(text).width > W - 100) {
+          size -= 2
+          ctx.font = `${weight} ${size}px ${FONT}`
+        }
+        ctx.fillText(text, W / 2, y, W - 100)
+      }
+      drawFitted(title, 700, 96, sub ? 118 : 150)
       if (sub) {
         ctx.shadowBlur = 10
         ctx.fillStyle = color
-        ctx.font = `500 40px ${FONT}`
-        ctx.fillText(sub.toUpperCase(), W / 2, 188)
+        drawFitted(sub, 500, 40, 188)
       }
       ctx.shadowBlur = 0
       ctx.fillStyle = color
@@ -56,7 +67,7 @@ export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], sca
   })
 
   return (
-    <mesh ref={ref} position={position} scale={scale} renderOrder={5}>
+    <mesh ref={ref} position={position} scale={scale} visible={visible} renderOrder={5}>
       <planeGeometry args={[4 * aspect * 0.5, 4 * 0.5]} />
       <meshBasicMaterial ref={mat} map={tex} transparent depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
     </mesh>

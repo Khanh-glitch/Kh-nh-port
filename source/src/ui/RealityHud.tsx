@@ -45,16 +45,10 @@ export function RealityHud() {
     <div className="pointer-events-none absolute inset-0 z-20 select-none font-sans text-white">
       {/* gợi ý khi lại gần đàn */}
       {phase === 'idle' && near && (
-        <div className="absolute left-1/2 top-[14%] -translate-x-1/2 text-center" style={{ top: '14%', animation: 'fadeUp .8s ease both' }}>
-          <div className="text-[11px] uppercase tracking-[0.35em] text-amber-200/80">Grand Piano · Reality Rewrite</div>
-          <div className="mt-2 text-sm text-white/85 sm:text-base">Hai tờ sheet nhạc đang lơ lửng. Nhìn vào một tờ rồi {touch ? 'chạm' : 'nhấn E hoặc click'} để chọn.</div>
-          <div className="mt-3 flex justify-center gap-3 text-xs text-white/70">
-            {TRACK_LIST.map((t) => (
-              <span key={t.id} className="rounded-full border border-white/20 bg-black/35 px-3 py-1 backdrop-blur" style={{ borderColor: t.accent + '88' }}>
-                {t.title}
-              </span>
-            ))}
-          </div>
+        <div className="absolute bottom-[10%] left-1/2 w-[min(92vw,540px)] -translate-x-1/2 text-center" style={{ animation: 'fadeUp .8s ease both' }}>
+          <p className="inline-block rounded-lg bg-black/40 px-4 py-2 text-sm text-amber-100/95 backdrop-blur-sm">
+            {touch ? 'Chạm' : 'Nhấn E hoặc click'} vào một trong hai tờ nhạc để bước vào không gian âm nhạc.
+          </p>
         </div>
       )}
 
@@ -94,8 +88,7 @@ export function RealityHud() {
           </div>
           {demo && (
             <div className="mt-2 rounded-lg border border-amber-300/30 bg-amber-300/10 px-2 py-1 text-[10px] leading-snug text-amber-100/90">
-              <b>DEMO</b> — bản phối thủ tục minh họa, không phải bản thu thật.
-              <span className="hidden sm:inline"> Đặt file thật vào <code>public/reality/</code> để thay thế.</span>
+              <b>CHẾ ĐỘ MINH HỌA</b> — âm thanh hiện tại không phải bản thu gốc.
             </div>
           )}
           <div className="pointer-events-auto mt-2 hidden flex-wrap gap-2 sm:flex">

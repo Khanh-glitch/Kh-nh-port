@@ -4,7 +4,6 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { canvasTex, FONT } from '../gfx'
 import { Hit } from '../scene/Hit'
-import { Label } from '../scene/Label'
 import { player } from '../world'
 import { pianoLocal, CENTER } from './site'
 import { TRACK_LIST, type TrackDef } from './tracks'
@@ -275,7 +274,6 @@ function Sigil() {
           <octahedronGeometry args={[0.13, 0]} />
         </mesh>
       </group>
-      <Label title="Thu hồi thực tại" sub="Về lại vũ trụ ORBITA" color="#ffd27a" position={[0, 1.15, 0]} scale={0.9} fadeNear={1} />
       <Hit id="piano-reality-recall" label="Piano · Thu hồi thực tại" hint="Nhấn / E — trường biến đổi thu hồi" maxDist={40} onClick={() => dismissReality()} shape="sphere" size={[1.0, 1, 1]} />
     </group>
   )
