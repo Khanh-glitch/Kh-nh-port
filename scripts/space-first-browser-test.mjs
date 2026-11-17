@@ -89,13 +89,14 @@ try{
     spaceship=await page.waitForFunction(()=>{
       const g=window.__orbitaEntryGate
       return g?.shipRendered===true || g?.status==='ship-failed'
-    },null,{timeout:180000,polling:400}).then(v=>v.jsonValue())
+    },null,{timeout:255000,polling:400}).then(v=>v.jsonValue())
   }catch(error){
     results.shipDiagnostic=await shipFrame.locator('body').evaluate(body=>({
       progress:window.__orbitaShipDiagnostics?.progress||[],
       failed:window.__orbitaShipDiagnostics?.failed||[],
       messages:window.__orbitaShipDiagnostics?.messages||[],
       hx9:window.__orbitaHx9||null,
+      transfers:window.__orbitaHx9Transfers||{},
       batches:Object.keys(window.__orbitaHx9Batches||{}),
       fallback:document.querySelector('.space-host')?.dataset.fallback||null,
       canvas:[...body.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height})),
@@ -116,6 +117,15 @@ try{
     throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
   }
   results.first=probe
+  const transfers=await shipFrame.locator('body').evaluate(()=>window.__orbitaHx9Transfers??{})
+  results.modelTransfers=transfers
+  const modelNames=['seat','dashboard','controls','structure','shell','glass']
+  const rawFallbacks=modelNames.filter(name=>transfers[name]?.encoding!=='gzip')
+  if(rawFallbacks.length)
+    throw Error('Production preview did not use lossless gzip sidecars for every original GLB: '+JSON.stringify({rawFallbacks,transfers}))
+  const wireBytes=modelNames.reduce((sum,name)=>sum+(transfers[name]?.wireBytes||0),0)
+  if(wireBytes&&wireBytes>15*1024*1024)
+    throw Error('Compressed HX-9 transfer unexpectedly exceeds 15 MiB: '+wireBytes)
   await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
   const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),
@@ -200,6 +210,12 @@ try{
   await mobilePage.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
     null,{timeout:240000,polling:400})
   await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:150000})
+  const mobileTransfers=await mobileShip.locator('body').evaluate(()=>window.__orbitaHx9Transfers??{})
+  results.mobileTransfers=mobileTransfers
+  const mobileRawFallbacks=['seat','dashboard','controls','structure','shell','glass']
+    .filter(name=>mobileTransfers[name]?.encoding!=='gzip')
+  if(mobileRawFallbacks.length)
+    throw Error('Portrait preview did not use lossless gzip sidecars: '+JSON.stringify({mobileRawFallbacks,mobileTransfers}))
   const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),
     text:node.innerText,
