@@ -149,6 +149,11 @@ try{
 
   // Portrait acceptance: the same three real screens must remain readable
   // inside the original cockpit; no mobile-only React loader is permitted.
+  // The desktop page is closed first: a phone does not hold two live copies of
+  // a 52 MB cockpit, and keeping both starves the software renderer so that the
+  // second navigation fails for reasons that have nothing to do with portrait.
+  await page.close()
+  page=null
   mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
   mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
   mobilePage.on('console',m=>{if(m.type()==='error')results.consoleErrors.push('mobile: '+m.text().slice(0,300))})
