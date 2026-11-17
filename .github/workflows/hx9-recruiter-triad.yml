@@ -62,7 +62,7 @@ jobs:
           done
           cat /tmp/orbita-preview.log
           exit 1
-      - name: Verify real first paint, all three recruiter displays and ship-to-island handoff
+      - name: Verify real first paint and all three recruiter displays on desktop and portrait
         run: node scripts/space-first-browser-test.mjs
       - name: Capture HX-9 assembly and inspect the physical display surfaces
         run: node scripts/hx9-cinematic-browser-test.mjs
