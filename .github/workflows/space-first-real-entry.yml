@@ -93,6 +93,7 @@ jobs:
               "/tmp/browser-gate.md",
               "\nrecovery gate\n\n\`\`\`json\n" +
                 JSON.stringify({ error: r.error, checks: r.checks, blocked: r.blocked,
+                  retryDebug: r.retryDebug, retryShipDebug: r.retryShipDebug,
                   debug: r.debug, jsErrors: (r.jsErrors || []).slice(0, 6),
                   failedRequests: (r.failedRequests || []).slice(0, 6) }, null, 1).slice(0, 6000) +
                 "\n\`\`\`\n",
