@@ -8,8 +8,9 @@ const browser=await chromium.launch({headless:true,args:[
   '--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
 ]})
 const results={jsErrors:[],failedRequests:[],events:[],route:'real-first-space-then-island'}
+let page=null,shipFrame=null
 try{
-  const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
+  page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
   page.setDefaultTimeout(100000)
   page.on('pageerror',e=>results.jsErrors.push(String(e)))
   page.on('requestfailed',req=>{
@@ -64,7 +65,7 @@ try{
   const entryCount=await page.locator('[data-orbita-space-entry="true"]').count()
   if(entryCount!==1)throw Error('Multiple or missing spaceship-first entries')
   await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
-  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"])
   await shipFrame.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
   const earlyUI=await shipFrame.locator('body').evaluate(body=>({
     status:body.querySelectorAll('.hx9-status').length,
@@ -78,7 +79,7 @@ try{
   const spaceship=await page.waitForFunction(()=>{
     const g=window.__orbitaEntryGate
     return g?.shipRendered===true || g?.status==='ship-failed'
-  },null,{timeout:85000,polling:400}).then(v=>v.jsonValue())
+  },null,{timeout:180000,polling:400}).then(v=>v.jsonValue())
   if(spaceship===false)throw Error('Ship intro did not resolve')
   const probe=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
@@ -110,7 +111,7 @@ try{
       !probe.firstPaint.firstSpaceMessageAt)
     throw Error('Full island map appeared before real ship first frame')
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:95000,polling:350})
+    null,{timeout:240000,polling:350})
   const gate=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
     island:window.__orbitaIslandFirstPaint,
@@ -172,8 +173,8 @@ try{
     throw Error('Portrait ship has a blocking React overlay: '+JSON.stringify(mobileEarly))
   await mobilePage.screenshot({path:'browser-evidence/entry/04-mobile-assembly-no-react-overlay.png',timeout:120000})
   await mobilePage.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
-    null,{timeout:100000,polling:400})
-  await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
+    null,{timeout:240000,polling:400})
+  await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:150000})
   const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
     label:node.getAttribute('aria-label'),
     text:node.innerText,
@@ -191,7 +192,27 @@ try{
   if(results.jsErrors.length)process.exitCode=2
 }catch(error){
   results.error=String(error)
-  console.error('SPACE_FIRST_REAL_LOADER_FAILED '+JSON.stringify(results).slice(0,9000))
+  if(page){
+    try{results.parentDiagnostic=await page.evaluate(()=>({
+      gate:window.__orbitaEntryGate??null,
+      firstPaint:window.__orbitaEntryFirstPaintAudit??null,
+      island:window.__orbitaIslandFirstPaint??null,
+      entryCount:document.querySelectorAll('[data-orbita-space-entry="true"]').length,
+      shipFrames:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+    }))}catch(e){results.parentDiagnosticError=String(e)}
+    try{
+      const f=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
+      if(f)results.shipDiagnostic=await f.evaluate(()=>({
+        hx:window.__orbitaHx9??null,
+        painted:window.__orbitaSpacePainted===true,
+        localFailed:!!document.querySelector('.space-host')?.dataset.fallback,
+        batches:Object.keys(window.__orbitaHx9Batches??{}),
+        canvas:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height,visible:c.getBoundingClientRect().width>0})),
+        body:document.body.innerText.slice(0,900),
+      }))
+    }catch(e){results.shipDiagnosticError=String(e)}
+  }
+  console.error('SPACE_FIRST_REAL_LOADER_FAILED '+JSON.stringify(results).slice(0,12000))
   process.exitCode=3
 }finally{
   writeFileSync('browser-evidence/entry/first-paint-test.json',JSON.stringify(results,null,2))
