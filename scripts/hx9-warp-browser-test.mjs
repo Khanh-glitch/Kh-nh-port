@@ -69,7 +69,7 @@ try{
      parent.postMessage({type:'HX9_TEST_AUDIT',event:{type:state,at:performance.timeOrigin+performance.now(),ready:node.dataset.islandReady==='true',speed:flight.speed,canvas:!!document.querySelector('canvas'),shipFrameCount:frames,shipMaxGapMs:Math.round(maxGap),shipDurationMs:Math.round(last-first)}},location.origin)
    }).observe(node,{attributes:true,attributeFilter:['data-jump']})
  })
- await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('.hx9-enter').click({timeout:90000})
+ await frame.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})))
  await page.waitForSelector('[data-orbita-space-entry="true"]',{state:'detached',timeout:120000})
  await page.waitForTimeout(1200)
  const result=await page.evaluate(()=>({audit:window.__warpAudit,paint:window.__orbitaIslandFirstPaint,gate:window.__orbitaEntryGate,incremental:window.__orbitaIslandIncremental,profile:window.__warpProfile}))
