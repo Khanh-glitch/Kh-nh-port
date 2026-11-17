@@ -7,7 +7,7 @@ import {createExhibition} from 'ship/exhibition';
 export function createDisplays(renderer){
  const exhibition=createExhibition(),displays=new Map(),retired=new Set();
  const journey={progress:0,ready:false,stage:'Đang mở không gian'};
- let disposed=false,lastUpdate=0,shown=-1,shownStage='';
+ let disposed=false,lastUpdate=0,shown=-1,shownStage='',shownComplete=false;
  const byId=new Map(portfolio.works.map(w=>[w.id,w]));
  const sectionById=new Map(portfolio.sections.map(s=>[s.id,s]));
  const accents=['#f1a96c','#9ad5e7','#b9a4f3','#a4d5bd','#e7c27f','#e7a2b5'];
@@ -104,16 +104,19 @@ export function createDisplays(renderer){
   fit(c,'VAI TRÒ · KẾT QUẢ · NGUỒN ĐỐI CHIẾU',24,h-15,w-48,9,'#ffbd85',800);
  }
  function navigation(c,w,h){
+  const complete=window.__orbitaHx9?.complete===true;
+  const ready=journey.ready&&complete;
+  const progress=ready?100:Math.min(96,journey.progress);
   header(c,w,h,'HX—9 / NAVIGATION','ĐIỂM ĐẾN · ORBITA','FLIGHT CONTROL · CANOPY DISPLAY',28);
-  text(c,journey.ready?'SẴN SÀNG KHỞI HÀNH':'ĐANG CHUẨN BỊ PHI THUYỀN',34,184,30,journey.ready?'#f7f5ed':'#d7e1e7',850);
-  wrap(c,journey.ready?'Chạm màn hình hoặc nhấn Enter để khởi hành.':journey.stage,34,226,620,17,25,'#b9c9d3',600,2);
-  text(c,journey.ready?'CHẠM ĐỂ KHỞI HÀNH · ENTER':'ĐANG ĐỒNG BỘ HỆ THỐNG',34,318,19,'#ffb477',850);
+  text(c,ready?'SẴN SÀNG KHỞI HÀNH':complete?'ĐANG CHỜ ĐIỂM ĐẾN':'ĐANG HOÀN TẤT BUỒNG LÁI',34,184,30,ready?'#f7f5ed':'#d7e1e7',850);
+  wrap(c,ready?'Chạm màn hình hoặc nhấn Enter để khởi hành.':complete?journey.stage:'Đang hoàn tất trình tự lắp ráp HX—9.',34,226,620,17,25,'#b9c9d3',600,2);
+  text(c,ready?'CHẠM ĐỂ KHỞI HÀNH · ENTER':complete?'ĐANG ĐỒNG BỘ ĐIỂM ĐẾN':'ĐANG ĐỒNG BỘ HỆ THỐNG',34,318,19,'#ffb477',850);
   c.fillStyle='#263a49';c.fillRect(34,354,w-68,12);
-  c.fillStyle='#ffad69';c.fillRect(34,354,(w-68)*journey.progress/100,12);
+  c.fillStyle='#ffad69';c.fillRect(34,354,(w-68)*progress/100,12);
   c.strokeStyle='rgba(255,188,132,.4)';c.strokeRect(34,354,w-68,12);
   c.beginPath();c.arc(w-128,224,76,-Math.PI/2,Math.PI*1.5);c.strokeStyle='#263b4a';c.lineWidth=10;c.stroke();
-  c.beginPath();c.arc(w-128,224,76,-Math.PI/2,-Math.PI/2+Math.PI*2*journey.progress/100);c.strokeStyle='#ffb477';c.lineWidth=10;c.stroke();
-  text(c,journey.ready?'READY':'SYNC',w-128,230,15,'#f3f6f8',850,'center');
+  c.beginPath();c.arc(w-128,224,76,-Math.PI/2,-Math.PI/2+Math.PI*2*progress/100);c.strokeStyle='#ffb477';c.lineWidth=10;c.stroke();
+  text(c,ready?'READY':complete?'SYNC':'ASSEMBLY',w-128,230,ready?15:11,'#f3f6f8',850,'center');
   text(c,'HX—9',w-128,252,9,'#9db2bf',700,'center');
  }
  function paint(d){
@@ -142,9 +145,9 @@ export function createDisplays(renderer){
  }
  function update(now){
   if(disposed||now-lastUpdate<200)return;lastUpdate=now;
-  const d=displays.get(5);
-  if(d&&(shown!==Math.floor(journey.progress)||shownStage!==journey.stage)){
-   paint(d);shown=Math.floor(journey.progress);shownStage=journey.stage;
+  const d=displays.get(5),complete=window.__orbitaHx9?.complete===true;
+  if(d&&(shown!==Math.floor(journey.progress)||shownStage!==journey.stage||shownComplete!==complete)){
+   paint(d);shown=Math.floor(journey.progress);shownStage=journey.stage;shownComplete=complete;
   }
  }
  function dispose(){disposed=true;window.removeEventListener('message',receive);exhibition.dispose();for(const t of retired)t.dispose();retired.clear();}
