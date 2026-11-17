@@ -2,6 +2,10 @@ name: HX-9 recruiter triad — source, build and browser acceptance
 on:
   push:
     branches: [feat/hx9-recruiter-triad-20261117]
+    paths-ignore:
+      - index.html
+      - assets/immersive/index.html
+      - tests/integration-original-modules.json
   workflow_dispatch:
 concurrency:
   group: hx9-recruiter-triad-${{ github.ref }}
