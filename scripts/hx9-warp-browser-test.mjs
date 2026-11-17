@@ -69,6 +69,7 @@ try{
      parent.postMessage({type:'HX9_TEST_AUDIT',event:{type:state,at:performance.timeOrigin+performance.now(),ready:node.dataset.islandReady==='true',speed:flight.speed,canvas:!!document.querySelector('canvas'),shipFrameCount:frames,shipMaxGapMs:Math.round(maxGap),shipDurationMs:Math.round(last-first)}},location.origin)
    }).observe(node,{attributes:true,attributeFilter:['data-jump']})
  })
+ await frame.waitForFunction(()=>window.__orbitaEntryGate?.ready===true&&window.__orbitaHx9?.complete===true,null,{timeout:240000})
  await frame.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})))
  await page.waitForSelector('[data-orbita-space-entry="true"]',{state:'detached',timeout:120000})
  await page.waitForTimeout(1200)
