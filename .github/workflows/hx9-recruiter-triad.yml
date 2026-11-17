@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/hx9-recruiter-triad-20261117
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -26,6 +26,8 @@ jobs:
         run: |
           git diff --exit-code 0b99b1279799e4f003fc3ed1256e09fb21ea3499 HEAD -- assets/immersive/model/ source/src/intro-hx9/
           for name in seat dashboard controls structure shell glass; do test -s "assets/immersive/model/$name.glb"; done
+      - name: Synchronize source into the real HX-9 standalone display
+        run: node scripts/sync-hx9-runtime.mjs
       - name: Audit owner-sourced content and the three physical startup displays
         run: |
           node tests/hx9-recruiter-screens.mjs
