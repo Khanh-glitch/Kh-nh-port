@@ -27,6 +27,8 @@ jobs:
         run: |
           node tests/hx9-recruiter-screens.mjs
           node scripts/check-hx9-recruiter-triad.mjs
+      - name: Refresh frozen module hashes from the actual latest repo-wide baseline
+        run: node scripts/refresh-original-module-baseline.mjs 0b99b1279799e4f003fc3ed1256e09fb21ea3499
       - name: Build the actual root island and HX-9 standalone entry
         run: node scripts/build-content-preview.mjs
       - name: Verify the embedded production-shaped HTML and frozen graphics
