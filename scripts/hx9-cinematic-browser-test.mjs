@@ -14,7 +14,7 @@ await page.addInitScript(()=>{
   if(window===window.top){window.__hx9Order={ship:0,island:0};window.addEventListener('message',e=>{if(e.data?.type==='ORBITA_SPACE_FRAME_READY'&&!window.__hx9Order.ship)window.__hx9Order.ship=performance.now()});new MutationObserver(()=>{if(!window.__hx9Order.island&&document.querySelector('#root canvas'))window.__hx9Order.island=performance.now()}).observe(document,{subtree:true,childList:true})}
 })
 try{
- await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000})
+ await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:120000})
  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
  const frame=await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
  await frame.evaluate(()=>{window.__hx9Frames=[];let last=0;function loop(t){if(last)window.__hx9Frames.push(t-last);last=t;requestAnimationFrame(loop)}requestAnimationFrame(loop)})
