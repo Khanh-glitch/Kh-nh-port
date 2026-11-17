@@ -17,7 +17,7 @@ const svgPaths={
  instagram:'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5ZM17 7h.01M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
  tiktok:'M14 3v12a5 5 0 1 1-5-5M14 3c0 4 3 6 7 6',
  github:'M9 21v-4c-4 1-6-1-6-4M15 21v-4c4-1 5-3 5-6 0-2-1-3-2-4l.1-4-4 2a10 10 0 0 0-4 0L6 3v4c-1 1-2 2-2 4 0 3 2 5 5 6',
- discord:'M8 4 4 5 1 18l5 3 2-3M16 4l4 1 3 13-5 3-2-3M5 8c4-3 10-3 14 0M6 17c4 2 8 2 12 0M8 12v2M16 12v2',
+
 };
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
 function button(text,action,cls=''){const n=el('button',cls,text);n.type='button';n.addEventListener('click',action);return n;}
@@ -131,10 +131,11 @@ export function createExhibition(){
    if(media[w.id])proof.append(el('p','ex-credit',media[w.id].credit));
   }
   const socials=el('nav','ex-socials');socials.setAttribute('aria-label',say('Kênh và hồ sơ đã xác minh','Verified accounts and channels'));
-  for(const id of ['linkedin','facebook','instagram','tiktok','github','discord']){
-   const url=social[id],n=el(url?'a':'span','ex-social'+(url?'':' ex-unverified')),label=id[0].toUpperCase()+id.slice(1);n.dataset.platform=id;
-   if(url){n.href=url;n.target='_blank';n.rel='noopener noreferrer';}else{n.setAttribute('aria-disabled','true');n.tabIndex=0;}
-   n.title=label+(url?'':say(' · Chưa xác thực liên kết',' · Link not verified'));n.setAttribute('aria-label',n.title);
+  for(const id of ['linkedin','facebook','instagram','tiktok','github']){
+   const url=social[id];if(!url)continue;
+   const label=id[0].toUpperCase()+id.slice(1),n=el('a','ex-social',label);n.dataset.platform=id;
+   n.href=url;n.target='_blank';n.rel='noopener noreferrer';
+   n.title=label;n.setAttribute('aria-label',label);
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',svgPaths[id]);svg.append(path);n.append(svg,el('span','ex-social-label',label));socials.append(n);
   }
   right.replaceChildren(head,filters,proof,socials);optics.mount();if(focus)reveal(proof,'proof',120);
