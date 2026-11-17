@@ -157,7 +157,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         ready, progress, status, stage,
       }, origin)
 
-      if (!shipRendered && !fallbackReported.current && now-started>240000)
+      if (!shipRendered && !fallbackReported.current && now-started>300000)
         failSpace('Phi thuyền chưa dựng được khung hình đầu.')
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
