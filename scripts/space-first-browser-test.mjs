@@ -68,6 +68,22 @@ try{
     return g?.shipRendered===true || g?.status==='ship-failed'
   },null,{timeout:85000,polling:400}).then(v=>v.jsonValue())
   if(spaceship===false)throw Error('Ship intro did not resolve')
+  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
+  const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
+    label:node.getAttribute('aria-label'),
+    text:node.innerText,
+    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
+  })))
+  results.screens=displayAudit
+  if(displayAudit.length!==3||displayAudit.some(x=>!x.visible)||
+    !displayAudit[0].text.includes('LÊ QUỐC KHÁNH')||
+    !displayAudit[1].text.includes('Que Quá Quao')||
+    !displayAudit[2].text.includes('KHÁM PHÁ'))
+    throw Error('The three physical recruiter displays did not present real portfolio content: '+JSON.stringify(displayAudit))
+  const shipBody=await shipFrame.locator('body').innerText()
+  if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
+    throw Error('A blocking React loader or duplicate entry CTA remains visible')
   const probe=await page.evaluate(()=>({
     gate:window.__orbitaEntryGate,
     firstPaint:window.__orbitaEntryFirstPaintAudit,
@@ -78,6 +94,16 @@ try{
     throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
   }
   results.first=probe
+  const shipEarly=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  await shipEarly.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
+  const earlyUI=await shipEarly.locator('body').evaluate(body=>({
+    status:body.querySelectorAll('.hx9-status').length,
+    actions:body.querySelectorAll('.hx9-actions').length,
+    enterButtons:body.querySelectorAll('.hx9-enter').length
+  }))
+  results.earlyUI=earlyUI
+  if(earlyUI.status||earlyUI.actions||earlyUI.enterButtons)
+    throw Error('React text overlay covers the ship during assembly: '+JSON.stringify(earlyUI))
   await page.screenshot({path:'browser-evidence/entry/01-real-spaceship-first.png',timeout:120000})
   if(probe.firstPaint.islandBeforeSpace||
       !probe.firstPaint.firstSpaceMessageAt)
@@ -94,12 +120,8 @@ try{
       gate.island?.status!=='ready'||gate.gate.progress!==100||
       gate.firstPaint.islandBeforeSpace)
     throw Error('Entry is a fake timer instead of confirmed dual-scene readiness')
-  const shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
-  const enter=shipFrame.locator('.hx9-enter')
-  await enter.waitFor({state:'visible',timeout:45000})
-  if(await enter.isDisabled())throw Error('Authentic ready gate never enabled spacecraft entry')
-  await page.screenshot({path:'browser-evidence/entry/02-loaded-and-actually-enterable.png',timeout:120000})
-  await enter.click({timeout:45000})
+  await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
+  await shipFrame.locator('body').press('Enter')
   await page.waitForFunction(async()=>{
     const {useStore}=await import('orbita/store')
     return useStore.getState().phase==='playing'
