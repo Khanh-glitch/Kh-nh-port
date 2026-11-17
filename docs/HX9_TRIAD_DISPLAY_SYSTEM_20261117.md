@@ -70,3 +70,25 @@ Screen mapping (unchanged GLB UVs and node names):
 hashes. The single entry refreshed here is `orbita/reality/mask`, which the
 baseline branch's own `index.html` already shipped in a newer revision than the
 frozen JSON — no island module was regenerated for this change.
+
+### Cost of the painted screens
+
+The three recruiter screens keep their authored 1024-wide layout space, but the
+canvas is painted at half that resolution (`TEXTURE_SCALE`) and the textures use
+`LinearFilter` with no mip chain and no anisotropy. This keeps the cockpit's
+texture footprint at the level the ship already carried, which matters on the
+software-rendered entry gate: with full-resolution textures the portrait ship
+could not reach its first real frame inside the gate's five-minute budget.
+
+Painting is also lazy. The physical screens stay black until the fabrication
+build powers them on (`uTriadPower > 0`), so no canvas work competes with the
+assembly itself.
+
+### Entry-gate note
+
+`scripts/space-first-recovery-browser-test.mjs` now injects its failure by
+aborting the six HX-9 GLB requests. Blocking the cockpit document instead does
+not reproduce a recoverable state: Chromium answers an aborted iframe navigation
+with a browser error page and never fires the iframe `error` event, so the
+parent's recovery UI is unreachable in that scenario. The retry path, the real
+`ORBITA_SPACE_RENDERER_FAILED` channel and the island fallback are unchanged.

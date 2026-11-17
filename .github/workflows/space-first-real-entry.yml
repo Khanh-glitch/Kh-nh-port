@@ -54,7 +54,7 @@ jobs:
             sleep 1
           done
           node scripts/space-first-browser-test.mjs
-      - name: Mobile recovery if spacecraft WebGL/HTML request initially fails
+      - name: Mobile recovery if the cockpit's 3D part requests initially fail
         run: node scripts/space-first-recovery-browser-test.mjs
       - name: Publish the browser gate diagnostics on the pull request
         if: failure() && github.event_name == 'pull_request'
