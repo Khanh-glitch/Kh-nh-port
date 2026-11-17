@@ -48,7 +48,7 @@ try{
       document.addEventListener('DOMContentLoaded',observe,{once:true})
     else observe()
   })
-  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000})
+  await page.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:120000})
   // The legacy ORBITA loader must NEVER paint. It is still allowed as a
   // hidden DOM node to retain real module-error recovery and CDN retry.
   const legacyBoot=await page.evaluate(()=>{
@@ -184,7 +184,7 @@ try{
   // inside the original cockpit; no mobile-only React loader is permitted.
   const mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true})
   mobilePage.on('pageerror',e=>results.jsErrors.push('mobile: '+String(e)))
-  await mobilePage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:90000})
+  await mobilePage.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:90000})
   await mobilePage.waitForSelector('[data-orbita-space-entry="true"]',{timeout:90000})
   await mobilePage.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
   const mobileShip=mobilePage.frameLocator('iframe[title*="spaceship cockpit"]')
