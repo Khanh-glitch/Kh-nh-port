@@ -17,7 +17,7 @@ const SLOT = [
   { x: 2.9, z: 5.2 },
 ]
 
-function paperTexture(tr: TrackDef) {
+function paperTexture(tr: TrackDef, demo: boolean) {
   const W = 512
   const H = 720
   return canvasTex(W, H, (c) => {
@@ -66,7 +66,7 @@ function paperTexture(tr: TrackDef) {
     c.textAlign = 'center'
     c.fillStyle = '#2a2018'
     c.font = `600 15px ${FONT}`
-    c.fillText('HIGHLIGHT', 70, H - 58)
+    c.fillText(demo ? 'BẢN MINH HỌA · HIGHLIGHT' : 'HIGHLIGHT', 70, H - 58)
   }).tex
 }
 
@@ -94,7 +94,8 @@ function Sheet({ tr, slot }: { tr: TrackDef; slot: { x: number; z: number } }) {
   const g = useRef<THREE.Group>(null)
   const burn = useRef(0)
   const near = useRef(0)
-  const tex = useMemo(() => paperTexture(tr), [tr])
+  const demo = useReality((s) => s.demo)
+  const tex = useMemo(() => paperTexture(tr, demo), [tr, demo])
   const mat = useMemo(
     () => new THREE.ShaderMaterial({ vertexShader: sheetVS, fragmentShader: sheetFS, uniforms: { uTex: { value: tex }, uBurn: { value: 0 }, uNear: { value: 0 }, uT: WU.uTime, uAcc: { value: new THREE.Color(tr.accent) } }, side: THREE.DoubleSide, toneMapped: false }),
     [tex, tr.accent],
