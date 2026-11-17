@@ -1,23 +1,308 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { EXHIBITS } from '../layout'
+import { EXHIBITS, openExternal } from '../layout'
 import { audio, type Bus } from '../audio'
-import { toast } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, rbox, roundRect } from '../gfx'
+import { toast, useStore } from '../store'
+import { FONT, beamGeometry, beamMaterial, canvasTex, roundRect } from '../gfx'
 import { useReality } from '../reality/state'
 import { Hit } from './Hit'
+import { DomOcclusion } from './domOcclusion'
 import { Label } from './Label'
-import { PadRing, isFacing, mats, useWorldColliders, worldPos } from './common'
+import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
+import { CinemaArchitecture } from './cinema/Architecture'
 
 const ex = EXHIBITS.cinema
+
+// Segments are byte ranges of one fragmented MP4 (video/audio copied losslessly).
+// Keeping each below the Pages limit avoids degrading the source web quality.
+const socialParts = (name: string) => [0, 1, 2].map(i => `./portfolio/films/${name}/part-0${i}`)
+const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string }[] = [
+  { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
+  { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
+  { id: '13TybcMrggmZG2K5MpHREdY54WGSyWRh3', label: 'CORAVAMARIS · PROJECT FILM', src: './portfolio/films/coravamaris.mp4', projectRole: 'Dự án: Audio · Pitch · Level Design' },
+  { id: '1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h', label: 'CHINA TOWN · TRAVEL FILM', src: './portfolio/films/social-2.mp4', parts: socialParts('social-2'), projectRole: 'Trưởng nhóm · Voice-over · Lên hình' },
+  { id: '1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko', label: 'THANH ÂM CỦA HÒA BÌNH', src: './portfolio/films/social-1.mp4', parts: socialParts('social-1'), projectRole: 'Trưởng nhóm · Biên tập video' },
+  { id: '1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY', label: 'CROWD EFFECT EXPERIMENT', src: './portfolio/films/social-3.mp4', parts: socialParts('social-3'), projectRole: 'Ý tưởng · Kịch bản · Thiết kế thử nghiệm · Voice-over · Lên hình' },
+]
+
+function cinemaHomography(src: number[][], dst: number[][]): number[] | null {
+  const A: number[][] = []
+  const b: number[] = []
+  for (let i = 0; i < 4; i++) {
+    const [u, v] = src[i]
+    const [x, y] = dst[i]
+    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x])
+    b.push(x)
+    A.push([0, 0, 0, u, v, 1, -u * y, -v * y])
+    b.push(y)
+  }
+  // Gaussian elimination with partial pivoting.
+  const n = 8
+  for (let col = 0; col < n; col++) {
+    let piv = col
+    for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r
+    if (Math.abs(A[piv][col]) < 1e-9) return null
+    ;[A[col], A[piv]] = [A[piv], A[col]]
+    ;[b[col], b[piv]] = [b[piv], b[col]]
+    const d = A[col][col]
+    for (let c = col; c < n; c++) A[col][c] /= d
+    b[col] /= d
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue
+      const f = A[r][col]
+      if (!f) continue
+      for (let c = col; c < n; c++) A[r][c] -= f * A[col][c]
+      b[r] -= f * b[col]
+    }
+  }
+  const h = b
+  // CSS matrix3d is column-major: columns (h11 h21 h31 h41) ...
+  return [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1]
+}
+
+// Stream the original-quality fMP4 through MediaSource without concatenating
+// the full film in memory. Browsers without MSE get a complete Blob fallback.
+// Each fetch is same-origin; cleanup aborts pending work and revokes its URL.
+export function attachSplitFilm(video: HTMLVideoElement, parts: string[], start: () => void) {
+  const controller = new AbortController()
+  let url: string | null = null
+  let closed = false
+  const mime = 'video/mp4; codecs="avc1.64001f, mp4a.40.2"'
+  const fetchPart = async (path: string) => {
+    const response = await fetch(path, { signal: controller.signal })
+    if (!response.ok) throw new Error(`Cinema media ${response.status}: ${path}`)
+    return response.arrayBuffer()
+  }
+  async function* streamPart(path: string): AsyncGenerator<ArrayBuffer> {
+    const response = await fetch(path, { signal: controller.signal })
+    if (!response.ok) throw new Error(`Cinema media ${response.status}: ${path}`)
+    if (!response.body) { yield await response.arrayBuffer(); return }
+    const reader = response.body.getReader()
+    try {
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        for (let offset = 0; offset < value.byteLength; offset += 256 * 1024)
+          yield value.slice(offset, Math.min(offset + 256 * 1024, value.byteLength)).buffer as ArrayBuffer
+      }
+    } finally { reader.releaseLock() }
+  }
+  const run = async () => {
+    if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) {
+      const buffers: ArrayBuffer[] = []
+      for (const part of parts) buffers.push(await fetchPart(part))
+      if (closed) return
+      url = URL.createObjectURL(new Blob(buffers, { type: 'video/mp4' }))
+      video.src = url
+      start()
+      return
+    }
+    const mediaSource = new MediaSource()
+    url = URL.createObjectURL(mediaSource)
+    video.src = url
+    await new Promise<void>((resolve, reject) => {
+      mediaSource.addEventListener('sourceopen', () => resolve(), { once: true })
+      controller.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
+    })
+    if (closed) return
+    const buffer = mediaSource.addSourceBuffer(mime)
+    let started = false
+    for (const part of parts) {
+      // Append arriving bytes as they stream, rather than waiting to download
+      // a complete 16 MiB part before showing the first frame.
+      for await (const slice of streamPart(part)) {
+        if (closed) return
+        await new Promise<void>((resolve, reject) => {
+          const cleanup = () => { buffer.removeEventListener('updateend', done); buffer.removeEventListener('error', fail); controller.signal.removeEventListener('abort', cancel) }
+          const done = () => { cleanup(); resolve() }
+          const fail = () => { cleanup(); reject(new Error('Cinema video buffer error')) }
+          const cancel = () => { cleanup(); reject(new DOMException('Aborted', 'AbortError')) }
+          buffer.addEventListener('updateend', done, { once: true })
+          buffer.addEventListener('error', fail, { once: true })
+          controller.signal.addEventListener('abort', cancel, { once: true })
+          try { buffer.appendBuffer(slice) } catch (e) { cleanup(); reject(e) }
+        })
+        if (!started) { started = true; start() }
+      }
+    }
+    if (!closed && mediaSource.readyState === 'open') mediaSource.endOfStream()
+  }
+  void run().catch(error => {
+    if (!closed) { console.error('[Cinema media]', error); toast('Không thể tải phim; có thể mở bản gốc từ bảng thông tin', 4000) }
+  })
+  return () => { closed = true; controller.abort(); if (url) URL.revokeObjectURL(url) }
+}
+
+// Same-origin films are real WebGL textures, so the screen is depth-tested
+// pixel-for-pixel against the cinema, furniture and moving objects. The media
+// element enters the existing HRTF/reverb bus rather than playing in 2D.
+function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () => void }) {
+  const phase = useReality(s => s.phase)
+  const media = useMemo(() => {
+    const video = document.createElement('video')
+    video.playsInline = true
+    video.preload = 'auto'
+    const texture = new THREE.VideoTexture(video)
+    texture.colorSpace = THREE.SRGBColorSpace
+    return { video, texture }
+  }, [])
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
+  useEffect(() => {
+    const film = index === null ? null : PROJECT_FILMS[index]
+    if (!film?.src || phase !== 'idle') return
+    audio.prepare()
+    audio.setMuted(useStore.getState().muted)
+    const bus = audio.createBus('cinema-film', worldPos(ex, 0, 2.95, -5.8), { ref: 4, rolloff: 1.4, maxDist: 75, reverb: 0.45, gain: 0.9 })
+    const source = sourceRef.current ?? (sourceRef.current = audio.ctx.createMediaElementSource(media.video))
+    source.connect(bus.input)
+    media.video.muted = false // global mute is applied by the shared master bus
+    media.video.onended = onNext
+    const play = () => { void media.video.play().catch(() => { toast('Bấm để cho phép phim phát có tiếng') }) }
+    let releaseMedia: (() => void) | undefined
+    if (film.parts) releaseMedia = attachSplitFilm(media.video, film.parts, play)
+    else { media.video.src = film.src; play() }
+    const resume = () => {
+      if (!media.video.paused) return
+      if (audio.ctx.state === 'suspended') void audio.ctx.resume()
+      void media.video.play().catch(() => {})
+    }
+    window.addEventListener('pointerdown', resume)
+    window.addEventListener('keydown', resume)
+    return () => {
+      window.removeEventListener('pointerdown', resume)
+      window.removeEventListener('keydown', resume)
+      media.video.onended = null
+      releaseMedia?.()
+      media.video.pause()
+      media.video.removeAttribute('src')
+      media.video.load()
+      source.disconnect()
+    }
+  }, [index, phase, media, onNext])
+  useEffect(() => () => media.texture.dispose(), [media])
+  const film = index === null ? null : PROJECT_FILMS[index]
+  if (!film?.src || phase !== 'idle') return null
+  return <mesh position={[0, 2.95, -5.94]}>
+    <planeGeometry args={[8.3, 3.64]} />
+    <meshBasicMaterial map={media.texture} toneMapped={false} />
+  </mesh>
+}
+
+function CinemaVideo({ index, onClose, onNext }: { index: number | null; onClose: () => void; onNext: () => void }) {
+  const { gl, camera, scene } = useThree()
+  const occlusion = useMemo(() => new DomOcclusion(), [])
+  const worldCorners = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector3()), [])
+  const layer = useMemo(() => {
+    const el = document.createElement('div')
+    Object.assign(el.style, { position: 'absolute', left: '0', top: '0', width: '1280px', height: '720px', transformOrigin: '0 0', visibility: 'hidden', overflow: 'hidden', pointerEvents: 'none' })
+    return el
+  }, [])
+  const phase = useReality((s) => s.phase)
+  const muted = useStore((s) => s.muted)
+  useEffect(() => {
+    const video = layer.querySelector('video')
+    if (video) video.muted = muted
+  }, [muted, layer, index])
+  useEffect(() => {
+    if (index === null || phase !== 'idle' || PROJECT_FILMS[index].src) return
+    const film = PROJECT_FILMS[index]
+    const frame = film.src ? document.createElement('video') : document.createElement('iframe')
+    if (frame instanceof HTMLVideoElement) {
+      frame.src = film.src!
+      frame.controls = true
+      frame.muted = useStore.getState().muted || !audio.started
+      frame.autoplay = true
+      frame.playsInline = true
+      frame.preload = 'auto'
+      frame.onended = onNext
+      void frame.play().catch(() => { frame.muted = true; void frame.play().catch(() => {}) })
+    } else {
+      frame.src = `https://drive.google.com/file/d/${film.id}/preview?autoplay=1`
+      frame.allow = 'autoplay; fullscreen'
+    }
+    frame.title = film.label
+    frame.style.cssText = 'width:100%;height:100%;border:0;background:#000;object-fit:contain'
+    frame.style.pointerEvents = 'auto'
+    layer.style.pointerEvents = 'auto'
+    layer.appendChild(frame)
+    const nextButton = document.createElement('button')
+    nextButton.textContent = 'PHIM TIẾP ▶'
+    nextButton.style.cssText = 'position:absolute;right:18px;top:18px;z-index:2;padding:12px 18px;color:white;background:#111c;border:1px solid white;border-radius:8px;cursor:pointer;font:600 22px sans-serif'
+    nextButton.onclick = onNext
+    layer.appendChild(nextButton)
+    gl.domElement.parentElement?.appendChild(layer)
+    return () => {
+      if (frame instanceof HTMLVideoElement) { frame.onended = null; frame.pause(); frame.removeAttribute('src'); frame.load() }
+      nextButton.remove(); frame.remove(); layer.remove()
+    }
+  }, [index, phase, layer, gl, onNext])
+  const points = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
+  useFrame(() => {
+    if (index === null || phase !== 'idle' || PROJECT_FILMS[index].src || !layer.parentElement) return
+    const dx = camera.position.x - ex.x, dz = camera.position.z - ex.z
+    const localZ = dx * Math.sin(ex.rotY) + dz * Math.cos(ex.rotY)
+    if (Math.hypot(dx, dz) > 38) { onClose(); return }
+    if (localZ < -5.7) { layer.style.visibility = 'hidden'; return }
+    const c = Math.cos(ex.rotY), s = Math.sin(ex.rotY)
+    const xy = [[-4.2,4.85], [4.2,4.85], [-4.2,1.05], [4.2,1.05]]
+    const dst: number[][] = []
+    for (let i=0; i<4; i++) {
+      const [x,y] = xy[i], z = -5.75
+      const v = points[i].set(ex.x + x*c + z*s, y, ex.z - x*s + z*c)
+      if (v.clone().applyMatrix4(camera.matrixWorldInverse).z > -0.2) { layer.style.visibility = 'hidden'; return }
+      worldCorners[i].copy(v)
+      v.project(camera)
+      dst.push([(v.x+1)*gl.domElement.clientWidth/2, (1-v.y)*gl.domElement.clientHeight/2])
+    }
+    const matrix = cinemaHomography([[0,0],[1280,0],[0,720],[1280,720]], dst)
+    if (!matrix) { layer.style.visibility = 'hidden'; return }
+    layer.style.visibility = 'visible'
+    layer.style.transform = `matrix3d(${matrix.join(',')})`
+    occlusion.update(layer, camera, scene, worldCorners, performance.now() / 1000)
+  })
+  return null
+}
+
+// Silent exterior teaser, decoded only when the visitor is near the cinema.
+function CinemaTeaser() {
+  const teaser = useMemo(() => {
+    const video = document.createElement('video')
+    video.muted = true
+    video.loop = true
+    video.playsInline = true
+    video.preload = 'none'
+    const texture = new THREE.VideoTexture(video)
+    texture.colorSpace = THREE.SRGBColorSpace
+    return { video, texture, loaded: false, lastCheck: 0 }
+  }, [])
+  useFrame(({ camera, clock }) => {
+    if (clock.elapsedTime - teaser.lastCheck < 1) return
+    teaser.lastCheck = clock.elapsedTime
+    const near = useReality.getState().phase === 'idle' && Math.hypot(camera.position.x - ex.x, camera.position.z - ex.z) < 24
+    if (!near) { if (!teaser.video.paused) teaser.video.pause(); return }
+    if (!teaser.loaded) {
+      teaser.loaded = true
+      teaser.video.src = PROJECT_FILMS[0].src!
+    }
+    if (teaser.video.paused) void teaser.video.play().catch(() => {})
+  })
+  useEffect(() => () => {
+    teaser.video.pause()
+    teaser.video.removeAttribute('src')
+    teaser.video.load()
+    teaser.texture.dispose()
+  }, [teaser])
+  return <mesh position={[0, 0, 0.06]}>
+    <planeGeometry args={[1, 0.5625]} />
+    <meshBasicMaterial map={teaser.texture} toneMapped={false} />
+  </mesh>
+}
+
 const SW = 1024
 const SH = 450
-const TITLES = ['AFTERGLOW', 'RUN OF SHOW', 'PARTICLES', 'TUNNEL']
-const SUBS = ['Aftermovie · Festival 2025', 'Motion · Quy trình sản xuất', 'LED content · Real-time', 'Immersive · Dome 360°']
-const velvet = new THREE.MeshStandardMaterial({ color: '#8c1226', roughness: 0.92, metalness: 0 })
-const neonRed = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3b3b').multiplyScalar(2.8), toneMapped: false })
-const warm = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb070').multiplyScalar(2.2), toneMapped: false })
+const TITLES = ['ÁNH SÁNG', 'CHUYỂN ĐỘNG', 'HẠT & NHỊP', 'KHÔNG GIAN']
+const SUBS = ['Đồ họa không gian', 'Chuyển động trừu tượng', 'Hiệu ứng thị giác', 'Nghiên cứu ánh sáng']
 
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1) * 43758.5453
@@ -217,10 +502,21 @@ function posterTex(title: string, a: string, b: string, sub: string) {
 
 export function Cinema() {
   const busRef = useRef<Bus | null>(null)
+  const [projectFilm, setProjectFilm] = useState<number | null>(null)
+  const [inside, setInside] = useState(false)
+  const insideRef = useRef(false)
+  const cinemaGroup = useRef<THREE.Group>(null)
+  const localCamera = useMemo(() => new THREE.Vector3(), [])
+  const scene = useThree(state => state.scene)
+  const suppressedLights = useRef(new Map<THREE.Light, boolean>())
+  useEffect(() => () => {
+    suppressedLights.current.forEach((visible, light) => { light.visible = visible })
+    suppressedLights.current.clear()
+  }, [])
+  const realityPhase = useReality((s) => s.phase)
+  useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
   // Diagnostic only: do not read Cinema screen pixels to update a distant
   // room light during HEX. The full 1024x450 film keeps drawing, unchanged.
-  const hexCinemaFarLightGate = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('hexCinemaFarLightGate') === '1'
   // A/B ONLY: keep the real 1024×450 cinema pixels and exact CanvasTexture,
   // but opt into a CPU-backed 2D canvas to avoid a native readback fence when
   // the 4×2 room-light sampler calls getImageData(). No display changes allowed.
@@ -246,14 +542,17 @@ export function Cinema() {
   }, [])
   const st = useRef({ reel: 0, reelT: 0, flash: 0, lastDraw: 0, scoreOn: false, lastAvg: 0 }).current
   const roomLight = useRef<THREE.PointLight>(null)
+  const entrance = useMemo(() => worldPos(ex, 0, 0, 6.2), [])
+  const leftDoor = useRef<THREE.Group>(null)
+  const rightDoor = useRef<THREE.Group>(null)
   const bulbs = useRef<THREE.InstancedMesh>(null)
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const col = useMemo(() => new THREE.Color(), [])
   const posters = useMemo(
     () => [
-      posterTex('AFTERGLOW', '#ff2bd6', '#2b1bff', 'FESTIVAL 2025'),
-      posterTex('RUN OF SHOW', '#ff7a1f', '#7a0a2a', 'MOTION'),
-      posterTex('TUNNEL', '#2bffd0', '#1a2bff', 'IMMERSIVE 360°'),
+      posterTex('ÁNH SÁNG', '#ff2bd6', '#2b1bff', 'VISUAL AMBIENCE'),
+      posterTex('CHUYỂN ĐỘNG', '#ff7a1f', '#7a0a2a', 'VISUAL AMBIENCE'),
+      posterTex('KHÔNG GIAN', '#2bffd0', '#1a2bff', 'VISUAL AMBIENCE'),
     ],
     [],
   )
@@ -262,14 +561,17 @@ export function Cinema() {
 
   useWorldColliders(ex, [
     { type: 'box', x: 0, z: -6.3, hw: 5.5, hd: 0.4 },
-    { type: 'box', x: -5.3, z: 0, hw: 0.35, hd: 6.5 },
-    { type: 'box', x: 5.3, z: 0, hw: 0.35, hd: 6.5 },
+    // tường bên dày hơn: lamen đồng nhô ra tới ~6.0 m
+    { type: 'box', x: -5.55, z: 0, hw: 0.6, hd: 6.5 },
+    { type: 'box', x: 5.55, z: 0, hw: 0.6, hd: 6.5 },
     { type: 'box', x: -3.65, z: 6.2, hw: 1.9, hd: 0.35 },
     { type: 'box', x: 3.65, z: 6.2, hw: 1.9, hd: 0.35 },
-    ...[-1.0, 1.3, 3.6].flatMap((z) => [
-      { type: 'box' as const, x: -3.1, z, hw: 1.15, hd: 0.5 },
-      { type: 'box' as const, x: 3.1, z, hw: 1.15, hd: 0.5 },
-    ]),
+    // hai khối khán đài (bậc + ghế): một hộp mỗi bên
+    { type: 'box', x: -3.5, z: 1.3, hw: 1.58, hd: 3.45 },
+    { type: 'box', x: 3.5, z: 1.3, hw: 1.58, hd: 3.45 },
+    // hai cột canopy
+    { type: 'circle', x: -4.7, z: 9.1, r: 0.3 },
+    { type: 'circle', x: 4.7, z: 9.1, r: 0.3 },
   ])
 
   useEffect(() => {
@@ -279,27 +581,65 @@ export function Cinema() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const advanceFilm = useCallback(() => setProjectFilm(i => i === null ? 0 : (i + 1) % PROJECT_FILMS.length), [])
   const next = () => {
-    st.reel = (st.reel + 1) % 4
+    const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
+    setProjectFilm(nextFilm)
+    // Release the cursor so native video/Drive controls remain usable.
+    useStore.getState().setFree(true)
+    if (document.pointerLockElement) document.exitPointerLock()
+    st.reel = nextFilm
     st.reelT = 0
     st.flash = 1
     if (busRef.current) audio.cubeClick(busRef.current, 0.6)
-    toast(`Rạp phim: ${TITLES[st.reel]}`)
+    toast(`Rạp phim: ${PROJECT_FILMS[nextFilm].label} · chọn nút phát nếu trình duyệt yêu cầu`)
   }
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
-    if (!st.scoreOn && audio.started && busRef.current) {
+    const approachingDoor = Math.hypot(state.camera.position.x - entrance.x, state.camera.position.z - entrance.z) < 3
+    const group = cinemaGroup.current
+    if (group) {
+      group.updateWorldMatrix(true, false)
+      localCamera.copy(state.camera.position)
+      group.worldToLocal(localCamera)
+      // Only close the entrance after the camera has crossed into the room.
+      const inRoom = realityPhase === 'idle' && Math.abs(localCamera.x) < 5.1 &&
+        localCamera.z > -6.05 && localCamera.z < 6.0 && localCamera.y > 0 && localCamera.y < 5.8
+      if (inRoom !== insideRef.current) {
+        insideRef.current = inRoom
+        setInside(inRoom)
+        if (inRoom) {
+          // World ambient and exterior lights also penetrate walls in Three.js.
+          // Save visibility once on entry and restore it on exit or unmount.
+          scene.traverse(object => {
+            const light = object as THREE.Light
+            if (!light.isLight) return
+            suppressedLights.current.set(light, light.visible)
+            light.visible = false
+          })
+        } else {
+          suppressedLights.current.forEach((visible, light) => { light.visible = visible })
+          suppressedLights.current.clear()
+        }
+      }
+    }
+    const doorOffset = insideRef.current && !approachingDoor ? 0 : 1.65
+    if (leftDoor.current) leftDoor.current.position.x = THREE.MathUtils.damp(leftDoor.current.position.x, -0.82 - doorOffset, 3, dt)
+    if (rightDoor.current) rightDoor.current.position.x = THREE.MathUtils.damp(rightDoor.current.position.x, 0.82 + doorOffset, 3, dt)
+    if (projectFilm === null && realityPhase === 'idle' && Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < 24) setProjectFilm(0)
+    if (!st.scoreOn && projectFilm === null && audio.started && busRef.current) {
       st.scoreOn = true
       audio.startScore(busRef.current)
     }
+    if (busRef.current) busRef.current.input.gain.setTargetAtTime(projectFilm === null ? 0.8 : 0.0001, audio.ctx.currentTime, 0.15)
     st.reelT += dt
-    if (st.reelT > 16) {
+    if (projectFilm === null && st.reelT > 16) {
       st.reel = (st.reel + 1) % 4
       st.reelT = 0
     }
     st.flash = Math.max(0, st.flash - dt * 3)
-    if (isFacing(state.camera, ex.x, ex.z) && t - st.lastDraw > 1 / 26) {
+    if (projectFilm === null && isFacing(state.camera, ex.x, ex.z) && t - st.lastDraw > 1 / 26) {
       st.lastDraw = t
       const ctx = screenTex.ctx
       ctx.save()
@@ -311,15 +651,12 @@ export function Cinema() {
       }
       screenTex.tex.needsUpdate = true
       // màu trung bình của phim -> ánh sáng phòng
-      // A Cinema light has a 13m attenuation range. When the visitor is far
-      // away and the HEX transition is running, reading 4x2 pixels cannot
-      // affect the local piano/UEH scene but can trigger a multi-second
-      // Canvas2D GPU readback fence. Keep every cinema film frame intact.
-      const distantDuringHex = hexCinemaFarLightGate &&
-        useReality.getState().phase !== 'idle' &&
-        Math.hypot(state.camera.position.x - ex.x,
-          state.camera.position.z - ex.z) > 24
-      if (t - st.lastAvg > 0.2 && !distantDuringHex) {
+      // A synchronous canvas readback caused multi-second main-thread stalls.
+      // The cinema light contributes nothing useful during HEX or from far
+      // away, so never read its pixels in those cases.
+      const skipReadback = useReality.getState().phase !== 'idle' ||
+        Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) > 24
+      if (t - st.lastAvg > 0.2 && !skipReadback) {
         st.lastAvg = t
         tiny.drawImage(screenTex.canvas, 0, 34, SW, SH - 68, 0, 0, 4, 2)
         const d = tiny.getImageData(0, 0, 4, 2).data
@@ -385,131 +722,42 @@ export function Cinema() {
         ctx.shadowBlur = 8
         ctx.font = `600 32px ${FONT}`
         ctx.fillStyle = '#ff8a8a'
-        ctx.fillText('NOW SHOWING · ORBITA SHOWREEL', w / 2, 163)
+        ctx.fillText('FILM · SOCIAL · VOICE · EDITING', w / 2, 163)
       }).tex,
     [],
   )
 
   return (
-    <group position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
+    <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
+      <LocalCinemaFilm index={projectFilm} onNext={advanceFilm} />
+      <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={advanceFilm} />
       <PadRing radius={10.2} color={ex.color} />
-      <Label title="Mini Cinema" sub="Film · Motion · Aftermovie" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
+      <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
-      {/* sàn, tường, mái */}
-      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10.4, 12.4]} />
-        <meshStandardMaterial color="#2a0710" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 2.9, -6.3]} material={mats.darkMetal} castShadow receiveShadow>
-        <boxGeometry args={[10.8, 5.8, 0.5]} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * 5.3, 2.9, 0]} material={mats.darkMetal} castShadow receiveShadow>
-            <boxGeometry args={[0.5, 5.8, 12.8]} />
-          </mesh>
-          <mesh position={[s * 3.65, 2.9, 6.2]} material={mats.darkMetal} castShadow receiveShadow>
-            <boxGeometry args={[3.7, 5.8, 0.5]} />
-          </mesh>
-          <mesh position={[s * 1.82, 2.9, 6.48]} material={neonRed}>
-            <boxGeometry args={[0.07, 5.8, 0.06]} />
-          </mesh>
-          <mesh position={[s * 5.04, 3.2, 0]} material={neonRed}>
-            <boxGeometry args={[0.05, 0.05, 12.2]} />
-          </mesh>
-          {[-4.2, -1.7, 0.8, 3.3].map((z) => (
-            <mesh key={z} position={[s * 5.0, 2.7, z]} material={warm}>
-              <boxGeometry args={[0.08, 0.7, 0.16]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-      <mesh position={[0, 4.75, 6.2]} material={mats.darkMetal} castShadow>
-        <boxGeometry args={[3.7, 2.1, 0.5]} />
-      </mesh>
-      <mesh position={[0, 5.95, 0]} material={mats.darkMetal} castShadow receiveShadow>
-        <boxGeometry args={[11.2, 0.4, 13.2]} />
-      </mesh>
-      <mesh position={[0, 6.2, 6.5]} material={neonRed}>
-        <boxGeometry args={[11.2, 0.08, 0.08]} />
-      </mesh>
-
-      {/* màn hình + rèm */}
-      <mesh position={[0, 2.95, -5.98]}>
-        <planeGeometry args={[8.3, 3.64]} />
-        <meshBasicMaterial map={screenTex.tex} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 2.95, -6.03]} material={mats.lacquer}>
-        <boxGeometry args={[8.6, 3.9, 0.1]} />
-      </mesh>
-      {[-1, 1].map((s) =>
-        [0, 1, 2, 3].map((i) => (
-          <mesh key={s + '-' + i} position={[s * (4.55 + i * 0.22), 2.8, -5.7]} material={velvet} scale={[1, 1, 0.55]}>
-            <cylinderGeometry args={[0.2, 0.2, 5.2, 12]} />
-          </mesh>
-        )),
-      )}
-      <mesh position={[0, 5.3, -5.65]} material={velvet}>
-        <boxGeometry args={[10.2, 0.7, 0.6]} />
-      </mesh>
-
-      {/* máy chiếu */}
-      <mesh position={[0, 4.9, 4.9]} geometry={rbox(0.9, 0.55, 1.0, 0.1)} material={mats.darkMetal} />
-      <mesh position={[0, 4.9, 4.35]} rotation={[Math.PI / 2, 0, 0]} material={mats.silver}>
-        <cylinderGeometry args={[0.17, 0.2, 0.3, 16]} />
-      </mesh>
-      <mesh position={[0, 4.9, 4.2]} rotation={[-Math.PI / 2 - 0.19, 0, 0]} geometry={beamGeo} material={beamMat} />
-
-      {/* ghế */}
-      {[-1.0, 1.3, 3.6].map((z) =>
-        [-3.7, -2.5, 2.5, 3.7].map((x) => (
-          <group key={x + '-' + z} position={[x, 0, z]}>
-            <mesh position={[0, 0.3, 0]} geometry={rbox(0.95, 0.5, 0.95, 0.12)} material={velvet} />
-            <mesh position={[0, 0.98, 0.4]} rotation={[0.14, 0, 0]} geometry={rbox(0.95, 1.1, 0.24, 0.1)} material={velvet} />
-            {[-0.5, 0.5].map((a) => (
-              <mesh key={a} position={[a, 0.6, 0.05]} geometry={rbox(0.12, 0.3, 0.8, 0.04)} material={mats.darkMetal} />
-            ))}
-          </group>
-        )),
-      )}
-      {[-1.5, 1.5].map((x) => (
-        <mesh key={x} position={[x, 0.045, 0.6]} material={warm}>
-          <boxGeometry args={[0.06, 0.02, 10]} />
-        </mesh>
-      ))}
-
-      {/* marquee */}
-      <group position={[0, 4.75, 6.5]}>
-        <mesh geometry={rbox(9.6, 1.8, 0.3, 0.1)} material={mats.darkMetal} />
-        <mesh position={[0, 0, 0.17]}>
-          <planeGeometry args={[8.7, 1.62]} />
-          <meshBasicMaterial map={marquee} toneMapped={false} />
-        </mesh>
-        <instancedMesh ref={bulbs} args={[undefined, undefined, bulbPos.length]} position={[0, 0, 0.24]} frustumCulled={false}>
-          <sphereGeometry args={[0.07, 10, 8]} />
-          <meshBasicMaterial toneMapped={false} />
-        </instancedMesh>
-      </group>
-
-      {/* poster */}
-      {posters.map((tex, i) => (
-        <group key={i} position={[-4.5 + i * 1.35, 2.3, 6.5]}>
-          <mesh material={mats.darkMetal}>
-            <boxGeometry args={[1.12, 1.62, 0.08]} />
-          </mesh>
-          <mesh position={[0, 0, 0.05]}>
-            <planeGeometry args={[1.0, 1.5]} />
-            <meshBasicMaterial map={tex} toneMapped={false} />
-          </mesh>
-        </group>
-      ))}
-
-      <pointLight position={[0, 4.2, 0]} color="#ffb98a" intensity={22} distance={13} decay={2} />
-      <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={55} distance={13} decay={2} />
+      {/* Geometry-only import from architecture (1): keep existing video components & event handlers. */}
+      <CinemaArchitecture
+        inside={inside}
+        filmActive={projectFilm !== null}
+        leftDoor={leftDoor}
+        rightDoor={rightDoor}
+        bulbs={bulbs}
+        bulbCount={bulbPos.length}
+        marquee={marquee}
+        posters={posters}
+        teaser={<CinemaTeaser />}
+        screenTex={screenTex.tex}
+        beamGeo={beamGeo}
+        beamMat={beamMat}
+      />
+      <pointLight position={[0, 4.2, 0]} color="#ffb98a" intensity={projectFilm === null ? 22 : 0} distance={13} decay={2} />
+      <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={projectFilm === null ? 55 : 0} distance={13} decay={2} />
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />
 
       <Hit id="cinema-screen" label="Mini Cinema · Màn hình" hint="Đổi phim" panel="cinema" maxDist={40} size={[8.4, 3.8, 0.3]} position={[0, 2.95, -5.8]} onClick={next} />
-      <Hit id="cinema-sign" label="Mini Cinema" hint="Đổi phim" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} onClick={next} />
+      <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
+        size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}
+        onClick={() => openExternal(`https://drive.google.com/file/d/${PROJECT_FILMS[projectFilm ?? 0].id}/view`)} />
+      <Hit id="cinema-sign" label="Mini Cinema" hint="Chọn phim dự án" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} onClick={next} />
     </group>
   )
 }

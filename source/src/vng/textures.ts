@@ -278,10 +278,10 @@ export function createProjectorSlideTexture(slideId: ProjectorSlideId, isPowered
   ctx.beginPath();ctx.moveTo(80,163);ctx.lineTo(1200,163);ctx.stroke()
   if(!isPoweredOn){ctx.fillStyle='#d5d9df';ctx.textAlign='center';ctx.font='500 36px sans-serif';ctx.fillText('PROJECTOR STANDBY',640,390);return finalizeTexture(canvas)}
   const slides=[
-    {n:'01 / 04', title:'MY WORK AT VNG',subtitle:'A portfolio of real projects and creative contributions',tag:'WORK EXPERIENCE',foot:'SELECT PROJECTS · PRESS E ON CONTROL TO CONTINUE'},
-    {n:'02 / 04', title:'SELECTED PROJECTS',subtitle:'Project visuals / video evidence will be connected here',tag:'PROJECT SHOWCASE',foot:'CONTENT PENDING VERIFIED PERSONAL ASSETS'},
-    {n:'03 / 04', title:'PROCESS & CRAFT',subtitle:'From creative direction to production and delivery',tag:'BEHIND THE WORK',foot:'PERSONAL CASE STUDIES WILL REPLACE THIS PREVIEW'},
-    {n:'04 / 04', title:'OUTCOMES & IMPACT',subtitle:'Only independently verified results and credits belong here',tag:'EVIDENCE FIRST',foot:'NO ASSUMED METRICS · NO FABRICATED ACHIEVEMENTS'},
+    {n:'01 / 04', title:'PROMPT TO PLAY',subtitle:'VNGGames 2026 · Puzzle-RPG trong 24 giờ',tag:'GAME JAM / PORTFOLIO',foot:'LÊ QUỐC KHÁNH · BÀI DỰ THI CÁ NHÂN'},
+    {n:'02 / 04', title:'PUZZLE-RPG',subtitle:'Pathfinding · Nhiều cơ chế giải đố',tag:'GAME PROTOTYPE',foot:'NGUYÊN MẪU TRÒ CHƠI THỰC HIỆN TRONG 24 GIỜ'},
+    {n:'03 / 04', title:'GAME DESIGN',subtitle:'Ý tưởng · Gameplay · Quá trình hoàn thiện',tag:'CREATIVE PROCESS',foot:'THIẾT KẾ CƠ CHẾ · THỰC HIỆN NGUYÊN MẪU'},
+    {n:'04 / 04', title:'PROJECT RECORD',subtitle:'Top 26 · Kết quả ghi theo CV cá nhân',tag:'COMPETITION RESULT',foot:'KHÁM PHÁ THÊM CÁC GAME TẠI COLOSSUS'},
   ]
   const item=slides[slideId] || slides[0]
   ctx.textAlign='left';ctx.fillStyle='#ffba90';ctx.font='700 28px sans-serif';ctx.fillText(item.tag,85,238)

@@ -4,7 +4,6 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { canvasTex, FONT } from '../gfx'
 import { Hit } from '../scene/Hit'
-import { Label } from '../scene/Label'
 import { player } from '../world'
 import { pianoLocal, CENTER } from './site'
 import { TRACK_LIST, type TrackDef } from './tracks'
@@ -18,7 +17,7 @@ const SLOT = [
   { x: 2.9, z: 5.2 },
 ]
 
-function paperTexture(tr: TrackDef) {
+function paperTexture(tr: TrackDef, demo: boolean) {
   const W = 512
   const H = 720
   return canvasTex(W, H, (c) => {
@@ -67,7 +66,7 @@ function paperTexture(tr: TrackDef) {
     c.textAlign = 'center'
     c.fillStyle = '#2a2018'
     c.font = `600 15px ${FONT}`
-    c.fillText('HIGHLIGHT', 70, H - 58)
+    c.fillText(demo ? 'BẢN MINH HỌA · HIGHLIGHT' : 'HIGHLIGHT', 70, H - 58)
   }).tex
 }
 
@@ -95,7 +94,8 @@ function Sheet({ tr, slot }: { tr: TrackDef; slot: { x: number; z: number } }) {
   const g = useRef<THREE.Group>(null)
   const burn = useRef(0)
   const near = useRef(0)
-  const tex = useMemo(() => paperTexture(tr), [tr])
+  const demo = useReality((s) => s.demo)
+  const tex = useMemo(() => paperTexture(tr, demo), [tr, demo])
   const mat = useMemo(
     () => new THREE.ShaderMaterial({ vertexShader: sheetVS, fragmentShader: sheetFS, uniforms: { uTex: { value: tex }, uBurn: { value: 0 }, uNear: { value: 0 }, uT: WU.uTime, uAcc: { value: new THREE.Color(tr.accent) } }, side: THREE.DoubleSide, toneMapped: false }),
     [tex, tr.accent],
@@ -275,7 +275,6 @@ function Sigil() {
           <octahedronGeometry args={[0.13, 0]} />
         </mesh>
       </group>
-      <Label title="Thu hồi thực tại" sub="Về lại vũ trụ ORBITA" color="#ffd27a" position={[0, 1.15, 0]} scale={0.9} fadeNear={1} />
       <Hit id="piano-reality-recall" label="Piano · Thu hồi thực tại" hint="Nhấn / E — trường biến đổi thu hồi" maxDist={40} onClick={() => dismissReality()} shape="sphere" size={[1.0, 1, 1]} />
     </group>
   )

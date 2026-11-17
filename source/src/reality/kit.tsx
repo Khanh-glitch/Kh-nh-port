@@ -5,8 +5,12 @@ import * as THREE from 'three'
 import { useStore } from '../store'
 import { patchNew, RW } from './mask'
 import { music } from './music'
-import { TRACKS, probeMedia, type TrackId } from './tracks'
+import { TRACKS, probeMedia, probePlayable, type TrackId } from './tracks'
 import { useReality } from './state'
+
+// Shared only by the actual campus display and the Mùa Hạ media lifecycle.
+// Null restores the original procedural reel without cloning the screen mesh.
+export const campusVideo: { texture: THREE.Texture | null } = { texture: null }
 
 export const WU = {
   uMus: { value: new THREE.Vector4() },
@@ -107,7 +111,7 @@ export function SkyDome({ world }: { world: 'ueh' | 'tomorrow' }) {
 
 // ------------------------------------------------------------------ đáy đảo đá & rễ (chất liệu đất đá thực)
 export function Underside({ palette }: { palette: 'ueh' | 'tomorrow' }) {
-  const low = useStore((s) => s.quality) === 'low'
+  const low = useStore((s) => s.quality) !== 'high'
   const { body, roots } = useMemo(() => {
     const pts: THREE.Vector2[] = []
     const prof: [number, number][] = [[59.6, 0], [60, -0.6], [59, -2.2], [52, -6.5], [42, -11.5], [31, -17.5], [20, -23.5], [9, -29.5], [2, -34], [0, -36]]
@@ -186,7 +190,7 @@ export function Underside({ palette }: { palette: 'ueh' | 'tomorrow' }) {
 
 // ------------------------------------------------------------------ bụi nắng chiều / đèn lồng tinh tế (size nhỏ, có chiều sâu)
 export function Drift({ mode, count, colA, colB, size = 1, mirror = false }: { mode: 'fall' | 'rise'; count: number; colA: string; colB: string; size?: number; mirror?: boolean }) {
-  const low = useStore((s) => s.quality) === 'low'
+  const low = useStore((s) => s.quality) !== 'high'
   const n = Math.round(count * (low ? 0.55 : 1))
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry()
@@ -278,14 +282,24 @@ class Reel {
     this.video?.pause()
     this.video = null
     this.demo = true
-    if (tr.videoSrc && (await probeMedia(tr.videoSrc, 'video'))) {
+    // Only an owner file served with CORS can become a VideoTexture. A YouTube
+    // id is deliberately NOT tried here: sampling a YouTube IFrame is not
+    // permitted by their terms and the stream cannot be read cross-origin
+    // anyway. `Probe: see TrackDef.videoId` — those play through the official
+    // embed, and this screen keeps its procedural visuals.
+    let v: HTMLVideoElement | null = null
+    if (tr.videoSrc) {
+      const candidate = document.createElement('video')
+      candidate.src = tr.videoSrc
+      candidate.muted = true
+      candidate.loop = true
+      candidate.playsInline = true
+      candidate.crossOrigin = 'anonymous'
+      const ok = (await probeMedia(tr.videoSrc, 'video')) || (await probePlayable(candidate))
       if (generation !== this.useGeneration) return
-      const v = document.createElement('video')
-      v.src = tr.videoSrc
-      v.muted = true
-      v.loop = true
-      v.playsInline = true
-      v.crossOrigin = 'anonymous'
+      if (ok) v = candidate
+    }
+    if (v) {
       v.currentTime = tr.highlight.start
       await v.play().catch(() => {})
       if (generation !== this.useGeneration) { v.pause(); return }
@@ -348,7 +362,7 @@ class Reel {
 export const reel = new Reel()
 
 export function MemoryFrames({ id, accent }: { id: TrackId; accent: string }) {
-  const low = useStore((s) => s.quality) === 'low'
+  const low = useStore((s) => s.quality) !== 'high'
   const groupRef = useRef<THREE.Group>(null)
   const N = low ? 6 : 8
   const mats = useMemo(() => {
@@ -394,7 +408,6 @@ export function MemoryFrames({ id, accent }: { id: TrackId; accent: string }) {
       })),
     [N],
   )
-  const phase = useReality((s) => s.phase)
   useEffect(() => {
     mats.forEach((m) => m.uniforms.uAcc.value.set(accent))
     // RealityHost owns the single authoritative track request. The old

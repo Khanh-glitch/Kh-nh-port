@@ -703,7 +703,7 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
       <mesh ref={holoBeamRef} position={[0, 0.42, 0]} geometry={scanBeamGeo} material={scanBeamMat} visible={false} />
 
       <group ref={titleRef} visible={false}>
-        <Label title="Ragnarok" sub="The Last Island · Pixel Survival" color="#5dffb0" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+        <Label title="Ragnarok" sub="The Last Island · In Development" color="#5dffb0" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
       </group>
 
       {/* Materialized Floating Pixel-Art Island Diorama */}

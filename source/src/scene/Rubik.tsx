@@ -301,7 +301,7 @@ export function Rubik() {
   return (
     <group position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
       <PadRing radius={6.2} color={ex.color} />
-      <Label title="Cube Solver" sub="Show Control · Tự xáo & tự giải" color={ex.color} position={[0, 8.6, 0]} scale={1.1} />
+      <Label title="Capability Cube" sub="Education · Research · Practice" color={ex.color} position={[0, 8.6, 0]} scale={1.1} />
 
       {/* bệ */}
       <mesh position={[0, 0.25, 0]} material={mats.darkMetal} receiveShadow castShadow>

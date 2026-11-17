@@ -1,0 +1,37 @@
+name: HX-9 warp baseline frame measurement
+on:
+  push:
+    branches: [arena/1e2ad83c-kh-nh-port]
+    paths: ['.github/workflows/portfolio-warp-native.yml', 'scripts/hx9-warp-browser-test.mjs', 'scripts/hx9-gpu-info.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix source && npm install --prefix source --no-save --package-lock=false playwright@1.56.1 && (cd source && npx playwright install chromium)
+      - run: node scripts/build-pages.mjs
+      - name: Report renderer
+        run: node scripts/hx9-gpu-info.mjs
+      - name: Measure real warp handoff
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist-pages >/tmp/hx9-server.log 2>&1 &
+          node scripts/hx9-warp-browser-test.mjs
+      - name: Report measurements
+        if: always()
+        run: |
+          if test -f hx9-warp-evidence/result.json; then
+            python3 -c "import json; r=json.load(open('hx9-warp-evidence/result.json')); p=r.get('profile') or r.get('diagnostic',{}).get('profile') or {}; print('::notice title=HX9 warp::'+json.dumps({'error':r.get('error'),'timing':r.get('timing'),'events':r.get('events'),'cpu':r.get('cpu'),'incremental':r.get('incremental') or r.get('diagnostic',{}).get('incremental') or r.get('lastIncrementalProgress'),'gate':r.get('diagnostic',{}).get('gate'),'renderProgress':r.get('lastRenderProgress'),'paintProgress':r.get('lastPaintProgress'),'shipProgress':r.get('lastShipProgress'),'stoppedAt':r.get('stoppedAt'),'gateProgress':r.get('lastGateProgress'),'calls':sorted(((k,round(v['totalMs']),round(v['maxMs'])) for k,v in (p.get('calls') or {}).items()),key=lambda x:x[1],reverse=True)[:12],'animationFrames':sorted(p.get('animationFrames',[]),key=lambda x:x['ms'],reverse=True)[:5],'longTasks':sorted(p.get('longTasks',[]),key=lambda x:x['ms'],reverse=True)[:12]},separators=(',',':')))"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hx9-warp-native
+          path: hx9-warp-evidence/
+          if-no-files-found: warn

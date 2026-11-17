@@ -1,4 +1,6 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { createGzip } from 'node:zlib'
+import { pipeline } from 'node:stream/promises'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { oversizedPagesAssets, PAGES_MAX_ASSET_BYTES } from './pages-asset-limit.mjs'
@@ -20,7 +22,7 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'index.html'), html)
 
-// Keep public art, HX-9 cockpit + models, project media and optional future MP3/MP4 files available.
+// Keep public art, project media and optional future MP3/MP4 files available.
 // Never publish source/, large reference ZIPs, or superseded robot builds.
 if (existsSync(join(root, 'assets'))) {
   cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true })
@@ -38,17 +40,64 @@ for (const name of readdirSync(root)) {
   cpSync(path, join(out, name))
 }
 
+// The six source GLBs remain byte-for-byte intact. Publish optional gzip
+// sidecars only if they save at least 8% on that particular model. This is
+// transfer compression, not decimation, quantization or material simplification.
+const modelDir = join(out, 'assets', 'immersive', 'model')
+const compressedModels = []
+let originalModelBytes = 0
+let transmittedModelBytes = 0
+if (existsSync(modelDir)) {
+  for (const name of ['seat', 'dashboard', 'controls', 'structure', 'shell', 'glass']) {
+    const rawPath = join(modelDir, name + '.glb')
+    if (!existsSync(rawPath)) continue
+    const rawBytes = statSync(rawPath).size
+    originalModelBytes += rawBytes
+    const gzipPath = rawPath + '.gz'
+    try {
+      await pipeline(createReadStream(rawPath), createGzip({level:9}), createWriteStream(gzipPath))
+      const zippedBytes = statSync(gzipPath).size
+      if (zippedBytes <= rawBytes * .92) {
+        compressedModels.push(name)
+        transmittedModelBytes += zippedBytes
+      } else {
+        transmittedModelBytes += rawBytes
+        rmSync(gzipPath,{force:true})
+      }
+    } catch(error) {
+      transmittedModelBytes += rawBytes
+      rmSync(gzipPath,{force:true})
+      console.warn('[ORBITA Pages] gzip unavailable for',name,error)
+    }
+  }
+  // Local standalone remains raw-only; ONLY this deployed copy opts in.
+  if(compressedModels.length) {
+    const file = join(out,'assets','immersive','index.html')
+    if(existsSync(file)){
+      const original = readFileSync(file,'utf8')
+      const meta = '<meta name="orbita-glb-gzip" content="' + compressedModels.join(',') + '">'
+      if(!original.includes('name="orbita-glb-gzip"')){
+        if(!/<head[^>]*>/i.test(original))throw Error('HX-9 HTML head unavailable')
+        writeFileSync(file,original.replace(/<head[^>]*>/i,tag=>tag+meta))
+      }
+    }
+  }
+}
+
 const oversized = oversizedPagesAssets(out)
 if (oversized.length) {
   const files = oversized.map(({ path, bytes }) => `  ${path}: ${(bytes / 1024 / 1024).toFixed(2)} MiB`).join('\n')
   throw new Error(`Cloudflare Pages rejects assets over ${PAGES_MAX_ASSET_BYTES / 1024 / 1024} MiB. Reduce these files before deploying:\n${files}`)
 }
 
-writeFileSync(
-  join(out, '_headers'),
+writeFileSync(join(out, '_headers'),
   '/index.html\n  Cache-Control: no-cache, must-revalidate\n' +
-  '/assets/immersive/index.html\n  Cache-Control: no-cache, must-revalidate\n' +
-  '/assets/immersive/model/*.glb\n  Cache-Control: public, max-age=86400\n',
+  (compressedModels.length
+    ? '/assets/immersive/model/*.glb.gz\n  Content-Type: application/gzip\n  Cache-Control: public, max-age=3600\n'
+    : ''),
 )
+if (compressedModels.length)
+  console.log('[ORBITA Pages] Original HX-9', (originalModelBytes / 1048576).toFixed(2), 'MiB | lossless wire',
+    (transmittedModelBytes / 1048576).toFixed(2), 'MiB | sidecars', compressedModels.join(','))
 console.log(`[ORBITA Pages] Ready: ${out} — standalone HTML ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MiB`)
 console.log('[ORBITA Pages] Build output: dist-pages | Production branch: main')
