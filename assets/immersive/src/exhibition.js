@@ -1057,6 +1057,12 @@ void main() {`
   return fx;
 }
 
+
+// Texture resolution per screen. The three recruiter surfaces are sampled close
+// to 1:1 in the dock and only moderately enlarged when the camera reads one of
+// them, so half the authored layout keeps the old texture footprint on a
+// software renderer while staying sharp on a real GPU.
+const TEXTURE_SCALE = { 0: 0.5, 2: 0.5, 3: 0.5, 5: 0.5, 1: 0.5, 6: 0.5, default: 1 };
 const SIZES = {
     0: [1536, 730], // centre · selected works
     2: [1024, 758], // left · identity
@@ -1129,8 +1135,9 @@ class TriadSurfaces {
             return null;
         const [w, h] = size;
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        const scale = TEXTURE_SCALE[index] || TEXTURE_SCALE.default;
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
         const c = canvas.getContext('2d', { alpha: false });
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -1157,7 +1164,7 @@ class TriadSurfaces {
         if ('emissive' in material)
             material.emissive?.setRGB(0, 0, 0);
         const fx = patchScreenMaterial(material, (index * 0.173) % 1, index);
-        this.surfaces.set(index, { index, w, h, canvas, c, texture, backdrop, regions: [], dirty: true, paint, fx });
+        this.surfaces.set(index, { index, w, h, scale, canvas, c, texture, backdrop, regions: [], dirty: true, paint, fx });
         return fx;
     }
     // ── painting ────────────────────────────────────────────────────────────
@@ -1197,6 +1204,8 @@ class TriadSurfaces {
                 },
             };
             s.c.save();
+            if (s.scale !== 1)
+                s.c.scale(s.scale, s.scale);
             s.paint(p);
             s.c.restore();
             s.texture.needsUpdate = true;
