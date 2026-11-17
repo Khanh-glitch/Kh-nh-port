@@ -65,7 +65,7 @@ try{
   const entryCount=await page.locator('[data-orbita-space-entry="true"]').count()
   if(entryCount!==1)throw Error('Multiple or missing spaceship-first entries')
   await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
-  shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"])
+  shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
   await shipFrame.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
   const earlyUI=await shipFrame.locator('body').evaluate(body=>({
     status:body.querySelectorAll('.hx9-status').length,
