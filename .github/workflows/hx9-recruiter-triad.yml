@@ -44,9 +44,12 @@ jobs:
         run: |
           node scripts/check-hx9-recruiter-triad.mjs --built
           node --test tests/space-first-entry-contract.mjs
-      - name: Install pinned Playwright runtime for WebGL/DOM acceptance
+      - name: Install isolated Playwright runtime for WebGL/DOM acceptance
         run: |
-          npm install --prefix source --no-save --package-lock=false --no-audit --no-fund playwright@1.60.0
+          npm install --prefix /tmp/orbita-playwright --no-save --no-package-lock --no-audit --no-fund playwright@1.60.0
+          mkdir -p source/node_modules/.bin
+          ln -sfn /tmp/orbita-playwright/node_modules/playwright source/node_modules/playwright
+          ln -sfn /tmp/orbita-playwright/node_modules/.bin/playwright source/node_modules/.bin/playwright
           source/node_modules/.bin/playwright install chromium --with-deps
       - name: Serve the complete built site
         run: |
