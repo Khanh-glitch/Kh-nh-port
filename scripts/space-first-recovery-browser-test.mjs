@@ -121,11 +121,23 @@ try{
   // cockpit. The legacy React `.energy-gate` button no longer exists in the
   // HX-9 ship, so waiting for it was an assertion that could never pass.
   await page.screenshot({path:'browser-evidence/entry-recovery/mobile-recovered-cockpit.png'})
-  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('body').press('KeyJ')
   // The accelerate key must engage the real cockpit, not just dispatch a key.
-  const engaged=await page.waitForFunction(
+  const engagedSignal=()=>page.waitForFunction(
     ()=>window.__orbitaShipDiagnostics?.messages?.includes('ORBITA_SPACE_ENGAGE'),
-    null,{timeout:120000,polling:300}).then(()=>true,()=>false)
+    null,{timeout:20000,polling:300}).then(()=>true,()=>false)
+  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('body').press('KeyJ')
+  let engaged=await engagedSignal()
+  if(!engaged){
+    // Focus inside a frame is not always where a headless pointer click leaves
+    // it; deliver the same keydown to the cockpit window it is listening on.
+    const shipFrame=page.frames().find(f=>f.url().includes('/assets/immersive/index.html'))
+    if(shipFrame)await shipFrame.evaluate(()=>window.dispatchEvent(
+      new KeyboardEvent('keydown',{code:'KeyJ',key:'j',bubbles:true}))).catch(()=>{})
+    engaged=await engagedSignal()
+    if(engaged)report.keyDelivery='frame-dispatched'
+  }else{
+    report.keyDelivery='focused-press'
+  }
   if(!engaged)throw Error('J did not engage the recovered cockpit')
   report.checks.push('mobile-j-accelerates-the-recovered-cockpit')
   // The warp hand-off itself is frame bound: it needs the flight model to reach
