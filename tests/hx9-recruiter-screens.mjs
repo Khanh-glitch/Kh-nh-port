@@ -34,6 +34,12 @@ for(const url of [
  'https://www.tiktok.com/@menisrealforeverbae'
 ])assert(data.includes(url),'owner-supplied profile missing '+url)
 assert(data.includes('discord:null'))
+assert(data.includes('https://github.com/Khanh-glitch'))
+assert(exhibition.includes("for(const id of ['linkedin','facebook','instagram','tiktok','github'])"))
+assert(!exhibition.includes('discord:'))
+assert(!exhibition.includes('Chưa xác thực liên kết')&&!exhibition.includes('Link not verified'))
+assert(css.includes('grid-template-columns:repeat(5,1fr)'))
+assert(!css.includes('.ex-unverified'))
 
 // The entry UI is physical: no fixed React loading card or duplicate button strip.
 assert(app.includes('data-space-painted'))
