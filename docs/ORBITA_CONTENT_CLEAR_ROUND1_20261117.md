@@ -40,3 +40,13 @@ The helper installs source TypeScript dependencies if necessary, synchronizes bo
 ## Spatial naming correction — Performance Gallery
 
 The orb is the **Performance Gallery** (live vocal / stage-photo exhibition), not a Creative Engine or prototype lab. The world/Atlas heading, object label, interaction name and island dossier now agree. Existing purple orb lighting and interactive spectacle remain intact as architecture; they are not evidence of an actual concert. The verified NHP_0440 performance photo is already in the repo; a full 8–12-image curated photo wall and 28-image archive have **not** yet been integrated on the physical orb and must not be claimed as complete. Music releases and composition remain at the Piano/HEX exhibit. Reference: the user's performance-photo-led curation decision from 8 Nov 2026.
+
+
+## Performance Orb — physical photography completed in preview (17 Nov 2026)
+
+- Added an eight-frame **spatial photo crescent** facing the walkable inward side of the island. Seven original JPEGs were copied from the owner's verified 28-photo Drive source folder to `source/public/portfolio/performance/`; the eighth is the existing optimized `assets/immersive/portfolio/live_performance_NHP_0440.webp`.
+- Each frame uses its own original aspect ratio (no forced image crop), a dark physical frame, and a source-link hit target; visitor click/E opens the exact original Drive image. No invented show dates, awards or photographer credits are overlaid.
+- Photos load **only when a visitor approaches** the Orb, staggered to avoid an unnecessary HX-9 startup download/decoding spike. Original Orb shaders, energy pulse, lightning, beams and launch choreography were not modified.
+- Updated the Performance Gallery dossier and its full **28-photo source archive** link. The album is not individually credited by event.
+- **Publication caveat:** the owner supplied the photographs but third-party photographer/participant publication rights still need review before merging into public production. This branch is a preview candidate, not a rights clearance.
+- `node scripts/build-content-preview.mjs` now checks all seven new source image paths and that the embedded standalone includes the gallery module. The root `index.html` is not regenerated in the commit and a deployed or visually accepted result is **not** claimed.

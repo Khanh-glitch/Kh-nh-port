@@ -32,6 +32,22 @@ for (const id of ['orbita/content','orbita/scene/Products']) {
   }
 }
 
+
+for (const id of ['orbita/scene/Orb','orbita/scene/Piano','orbita/scene/Label','orbita/reality/Sheets','orbita/ui/RealityHud']) {
+  const code = map[id]
+  if (!code?.startsWith('data:text/javascript;base64,')) throw new Error('Unsynced spatial module: ' + id)
+}
+const orbCode = Buffer.from(map['orbita/scene/Orb'].split(',')[1], 'base64').toString('utf8')
+if (!orbCode.includes('performance-photo-') || !orbCode.includes('stage-01.jpg') || !orbCode.includes('stage-07.jpg')) {
+  throw new Error('Performance Gallery photo installation was not included in the standalone build')
+}
+for (let i = 1; i <= 7; i++) {
+  const name = 'stage-' + String(i).padStart(2,'0') + '.jpg'
+  if (!existsSync(resolve(root,'source/public/portfolio/performance',name))) {
+    throw new Error('Missing performance photo: '+name)
+  }
+}
+
 const shipHtml = readFileSync(resolve(root,'assets/immersive/index.html'),'utf8')
 const match = shipHtml.match(/<script type="importmap">([\s\S]*?)<\/script>/)
 if (!match) throw new Error('HX-9 import map missing')
