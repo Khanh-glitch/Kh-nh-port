@@ -108,7 +108,7 @@ export function createExhibition(){
    const name=el('div','ex-name'),heading=el('h1');heading.setAttribute('aria-label',portfolio.person.name);heading.append(el('span','ex-given','LÊ QUỐC'),el('span','ex-surname','KHÁNH'));
    name.append(el('span','ex-display-id','HX—9 / DISPLAY 01'),el('span','ex-kicker',say('NGƯỜI ĐỨNG SAU CÁC DỰ ÁN','THE PERSON BEHIND THE WORK')),heading,el('p','ex-profession',tx(portfolio.person.role)),el('p','ex-person-intro',tx(portfolio.person.lead)));top.append(portrait,name);
    identityContribution=el('div','ex-contribution');identityContribution.setAttribute('aria-live','polite');
-   left.replaceChildren(top,identityContribution,el('footer','ex-education',portfolio.person.education));identityLang=lang;
+   left.replaceChildren(top,identityContribution,el('footer','ex-education',tx(portfolio.person.education)));identityLang=lang;
   }
   const contribution=identityContribution;contribution.replaceChildren();
   const w=works.get(focus);contribution.append(el('span','ex-kicker',w?say('TÔI ĐÓNG GÓP GÌ','MY CONTRIBUTION'):say('SÁU LĨNH VỰC THỰC HÀNH','SIX AREAS OF PRACTICE')));
