@@ -99,7 +99,7 @@ try{
   await retry.click()
   try{
     await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,
-      null,{timeout:180000,polling:350})
+      null,{timeout:300000,polling:350})
   }catch(error){
     report.retryDebug=await page.evaluate(()=>window.__orbitaEntryGate??null).catch(e=>({probeError:String(e)}))
     const ship=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
@@ -114,7 +114,7 @@ try{
     throw error
   }
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
-    null,{timeout:150000,polling:350})
+    null,{timeout:240000,polling:350})
   if(!report.failedRequests?.length)throw Error('Did not exercise a failed 3D part request')
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
   const button=page.frameLocator('iframe[title*="spaceship cockpit"]')

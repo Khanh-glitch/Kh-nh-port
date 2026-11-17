@@ -672,6 +672,9 @@ export default function SpaceScene() {
         let fabricationReady = false;
         let lastCueName = '';
         const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
+        // seat, dashboard and controls are admitted before the camera shows
+        // the build; the remaining three land behind the scan effect.
+        const SHOW_STARTS_AFTER = 3;
         let introCompleted = false;
         const parts = new Map();
         const fabrication = new Map();
@@ -737,10 +740,13 @@ export default function SpaceScene() {
                     return pending;
                 };
                 let ahead = parseNext();
+                let parseMs = 0, batchMs = 0;
                 for (const [index, name] of modelNames.entries()) {
                     if (cancelled || rendererFailed) return;
+                    const parseStarted = performance.now();
                     const result = await ahead;
                     ahead = parseNext();
+                    parseMs += performance.now() - parseStarted;
                     if (cancelled || rendererFailed) return;
                     const part = result.scene;
                     const uniforms = hx.createFabricationUniforms();
@@ -769,28 +775,34 @@ export default function SpaceScene() {
                     for (const screen of screens) {
                         if (!interactiveScreens.includes(screen) && displays.attach(screen)) interactiveScreens.push(screen);
                     }
+                    const batchStarted = performance.now();
                     const batching = await batchStaticPart(part,yieldPreparation,preparationCancelled);
+                    batchMs += performance.now() - batchStarted;
                     if (preparationCancelled()) return;
                     window.__orbitaHx9Batches ??= {};
                     window.__orbitaHx9Batches[name] = batching;
-                    parts.set(name, part);
-                    await nextPaint();
-                }
-                stages.parsed = performance.now();
-                // One admission pass: every original program links together
-                // before any part can appear, so later reveals cannot hitch.
-                if (asyncEntry) {
-                    await renderer.compileAsync(scene, camera);
-                    if (cancelled || rendererFailed) return;
-                }
-                stages.compiled = performance.now();
-                for (const cue of hx.ASSEMBLY_CUES) {
-                    const part = parts.get(cue.name);
-                    if (!part) continue;
-                    // Submit the original maps and geometry before the part can
-                    // become visible, still outside the assembly animation.
+                    // Admission comes after shader completion, not merely
+                    // after GLB decoding. Existing space/camera frames keep
+                    // running while the original part's programs are linked.
+                    if (asyncEntry) {
+                        await renderer.compileAsync(part, camera, scene);
+                        if (cancelled || rendererFailed) return;
+                    }
+                    // Submit the original maps and geometry before this part can
+                    // become visible.
                     await uploadPart(renderer,scene,camera,part,yieldPreparation,preparationCancelled);
                     if (preparationCancelled()) return;
+                    parts.set(name, part);
+                    stages.parseMs = parseMs;
+                    stages.batchMs = batchMs;
+                    stages.parts = parts.size;
+                    // The show starts as soon as the first half of the ship is
+                    // admitted; the rest is prepared behind the scan effect, and
+                    // the clock below never runs past a part that has not landed.
+                    if (parts.size >= SHOW_STARTS_AFTER && !fabricationReady) {
+                        fabricationReady = true;
+                        stages.showStarted = performance.now();
+                    }
                     await nextPaint();
                 }
                 stages.uploaded = performance.now();
@@ -920,7 +932,14 @@ export default function SpaceScene() {
                 lookFromCockpit(t, dt);
                 return;
             }
-            if (fabricationReady) cinematicTime = Math.min(hx.CINEMATIC_END, cinematicTime + Math.min(dt,.05)*diagnosticSpeed);
+            if (fabricationReady) {
+                let next = cinematicTime + Math.min(dt,.05)*diagnosticSpeed;
+                // Never run past a cue whose part is still being prepared: the
+                // scan of a late part would otherwise start half finished.
+                for (const cue of hx.ASSEMBLY_CUES)
+                    if (!parts.has(cue.name) && next > cue.start) next = Math.min(next, cue.start);
+                cinematicTime = Math.min(hx.CINEMATIC_END, next);
+            }
             let cueNow;
             for (let i=hx.ASSEMBLY_CUES.length-1;i>=0;i--) {
                 const cue=hx.ASSEMBLY_CUES[i];

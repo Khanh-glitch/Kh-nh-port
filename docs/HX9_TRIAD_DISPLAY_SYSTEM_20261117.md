@@ -130,9 +130,12 @@ navigation screen and in the screen-reader status line.
 - The six GLB requests start with the scene instead of after `import('ship/hx9')`
   so they overlap the first space paints and the module import.
 - Parts are parsed one ahead of the part being prepared.
-- One `renderer.compileAsync(scene, camera)` pass admits every program before the
-  animation starts (previously one pass per part).
-- Texture uploads stay a separate, ordered pass with the original 3 ms yield, so
-  the space frames keep running and nothing appears before it is uploaded.
-- Timings land in `window.__orbitaShipStages` (module, parsed, compiled,
-  uploaded) and are published with the browser gate report.
+- Each part still links its own programs (`compileAsync`) and uploads its own
+  textures before it can appear, with the original 3 ms yield so the space frames
+  keep running.
+- **The show no longer waits for all six.** It starts once `seat`, `dashboard`
+  and `controls` are admitted (`SHOW_STARTS_AFTER = 3`); the other three are
+  prepared behind the scan effect. The cinematic clock never advances past a cue
+  whose part has not landed, so a late part can never appear half-scanned.
+- Timings land in `window.__orbitaShipStages` (module, parseMs, batchMs, parts,
+  showStarted, uploaded) and are published with the browser gate report.
