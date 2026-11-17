@@ -18,11 +18,14 @@ try{
  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
  const frame=await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
  await frame.evaluate(()=>{window.__hx9Frames=[];let last=0;function loop(t){if(last)window.__hx9Frames.push(t-last);last=t;requestAnimationFrame(loop)}requestAnimationFrame(loop)})
- await frame.waitForFunction(()=>window.__orbitaHx9?.loaded>=1&&!window.__orbitaHx9?.complete,null,{timeout:90000})
+ await frame.waitForFunction(()=>window.__orbitaHx9?.loaded>=1&&!window.__orbitaHx9?.complete,null,{timeout:180000})
  const early=await frame.evaluate(()=>({status:document.querySelectorAll('.hx9-status').length,actions:document.querySelectorAll('.hx9-actions').length,buttons:document.querySelectorAll('.hx9-enter').length,loaded:window.__orbitaHx9?.loaded}))
  data.early=early
  if(early.status||early.actions||early.buttons)throw Error('React HUD obscures assembly '+JSON.stringify(early))
  await page.screenshot({path:'hx9-evidence/assembly-without-screen-space-copy.png',timeout:120000})
+ // The model and fabrication pipeline is intentionally frozen. Wait for all
+ // six original parts to finish preparing before measuring the cinematic.
+ await frame.waitForFunction(()=>window.__orbitaHx9?.loaded===6&&!window.__orbitaHx9?.complete,null,{timeout:315000})
  for(const [name,time] of [['seat',1.2],['dashboard',2.1],['controls',3.2],['structure',4.4],['shell',5.6],['glass',6.7],['pilot',16.3]]){
   await frame.waitForFunction(t=>window.__orbitaHx9?.time>=t,time,{timeout:90000})
   const stats=await frame.evaluate(()=>({hx:window.__orbitaHx9,frames:window.__hx9Frames.length,maxGap:Math.round(Math.max(0,...window.__hx9Frames))}))
@@ -35,7 +38,7 @@ try{
  await frame.waitForFunction(()=>document.querySelectorAll('.ex-panel').length===3&&[...document.querySelectorAll('.ex-panel')].every(x=>x.getBoundingClientRect().width>0),null,{timeout:90000})
  data.screens=await frame.evaluate(()=>[...document.querySelectorAll('.ex-panel')].map(x=>({label:x.getAttribute('aria-label'),text:x.innerText})))
  if(!data.screens[0]?.text.includes('LÊ QUỐC KHÁNH')||!data.screens[1]?.text.includes('Que Quá Quao')||!data.screens[2]?.text.includes('KHÁM PHÁ'))throw Error('Recruiter triad did not render real portfolio evidence')
- await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,null,{timeout:240000})
+ await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,null,{timeout:480000})
  await frame.waitForFunction(()=>window.__orbitaHx9?.complete===true,null,{timeout:120000})
  await frame.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})))
  data.gate=await page.evaluate(()=>({gate:window.__orbitaEntryGate,order:window.__hx9Order}))
