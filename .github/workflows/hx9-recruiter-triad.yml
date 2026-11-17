@@ -35,8 +35,10 @@ jobs:
         run: |
           node scripts/check-hx9-recruiter-triad.mjs --built
           node --test tests/space-first-entry-contract.mjs
-      - name: Install the real Chromium runtime for WebGL/DOM acceptance
-        run: source/node_modules/.bin/playwright install chromium --with-deps
+      - name: Install pinned Playwright runtime for WebGL/DOM acceptance
+        run: |
+          npm install --prefix source --no-save --package-lock=false --no-audit --no-fund playwright@1.60.0
+          source/node_modules/.bin/playwright install chromium --with-deps
       - name: Serve the complete built site
         run: |
           python3 -m http.server 4173 --directory dist-pages > /tmp/orbita-preview.log 2>&1 &
