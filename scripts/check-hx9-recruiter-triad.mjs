@@ -24,7 +24,7 @@ assert.equal(content.person.education.en,'UEH · Event & Entertainment Services 
 assert.equal(content.works.length,19);
 assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
 assert(islandContent.includes("v:'8'")&&islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 8/28 source');
-assert(!islandContent.includes('480+')&&!islandContent.includes('POW RGB'),'legacy unverified performance metrics remain in the source');
+assert(!islandContent.includes('480+')&&!islandContent.includes('POW RGB')&&!islandContent.includes('Singularity Orb'),'legacy unverified metrics or invented exhibit branding remain in the source');
 assert.equal(content.sections.length,6);
 assert.equal(content.home_order.length,6);
 assert.equal(new Set(content.works.map(w=>w.id)).size,19);
@@ -106,7 +106,7 @@ if(built){
  const rootMap=JSON.parse(rootMatch[1]);
  const overlay=decode(rootMap['orbita/ui/Overlay'],'orbita/ui/Overlay');
  const rootContent=decode(rootMap['orbita/content'],'orbita/content');
- assert(rootContent.includes('Performance Gallery')&&!rootContent.includes('480+')&&!rootContent.includes('POW RGB'),
+ assert(rootContent.includes('Performance Gallery')&&!rootContent.includes('480+')&&!rootContent.includes('POW RGB')&&!rootContent.includes('Singularity Orb'),
   'stale performance-gimmick copy is still embedded in the root standalone');
  const reality=decode(rootMap['orbita/ui/RealityHud'],'orbita/ui/RealityHud');
  assert(!overlay.includes('STUDIO.name')&&!overlay.includes('quality.toUpperCase'),
