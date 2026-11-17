@@ -14,8 +14,8 @@ try{
   page.setDefaultTimeout(100000)
   page.on('pageerror',e=>results.jsErrors.push(String(e)))
   page.on('console',m=>{if(m.type()==='error')results.consoleErrors.push(m.text().slice(0,300))})
-  page.on('request',r=>{if(/\\/model\\/(seat|dashboard|controls|structure|shell|glass)\\.glb/.test(r.url()))results.modelRequests.push(r.url())})
-  page.on('response',r=>{if(/\\/model\\/(seat|dashboard|controls|structure|shell|glass)\\.glb/.test(r.url()))results.modelResponses.push({url:r.url(),status:r.status()})})
+  page.on('request',r=>{if(/\/model\/(seat|dashboard|controls|structure|shell|glass)\.glb/.test(r.url()))results.modelRequests.push(r.url())})
+  page.on('response',r=>{if(/\/model\/(seat|dashboard|controls|structure|shell|glass)\.glb/.test(r.url()))results.modelResponses.push({url:r.url(),status:r.status()})})
   page.on('requestfailed',req=>{
     if(req.url().includes('immersive')||req.url().includes('esm.sh'))
       results.failedRequests.push(req.url().slice(0,160))
