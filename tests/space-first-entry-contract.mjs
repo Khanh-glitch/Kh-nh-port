@@ -45,7 +45,7 @@ test('first ship paints before island is even mounted',()=>{
 test('the only 100% progress gate is real island-ready AND ship first paint',()=>{
   const overlay=get(original,'orbita/ui/Overlay')
   const island=get(original,'orbita/scene/Experience')
-  const cockpit=get(shipMap.imports,'ship/components/Panels')
+  const cockpit=get(shipMap.imports,'ship/displays')
   for(const word of ['loadingIsMeasured','shipRendered','islandReady',
     'ORBITA_SPACE_READY','entry.current.ready']){
     assert.ok(overlay.includes(word),'Missing real gate '+word)
