@@ -1553,6 +1553,10 @@ export function createExhibition(renderer) {
       fx.uTriadPower.value = Math.min(1, Math.max(0, Math.max(color.r, color.g, color.b)));
       fx.uTriadFocus.value = isFocused(mesh.userData.hx9TriadIndex) ? 1 : 0;
     }
+    // The ZIP's idle autoplay belongs to a settled dock, never to the build
+    // cinematic: keep the featured work stable until the cockpit is ready.
+    const gate = introCompleted ? mode : 'paused';
+    if (triad.state.focused !== gate) triad.state.focused = gate;
     triad.tick(time, dt);
     triad.flush();
   }

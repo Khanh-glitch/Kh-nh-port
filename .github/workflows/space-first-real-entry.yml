@@ -35,7 +35,14 @@ jobs:
           node tests/integration-regression.mjs
           node scripts/build-pages.mjs
           cmp -s index.html dist-pages/index.html
-          cmp -s assets/immersive/index.html dist-pages/assets/immersive/index.html
+          # The deployed cockpit opts into pre-compressed GLBs with exactly one
+          # extra meta tag; every other byte must match the reviewed HTML.
+          if grep -q 'orbita-glb-gzip' dist-pages/assets/immersive/index.html; then
+            sed 's|<meta name="orbita-glb-gzip"[^>]*>||' dist-pages/assets/immersive/index.html \
+              | cmp -s assets/immersive/index.html -
+          else
+            cmp -s assets/immersive/index.html dist-pages/assets/immersive/index.html
+          fi
       - name: Install Playwright GPU browser
         run: cd source && npx playwright install --with-deps chromium
       - name: Actual cold Galaxy before island, 2 live renderers, real transition

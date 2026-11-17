@@ -119,14 +119,28 @@ const shipMap=JSON.parse(match[1])
 const shipModules=['App','components/SpaceScene','components/Panels']
 const shipRoot=resolve(root,'source/immersive/src')
 const existingShipMap=shipMap.imports
-for(const path of shipModules){
-  const key='ship/'+path
-  assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
-    'Missing built ship source module '+key)
-  existingShipMap[key]=compileFile(shipRoot,path,'ship/',shipMap.imports)
+// The cockpit was re-authored in assets/immersive/src and is published by
+// scripts/sync-hx9-runtime.mjs, so its modules no longer descend from the
+// legacy React ship. Only rebuild that legacy ship when it is still embedded;
+// otherwise verify the authored runtime instead of silently regenerating it.
+const legacyShip=Boolean(existingShipMap['ship/components/Cockpit'])
+const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView']
+if(legacyShip){
+  for(const path of shipModules){
+    const key='ship/'+path
+    assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
+      'Missing built ship source module '+key)
+    existingShipMap[key]=compileFile(shipRoot,path,'ship/',shipMap.imports)
+  }
+  ship=ship.replace(match[0],'<script type="importmap">'+
+    JSON.stringify(shipMap)+'</script>')
+}else{
+  for(const key of authoredShipModules)
+    assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
+      'Authored cockpit module missing '+key)
+  assert(existingShipMap['ship/hx9']==='./hx9.js',
+    'Authored cockpit fabrication module must stay a real file beside the HTML')
 }
-ship=ship.replace(match[0],'<script type="importmap">'+
-  JSON.stringify(shipMap)+'</script>')
 // A cosmetic reveal, not a preloader. It only delays original cockpit HUD
 // until actual full-quality space has painted; it never covers the galaxy.
 const cockpitStyle='<style id="orbita-space-first-hud">'+
