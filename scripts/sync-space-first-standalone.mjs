@@ -43,8 +43,13 @@ const sourceRoot=resolve(root,'source/src')
 // seats the visitor can take (`seats`), the ambient reel (`ambientFilm`) and the
 // list painted on the picture (`pickList`). They are part of the reviewed set,
 // and the last four of them are new modules that the embed map gains.
-const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList']
-const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
+// `scene/cinema/screenPlan` decides which of the cinema's six screens is on
+// the projector, `ui/panelKeys` decides what E and Esc do to a dossier, and
+// `ui/loadReport` + `ui/LoadReport` are the report the owner opens with
+// Shift + L. All four are new, and all four are pure enough to be checked
+// without a browser.
+const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport']
+const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')

@@ -7,6 +7,7 @@ import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
 import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
+import { panelKeyAction } from '../ui/panelKeys'
 
 export function requestLock() {
   const el = canvasRef.el
@@ -231,21 +232,39 @@ export function Player() {
           s.setMuted(!s.muted)
           audio.setMuted(!s.muted)
         }
-        if (e.code === 'KeyE' && !s.panel && !s.paused) {
-          if (hovered.current) activate('key', hovered.current)
-          else {
-            let best: string | null = null
-            let bd = 16
-            for (const ex of EXHIBIT_LIST) {
-              const d = Math.hypot(ex.x - player.pos.x, ex.z - player.pos.z)
-              if (d < bd) {
-                bd = d
-                best = ex.id
-              }
-            }
-            if (best) openPanel((best === 'station' ? 'about' : best) as PanelId)
+        // E opens a dossier and E closes it: the key that opened the drawer is
+        // the key that shuts it. Esc closes anything that is open. The rule
+        // itself lives in `ui/panelKeys.ts` so it can be walked without a
+        // browser; this handler only carries it out.
+        if (e.code === 'KeyE' || e.code === 'Escape') {
+          const target = e.target as HTMLElement | null
+          const typed = !!target && (target.isContentEditable ||
+            !!target.closest?.('input,textarea,select'))
+          const action = panelKeyAction(e.code, {
+            panel: s.panel, paused: s.paused,
+            seated: useSeat.getState().seated, typed,
+          })
+          if (action === 'close') {
+            e.preventDefault()
+            closePanel(false)
+            return
           }
-        } else if (e.code === 'Escape' && s.panel) closePanel(false)
+          if (action === 'open') {
+            if (hovered.current) activate('key', hovered.current)
+            else {
+              let best: string | null = null
+              let bd = 16
+              for (const ex of EXHIBIT_LIST) {
+                const d = Math.hypot(ex.x - player.pos.x, ex.z - player.pos.z)
+                if (d < bd) {
+                  bd = d
+                  best = ex.id
+                }
+              }
+              if (best) openPanel((best === 'station' ? 'about' : best) as PanelId)
+            }
+          }
+        }
       }
     }
     const kd = (e: KeyboardEvent) => onKey(e, true)

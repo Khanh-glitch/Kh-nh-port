@@ -14,13 +14,40 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  const eye=dockPosition.clone(),look=dockLook.clone(),currentEye=dockPosition.clone(),currentLook=dockLook.clone(),bounds=new THREE.Box3(),rotation=new THREE.Quaternion(),corners=[];
  const worldUp=new THREE.Vector3(0,1,0);
  let readFov=58,currentReadFov=58;
- const announce=()=>{settled=false;window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
+ // The chip is built on first use, never at module load: the cockpit's first
+ // paint must not pay for a control nobody has asked for.
+ const showExitReady=on=>{try{showExit(on);}catch{}};
+ const announce=()=>{settled=false;showExitReady(mode!=='dock');window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
  function setMode(next){if(!ready||warping||next===mode)return;mode=next;pair=null;dirty=true;announce();}
  // E is the only key that changes the view: cockpit ↔ three displays. A
  // visitor leaning into one display goes back to the cockpit, not through a
  // second stop he did not ask for. Moving the pointer off the glass is the way
  // back to the framed triad.
  function toggle(){setMode(mode==='dock'?'all':'dock');}
+ // Reading hides the cockpit's own furniture, so the only sign that keys still
+ // work was the returned cursor. One labelled control, visible exactly while
+ // reading is on, says what it does and does it.
+ let chip=null;
+ function exitChip(){
+   if(chip)return chip;
+   chip=document.createElement('button');
+   chip.type='button';
+   chip.className='ex-read-exit';
+   chip.textContent='ĐÓNG ✕';
+   chip.setAttribute('aria-label','Đóng màn hình đọc, quay lại buồng lái (Esc)');
+   chip.style.cssText='position:fixed;top:18px;right:18px;z-index:60;display:none;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.5);background:rgba(6,9,20,0.86);color:#fff;font:700 13px/1 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;letter-spacing:0.14em;cursor:pointer;backdrop-filter:blur(6px)';
+   const hint=document.createElement('span');
+   hint.textContent='ESC';
+   hint.style.cssText='opacity:0.6;font-weight:600';
+   chip.appendChild(hint);
+   chip.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();setMode('dock');});
+   document.body.appendChild(chip);
+   return chip;
+ }
+ function showExit(on){
+   const el=exitChip();
+   el.style.display=on?'flex':'none';
+ }
  const focus=e=>{
    const d=e.detail;
    if(!ready||warping)return;
@@ -96,6 +123,6 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   const fov=THREE.MathUtils.lerp(baseFov,currentReadFov,blend),shift=(.5-VIEW_CENTER_Y)*h*(1-blend);
   if(Math.abs(fov-lastFov)>.001||Math.abs(shift-lastShift)>.001||projectionW!==w||projectionH!==h){camera.fov=fov;camera.aspect=w/(h+2*shift);camera.setViewOffset(w,h+2*shift,0,2*shift,w,h);lastFov=fov;lastShift=shift;projectionW=w;projectionH=h;}
  }
- function dispose(){window.removeEventListener('keydown',key,true);window.removeEventListener('message',message);window.removeEventListener('orbita-reading-toggle',toggle);window.removeEventListener('orbita-screen-focus-request',focus);}
+ function dispose(){window.removeEventListener('keydown',key,true);window.removeEventListener('message',message);window.removeEventListener('orbita-reading-toggle',toggle);window.removeEventListener('orbita-screen-focus-request',focus);if(chip){chip.remove();chip=null;}}
  return {update,projection,dispose};
 }

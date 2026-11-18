@@ -45,12 +45,24 @@ export type PickListFrame = {
   /** Row under the crosshair, or −1. */
   aimRow: number
   rows: string[]
+  /** Heading over the list. The chooser says CHỌN PHIM; the lobby, which is
+   *  seen from anywhere in the room before anybody has sat down, says what the
+   *  screen is for. */
+  headline?: string
+  /** One line along the bottom, under the list. */
+  footer?: string
 }
 
 /** Paint the choosing screen: a dimmed still of the room's own reel, then the
  *  six films, with the aimed row lit the way a cursor row would be. */
 export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame) {
-  const { t, aimRow, rows } = frame
+  const {
+    t,
+    aimRow,
+    rows,
+    headline = 'CHỌN PHIM',
+    footer = 'NGẮM MỘT DÒNG RỒI BẤM · HOẶC PHÍM 1–6 · ESC ĐỨNG DẬY',
+  } = frame
   const w = PICK_W
   const h = PICK_H
 
@@ -72,7 +84,7 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
   ctx.fillText('HX—9 / RẠP PHIM', 78, 60)
   ctx.font = `800 44px ${FONT}`
   ctx.fillStyle = '#ffffff'
-  ctx.fillText('CHỌN PHIM', 76, 102)
+  ctx.fillText(headline, 76, 102)
 
   rows.forEach((label, i) => {
     const top = PICK_ROW_TOP + i * PICK_ROW_H
@@ -127,5 +139,5 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
 
   ctx.font = `600 15px ${FONT}`
   ctx.fillStyle = 'rgba(255,255,255,0.46)'
-  ctx.fillText('NGẮM MỘT DÒNG RỒI BẤM · HOẶC PHÍM 1–6 · ESC ĐỨNG DẬY', 56, h - 22)
+  ctx.fillText(footer, 56, h - 22)
 }

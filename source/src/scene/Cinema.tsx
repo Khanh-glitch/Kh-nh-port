@@ -15,6 +15,7 @@ import { CinemaArchitecture } from './cinema/Architecture'
 import { SEATS, DEFAULT_SEAT } from './cinema/seats'
 import { film } from './cinema/ambientFilm'
 import { aimOnPicture, drawPickList } from './cinema/pickList'
+import { screenPlan } from './cinema/screenPlan'
 import { create } from 'zustand'
 
 const ex = EXHIBITS.cinema
@@ -142,7 +143,7 @@ export function attachSplitFilm(video: HTMLVideoElement, parts: string[], start:
 // Same-origin films are real WebGL textures, so the screen is depth-tested
 // pixel-for-pixel against the cinema, furniture and moving objects. The media
 // element enters the existing HRTF/reverb bus rather than playing in 2D.
-function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () => void }) {
+function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNext: () => void; onFail: (why: string) => void }) {
   const phase = useReality(s => s.phase)
   const media = useMemo(() => {
     const video = document.createElement('video')
@@ -163,20 +164,45 @@ function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () =
     source.connect(bus.input)
     media.video.muted = false // global mute is applied by the shared master bus
     media.video.onended = onNext
-    const play = () => { void media.video.play().catch(() => { toast('Bấm để cho phép phim phát có tiếng') }) }
+    // Sound is the browser's decision, the picture is ours. An unmuted play()
+    // that the autoplay policy refuses used to leave a black screen and one
+    // small toast; now the film starts silent so the room has something on it,
+    // and the first gesture turns the sound back on.
+    let wantedSound = true
+    const unmute = () => {
+      if (!wantedSound || !media.video.muted) return
+      media.video.muted = false
+      void media.video.play().catch(() => { /* stays silent, stays visible */ })
+    }
+    const start = () => {
+      void media.video.play().catch(() => {
+        if (media.video.muted) return
+        media.video.muted = true
+        void media.video.play().then(() => {
+          toast('Phim đang chạy không tiếng · bấm vào màn hình để bật tiếng', 4200)
+          window.addEventListener('pointerdown', unmute, { once: true })
+        }).catch(() => onFail('Trình duyệt không phát được phim này.'))
+      })
+    }
     let releaseMedia: (() => void) | undefined
-    if (film.parts) releaseMedia = attachSplitFilm(media.video, film.parts, play)
-    else { media.video.src = film.src; play() }
+    if (film.parts) releaseMedia = attachSplitFilm(media.video, film.parts, start)
+    else { media.video.src = film.src; start() }
     const resume = () => {
-      if (!media.video.paused) return
+      // The old guard returned while the video was playing, so a film that had
+      // started muted could never get its sound back. Resuming means "make it
+      // play", and "unmute it" when the picture is already there.
       if (audio.ctx.state === 'suspended') void audio.ctx.resume()
+      unmute()
+      if (!media.video.paused) return
       void media.video.play().catch(() => {})
     }
     window.addEventListener('pointerdown', resume)
     window.addEventListener('keydown', resume)
     return () => {
+      wantedSound = false
       window.removeEventListener('pointerdown', resume)
       window.removeEventListener('keydown', resume)
+      window.removeEventListener('pointerdown', unmute)
       media.video.onended = null
       releaseMedia?.()
       media.video.pause()
@@ -184,7 +210,28 @@ function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () =
       media.video.load()
       source.disconnect()
     }
-  }, [index, phase, media, onNext])
+  }, [index, phase, media, onNext, onFail])
+  // Report the film's first decoded frame, and count a film as blank again the
+  // moment another one is chosen. `screenPlan` reads this to decide whether the
+  // video texture or the reel owns the projector.
+  useEffect(() => {
+    const video = media.video
+    useFilmFrame.setState({ ready: false })
+    const frame = () => useFilmFrame.setState({ ready: true })
+    const failed = () => {
+      useFilmFrame.setState({ ready: false })
+      if (index === null || !PROJECT_FILMS[index]?.src) return
+      onFail('Phim không tải được trên đường truyền này.')
+    }
+    video.addEventListener('loadeddata', frame)
+    video.addEventListener('playing', frame)
+    video.addEventListener('error', failed)
+    return () => {
+      video.removeEventListener('loadeddata', frame)
+      video.removeEventListener('playing', frame)
+      video.removeEventListener('error', failed)
+    }
+  }, [index, media, onFail])
   useEffect(() => () => media.texture.dispose(), [media])
   const film = index === null ? null : PROJECT_FILMS[index]
   if (!film?.src || phase !== 'idle') return null
@@ -304,6 +351,10 @@ function CinemaTeaser() {
   </mesh>
 }
 
+/** How far from the room's centre the projector is still readable on screen.
+ *  The pad ring is 10.2 and the room is about 11 wide; 40 is the whole approach,
+ *  including the path that comes in from the side. */
+const CINEMA_READABLE_RANGE = 40
 const SW = 1024
 const SH = 450
 function posterTex(title: string, a: string, b: string, sub: string) {
@@ -349,6 +400,16 @@ function posterTex(title: string, a: string, b: string, sub: string) {
 export const useSeat = create<{ seated: boolean; chooser: boolean; seat: number }>(
   () => ({ seated: false, chooser: false, seat: DEFAULT_SEAT }),
 )
+/**
+ * Has the film on the screen decoded a frame yet?
+ *
+ * A nine-megabyte teaser needs seconds to buffer, and the screen texture is the
+ * video element: until it paints, the projector is black. That is not a loading
+ * state a visitor can read — it is indistinguishable from a broken room. So the
+ * screen asks this store. While it says no, the ambient reel keeps painting and
+ * the film takes over the moment it has pixels.
+ */
+export const useFilmFrame = create<{ ready: boolean }>(() => ({ ready: false }))
 const seatAt = (id: number) => SEATS[id] ?? SEATS[DEFAULT_SEAT]
 export const seatWorld = () => {
   const seat = seatAt(useSeat.getState().seat)
@@ -431,6 +492,22 @@ export function Cinema() {
   }, [])
   const realityPhase = useReality((s) => s.phase)
   useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
+  // A film that cannot be played must not leave the room dark and silent: drop
+  // it and let the screen fall back to the list, with the reason said out loud.
+  const filmFailed = useCallback((why: string) => {
+    toast(why + ' · màn hình trở lại danh sách', 4200)
+    setProjectFilm(null)
+  }, [])
+  // Entering a cinema and seeing chairs and a screen is still not knowing that
+  // the chairs are the way in. Said once per entry, and only when standing.
+  const invited = useRef(false)
+  useEffect(() => {
+    if (!inside) { invited.current = false; return }
+    if (invited.current || useSeat.getState().seated) return
+    if (useReality.getState().phase !== 'idle') return
+    invited.current = true
+    toast('Chạm vào một ghế để ngồi · màn hình sẽ hiện sáu phim', 4200)
+  }, [inside])
   // Opening the list stops whatever was on: the room comes back up and the
   // choice happens in front of a dark screen, not over a running film.
   useEffect(() => { if (chooser) setProjectFilm(null) }, [chooser])
@@ -589,13 +666,28 @@ export function Cinema() {
     }
     if (busRef.current) busRef.current.input.gain.setTargetAtTime(projectFilm === null ? 0.8 : 0.0001, audio.ctx.currentTime, 0.15)
     st.reelT += dt
-    if (projectFilm === null && st.reelT > 16) {
+    st.flash = Math.max(0, st.flash - dt * 3)
+    const seatNow = useSeat.getState()
+    // One decision, taken once per frame, about who owns the projector. See
+    // `cinema/screenPlan.ts`: a chosen film only takes the screen once it has a
+    // decoded frame, and a visitor who is not looking at the room still gets a
+    // list on it instead of a black rectangle.
+    const plan = screenPlan({
+      realityPhase,
+      filmIndex: projectFilm,
+      filmSrc: projectFilm !== null && !!PROJECT_FILMS[projectFilm]?.src,
+      filmReady: useFilmFrame.getState().ready,
+      seated: seatNow.seated,
+      chooser: seatNow.chooser,
+      facing: isFacing(state.camera, ex.x, ex.z),
+      near: Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < CINEMA_READABLE_RANGE,
+      sincePaint: t - st.lastDraw,
+    })
+    if (plan.mode === 'reel' && st.reelT > 16) {
       st.reel = (st.reel + 1) % 4
       st.reelT = 0
     }
-    st.flash = Math.max(0, st.flash - dt * 3)
-    const seatNow = useSeat.getState()
-    if (group && seatNow.seated && seatNow.chooser) {
+    if (plan.mode === 'chooser' && group && seatNow.seated && seatNow.chooser) {
       // Where does the crosshair land on the picture? Read it in the room's own
       // space, the same space the list is painted in, in the same pixels.
       state.camera.getWorldDirection(aimDir)
@@ -610,16 +702,29 @@ export function Cinema() {
       )
       const row = aim.row
       aimRow.current = row
-      if (t - st.lastDraw > 1 / 24) {
+      if (plan.redraw) {
         st.lastDraw = t
         drawPickList(screenTex.ctx, { t, aimRow: row, rows: PROJECT_FILMS.map((f) => f.label) })
         screenTex.tex.needsUpdate = true
       }
-    } else if (projectFilm === null && isFacing(state.camera, ex.x, ex.z) && t - st.lastDraw > 1 / 26) {
+    } else if (plan.redraw) {
+      aimRow.current = -1
       st.lastDraw = t
       const ctx = screenTex.ctx
       ctx.save()
-      film(ctx, SW, SH, t, st.reel, st.reelT)
+      if (plan.mode === 'lobby') {
+        // Standing anywhere in the room: the six films and one line saying what
+        // to do. It costs six canvas paints a second and it is never black.
+        drawPickList(ctx, {
+          t,
+          aimRow: -1,
+          rows: PROJECT_FILMS.map((f) => f.label),
+          headline: 'SÁU PHIM ĐANG CHIẾU',
+          footer: 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI · ESC ĐỂ RA',
+        })
+      } else {
+        film(ctx, SW, SH, t, st.reel, st.reelT)
+      }
       ctx.restore()
       if (st.flash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${st.flash})`
@@ -705,7 +810,7 @@ export function Cinema() {
 
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
-      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} />
+      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} onFail={filmFailed} />
       <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={filmEnded} />
       <PadRing radius={10.2} color={ex.color} />
       <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
