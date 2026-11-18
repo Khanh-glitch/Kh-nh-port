@@ -210,7 +210,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { name:'Thanh Âm Của Hòa Bình', meta:'PHIM TÀI LIỆU', desc:'Dẫn nhóm · dựng video.' },
       { name:'CoravaMaris', meta:'PHIM DỰ ÁN', desc:'Âm thanh · trình bày ý tưởng · thiết kế màn chơi.' },
       { name:'The Foot Betrays You', meta:'Ý TƯỞNG · PROTOTYPE AI', desc:'Ý tưởng và kịch bản của tôi; AI dựng prototype.' },
-      { name:'Unheard · Music Discovery', meta:'Ý TƯỞNG · PROTOTYPE AI', desc:'Tôi đặt ý tưởng, AI dựng bản thử.' },
+      { name:'Unheard · Music Discovery', meta:'Ý TƯỞNG · PROTOTYPE AI', desc:'Ý tưởng và kịch bản của tôi; AI dựng prototype.' },
     ],
     accent:'#ff4d4d',
   },
@@ -230,7 +230,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'Prompt To Play 2026', meta:'BÀI DỰ THI', desc:'Prototype puzzle-RPG nộp trong 24 giờ; kết quả Top 26.' },
       { name:'Puzzle-RPG prototype', meta:'GAME JAM', desc:'Tìm đường và các cơ chế giải đố trong một màn chơi ngắn.' },
-      { name:'Quy trình & tư liệu dự thi', meta:'BỐN SLIDE', desc:'Cuộc thi, nguyên mẫu, quá trình làm và tư liệu tại khu trưng bày.' },
+      { name:'Quy trình & tư liệu dự thi', meta:'THƯ MỤC DRIVE', desc:'Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục.', url:'https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy' },
     ],
     accent:'#e65a26',
   },

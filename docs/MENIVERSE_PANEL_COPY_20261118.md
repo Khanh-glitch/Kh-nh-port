@@ -162,7 +162,7 @@ Khu: Rạp chiếu (cinema) · kicker: `PHIM & NỘI DUNG`
 | Thanh Âm Của Hòa Bình | PHIM TÀI LIỆU | Dẫn nhóm · dựng video. | — |
 | CoravaMaris | PHIM DỰ ÁN | Âm thanh · trình bày ý tưởng · thiết kế màn chơi. | — |
 | The Foot Betrays You | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
-| Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI | Tôi đặt ý tưởng, AI dựng bản thử. | — |
+| Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
 
 ## Prompt To Play
 
@@ -182,7 +182,7 @@ Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 |---|---|---|---|
 | Prompt To Play 2026 | BÀI DỰ THI | Prototype puzzle-RPG nộp trong 24 giờ; kết quả Top 26. | — |
 | Puzzle-RPG prototype | GAME JAM | Tìm đường và các cơ chế giải đố trong một màn chơi ngắn. | — |
-| Quy trình & tư liệu dự thi | BỐN SLIDE | Cuộc thi, nguyên mẫu, quá trình làm và tư liệu tại khu trưng bày. | — |
+| Quy trình & tư liệu dự thi | THƯ MỤC DRIVE | Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục. | https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy |
 
 ## Main Stage
 
