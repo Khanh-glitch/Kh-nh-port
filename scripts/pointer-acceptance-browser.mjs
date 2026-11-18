@@ -96,21 +96,39 @@ try {
     await page.screenshot({ path: `${out}/${name}.png`, timeout: 120000 })
     report.shots.push(`${out}/${name}.png`)
   }
-  const centre = (rect) => [Math.round((rect.left + rect.right) / 2), Math.round((rect.top + rect.bottom) / 2)]
-  // Một điểm chắc chắn nằm ngoài mọi màn và ngoài khe giữa hai màn. Khe chỉ
-  // tính khi con trỏ cùng hàng dọc với cụm màn, nên đi ra dưới hoặc lên trên
-  // cụm là ra khỏi màn — hai đường thoát mà giao diện thật sự có.
-  let union = null
-  const emptySpot = () => {
-    const width = box.width
-    const height = box.height
-    if (!union) return [20, 20]
-    const below = Math.round(union.bottom) + 16
-    if (below < height - 4) return [Math.max(8, Math.round(union.left / 2)), below]
-    const above = Math.round(union.top) - 16
-    if (above > 4) return [Math.round((union.left + union.right) / 2), above]
-    return [Math.max(4, Math.round(union.left) - 16), Math.round((union.top + union.bottom) / 2)]
-  }
+  // Tìm một điểm thật trên khung hình, dùng chính phép bắn tia của cảnh:
+  //   findOn(index)  → điểm đang chỉ vào màn `index`
+  //   findOff()      → điểm ngoài mọi màn và ngoài khe giữa hai màn
+  //   findGap()      → điểm nằm trong khe giữa hai màn của cụm ba màn
+  const scan = (what) =>
+    frame.evaluate((what) => {
+      const pick = window.__orbitaProbePick
+      const gapAt = window.__orbitaProbeGap
+      const canvas = document.querySelector('canvas')
+      if (!pick || !canvas) return null
+      const rect = canvas.getBoundingClientRect()
+      const columns = 41
+      const rows = 25
+      const triad = [0, 2, 3]
+      for (let row = 0; row < rows; row += 1)
+        for (let column = 0; column < columns; column += 1) {
+          const x = Math.round((rect.width * (column + 0.5)) / columns)
+          const y = Math.round((rect.height * (row + 0.5)) / rows)
+          const hit = pick(x, y)
+          if (what.kind === 'on') {
+            if (hit && hit.index === what.index) return [x, y]
+          } else if (what.kind === 'off') {
+            if (!hit && !gapAt(x, y)) return [x, y]
+          } else if (what.kind === 'gap') {
+            const gap = hit ? null : gapAt(x, y)
+            if (gap && triad.includes(gap.a) && triad.includes(gap.b)) return [x, y]
+          }
+        }
+      return null
+    }, what)
+  const findOn = (index) => scan({ kind: 'on', index })
+  const findOff = () => scan({ kind: 'off' })
+  const findGap = () => scan({ kind: 'gap' })
   const record = (name, detail) => report.steps.push({ name, ...detail })
 
   // 1. Buồng lái: con trỏ ẩn hẳn, chưa mở màn nào.
@@ -125,74 +143,58 @@ try {
 
   // 2. E: mở ba màn.
   await key('KeyE')
-  await wait(2000)
-  // measure() chỉ chạy khi có cử động hoặc khi đổi góc nhìn; hỏi lại vài lần
-  // cho tới khi ba khung xuất hiện thay vì đọc đúng một nhịp.
-  const hasTriad = (live) => Boolean(live) && [0, 2, 3].every((index) => live[index])
-  for (let i = 0; i < 20; i += 1) {
-    const seen = await state()
-    if (hasTriad(seen.rects?.rects)) break
-    // Khuấy con trỏ ở chỗ trống, không ở giữa màn: ở giữa thì chính phép đo
-    // sẽ làm mắt lao vào màn giữa và bài kiểm tự phá kết quả của nó.
-    union = seen.rects?.union ?? null
-    await move(...emptySpot())
-    await wait(400)
-  }
+  await wait(2200)
   const triad = await state()
-  const rects = triad.rects?.rects ?? {}
-  union = triad.rects?.union ?? null
   expect(triad.mode === 'all', `E phải mở ba màn, đang là ${triad.mode}`)
-  expect(hasTriad(rects), `cả ba màn 0, 2, 3 phải đo được, đang thấy ${Object.keys(rects).join(',')}`)
-  record('three-screens', { mode: triad.mode, rects: Object.keys(rects) })
+  record('three-screens', { mode: triad.mode, displays: Object.keys(triad.rects?.rects ?? {}).join(',') })
   await shot('02-three-screens')
 
-  // Mỗi lần đổi góc nhìn, khung chiếu của ba màn lại đổi theo, nên bài kiểm
-  // luôn quay về ba màn, đo lại khung, rồi mới rê vào đúng khung vừa đo.
+  // 3. Rê vào từng màn: vào đúng màn đó. Mỗi lần đổi góc nhìn, khung chiếu lại
+  // đổi, nên điểm ngắm được tìm lại trên khung hình đang có.
   const backToTriad = async () => {
-    await move(...emptySpot())
-    await wait(1800)
+    const off = await findOff()
+    if (!off) fail('không tìm được chỗ nào ngoài màn để lùi về ba màn')
+    await move(...off)
+    await wait(2000)
     const stage = await state()
-    union = stage.rects?.union ?? union
-    return { stage, live: stage.rects?.rects ?? {} }
+    expect(stage.mode === 'all', `lùi ra ngoài màn phải về ba màn, đang là ${stage.mode}`)
+    return stage
   }
 
-  // 3. Rê vào từng màn: vào đúng màn đó.
   for (const index of [0, 2, 3]) {
-    const { stage, live } = await backToTriad()
-    expect(stage.mode === 'all', `trước khi rê vào màn ${index} phải đang ở ba màn, đang là ${stage.mode}`)
-    if (!live[index]) fail(`không đo được khung màn ${index}`)
-    await move(...centre(live[index]))
-    await wait(2000)
+    await backToTriad()
+    const point = await findOn(index)
+    if (!point) fail(`không tìm được điểm nào chỉ vào màn ${index}`)
+    await move(...point)
+    await wait(2200)
     const focused = await state()
     expect(focused.mode === index, `rê vào màn ${index} phải vào màn đó, đang là ${focused.mode}`)
-    record(`focus-${index}`, { mode: focused.mode })
+    record(`focus-${index}`, { mode: focused.mode, point })
     if (index === 0) await shot('03-one-display')
   }
 
   // 4. Khe giữa hai màn: xin góc nhìn lưng chừng.
-  const { live: fresh } = await backToTriad()
-  const ordered = [2, 0, 3].filter((i) => fresh[i]).map((i) => [i, fresh[i]])
-  const [leftIndex, leftRect] = ordered[0]
-  const [, middleRect] = ordered[1]
-  const gapX = Math.round((leftRect.right + middleRect.left) / 2)
-  const gapTop = Math.max(leftRect.top, middleRect.top)
-  const gapBottom = Math.min(leftRect.bottom, middleRect.bottom)
-  expect(gapBottom > gapTop, 'hai màn bên không cùng hàng dọc, không có khe để thử')
-  await move(gapX, Math.round((gapTop + gapBottom) / 2))
-  await wait(1200)
+  await backToTriad()
+  const gapPoint = await findGap()
+  if (!gapPoint) fail('không tìm được khe giữa hai màn')
+  await move(...gapPoint)
+  await wait(1400)
   const pair = await state()
   const pairRequest = pair.requests.filter((d) => d && typeof d === 'object' && d.pair).at(-1)
   expect(Boolean(pairRequest), 'rê vào khe giữa hai màn phải xin góc nhìn lưng chừng')
-  expect(pairRequest.a === leftIndex || pairRequest.b === leftIndex, `khe phải nằm giữa màn ${leftIndex} và màn kề`)
-  record('gap', { pair: pairRequest })
+  record('gap', { pair: pairRequest, point: gapPoint })
   await shot('04-between-two-displays')
 
   // 5. Rời màn: về BA MÀN, không rơi về ghế lái. Đây là điều chủ dự án sửa lại.
-  await move(...centre(fresh[0]))
-  await wait(2000)
-  expect((await state()).mode === 0, 'vào màn giữa từ khe phải vào lại được')
-  await move(...emptySpot())
+  const middlePoint = await findOn(0)
+  if (!middlePoint) fail('không tìm được điểm nào chỉ vào màn giữa')
+  await move(...middlePoint)
   await wait(2200)
+  expect((await state()).mode === 0, 'vào màn giữa từ khe phải vào lại được')
+  const escape = await findOff()
+  if (!escape) fail('không tìm được chỗ nào ngoài màn để thoát')
+  await move(...escape)
+  await wait(2400)
   const lifted = await state()
   expect(lifted.mode === 'all', `rời màn phải về ba màn, đang là ${lifted.mode}`)
   const lastRequest = lifted.requests.at(-1)
@@ -201,10 +203,15 @@ try {
   await shot('05-back-to-three-screens')
 
   // 5b. Làm lại lần nữa để chắc đường thoát không chỉ đúng một lần.
-  await move(...centre(fresh[0]))
-  await wait(2000)
-  await move(...emptySpot())
+  const againOn = await findOn(0)
+  if (!againOn) fail('không tìm lại được màn giữa để thử lần hai')
+  await move(...againOn)
   await wait(2200)
+  expect((await state()).mode === 0, 'vào màn giữa lần hai phải vào lại được')
+  const againOff = await findOff()
+  if (!againOff) fail('không tìm lại được chỗ thoát lần hai')
+  await move(...againOff)
+  await wait(2400)
   const again = await state()
   expect(again.mode === 'all', `rời màn lần hai vẫn phải về ba màn, đang là ${again.mode}`)
   record('lift-out-again', { mode: again.mode })

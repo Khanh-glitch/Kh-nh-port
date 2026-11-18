@@ -1731,7 +1731,13 @@ export function createExhibition(renderer) {
     // logic just used, so the test aims at what the visitor aims at instead of
     // guessing fractions of the viewport.
     if (window.__orbitaProbe) window.__orbitaDisplayRects = { rects: Object.fromEntries(rects), union: unionRect };
-    if (window.__orbitaProbe) window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, cursor: canvas?.style.cursor ?? null };
+    if (window.__orbitaProbe) {
+      window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, cursor: canvas?.style.cursor ?? null };
+      // Hand the acceptance run the same hit test the visitor's pointer uses,
+      // so it aims at real geometry instead of guessing screen fractions.
+      window.__orbitaProbePick = pick;
+      window.__orbitaProbeGap = gapAt;
+    }
     return rects;
   }
   // Two displays side by side: the space between their projected edges is the
