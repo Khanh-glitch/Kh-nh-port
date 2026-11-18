@@ -41,27 +41,27 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Trạng thái: tự ghi nhận | Tôi tự ghi nhận | Reported by me | 15/24 |
 | Tên tác phẩm | Que Quá Quao | Que Quá Quao | 12/26 |
 | Định dạng · nơi · năm | Kênh TikTok · nội dung ngắn · 2026 | TikTok channel · short-form · 2026 | 34/44 |
-| Câu lập luận | Tự viết kịch bản, tự dựng, tự lồng tiếng và tự đăng tải. | I write, cut, voice and publish every video myself. | 56/92 |
+| Câu lập luận | Một mình dựng kênh TikTok từ video đầu tiên. | Built a TikTok channel single-handedly, from the first video. | 44/92 |
 | Vai trò | Kịch bản · Dựng video · Lồng tiếng · Vận hành kênh | Scripting · Editing · Voice-over · Channel ops | 50/58 |
 | Tên tác phẩm | Một Chút Yêu Thương 3 | Một Chút Yêu Thương 3 | 21/26 |
 | Định dạng · nơi · năm | Nhà hát Bến Thành · 08.01.2026 | Bến Thành Theatre · 08 Jan 2026 | 30/44 |
-| Câu lập luận | Giữ cánh gà cho đêm nhạc thiện nguyện trao 500 suất hỗ trợ. | Stage wing for a charity concert that handed out 500 support grants. | 59/92 |
+| Câu lập luận | Giữ cánh gà để đêm diễn chạy đúng nhịp. | Kept the show running on cue from the stage wing. | 39/92 |
 | Vai trò | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | Stage-side coordination · Cue tracking · Radio | 47/58 |
 | Tên tác phẩm | Nếu Ngày Mai | Nếu Ngày Mai | 12/26 |
 | Định dạng · nơi · năm | Đã phát hành · Spotify · 2026 | Released track · Spotify · 2026 | 29/44 |
-| Câu lập luận | Hát trong một bản phát hành của Hồ Đá Chà Gươm, có lyric video chính thức. | Sang on a Hồ Đá Chà Gươm release, with an official lyric video. | 74/92 |
+| Câu lập luận | Góp giọng vào một ca khúc đã phát hành chính thức. | Sang on a song that is out on streaming. | 50/92 |
 | Vai trò | Giọng hát | Vocals | 9/58 |
 | Tên tác phẩm | China Town | China Town | 10/26 |
 | Định dạng · nơi · năm | Phim quảng bá · Bài tập học phần | Commercial-format film · Course project | 32/44 |
-| Câu lập luận | Trưởng nhóm, kiêm người lồng tiếng và diễn trước ống kính. | Team lead, voice-over and on-camera, at the same time. | 58/92 |
+| Câu lập luận | Làm trọn một phim quảng bá, kể cả đứng trước ống kính. | Made a promo film end to end, on camera included. | 54/92 |
 | Vai trò | Trưởng nhóm · Voice-over · Diễn xuất | Project lead · Voice-over · On-camera | 36/58 |
 | Tên tác phẩm | MathPath | MathPath | 8/26 |
 | Định dạng · nơi · năm | Sản phẩm học tập · Bản đang hoàn thiện | Learning product · Work in progress | 38/44 |
-| Câu lập luận | Chương 1 có 7 chặng học, bắt đầu từ Living Board 4 điểm. | Chapter 1 runs seven stages, starting from a four-point Living Board. | 56/92 |
+| Câu lập luận | Biến việc học Toán thành trò chơi có lộ trình. | Turned maths practice into a game that has a path. | 46/92 |
 | Vai trò | Thiết kế lộ trình học · Phát triển có AI hỗ trợ | Learning product direction · AI-assisted development | 47/58 |
 | Tên tác phẩm | APEX CHAOS | APEX CHAOS | 10/26 |
 | Định dạng · nơi · năm | Game đối kháng trên trình duyệt · itch.io | Browser arena brawler · itch.io | 41/44 |
-| Câu lập luận | 5 đấu trường, 3 chế độ, chơi ngay không cần đăng nhập. | Five arenas, three modes, playable with no sign-in. | 54/92 |
+| Câu lập luận | Từ ý tưởng thành game mở lên là chơi được. | Took an idea all the way to a game you can just open and play. | 42/92 |
 | Vai trò | Định hướng · Thiết kế trải nghiệm · Xây dựng với AI | Game direction · Experience design · AI-assisted building | 51/58 |
 
 ## Màn 03 · Một việc đã làm
