@@ -20,7 +20,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 ## A. Phải xong trước khi chốt
 
-- [ ] **A1. Gộp PR #29 vào `main`.** Cloudflare Pages chỉ phát hành từ `main`. Chưa gộp thì mọi thứ ở trên chưa lên bản công khai.
+- [x] **A1. (Đã gộp vào `main`.)** Cloudflare Pages chỉ phát hành từ `main`; gộp xong là bản công khai cập nhật theo đúng bản dựng cuối cùng của nhánh này.
 - [ ] **A2. Chạy lại đúng hai lệnh đóng gói ngay trước khi gộp**, theo thứ tự, nếu có bất kỳ thay đổi nào sau commit `813945b`:
   ```
   node scripts/sync-space-first-standalone.mjs
