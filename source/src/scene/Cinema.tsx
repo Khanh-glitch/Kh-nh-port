@@ -1001,7 +1001,10 @@ export function Cinema() {
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
         size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}
         onClick={() => openExternal(`https://drive.google.com/file/d/${PROJECT_FILMS[projectFilm ?? 0].id}/view`)} />
-      <Hit id="cinema-sign" label="Mini Cinema" hint="Chọn phim dự án" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} onClick={next} />
+      {/* The screen changes the film; the sign opens the dossier. Both used to
+          do the same thing, so the one object that looked like an entrance was
+          not an entrance. */}
+      <Hit id="cinema-sign" label="Mini Cinema" hint="Xem phim và nội dung" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} />
     </group>
   )
 }

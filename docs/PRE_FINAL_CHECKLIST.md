@@ -41,7 +41,8 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 ## B. Nên xử lý (không chặn phát hành, nhưng để lại thì biết là để lại)
 
 - [x] **B1. (Đã làm.) Biểu tượng tab + ảnh xem trước khi chia sẻ link.** Hiện `dist-pages` không có `favicon.ico`, không có `og:image`. Dán link lên LinkedIn/Facebook sẽ ra ô trống thay vì một khung hình. Cần: một `favicon.svg` + một ảnh 1200×630 + thẻ `og:image` trong `index.html`.
-- [ ] **B2. `_headers` mới có 2 dòng.** Chỉ `index.html` (no-cache) và `model/*.glb.gz`. Nên thêm cache dài cho `/portfolio/*` (ảnh, phim), `/assets/immersive/*`, `/reality/*`, để lần xem thứ hai không tải lại 18 MB phim.
+- [x] **B2. (Đã làm.) `_headers` mới có 2 dòng.** Chỉ `index.html` (no-cache) và `model/*.glb.gz`. Nên thêm cache dài cho `/portfolio/*` (ảnh, phim), `/assets/immersive/*`, `/reality/*`, để lần xem thứ hai không tải lại 18 MB phim.
+  - Nay có 13 dòng: trang chính và hai `index.html` luôn hỏi lại; ảnh, phim và cảnh trường giữ 30 ngày; font và model 30 ngày. Ảnh, phim không đổi tên khi thay nội dung nên không đặt `immutable` — hết hạn thì tải lại, không bao giờ hiện bản cũ vĩnh viễn.
 - [x] **B3. Bốn bài kiểm đỏ đã sửa, còn một bài để đỏ theo ý em.** `hx9-fabrication`, `hx9-intro-contract`, `hx9-warp-handoff`, `mua-ha-audio` đỏ vì chúng so khớp *từng ký tự* với mã cũ (khoảng trắng trong điều kiện `jump===`, tên `portfolio.name` đã thành `portfolio.person.name`, `downloads[index]` đã thành một vòng lặp chờ-lần-lượt, và bộ giả lập âm thanh thiếu `el.load()`). Nay chúng kiểm đúng điều cần kiểm thay vì kiểm cách viết, và cả bốn đều xanh: **19/20 bài kiểm xanh**. Bài còn đỏ là `portfolio-media-contract` — em đã dặn để nguyên.
   - `tests/portfolio-media-contract.mjs` — em đã bảo để nguyên, không sửa.
   - `tests/hx9-fabrication.mjs`, `tests/hx9-intro-contract.mjs`, `tests/hx9-warp-handoff.mjs` — ba test này tìm những chuỗi cụ thể trong module buồng lái đã bị khoá hash. Chuỗi đã đổi từ trước; sửa test hay sửa module là việc của một vòng riêng.
@@ -124,7 +125,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - [x] **F8. Ba chương trình sân khấu ghi địa điểm lệch nhau.** "UEH · 09.12.2023", "Nhà hát Bến Thành · 08.01.2026", "28.04.2026" (mục thứ ba không có địa điểm).
 - [x] **F9. Hai nhãn thống kê tối nghĩa.** "Lượt xem một video" (nghe như đang nói về đúng một clip) và "Hồ sơ trong kho" ("kho" là gì).
 - [x] **F10. (Đã làm.) Nhịp cuối thẻ không đều.** Thẻ hồ sơ còn khoảng 180 px trống dưới mục cuối; thẻ phim thì dòng ESC gần như chạm mục 06.
-- [ ] **F11. Cột mũi tên ↗ chỉ có ở dòng có link**, nên các dòng trong cùng một thẻ nhìn so le (thẻ hồ sơ: mục 01 và 03 có, mục 02 không).
+- [x] **F11. Cột mũi tên ↗ chỉ có ở dòng có link**, nên các dòng trong cùng một thẻ nhìn so le (thẻ hồ sơ: mục 01 và 03 có, mục 02 không). Đã xử lý: thẻ nào có ít nhất một dòng có link thì mọi dòng trong thẻ đều chừa đúng cột phải đó, nên các câu mô tả kết thúc cùng một đường. Dấu ↗ vẫn chỉ in ở dòng thật sự dẫn đi đâu — thêm dấu rỗng cho dòng không có link là thêm chữ vô nghĩa.
 - [x] **F12. Mười hai tiêu đề thẻ đang là tiếng Anh** (Performance Gallery, Capability Cube, Product Lab, Mini Cinema, Main Stage, Colossus Game Lab…) trong khi mọi dòng khác là tiếng Việt. Nếu đây là chủ ý thì giữ; nếu không thì đây là việc lớn nhất còn lại.
 
 ### Ghi chú sau khi sửa
@@ -186,3 +187,11 @@ Chữ "Atlas" trong bảng điều hướng cũng đã đổi thành "bàn đi�
 Để đổi chữ trên bảng hiệu, năm tệp phải ra khỏi danh sách khoá: `layout` (dữ liệu tên), `scene/Station`, `scene/Beacon`, `scene/Platform`, `scene/Products`. Chỉ đổi chuỗi ký tự và một hàm thu chữ cho vừa cột; không đụng hình học, vật liệu, vị trí, ánh sáng hay chuyển động. Danh sách khoá đã cập nhật theo, và `sync-space-first-standalone` ghi rõ lý do ngay cạnh danh sách.
 
 Sau khi sửa: `dist-pages` dựng lại (trang chủ 2,09 MiB), **19/20 bài kiểm xanh** (bài còn đỏ là `portfolio-media-contract`, để nguyên theo ý em), cổng ba lớp xanh, và bản sửa chữ trong trình soạn nội dung vẫn khớp 82 trường.
+
+### G5. Ba việc chốt sau khi hỏi em
+
+- **Rạp phim, hai vật khác nhau hai việc.** Bấm vào màn hình chiếu là sang phim kế tiếp; bấm vào bảng hiệu "Mini Cinema" là mở bảng phim và nội dung. Trước đây cả hai cùng đổi phim, nên chỗ trông như cửa vào lại không phải cửa vào.
+- **Cột mũi tên trong thẻ.** Thẻ nào có dòng dẫn link thì mọi dòng trong thẻ chừa cùng một cột phải; câu mô tả không còn chạy tới sát dấu ↗. Dấu ↗ vẫn chỉ in ở dòng thật sự dẫn đi đâu.
+- **Bộ nhớ đệm.** Ảnh, phim, cảnh trường: 7 ngày → 30 ngày (mục B2 ở trên).
+
+Thẻ quả cầu vẫn để nguyên theo yêu cầu.

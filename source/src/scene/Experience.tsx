@@ -706,6 +706,9 @@ function drawPanel(
   // Row height is MEASURED, not assumed. A fixed 96 px row overlapped the moment
   // a name wrapped or a description ran to two lines, and the collision showed
   // up on three of the four panels in the first render.
+  // If any row in this card goes somewhere, every row keeps that same right
+  // column, so the sentences end on one line instead of two different ones.
+  const hasLinks = p.items.some((it) => it.url)
   for (let i = 0; i < p.items.length; i++) {
     const it = p.items[i]
     const rowTop = y
@@ -729,7 +732,10 @@ function drawPanel(
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
     ctx.font = `400 20px ${FONT}`
     const descY = it.meta ? afterName + 40 : afterName + 12
-    const descW = R - L - 48 - (it.url && !it.meta ? 170 : 0)
+    // The destination is printed in the right margin, so that column stays
+    // clear on every row of the card — a sentence that ran under
+    // "↗ github.com" read as if the two were one line.
+    const descW = R - L - 48 - (hasLinks ? 170 : 0)
     const afterDesc = it.desc ? wrap(ctx, it.desc, L + 48, descY, descW, 26) : descY
     // A row with nothing under its label does not need the height of a row
     // that has a sentence there. Two of the film rows are name-and-kind.
