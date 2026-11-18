@@ -104,7 +104,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     ],
     items:[
       { name:'Mùa Hạ Thứ 18', meta:'SÁNG TÁC', desc:'Bản do tôi viết; thu âm và video quay tại UEH.', url:'https://www.facebook.com/reel/848691413758411' },
-      { name:'Nếu Ngày Mai', meta:'GIỌNG HÁT · SPOTIFY', desc:'Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video và bản phát hành trên Spotify.', url:'https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12' },
+      { name:'Nếu Ngày Mai', meta:'GIỌNG HÁT · SPOTIFY', desc:'Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video kèm bản phát hành.', url:'https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12' },
     ],
     accent:'#ffd27a',
   },

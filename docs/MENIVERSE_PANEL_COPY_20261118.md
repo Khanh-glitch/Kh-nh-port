@@ -56,7 +56,7 @@ Khu: Đàn piano (piano) · kicker: `CÂY ĐÀN`
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
 | Mùa Hạ Thứ 18 | SÁNG TÁC | Bản do tôi viết; thu âm và video quay tại UEH. | https://www.facebook.com/reel/848691413758411 |
-| Nếu Ngày Mai | GIỌNG HÁT · SPOTIFY | Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video và bản phát hành trên Spotify. | https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12 |
+| Nếu Ngày Mai | GIỌNG HÁT · SPOTIFY | Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video kèm bản phát hành. | https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12 |
 
 ## Học vấn & thực hành
 
