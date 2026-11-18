@@ -82,7 +82,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 - Rà đủ 12 tấm thẻ ở cỡ thật. Ba chỗ sửa thêm: thẻ Ragnarok đổi nhãn "ENGINE"→"NỀN TẢNG" và "REPOSITORY"→"MÃ NGUỒN", bỏ vế "mã nguồn mở trên GitHub" khỏi câu mô tả vì dòng ngay dưới đã mở đúng chỗ đó; thẻ VNG bỏ dòng lặp lại chính tên thẻ ("Prompt To Play 2026" → "Bản dự thi") và bỏ ô số liệu thứ ba vốn chỉ nhắc lại tên đơn vị đã nằm ở dòng nhỏ trên cùng. Thanh màu dọc bên tiêu đề nay dài theo tiêu đề: thẻ duy nhất có tiêu đề hai dòng (Ragnarok) trước đây bị thanh này hụt giữa chừng.
 - Thẻ quả cầu vẫn để nguyên theo lệnh của em. Những gì tôi thấy nhưng không sửa: đây là thẻ duy nhất còn cao bằng cả khung nên nửa dưới trống; cùng một ý "8 ảnh" nhắc ba lần (ô số liệu, tên dòng, câu mô tả); và tiêu đề đang là tiếng Anh trong khi 11 thẻ còn lại là tiếng Việt.
-- Thẻ sân khấu: dòng mô tả GET DOWNTOWN có "hỗ trợ tiến sự kiện" — tôi chưa rõ là "tiền sự kiện" (trước khi diễn ra) hay ý khác, nên chưa sửa.
+- Thẻ sân khấu: dòng GET DOWNTOWN **đã đúng sẵn** — "hỗ trợ tiền sự kiện". Lúc đọc ở ảnh thu nhỏ tôi nhầm dấu huyền thành dấu sắc; soi lại ở 300% thì rõ là "tiền", và dữ liệu trong buồng lái cũng đã là "tiền sự kiện". Không có gì phải sửa — ghi lại đây để lần sau không ai "sửa" một chữ vốn đã đúng.
 
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
