@@ -128,9 +128,10 @@ try {
   await wait(2000)
   // measure() chỉ chạy khi có cử động hoặc khi đổi góc nhìn; hỏi lại vài lần
   // cho tới khi ba khung xuất hiện thay vì đọc đúng một nhịp.
+  const hasTriad = (live) => Boolean(live) && [0, 2, 3].every((index) => live[index])
   for (let i = 0; i < 20; i += 1) {
     const seen = await state()
-    if (seen.rects?.rects && Object.keys(seen.rects.rects).length === 3) break
+    if (hasTriad(seen.rects?.rects)) break
     // Khuấy con trỏ ở chỗ trống, không ở giữa màn: ở giữa thì chính phép đo
     // sẽ làm mắt lao vào màn giữa và bài kiểm tự phá kết quả của nó.
     union = seen.rects?.union ?? null
@@ -141,7 +142,7 @@ try {
   const rects = triad.rects?.rects ?? {}
   union = triad.rects?.union ?? null
   expect(triad.mode === 'all', `E phải mở ba màn, đang là ${triad.mode}`)
-  expect(Object.keys(rects).length === 3, `phải thấy ba khung màn, đang thấy ${Object.keys(rects).length}`)
+  expect(hasTriad(rects), `cả ba màn 0, 2, 3 phải đo được, đang thấy ${Object.keys(rects).join(',')}`)
   record('three-screens', { mode: triad.mode, rects: Object.keys(rects) })
   await shot('02-three-screens')
 
