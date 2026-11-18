@@ -16,8 +16,8 @@ import { kit, led } from './kit/materials'
 import { TAU, latheHard, merge, placed, strut, sweep, v3 } from './kit/geo'
 
 // ---------------------------------------------------------------------------
-// CENTRAL INFORMATION STATION — "ATLAS".
-// Trái tim của đảo: quảng trường tròn, bàn Atlas giữa tâm chiếu một MÔ HÌNH TỈ LỆ THẬT của đĩa
+// MENNIVERSE CONTROL TOWER — bàn điều hướng của đảo.
+// Trái tim của đảo: quảng trường tròn, bàn điều hướng giữa tâm chiếu một MÔ HÌNH TỈ LỆ THẬT của đĩa
 // (toạ độ lấy từ layout.ts, vị trí & hướng nhìn của chính người xem cập nhật theo thời gian thực),
 // vòng thông tin "halo" gắn trên 6 trụ cong, ba kiosk (hồ sơ · danh mục · liên kết).
 // Toàn bộ dữ liệu hiển thị đến từ content.ts / layout.ts (PANELS, STUDIO, PROFILES, EXHIBITS).
@@ -52,6 +52,18 @@ function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, m
   if (line && n < maxLines) c.fillText(line, x, y + n * lh)
 }
 
+/** Landmark names are now long enough to reach the next column ("MENNIVERSE
+ *  CONTROL TOWER"): shrink the type until the whole name fits the column it
+ *  owns instead of letting it run over its neighbour. */
+function fitFont(c: CanvasRenderingContext2D, text: string, weight: number, size: number, maxW: number) {
+  let s = size
+  c.font = `${weight} ${s}px ${FONT}`
+  while (s > 15 && c.measureText(text).width > maxW) {
+    s -= 1
+    c.font = `${weight} ${s}px ${FONT}`
+  }
+}
+
 function panelBase(c: CanvasRenderingContext2D, W: number, H: number, accent: string, kicker: string, title: string) {
   const g = c.createLinearGradient(0, 0, W, H)
   g.addColorStop(0, '#05090f')
@@ -82,7 +94,7 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
     c.fillStyle = '#c9d8ea'; c.font = `500 29px ${FONT}`
     wrap(c, 'Chín không gian tương tác, từ sân khấu đến phim, âm nhạc, game và sản phẩm số.', 40, 175, W - 100, 43, 2)
     c.fillStyle = '#829ab0'; c.font = `400 23px ${FONT}`
-    wrap(c, 'Chọn một công trình trên Atlas để xem vai trò và tác phẩm ở khu vực đó.', 40, 300, W - 100, 36, 2)
+    wrap(c, 'Chọn một công trình trên bàn điều hướng để xem vai trò và tác phẩm ở khu vực đó.', 40, 300, W - 100, 36, 2)
   },
   domains(c, W, H) {
     panelBase(c, W, H, '#b66bff', 'BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực')
@@ -90,10 +102,11 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
       const x = 40 + (i % 4) * 365
       const y = 150 + Math.floor(i / 4) * 120
       c.fillStyle = e.color; c.fillRect(x, y, 5, 84)
-      c.fillStyle = '#fff'; c.font = `700 26px ${FONT}`
+      c.fillStyle = '#fff'
+      fitFont(c, e.name, 700, 26, 320)
       c.fillText(e.name, x + 18, y + 34)
       c.fillStyle = '#9fb4cc'; c.font = `400 17px ${FONT}`
-      c.fillText('CHỌN TRÊN ATLAS ĐỂ XEM', x + 18, y + 65)
+      c.fillText('CHỌN TRÊN BÀN ĐIỀU HƯỚNG', x + 18, y + 65)
     })
   },
   projects(c, W, H) {
@@ -102,7 +115,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
     targets.forEach((id, i) => {
       const e = EXHIBITS[id]; const x = 40 + (i % 3) * 485; const y = 150 + Math.floor(i / 3) * 120
       c.fillStyle = e.color; c.fillRect(x, y, 5, 80)
-      c.fillStyle = '#fff'; c.font = `700 29px ${FONT}`; c.fillText(e.name, x + 18, y + 36)
+      c.fillStyle = '#fff'
+      fitFont(c, e.name, 700, 29, 440)
+      c.fillText(e.name, x + 18, y + 36)
       c.fillStyle = '#9fb4cc'; c.font = `400 18px ${FONT}`; c.fillText('XEM TRỰC TIẾP TRONG THẾ GIỚI', x + 18, y + 66)
     })
   },
@@ -126,9 +141,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
 
 function drawFocus(c: CanvasRenderingContext2D, W: number, H: number, id: ExhibitId | null) {
   if (!id) {
-    panelBase(c, W, H, ACCENT, 'ATLAS', 'Chọn một công trình')
+    panelBase(c, W, H, ACCENT, 'CONTROL TOWER', 'Chọn một công trình')
     c.fillStyle = '#9fb4cc'; c.font = `400 25px ${FONT}`
-    wrap(c, 'Chạm một điểm sáng trên Atlas để chọn công trình; chạm lần nữa để mở hồ sơ.', 40, 175, W - 80, 38, 4)
+    wrap(c, 'Chạm một điểm sáng trên bàn điều hướng để chọn công trình; chạm lần nữa để mở hồ sơ.', 40, 175, W - 80, 38, 4)
     return
   }
   const e = EXHIBITS[id]
@@ -283,7 +298,7 @@ export function Station() {
       c.fillStyle = '#04070c'; c.fillRect(0, 0, W, H)
       c.fillStyle = ACCENT; c.fillRect(0, H / 2 - 2, W, 4)
       c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `800 120px ${FONT}`; c.fillText('LÊ QUỐC KHÁNH', W / 2, H / 2 - 28)
-      c.fillStyle = ACCENT; c.font = `600 34px ${FONT}`; c.fillText('ORBITA ATLAS · INFORMATION STATION', W / 2, H / 2 + 70)
+      c.fillStyle = ACCENT; c.font = `600 34px ${FONT}`; c.fillText('MENNIVERSE CONTROL TOWER', W / 2, H / 2 + 70)
       c.fillStyle = '#6a86a8'; c.font = `500 22px ${FONT}`; c.fillText('KHÁM PHÁ CÁC CÔNG TRÌNH', W / 2, H / 2 + 122)
     }),
     [],
@@ -463,7 +478,7 @@ export function Station() {
   return (
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={10.3} color={ex.color} />
-      <Label title="ORBITA Atlas" sub="Portfolio · Explore · Navigate" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
+      <Label title="MENNIVERSE CONTROL TOWER" sub="Index · Explore · Navigate" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
 
       {/* ---- quảng trường ---- */}
       <mesh geometry={G.plazaDisc} material={K.titanium} receiveShadow />
@@ -481,7 +496,7 @@ export function Station() {
         <meshBasicMaterial toneMapped={false} />
       </mesh>
 
-      {/* ---- bàn Atlas ---- */}
+      {/* ---- bàn điều hướng ---- */}
       <mesh geometry={G.ped} material={K.gunmetal} castShadow receiveShadow />
       <mesh position={[0, 0.955, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.86, 64]} />
@@ -517,7 +532,7 @@ export function Station() {
           <spriteMaterial map={glow} color="#7fdcff" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
         </sprite>
       </group>
-      <Hit id="station" label="Central Information Station" hint="Mở hồ sơ tổng quan" panel="about" maxDist={60} shape="cylinder" size={[2.2, 1.1, 0]} position={[0, 0.55, 0]} />
+      <Hit id="station" label="MENNIVERSE CONTROL TOWER" hint="Mở hồ sơ tổng quan" panel="about" maxDist={60} shape="cylinder" size={[2.2, 1.1, 0]} position={[0, 0.55, 0]} />
       <mesh position={[0, 9.55, 0]} geometry={coneGeo} material={coneMat} />
 
       {/* ---- trụ cong + vòng thông tin + vương miện ---- */}
@@ -550,7 +565,7 @@ export function Station() {
             </mesh>
             <Hit
               id={`halo-${key}`}
-              label={key === 'focus' ? 'Atlas · hạng mục đang chọn' : `Station · ${key}`}
+              label={key === 'focus' ? 'Bàn điều hướng · hạng mục đang chọn' : `Station · ${key}`}
               hint={key === 'focus' ? 'Mở hồ sơ hạng mục' : 'Mở hồ sơ tổng quan'}
               maxDist={40}
               size={[5.2, 1.4, 0.4]}
@@ -579,7 +594,7 @@ export function Station() {
               <>
                 <Hit id="kiosk-prev" label="Hạng mục trước" hint="Duyệt danh mục" maxDist={9} size={[0.14, 0.1, 0.2]} position={[-0.25, -0.12, 0.03]} onClick={() => cycle(-1)} />
                 <Hit id="kiosk-next" label="Hạng mục tiếp" hint="Duyệt danh mục" maxDist={9} size={[0.14, 0.1, 0.2]} position={[-0.15, -0.12, 0.03]} onClick={() => cycle(1)} />
-                <Hit id="kiosk-open" label="Mở hồ sơ hạng mục" hint="Mở bảng chi tiết" maxDist={9} size={[0.29, 0.1, 0.2]} position={[0.12, -0.12, 0.03]} onClick={() => { const f = useStation.getState().focus; if (f) openPanel(PANEL_OF[f]); else toast('Chọn một nút trên Atlas trước') }} />
+                <Hit id="kiosk-open" label="Mở hồ sơ hạng mục" hint="Mở bảng chi tiết" maxDist={9} size={[0.29, 0.1, 0.2]} position={[0.12, -0.12, 0.03]} onClick={() => { const f = useStation.getState().focus; if (f) openPanel(PANEL_OF[f]); else toast('Chọn một nút trên bàn điều hướng trước') }} />
               </>
             )}
             {i === 2 && LINKS.map(([slug, p], j) => (

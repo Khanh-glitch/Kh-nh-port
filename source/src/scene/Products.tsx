@@ -22,7 +22,7 @@ const APPS = [
   { name:'MathPath',sub:'Learning platform',color:'#38d9ff',tag:'WEB PROJECT',
     headline:'LEARNING SYSTEMS',
     facts:['Living Board','Skill maps & practice','Progress tracking'] },
-  { name:'ORBITA',sub:'Interactive 3D portfolio',color:'#5dffb0',tag:'LIVE EXPERIENCE',
+  { name:'MENNIVERSE',sub:'Interactive 3D portfolio',color:'#5dffb0',tag:'LIVE EXPERIENCE',
     headline:'CREATIVE WEBGL',
     facts:['Ship-first onboarding','3D exhibition & HUD','Interactive dossiers'] },
   { name:'Alphabet Engine',sub:'Systemic word combat',color:'#ffc23d',tag:'GAME PROTOTYPE',

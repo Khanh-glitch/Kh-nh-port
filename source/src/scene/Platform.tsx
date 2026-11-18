@@ -94,7 +94,7 @@ function makeTopTextures() {
     ctx.globalAlpha = 1
 
     // chữ vòng tròn
-    const text = 'ORBITA  •  LIVE PRODUCTION  •  DIGITAL PRODUCTS  •  IMMERSIVE EXPERIENCE  •  CREATIVE TECHNOLOGY  •  '
+    const text = 'MENNIVERSE  •  LIVE PRODUCTION  •  DIGITAL PRODUCTS  •  IMMERSIVE EXPERIENCE  •  CREATIVE TECHNOLOGY  •  '
     ctx.save()
     ctx.translate(cx, cx)
     ctx.font = `700 ${1.15 * pm}px ${FONT}`

@@ -21,7 +21,7 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| ORBITA · hồ sơ 3D | TRẢI NGHIỆM WEBGL | Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web. | https://github.com/Khanh-glitch/Kh-nh-port |
+| MENNIVERSE · hồ sơ 3D | TRẢI NGHIỆM WEBGL | Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web. | https://github.com/Khanh-glitch/Kh-nh-port |
 | EventFlow Pro | PROTOTYPE QUY TRÌNH | Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán. | — |
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
@@ -201,7 +201,7 @@ Khu: Xưởng sản phẩm (products) · kicker: `XƯỞNG SẢN PHẨM`
 |---|---|---|---|
 | EventFlow Pro | CHƯA MỞ BÁN | Brief → nhu cầu sản xuất → BOQ → báo giá → proposal. | — |
 | MathPath | CHƯA MỞ BÁN | Học Toán chia chặng; chấm điểm phía server. | — |
-| ORBITA | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
+| MENNIVERSE | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
 | Alphabet Engine | ĐANG MỞ | Ghép chữ thành vũ khí; đánh liên hoàn. | https://github.com/Khanh-glitch/alphabet-engine |
 | APEX CHAOS | ĐANG MỞ | Đấu trường trình duyệt; hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
 

@@ -6,7 +6,7 @@ import { passesInteractiveFilter, player, input, getTargets, getInteractive, can
 import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
-import { useSeat, seatWorld } from './Cinema'
+import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
 
 let lockedOnce = false
 
@@ -26,6 +26,7 @@ function checkLockLater() {
   window.setTimeout(() => {
     const st = useStore.getState()
     if (st.phase !== 'playing' || st.panel) return
+    if (useSeat.getState().seated) return
     if (!st.locked && !st.freeMouse) {
       if (lockedOnce) st.setPaused(true)
       else st.setFree(true)
@@ -81,6 +82,7 @@ export function Player() {
   const hoverKey = useRef('')
   const vel = useRef(new THREE.Vector3()).current
   const bob = useRef(0)
+  const seatWas = useRef(false)
   const lastStep = useRef(0)
   const trans = useRef({ active: false, t: 0, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion(), lastPhase: 'intro' }).current
   const tmpQ = useMemo(() => new THREE.Quaternion(), [])
@@ -152,10 +154,18 @@ export function Player() {
       if (locked) {
         lockedOnce = true
         s.setPaused(false)
-      } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch) s.setPaused(true)
+      } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch &&
+                 !useSeat.getState().seated) s.setPaused(true)
     }
     const onLockError = () => {
       const s = st.getState()
+      // A seated visitor chooses with a cursor on purpose; losing the lock is
+      // not a reason to throw a pause screen over the film.
+      if (useSeat.getState().seated) {
+        s.setFree(true)
+        s.setPaused(false)
+        return
+      }
       if (!lockedOnce) {
         s.setFree(true)
         s.setPaused(false)
@@ -208,9 +218,7 @@ export function Player() {
         // Esc leaves the seat before it does anything else: the key handled by
         // the browser would only drop the pointer lock and strand the visitor.
         if (e.code === 'Escape' && useSeat.getState().seated) {
-          useSeat.setState({ seated: false, chooser: false })
-          s.setFree(false)
-          requestLock()
+          seatStand()
           return
         }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
@@ -301,6 +309,13 @@ export function Player() {
       fx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + input.moveX
       if (keys.ArrowLeft) player.yaw += dt * 1.8
       if (keys.ArrowRight) player.yaw -= dt * 1.8
+    } else if (seated) {
+      // Sitting still turns the head: the visitor can look around the room
+      // without leaving the seat, and the film stays where he put it.
+      if (keys.ArrowLeft) player.yaw += dt * 1.6
+      if (keys.ArrowRight) player.yaw -= dt * 1.6
+      if (keys.ArrowUp) player.pitch = THREE.MathUtils.clamp(player.pitch + dt * 1.0, -1.2, 1.2)
+      if (keys.ArrowDown) player.pitch = THREE.MathUtils.clamp(player.pitch - dt * 1.0, -1.2, 1.2)
     }
     const len = Math.hypot(fx, fz)
     if (len > 1) {
@@ -349,6 +364,15 @@ export function Player() {
     }
     const bobY = player.grounded ? Math.sin(bob.current * 1) * 0.045 * Math.min(1, player.speed / 6) : 0
 
+    // The first seated frame is the eye that gets left behind: the camera then
+    // travels from there to the seat over a beat, so sitting down is visible.
+    if (seated !== seatWas.current) {
+      seatBlend.fromP.copy(camera.position)
+      seatBlend.fromQ.copy(camera.quaternion)
+      seatBlend.t = 0
+      seatWas.current = seated
+    }
+
     // Sitting pins the eye to the seat, after collisions have had their say.
     if (seated) {
       const seatPos = seatWorld()
@@ -361,7 +385,12 @@ export function Player() {
     tmpE.set(player.pitch, player.yaw, 0, 'YXZ')
     tmpQ.setFromEuler(tmpE)
     const targetP = tmpV.set(player.pos.x, player.pos.y + bobY, player.pos.z)
-    if (trans.active) {
+    if (seatBlend.t < 1) {
+      seatBlend.t = Math.min(1, seatBlend.t + dt / 0.9)
+      const e = ease(seatBlend.t)
+      camera.position.lerpVectors(seatBlend.fromP, targetP, e)
+      camera.quaternion.slerpQuaternions(seatBlend.fromQ, tmpQ, e)
+    } else if (trans.active) {
       trans.t += dt / 3.2
       const e = ease(Math.min(1, trans.t))
       camera.position.lerpVectors(trans.fromP, targetP, e)

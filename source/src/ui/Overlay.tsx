@@ -456,6 +456,9 @@ function Hud() {
   const touch = useStore((s) => s.touch)
   const panel = useStore((s) => s.panel)
   const paused = useStore((s) => s.paused)
+  // A visible cursor is the aiming device; a crosshair beside it points at
+  // nothing. It comes back the moment the pointer is locked again.
+  const freeMouse = useStore((s) => s.freeMouse)
   const focus = useShow((s) => s.focus)
   const active = !panel && !paused && !focus
 
@@ -475,7 +478,7 @@ function Hud() {
   return (
     <div className="pointer-events-none absolute inset-0 z-20 text-white">
       {/* crosshair */}
-      {active && !touch && (
+      {active && !touch && !freeMouse && (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <div className={`rounded-full border transition-all duration-200 ${hover ? 'h-9 w-9 border-white/90 bg-white/10 shadow-[0_0_24px_rgba(255,255,255,0.6)]' : 'h-1.5 w-1.5 border-white/70 bg-white/80'}`} />
         </div>

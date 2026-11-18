@@ -70,7 +70,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { k:'Hồ sơ đã làm', v:'19' },
     ],
     items:[
-      { name:'ORBITA · hồ sơ 3D', meta:'TRẢI NGHIỆM WEBGL', desc:'Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE · hồ sơ 3D', meta:'TRẢI NGHIỆM WEBGL', desc:'Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
       { name:'EventFlow Pro', meta:'PROTOTYPE QUY TRÌNH', desc:'Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán.' },
       { name:'APEX CHAOS', meta:'GAME TRÌNH DUYỆT', desc:'Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
     ],
@@ -251,7 +251,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'EventFlow Pro', meta:'CHƯA MỞ BÁN', desc:'Brief → nhu cầu sản xuất → BOQ → báo giá → proposal.' },
       { name:'MathPath', meta:'CHƯA MỞ BÁN', desc:'Học Toán chia chặng; chấm điểm phía server.' },
-      { name:'ORBITA', meta:'ĐANG MỞ', desc:'Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE', meta:'ĐANG MỞ', desc:'Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
       { name:'Alphabet Engine', meta:'ĐANG MỞ', desc:'Ghép chữ thành vũ khí; đánh liên hoàn.', url:'https://github.com/Khanh-glitch/alphabet-engine' },
       { name:'APEX CHAOS', meta:'ĐANG MỞ', desc:'Đấu trường trình duyệt; hologram dẫn tới bản chơi.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
     ],

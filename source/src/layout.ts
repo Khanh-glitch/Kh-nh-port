@@ -24,15 +24,15 @@ export interface ExhibitDef {
 }
 
 export const EXHIBITS: Record<ExhibitId, ExhibitDef> = {
-  station: { id: 'station', name: 'Central Information Station', x: 0, z: 0, rotY: 0, color: '#7fdcff' },
+  station: { id: 'station', name: 'MENNIVERSE CONTROL TOWER', x: 0, z: 0, rotY: 0, color: '#7fdcff' },
   orb: { id: 'orb', name: 'Performance Gallery', x: -47, z: -3, rotY: 0.5, color: '#b66bff' },
   robot: { id: 'robot', name: 'Colossus', x: 0, z: -41, rotY: 0, color: '#ff8a3d' },
-  piano: { id: 'piano', name: 'Grand Piano', x: -26, z: 9, rotY: -0.62, color: '#ffd27a' },
-  rubik: { id: 'rubik', name: 'Cube Solver', x: 27, z: 9, rotY: 0, color: '#4dd8ff' },
+  piano: { id: 'piano', name: 'Music & Recordings', x: -26, z: 9, rotY: -0.62, color: '#ffd27a' },
+  rubik: { id: 'rubik', name: 'Capability Cube', x: 27, z: 9, rotY: 0, color: '#4dd8ff' },
   stage: { id: 'stage', name: 'Main Stage', x: -31, z: -26, rotY: 0.88, color: '#ff3dcb' },
   cinema: { id: 'cinema', name: 'Mini Cinema', x: 32, z: -27, rotY: -0.86, color: '#ff4d4d' },
   products: { id: 'products', name: 'Product Lab', x: 22, z: 31, rotY: 0, color: '#5dffb0' },
-  beacon: { id: 'beacon', name: 'Signal Beacon', x: -22, z: 31, rotY: 0, color: '#6aa8ff' },
+  beacon: { id: 'beacon', name: 'Contact', x: -22, z: 31, rotY: 0, color: '#6aa8ff' },
 }
 
 export const EXHIBIT_LIST = Object.values(EXHIBITS)

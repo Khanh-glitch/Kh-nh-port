@@ -136,3 +136,53 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - F10 đã làm: thẻ cao theo nội dung (cao từ 866 đến 1280 px). Thẻ quả cầu giữ nguyên 1280 px vì đang treo. Vùng bấm của từng dòng tính lại theo chiều cao thật, không theo 1280.
 - Ảnh chia sẻ `og-card.png` (1200×630) sinh bằng `node scripts/build-og-card.mjs`; biểu tượng tab là `favicon.svg`. Cả hai đang ghi đường dẫn tương đối — **phải đổi thành tuyệt đối kèm `og:url` khi biết tên miền**, nếu không Facebook không hiện ảnh.
 - Nút "XEM HỒ SƠ DẠNG DANH SÁCH" đã bỏ theo yêu cầu, kéo theo việc sửa `tests/space-first-entry-contract.mjs` để chặn nó quay lại.
+
+---
+
+## G. Vòng sửa sau khi em xem bản thử (ghế rạp phim + tên công trình)
+
+Em nói hai chỗ: ngồi vào ghế rạp thì không thật sự ngồi, và tên công trình còn lộn xộn. Cả hai đều đúng, và khi mở ra kiểm thì mỗi chỗ có thêm vài lỗi cùng loại.
+
+### G1. Ghế rạp phim
+
+Nguyên nhân, theo đúng thứ tự trong mã:
+
+- **Điểm ngồi nằm giữa lối đi, không phải trên ghế.** Ghế thật trong phòng là bốn cột ở x = ±2,5 và ±3,7, ba hàng. Mắt người xem bị đặt ở giữa phòng (x = 0) — tức là đứng giữa lối đi rồi hạ xuống, chứ không ngồi lên ghế nào.
+- **Hướng nhìn giữ nguyên hướng cũ.** Ngồi xong, mắt giữ đúng góc nhìn lúc bấm chuột. Người vào rạp từ cửa bên hông rất dễ ngồi xuống rồi nhìn vào tường, trong khi bảng chọn phim nằm sau lưng.
+- **Con trỏ hiện ra nhưng không có gì để bấm.** Câu "không làm được gì nữa" là hệ quả: mất khoá chuột, không đi được (đang ngồi), bảng chọn lại ở ngoài tầm nhìn, và không có nút nào để đứng dậy nếu không biết phím Esc.
+- **Ba đường dẫn tới màn hình tạm dừng vẫn mở khi đang ngồi.** Chỉ cần trình duyệt từ chối khoá chuột một lần là tấm màn "bấm để tiếp tục" hiện lên đè lên rạp.
+
+Đã sửa:
+
+- Mắt ngồi đúng lên ghế thật: hàng giữa, cột trong, cao 1,35 m (mặt ghế 0,22 m + người ngồi).
+- Ngồi xuống là **quay mặt về màn hình**, tính từ chính chỗ ngồi (ghế lệch tâm nên hướng nhìn cũng lệch theo, không phải hướng của cả phòng). Camera trượt vào ghế trong 0,9 giây thay vì cắt cảnh, nên thấy rõ mình đang ngồi xuống.
+- Bảng chọn phim treo đúng trên trục nhìn, cách mắt 3 m, xoay vuông góc với mắt; sáu dòng phim không còn chồng lên dòng chân bảng (trước đây dòng thứ sáu đè lên dòng chữ Esc).
+- Thêm nút **ĐỨNG DẬY** ngay trên bảng chọn, bấm được bằng chuột; Esc vẫn dùng được. Đứng dậy thì bước ra lối đi cạnh ghế, không đứng lên trong lòng khán đài.
+- Đang ngồi thì mũi tên trái/phải/trên/dưới quay đầu tại chỗ; ba đường dẫn tới màn hình tạm dừng đều bị chặn khi đang ngồi; tâm ngắm ở giữa màn hình được ẩn đi khi con trỏ hiện ra (hai thứ cùng lúc thì không biết bấm vào đâu).
+
+Tôi dựng lại đúng đoạn vẽ bảng chọn bằng chính mã trong `scene/Cinema.tsx` rồi xem ảnh: sáu dòng, nút ĐỨNG DẬY ở góc phải, không dòng nào chồng lên nhau. Phần camera thì máy này không có trình duyệt nên chưa nhìn tận mắt — cần em vào bấm thử.
+
+### G2. Tên công trình
+
+Trước đây mỗi công trình có thể có ba tên: tên trên bảng hiệu 3D, tên trong mục lục đảo, và tiêu đề thẻ. Nay mỗi công trình một tên, và tên đó là tên trên bảng hiệu:
+
+| Chỗ | Trước | Nay |
+|---|---|---|
+| Trạm giữa đảo | bảng hiệu "ORBITA Atlas", mục lục "Central Information Station", bảng điều hướng "ATLAS" | **MENNIVERSE CONTROL TOWER** ở cả ba chỗ |
+| Cột ăng-ten | "Signal Beacon" (ẩn dụ), trong khi mọi đường dẫn từ đó đều dẫn tới kênh liên hệ | **CONTACT** |
+| Cây đàn | bảng hiệu "Music & Recordings", mục lục "Grand Piano" | **Music & Recordings** ở cả hai |
+| Khối rubik | bảng hiệu "Capability Cube", mục lục "Cube Solver" | **Capability Cube** ở cả hai |
+
+Chữ "Atlas" trong bảng điều hướng cũng đã đổi thành "bàn điều hướng"; tên dài được tự thu nhỏ chữ để không tràn sang cột bên cạnh.
+
+### G3. Thương hiệu cũ còn sót (tự tìm ra, không có trong danh sách của em)
+
+- Vòng chữ chạy dưới sàn đảo vẫn in "ORBITA • LIVE PRODUCTION • …" — nay là MENNIVERSE.
+- Thẻ sản phẩm thứ ba trong Xưởng sản phẩm tên "ORBITA" — nay là MENNIVERSE.
+- Hai dòng trong hồ sơ (mục "Hồ sơ đã làm" và "Sản phẩm số") vẫn ghi ORBITA — nay là MENNIVERSE.
+
+### G4. Hệ quả kỹ thuật
+
+Để đổi chữ trên bảng hiệu, năm tệp phải ra khỏi danh sách khoá: `layout` (dữ liệu tên), `scene/Station`, `scene/Beacon`, `scene/Platform`, `scene/Products`. Chỉ đổi chuỗi ký tự và một hàm thu chữ cho vừa cột; không đụng hình học, vật liệu, vị trí, ánh sáng hay chuyển động. Danh sách khoá đã cập nhật theo, và `sync-space-first-standalone` ghi rõ lý do ngay cạnh danh sách.
+
+Sau khi sửa: `dist-pages` dựng lại (trang chủ 2,09 MiB), **19/20 bài kiểm xanh** (bài còn đỏ là `portfolio-media-contract`, để nguyên theo ý em), cổng ba lớp xanh, và bản sửa chữ trong trình soạn nội dung vẫn khớp 82 trường.
