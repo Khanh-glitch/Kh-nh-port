@@ -86,6 +86,14 @@ test('legacy root ORBITA word loader is never visible before React or ship loads
   assert.match(html,/window\.__orbitaFailed = fail/,
     'Keep genuine module loading failure and backup CDN entry path')
 })
+test('each published page carries its own typefaces instead of fetching them',()=>{
+  for(const [name,doc] of [['index.html',html],['assets/immersive/index.html',spaceship]]){
+    assert.doesNotMatch(doc,/fonts\.googleapis\.com|fonts\.gstatic\.com/,
+      name+' still asks a font server for its type')
+    assert.match(doc,/fonts:inline:start/,name+' lost the block its fonts live in')
+    assert.match(doc,/data:font\/woff2;base64,/,name+' has no embedded font')
+  }
+})
 test('all unrelated original shaders, artworks, gameplay modules stay identical',()=>{
   for(const [key,hash] of Object.entries(frozen)){
     assert.equal(createHash('sha256').update(original[key]??'').digest('hex'),hash,
