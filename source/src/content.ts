@@ -161,7 +161,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     ],
     items:[
       { name:'Chơi APEX CHAOS', meta:'BẢN CÔNG KHAI', desc:'Bản HTML5 trên itch.io, mở trong tab mới.', url:'https://realbae.itch.io/apex-chaos' },
-      { name:'Mã nguồn', meta:'REPOSITORY', desc:'Engine, giao diện và tài sản game trên GitHub.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
+      { name:'Mã nguồn', meta:'', desc:'Engine, giao diện và tài sản game trên GitHub.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
       { name:'NEWBOT', meta:'NHÂN VẬT', desc:'Robot chiến đấu dựng lại ở khu Colossus; chạm bệ để xem.' },
     ],
     accent:'#ff941f',
@@ -253,7 +253,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { name:'EventFlow Pro', meta:'CHƯA MỞ BÁN', desc:'Brief → nhu cầu sản xuất → BOQ → báo giá → proposal.' },
       { name:'MathPath', meta:'CHƯA MỞ BÁN', desc:'Học Toán chia chặng; chấm điểm phía server.' },
       { name:'ORBITA', meta:'ĐANG MỞ', desc:'Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
-      { name:'Alphabet Engine', meta:'ĐANG MỞ', desc:'Xếp chữ thành vũ khí, chiến đấu dây chuyền.', url:'https://github.com/Khanh-glitch/alphabet-engine' },
+      { name:'Alphabet Engine', meta:'ĐANG MỞ', desc:'Ghép chữ thành vũ khí; đánh liên hoàn.', url:'https://github.com/Khanh-glitch/alphabet-engine' },
       { name:'APEX CHAOS', meta:'ĐANG MỞ', desc:'Đấu trường trình duyệt; hologram dẫn tới bản chơi.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
     ],
     accent:'#5dffb0',

@@ -113,7 +113,7 @@ Khu: Bệ APEX (apex) · kicker: `GAME · ĐẤU TRƯỜNG`
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
 | Chơi APEX CHAOS | BẢN CÔNG KHAI | Bản HTML5 trên itch.io, mở trong tab mới. | https://realbae.itch.io/apex-chaos |
-| Mã nguồn | REPOSITORY | Engine, giao diện và tài sản game trên GitHub. | https://github.com/Khanh-glitch/APEX-CHAOS |
+| Mã nguồn |  | Engine, giao diện và tài sản game trên GitHub. | https://github.com/Khanh-glitch/APEX-CHAOS |
 | NEWBOT | NHÂN VẬT | Robot chiến đấu dựng lại ở khu Colossus; chạm bệ để xem. | — |
 
 Nút: **CHƠI APEX CHAOS** → https://realbae.itch.io/apex-chaos
@@ -203,7 +203,7 @@ Khu: Xưởng sản phẩm (products) · kicker: `XƯỞNG SẢN PHẨM`
 | EventFlow Pro | CHƯA MỞ BÁN | Brief → nhu cầu sản xuất → BOQ → báo giá → proposal. | — |
 | MathPath | CHƯA MỞ BÁN | Học Toán chia chặng; chấm điểm phía server. | — |
 | ORBITA | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
-| Alphabet Engine | ĐANG MỞ | Xếp chữ thành vũ khí, chiến đấu dây chuyền. | https://github.com/Khanh-glitch/alphabet-engine |
+| Alphabet Engine | ĐANG MỞ | Ghép chữ thành vũ khí; đánh liên hoàn. | https://github.com/Khanh-glitch/alphabet-engine |
 | APEX CHAOS | ĐANG MỞ | Đấu trường trình duyệt; hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
 ## Kênh liên hệ

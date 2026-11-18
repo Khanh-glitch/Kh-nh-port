@@ -716,12 +716,18 @@ function drawPanel(
     ctx.fillStyle = '#fff'
     ctx.font = `600 25px ${FONT}`
     const afterName = wrap(ctx, it.name, L + 48, y + 36, R - L - 48, 30)
-    ctx.fillStyle = A
-    ctx.font = `700 15px ${FONT}`
-    ctx.fillText(it.meta.toUpperCase(), L + 48, afterName + 12)
+    // The kind label is optional: where it would only repeat the row's own
+    // name in another language, the row goes straight to its sentence.
+    if (it.meta) {
+      ctx.fillStyle = A
+      ctx.font = `700 15px ${FONT}`
+      ctx.fillText(it.meta.toUpperCase(), L + 48, afterName + 12)
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
     ctx.font = `400 20px ${FONT}`
-    const afterDesc = it.desc ? wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26) : afterName + 12
+    const descY = it.meta ? afterName + 40 : afterName + 12
+    const descW = R - L - 48 - (it.url && !it.meta ? 170 : 0)
+    const afterDesc = it.desc ? wrap(ctx, it.desc, L + 48, descY, descW, 26) : descY
     // A row with nothing under its label does not need the height of a row
     // that has a sentence there. Two of the film rows are name-and-kind.
     y = Math.max(y + (it.desc ? 88 : 72), afterDesc + (it.desc ? 10 : 26))

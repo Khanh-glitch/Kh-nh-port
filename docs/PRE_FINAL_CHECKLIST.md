@@ -72,6 +72,10 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 - Thẻ phim: câu "Ý tưởng và kịch bản của tôi; AI dựng prototype." đã bỏ khỏi **cả hai** dòng prototype — nó chỉ lặp lại điều nhãn "Ý TƯỞNG · PROTOTYPE AI" đã nói, và hai dòng liền nhau giống nhau từng chữ thì đọc ra như lỗi. Nhãn vẫn giữ nguyên chữ PROTOTYPE theo ý em; dòng không có mô tả được thu lại cho khỏi hụt. Thông tin "hai prototype làm cùng AI" vẫn còn ở dòng giới thiệu đầu thẻ.
 
+- Nhãn chỉ nhắc lại tên dòng thì bỏ: dòng "Mã nguồn" trên thẻ game từng mang nhãn "REPOSITORY" — nay dòng đi thẳng vào câu mô tả, liên kết nằm cùng dòng bên phải. Thẻ được phép có dòng chỉ-tên-và-nhãn (hai dòng prototype) hoặc chỉ-tên-và-câu (dòng mã nguồn); bài kiểm bộ chữ đã nới đúng mức đó.
+- Câu mô tả Alphabet Engine đổi từ "Xếp chữ thành vũ khí, chiến đấu dây chuyền." sang "Ghép chữ thành vũ khí; đánh liên hoàn." — cách nói cũ khó hiểu khi đọc một lần.
+- Thẻ đàn: câu "…bản phát hành trên Spotify." bị rơi chữ cuối xuống dòng riêng, và chữ "Spotify" vốn đã hiện ngay bên cạnh dưới dạng tên miền. Nay "…lyric video kèm bản phát hành.", vừa một dòng.
+
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
 - [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.
