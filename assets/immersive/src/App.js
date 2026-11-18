@@ -17,7 +17,9 @@ export default function App() {
     const progress=()=>setPainted(true);
     const msg=e=>{
       if(e.origin!==location.origin || e.source!==parent || e.data?.type!=='ORBITA_SPACE_READY')return;
-      setGate(e.data.ready===true);
+      // Once the island is really ready it stays ready: a transient message
+      // must never eat a launch press.
+      setGate(prev=>prev || e.data.ready===true);
     };
     const ready=()=>setCockpitReady(true);
     window.addEventListener('orbita-hx9-progress',progress);
@@ -67,11 +69,18 @@ export default function App() {
   useEffect(()=>()=>{flight.warp=false},[]);
 
   const engage=useCallback(()=>{
-    if(!cockpitReady || !gate || window.__orbitaHx9?.complete!==true || jump!=='idle')return;
-    setSpooled(false);
-    setJump('charging');
-    flight.warp=true;
-    parent.postMessage({type:'ORBITA_SPACE_ENGAGE'},location.origin);
+    if(!cockpitReady || !gate || window.__orbitaHx9?.complete!==true)return;
+    // Leaving a zoomed screen first, so the jump is always seen from the seat.
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));
+    if(jump==='idle'){
+      setSpooled(false);
+      setJump('charging');
+      flight.warp=true;
+      parent.postMessage({type:'ORBITA_SPACE_ENGAGE'},location.origin);
+    }else if(!flight.warp){
+      // A press during a stalled charge re-arms the engine instead of being lost.
+      flight.warp=true;
+    }
   },[cockpitReady,gate,jump]);
 
   // The physical canopy control remains the primary touch/mouse action.
@@ -83,17 +92,19 @@ export default function App() {
   },[engage]);
 
   useEffect(()=>{
+    // J and Enter launch from anywhere in the cockpit, including while the eye
+    // is zoomed into a screen: only real text entry suppresses them.
     const onKey=e=>{
       const target=e.target;
-      const editing=target?.isContentEditable || target?.closest?.('button,a,input,textarea,select,[role="button"]');
-      if((e.code!=='Enter' && e.code!=='KeyJ') || e.repeat || e.defaultPrevented || e.isComposing ||
-        e.altKey || e.ctrlKey || e.metaKey || editing || !cockpitReady || !gate || window.__orbitaHx9?.complete!==true || jump!=='idle')return;
+      const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select');
+      if(e.code!=='Enter' && e.code!=='KeyJ') return;
+      if(e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || typing) return;
       e.preventDefault();
       engage();
     };
     window.addEventListener('keydown',onKey,true);
     return ()=>window.removeEventListener('keydown',onKey,true);
-  },[engage,cockpitReady,jump]);
+  },[engage]);
 
   useEffect(()=>{
     const change=e=>setSelection(e.detail.title);

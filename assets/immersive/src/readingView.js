@@ -19,7 +19,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  const key=e=>{
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
-  else if(e.code==='Escape'&&typeof mode==='number'){e.preventDefault();setMode('all');}
+  else if(e.code==='Escape'){e.preventDefault();setMode('dock');}
  };
  const message=e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ORBITA_READING_TOGGLE')toggle();};
  window.addEventListener('keydown',key,true);window.addEventListener('message',message);
