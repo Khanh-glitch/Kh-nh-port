@@ -585,7 +585,25 @@ const WORLD_W = 1.55
 const WORLD_H = (WORLD_W * PANEL_H) / PANEL_W
 const DISTANCE = 2.4
 
-function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h: number) {
+/** A row that leads somewhere. The painter reports where it drew each one so
+ *  the panel can put a real 3D target over exactly that row. */
+export interface PanelRowLink {
+  index: number
+  url: string
+  host: string
+  label: string
+  /** Top and bottom of the row in canvas pixels. */
+  y0: number
+  y1: number
+}
+
+function drawPanel(
+  ctx: CanvasRenderingContext2D,
+  p: PanelContent,
+  w: number,
+  h: number,
+  rowLinks?: PanelRowLink[],
+) {
   ctx.clearRect(0, 0, w, h)
   // Glass, not a card: the fill fades out at every edge so the panel has no
   // hard rectangle against the sky. This is why the stage's veil reads as
@@ -657,24 +675,29 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
   y += 12
   for (const b of p.body) y = wrap(ctx, b, L, y, R - L, 31) + 10
 
-  // stats
-  y += 4
-  const colW = (R - L - 24) / 3
-  p.stats.forEach((s, i) => {
-    ctx.fillStyle = A
-    ctx.font = `800 46px ${FONT}`
-    ctx.fillText(s.v, L + i * (colW + 12), y + 44)
-    ctx.fillStyle = 'rgba(255,255,255,0.45)'
-    ctx.font = `600 16px ${FONT}`
-    wrap(ctx, s.k.toUpperCase(), L + i * (colW + 12), y + 74, colW, 20)
-  })
-  y += 116
+  // stats — each one is a fact with a number in it, so only draw what exists
+  if (p.stats.length) {
+    y += 4
+    const colW = (R - L - 24) / 3
+    p.stats.forEach((s, i) => {
+      ctx.fillStyle = A
+      ctx.font = `800 46px ${FONT}`
+      ctx.fillText(s.v, L + i * (colW + 12), y + 44)
+      // 0.45 white over the glass landed near 4:1 against the sky behind it —
+      // readable on a desk, not on a card seen from three metres away.
+      ctx.fillStyle = 'rgba(255,255,255,0.58)'
+      ctx.font = `600 16px ${FONT}`
+      wrap(ctx, s.k.toUpperCase(), L + i * (colW + 12), y + 74, colW, 20)
+    })
+    y += 116
+  }
 
   // items
-  ctx.fillStyle = 'rgba(255,255,255,0.34)'
-  ctx.font = `700 16px ${FONT}`
-  ctx.fillText(p.id === 'beacon' ? 'KÊNH LIÊN HỆ' : 'DỰ ÁN & NĂNG LỰC', L, y)
-  y += 22
+  // There used to be a grey word here — "DỰ ÁN" on eleven cards and "LIÊN HỆ"
+  // on the twelfth — announcing what the numbered list below already is, and
+  // saying the wrong thing on the film, song and product cards. It is gone,
+  // and the space it took keeps the last row clear of the close strip.
+  y += 10
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'
   ctx.lineWidth = 2
   // Row height is MEASURED, not assumed. A fixed 96 px row overlapped the moment
@@ -682,56 +705,82 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
   // up on three of the four panels in the first render.
   for (let i = 0; i < p.items.length; i++) {
     const it = p.items[i]
+    const rowTop = y
     ctx.beginPath()
     ctx.moveTo(L, y)
     ctx.lineTo(R, y)
     ctx.stroke()
-    ctx.fillStyle = 'rgba(255,255,255,0.28)'
+    ctx.fillStyle = 'rgba(255,255,255,0.34)'
     ctx.font = `700 18px ${FONT}`
     ctx.fillText(String(i + 1).padStart(2, '0'), L, y + 34)
     ctx.fillStyle = '#fff'
     ctx.font = `600 25px ${FONT}`
     const afterName = wrap(ctx, it.name, L + 48, y + 36, R - L - 48, 30)
-    ctx.fillStyle = A
-    ctx.font = `700 15px ${FONT}`
-    ctx.fillText(it.meta.toUpperCase(), L + 48, afterName + 12)
+    // The kind label is optional: where it would only repeat the row's own
+    // name in another language, the row goes straight to its sentence.
+    if (it.meta) {
+      ctx.fillStyle = A
+      ctx.font = `700 15px ${FONT}`
+      ctx.fillText(it.meta.toUpperCase(), L + 48, afterName + 12)
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
     ctx.font = `400 20px ${FONT}`
-    const afterDesc = wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26)
-    y = Math.max(y + 88, afterDesc + 12)
+    const descY = it.meta ? afterName + 40 : afterName + 12
+    const descW = R - L - 48 - (it.url && !it.meta ? 170 : 0)
+    const afterDesc = it.desc ? wrap(ctx, it.desc, L + 48, descY, descW, 26) : descY
+    // A row with nothing under its label does not need the height of a row
+    // that has a sentence there. Two of the film rows are name-and-kind.
+    y = Math.max(y + (it.desc ? 88 : 72), afterDesc + (it.desc ? 10 : 26))
+    // A row with a destination says where it goes, on the meta line, where
+    // nothing else can reach it. Without the printed host the row looked like
+    // a link and did nothing; the target under it was invisible.
+    if (it.url) {
+      const mail = it.url.startsWith('mailto:')
+      const host = it.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').split('/')[0]
+      ctx.textAlign = 'right'
+      // The host is the only thing on the row that says the row goes
+      // somewhere; at 0.42 it read as a smudge. It now sits above the
+      // description in weight, not below it.
+      ctx.fillStyle = 'rgba(255,255,255,0.60)'
+      ctx.font = `600 15px ${FONT}`
+      // A mailto row is already named by its address, so it says what the
+      // arrow does instead of repeating the address. A bare arrow on its own
+      // read as a stray mark in the right margin.
+      ctx.fillText(mail ? '↗ gửi thư' : `↗ ${host}`, R, afterName + 12)
+      ctx.textAlign = 'left'
+      rowLinks?.push({ index: i, url: it.url, host, label: it.name, y0: rowTop, y1: y })
+    }
   }
   ctx.beginPath()
   ctx.moveTo(L, y)
   ctx.lineTo(R, y)
   ctx.stroke()
 
-  // tags
-  y += 30
-  ctx.font = `600 17px ${FONT}`
-  let tx = L
-  for (const t of p.tags) {
-    const tw = ctx.measureText(t).width + 30
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-    ctx.beginPath()
-    ctx.roundRect(tx, y, tw, 34, 17)
-    ctx.stroke()
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'
-    ctx.fillText(t, tx + 15, y + 23)
-    tx += tw + 10
-    if (tx > R - 80) {
-      tx = L
-      y += 44
-    }
-  }
-
-  // footer hint — drawn only when it cannot collide with the last row
-  if (h - 54 > y + 26) {
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'
+  // footer hint — always drawn, unless the last rule would actually sit on it.
+  // The old test reserved 80 px whether or not the card needed it, which
+  // silently dropped the only way out of the two fullest cards.
+  if (y < h - 56) {
+    ctx.fillStyle = 'rgba(255,255,255,0.52)'
     ctx.font = `600 18px ${FONT}`
     ctx.textAlign = 'center'
-    ctx.fillText('ESC  ·  hoặc nhìn ra ngoài tấm bảng để đóng', w / 2, h - 40)
+    ctx.fillText('ESC để đóng · hoặc nhìn ra ngoài tấm bảng', w / 2, h - 40)
     ctx.textAlign = 'left'
   }
+  return y
+}
+
+/**
+ * How tall this card should be, in canvas pixels.
+ *
+ * A card used to be 1280 px no matter what it held, so a two-row card floated
+ * as a slab with four hundred pixels of nothing under the last rule. The
+ * painter now says where it stopped and the card ends 76 px below that. The
+ * performance gallery keeps the old height: that exhibit has its own
+ * presentation coming, and it must not move until then.
+ */
+function cardHeightFor(id: string, bottom: number) {
+  if (id === 'orb') return PANEL_H
+  return Math.max(560, Math.min(PANEL_H, Math.ceil((bottom + 76) / 2) * 2))
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
@@ -762,10 +811,24 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
 
   const panel: PanelContent | null = id ? PANELS[id as PanelId] : null
   const url = panel?.action?.url
+  // Rows that lead somewhere, in the exact pixels the painter used for them.
+  const [rowLinks, setRowLinks] = useState<PanelRowLink[]>([])
+  // The card is as tall as its content, in canvas pixels; the world size and
+  // every click target are derived from this one number.
+  const [cardH, setCardH] = useState(PANEL_H)
+  const cardWorldH = (WORLD_W * cardH) / PANEL_W
 
   useEffect(() => {
     if (!panel) return
-    drawPanel(ctx, panel, PANEL_W, PANEL_H)
+    const rows: PanelRowLink[] = []
+    // First pass at full height only to find where the content stops.
+    const bottom = drawPanel(ctx, panel, PANEL_W, PANEL_H, rows)
+    const height = cardHeightFor(panel.id, bottom)
+    rows.length = 0
+    if (canvas.height !== height) canvas.height = height
+    drawPanel(ctx, panel, PANEL_W, height, rows)
+    setCardH(height)
+    setRowLinks(rows)
     tex.needsUpdate = true
     // Anchor the card where the visitor is standing *now* and stop following
     // them. A panel that tracks the camera never feels like an object.
@@ -776,7 +839,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
     dir.normalize()
     const foot = new THREE.Vector3(camera.position.x, 0, camera.position.z)
     const centre = foot.clone().addScaledVector(dir, DISTANCE)
-    anchor.current.pos.set(centre.x, camera.position.y + 0.12 - WORLD_H * 0.06, centre.z)
+    anchor.current.pos.set(centre.x, camera.position.y + 0.12 - (WORLD_W * height) / PANEL_W * 0.06, centre.z)
     anchor.current.rotY = Math.atan2(dir.x, dir.z) + Math.PI
     if (group.current) {
       group.current.position.copy(anchor.current.pos)
@@ -802,10 +865,39 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
   if (!panel) return null
   return (
     <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]} visible={false}>
-      <mesh renderOrder={18}>
-        <planeGeometry args={[WORLD_W, WORLD_H]} />
+      <mesh renderOrder={18} key={cardH}>
+        <planeGeometry args={[WORLD_W, cardWorldH]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
       </mesh>
+      {/* Each printed destination is a target. The rows are measured by the
+          painter, not guessed here, so a row that wraps or grows still matches
+          the thing the visitor is looking at. Rows that would collide with the
+          action button or the close strip are clipped instead of dropped. */}
+      {rowLinks.map((r) => {
+        const L = 78
+        const R = PANEL_W - 78
+        // The action button and the close strip keep their own bands; a row is
+        // only clipped where one of those actually starts.
+        const floor = Math.min(url ? 985 : 1210, cardH)
+        const y1 = Math.min(r.y1, floor)
+        if (y1 - r.y0 < 40) return null
+        return (
+          <Hit
+            key={`row-${panel.id}-${r.index}`}
+            id={`panel-row-${panel.id}-${r.index}`}
+            label={r.label}
+            hint={`Mở ${r.host} trong tab mới`}
+            maxDist={5}
+            size={[((R - L) / PANEL_W) * WORLD_W * 0.98, ((y1 - r.y0) / cardH) * cardWorldH * 0.92, 0.05]}
+            position={[
+              (((L + R) / 2) / PANEL_W - 0.5) * WORLD_W,
+              (0.5 - ((r.y0 + y1) / 2) / cardH) * cardWorldH,
+              0.06,
+            ]}
+            onClick={() => openExternal(r.url)}
+          />
+        )
+      })}
       {url && (
         <Hit
           id={`panel-action-${panel.id}`}
@@ -813,7 +905,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
           hint="Mở trong tab mới"
           maxDist={4}
           size={[WORLD_W * 0.8, 0.16, 0.06]}
-          position={[0, -WORLD_H * 0.36, 0.02]}
+          position={[0, -cardWorldH * 0.36, 0.02]}
           onClick={() => openExternal(url)}
         />
       )}
@@ -822,8 +914,8 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label="ĐÓNG"
         hint="Đóng bảng"
         maxDist={4}
-        size={[WORLD_W, WORLD_H * 0.12, 0.06]}
-        position={[0, -WORLD_H * 0.46, 0.02]}
+        size={[WORLD_W, cardWorldH * 0.051, 0.06]}
+        position={[0, -cardWorldH * 0.4745, 0.02]}
         onClick={() => closePanel(true)}
       />
       {/* The card body swallows clicks. Without this, a click anywhere on the
@@ -834,7 +926,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label={panel.title}
         hint=""
         maxDist={5}
-        size={[WORLD_W, WORLD_H, 0.04]}
+        size={[WORLD_W, cardWorldH, 0.04]}
         position={[0, 0, 0.01]}
         onClick={() => undefined}
       />
@@ -1346,6 +1438,13 @@ export function Experience() {
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
   const [exhibitsReady, setExhibitsReady] = useState(false)
   const [skyReady, setSkyReady] = useState(false)
+  // The campus replaces the island outright. Two exhibits kept showing through
+  // it — the performance photos around the orb and the event photos on the main
+  // stage's wings, both of them transparent plates the campus geometry could not
+  // occlude. Their whole subtree leaves the draw list while the campus is up; it
+  // comes back on retract, so nothing is unmounted or rebuilt.
+  const realityPhase = useReality((s) => s.phase)
+  const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
   const quality = useStore((s) => s.quality)
   // One panel canvas and one texture for the whole session. Allocating them per
   // open would upload a fresh 1024x1280 texture and drop the old one while the
@@ -1442,7 +1541,9 @@ export function Experience() {
           <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
-        <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
+        <group visible={!campusUp}>
+          <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
+        </group>
         <Player />
         {exhibitsReady && <RealityHost />}
         <FloatingPanel canvas={panelCanvas} tex={panelTex} />

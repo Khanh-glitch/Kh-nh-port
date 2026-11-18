@@ -62,9 +62,15 @@ test('the only 100% progress gate is real island-ready AND ship first paint',()=
   // TypeScript's emitted JS may Unicode-escape Vietnamese string content.
   // Verify the user-facing copy in reviewed TSX and the retry path in HTML.
   const originalOverlay=readFileSync('source/src/ui/Overlay.tsx','utf8')
-  assert.match(originalOverlay,/THỬ TẢI LẠI PHI THUYỀN/)
-  assert.match(originalOverlay,/TẢI LẠI TRẢI NGHIỆM/)
-  assert.match(originalOverlay,/TẢI ĐẢO DỰ PHÒNG/)
+  // The recovery labels were rewritten to say what each button does rather
+  // than name internal machinery. Two capabilities remain: retry the 3D entry,
+  // and defer the island to an explicit click. The six-screen reading view was
+  // removed on the owner's instruction, so it must not come back through a
+  // button or a fallback path.
+  assert.match(originalOverlay,/THỬ LẠI BẢN 3D/)
+  assert.match(originalOverlay,/THỬ VÀO ĐẢO 3D/)
+  assert.doesNotMatch(originalOverlay,/XEM HỒ SƠ DẠNG DANH SÁCH/)
+  assert.match(originalOverlay,/assets\/immersive\/index\.html/)
   assert.match(originalOverlay,/setFallbackRequested/)
   assert.match(originalOverlay,/requestAnimationFrame\(onSpaceUnavailable\)/)
   assert.match(overlay,/onSpaceUnavailable/)
@@ -79,6 +85,14 @@ test('legacy root ORBITA word loader is never visible before React or ship loads
     'Boot watchdog must acknowledge the actual React ship entry, not a deferred island canvas')
   assert.match(html,/window\.__orbitaFailed = fail/,
     'Keep genuine module loading failure and backup CDN entry path')
+})
+test('each published page carries its own typefaces instead of fetching them',()=>{
+  for(const [name,doc] of [['index.html',html],['assets/immersive/index.html',spaceship]]){
+    assert.doesNotMatch(doc,/fonts\.googleapis\.com|fonts\.gstatic\.com/,
+      name+' still asks a font server for its type')
+    assert.match(doc,/fonts:inline:start/,name+' lost the block its fonts live in')
+    assert.match(doc,/data:font\/woff2;base64,/,name+' has no embedded font')
+  }
 })
 test('all unrelated original shaders, artworks, gameplay modules stay identical',()=>{
   for(const [key,hash] of Object.entries(frozen)){

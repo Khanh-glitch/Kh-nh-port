@@ -77,9 +77,9 @@ try{
     throw Error('No recoverable ship failure state after first request aborted')
   }
   report.checks.push('ship-loading-error-is-explicit')
-  const retry=page.getByRole('button',{name:'THỬ TẢI LẠI PHI THUYỀN'})
+  const retry=page.getByRole('button',{name:'THỬ LẠI BẢN 3D'})
   await retry.waitFor({state:'visible',timeout:7000})
-  const islandFallback=page.getByRole('button',{name:/TẢI ĐẢO DỰ PHÒNG|VÀO ĐẢO 3D|ĐẢO ĐANG KHỞI TẠO/})
+  const islandFallback=page.getByRole('button',{name:/THỬ VÀO ĐẢO 3D|VÀO ĐẢO 3D|ĐANG DỰNG ĐẢO/})
   await islandFallback.waitFor({state:'visible',timeout:7000})
   // The fallback island button is NEVER unlocked by a timeout or progress
   // percentage. It can unlock only once the real island Canvas has painted.
@@ -92,7 +92,7 @@ try{
   if(fallbackInfo.island?.status!=='ready' &&
       String(fallbackText).includes('VÀO ĐẢO 3D'))
     throw Error('Fallback island unlocked without real renderer')
-  if(!String(fallbackText).includes('TẢI ĐẢO DỰ PHÒNG'))
+  if(!String(fallbackText).includes('THỬ VÀO ĐẢO 3D'))
     throw Error('Failed ship should defer expensive island loading to visitor action')
   report.checks.push('recovery-ui-shows-before-any-optional-island-gpu-work')
   blockModels=false

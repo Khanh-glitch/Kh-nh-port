@@ -6,6 +6,7 @@ import { passesInteractiveFilter, player, input, getTargets, getInteractive, can
 import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
+import { useSeat, seatWorld } from './Cinema'
 
 let lockedOnce = false
 
@@ -204,6 +205,14 @@ export function Player() {
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
+        // Esc leaves the seat before it does anything else: the key handled by
+        // the browser would only drop the pointer lock and strand the visitor.
+        if (e.code === 'Escape' && useSeat.getState().seated) {
+          useSeat.setState({ seated: false, chooser: false })
+          s.setFree(false)
+          requestLock()
+          return
+        }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
         if (e.code === 'KeyI' && !s.panel) openPanel('about')
         if (e.code === 'KeyM') {
@@ -281,7 +290,10 @@ export function Player() {
     }
 
     // ---- input & chuyển động ----
-    const canMove = !s.paused && !trans.active
+    // A seated visitor does not walk. The seat is a fixed point in the room;
+    // only the view turns.
+    const seated = useSeat.getState().seated
+    const canMove = !s.paused && !trans.active && !seated
     let fx = 0
     let fz = 0
     if (canMove) {
@@ -336,6 +348,14 @@ export function Player() {
       }
     }
     const bobY = player.grounded ? Math.sin(bob.current * 1) * 0.045 * Math.min(1, player.speed / 6) : 0
+
+    // Sitting pins the eye to the seat, after collisions have had their say.
+    if (seated) {
+      const seatPos = seatWorld()
+      player.pos.set(seatPos.x, seatPos.y, seatPos.z)
+      vel.set(0, 0, 0)
+      player.speed = 0
+    }
 
     // ---- camera ----
     tmpE.set(player.pitch, player.yaw, 0, 'YXZ')

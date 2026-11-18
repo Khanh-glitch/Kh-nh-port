@@ -11,22 +11,24 @@ const overlay=readFileSync('source/src/ui/Overlay.tsx','utf8')
 const realityHud=readFileSync('source/src/ui/RealityHud.tsx','utf8')
 const sheets=readFileSync('source/src/reality/Sheets.tsx','utf8')
 
-assert.equal(content.person.name,'LÊ QUỐC KHÁNH')
-assert.equal(content.person.role.vi,'Creative Producer · Interactive Creator')
+assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH')
+assert.equal(content.person.name.en,'MEN LEE')
+assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số · UX Creator')
 assert.equal(content.works.length,19)
 assert.equal(content.sections.length,6)
 assert.equal(content.home_order.length,6)
 assert.equal(new Set(content.works.map(w=>w.id)).size,19)
 assert(content.person.education.vi.includes('2023–2026'))
-assert(content.person.education.vi.includes('dự kiến theo CV'))
-assert(content.person.education.en.includes('expected per CV'))
+assert(!content.person.education.vi.includes('dự kiến theo CV'))
+assert(!content.person.education.en.includes('expected per CV'))
 const workIds=new Set(content.works.map(w=>w.id))
 for(const id of content.home_order)assert(workIds.has(id),'unknown featured work '+id)
 for(const section of content.sections)for(const id of section.work_ids)assert(workIds.has(id),'invalid discipline work '+id)
 for(const work of content.works)assert(work.title?.vi&&work.role?.vi,'missing source-backed work copy '+work.id)
 
-// Keep the owner's personal profiles distinct from the Que Quá Quao project account.
-assert.equal(content.social.tiktok,'https://www.tiktok.com/@quequaquao')
+// The personal profiles live in `social`; the Que Quá Quao account is a project link.
+assert.equal(content.social.tiktok,'https://www.tiktok.com/@menisrealforeverbae')
+assert.equal(content.works.find(w=>w.id==='que-qua-quao').links.find(l=>l.kind==='profile').url,'https://www.tiktok.com/@quequaquao')
 for(const url of [
  'https://www.linkedin.com/in/quockhanh-le/',
  'https://www.facebook.com/menisrealforeverbae',
@@ -40,6 +42,10 @@ for(const url of ['https://www.linkedin.com/in/quockhanh-le/','https://www.faceb
  assert(exhibition.includes(url),'personal channel missing from the display kit: '+url)
 assert(!exhibition.includes('discord:'))
 assert(!exhibition.includes('Chưa xác thực liên kết')&&!exhibition.includes('Link not verified'))
+// The island reads MENIVERSE; protocol constants keep their ORBITA_ prefix.
+assert(exhibition.includes('MENIVERSE'),'island wordmark must be MENIVERSE')
+assert(!/ORBITA(?!_)/.test(exhibition),'stale ORBITA display string in the cockpit')
+assert(!exhibition.includes("vi: 'NGUỒN'"),'the provenance stamp must stay deleted')
 
 // The entry UI is physical: no fixed React loading card or duplicate button strip.
 assert(app.includes('data-space-painted'))
@@ -68,8 +74,9 @@ for(const painter of ['paintIdentity','paintWorks','paintEvidence','paintNav','p
  assert(exhibition.includes(painter),'missing triad painter '+painter)
 for(const label of ['HX—9 / 01','HX—9 / 02','HX—9 / 03'])
  assert(exhibition.includes(label),'missing recruiter display mirror '+label)
-for(const label of ['HỒ SƠ CÁ NHÂN','TÁC PHẨM','MỘT VIỆC ĐÃ LÀM','KHÁM PHÁ'])
- assert(exhibition.includes(label),'missing owner-facing display copy: '+label)
+for(const key of ['ui.d1.vi','ui.d2.vi','ui.d3.vi','ui.a11yEnter'])
+ assert(exhibition.includes(key),'a11y screen labels must read the copy model: '+key);
+assert(exhibition.includes('KHÁM PHÁ MENIVERSE')===false,'the launch button no longer carries its own sentence')
 assert(exhibition.includes('home_order'))
 assert(exhibition.includes('portfolio.sections'))
 assert(exhibition.includes('tx(person.education)'))

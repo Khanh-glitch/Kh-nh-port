@@ -704,7 +704,7 @@ export default function SpaceScene() {
         const preparationCancelled = () => cancelled || rendererFailed;
         async function buildModel() {
             try {
-                progress('Đang chuẩn bị ghế phi công HX-9…');
+                progress('cockpit');
                 const stages = window.__orbitaShipStages = { started: performance.now() };
                 await nextPaint();
                 hx = await import('ship/hx9');
@@ -947,8 +947,7 @@ export default function SpaceScene() {
             }
             if (cueNow && cueNow.name !== lastCueName) {
                 lastCueName = cueNow.name;
-                const labels = { structure:'Khung kết cấu đang hình thành…', shell:'Vỏ tàu đang hình thành…', seat:'Ghế phi công đang hình thành…', dashboard:'Bảng điều khiển đang hình thành…', controls:'Thiết bị điều khiển đang hình thành…', glass:'Kính buồng lái đang hình thành…' };
-                progress(labels[lastCueName]);
+                progress(lastCueName);
             }
             window.__orbitaHx9 = {time:cinematicTime, cue:lastCueName, loaded:parts.size, complete:introCompleted};
             for (const cue of hx.ASSEMBLY_CUES) {
@@ -966,7 +965,7 @@ export default function SpaceScene() {
             if (cinematicTime >= hx.CINEMATIC_END && !introCompleted && parts.size === 6) {
                 introCompleted = true;
                 window.__orbitaHx9.complete = true;
-                progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
+                progress('ready');
                 modelReady = true;
             }
         }
@@ -1028,19 +1027,19 @@ export default function SpaceScene() {
                 return;
             }
             // The original space gets its own first paints before construction.
-            // Orbita is not mounted until every real cockpit assembly has been
+            // MENIVERSE is not mounted until every real cockpit assembly has been
             // built and the combined scene has submitted a frame.
             realRenderedFrames++;
             if (!startModel && realRenderedFrames >= 2) {
                 startModel = true;
-                progress('Không gian đã mở · chuẩn bị phi thuyền HX-9…');
+                progress('space');
                 requestAnimationFrame(() => { if (!cancelled) void buildModel(); });
             }
             if (modelReady && !firstPaintAcknowledged) {
                 firstPaintAcknowledged = true;
                 requestAnimationFrame(() => {
                     if (cancelled || rendererFailed) return;
-                    progress('Phi thuyền sẵn sàng · mời bạn khởi hành.');
+                    progress('ready');
                     window.__orbitaSpacePainted = true;
                     window.dispatchEvent(new Event('ORBITA_SPACE_LOCAL_PAINTED'));
                     window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_READY', renderedFrames: realRenderedFrames, programCount: renderer.info.programs?.length ?? 0 }, window.location.origin);

@@ -3,22 +3,25 @@
   "created": "2026-11-16",
   "usage": "staging-only: developer input, no auto publish",
   "person": {
-    "name": "LÊ QUỐC KHÁNH",
+    "name": {
+      "vi": "LÊ QUỐC KHÁNH",
+      "en": "MEN LEE"
+    },
     "role": {
-      "vi": "Creative Producer · Interactive Creator",
-      "en": "Creative Producer · Interactive Creator"
+      "vi": "Sản xuất nội dung & trải nghiệm số · UX Creator",
+      "en": "Content & digital experience producer · UX Creator"
     },
     "lead": {
-      "vi": "Nội dung và trải nghiệm cho sân khấu, màn hình, trình duyệt — từ ý tưởng đến lúc chạy.",
-      "en": "Content and experiences for stage, screen and browser, from first idea to launch."
+      "vi": "Biến ý tưởng thành trải nghiệm thật, từ bản nháp đến tay người dùng.",
+      "en": "Turning ideas into real experiences, from first draft to the people who use them."
     },
     "intro": {
       "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
       "en": "From backstage coordination and film editing to interactive games and digital products, this is a collection of work I have genuinely helped bring to life."
     },
     "education": {
-      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV)",
-      "en": "UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)"
+      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
+      "en": "UEH · Event & Entertainment Services Management · 2023–2026"
     }
   },
   "home_order": [
@@ -141,20 +144,20 @@
       "status": "active_channel",
       "year": 2026,
       "role": {
-        "vi": "Chiến lược nội dung · Sản xuất · Vận hành kênh",
-        "en": "Content strategy · Production · Channel operations"
+        "vi": "Kịch bản · Dựng video · Lồng tiếng · Vận hành kênh",
+        "en": "Scripting · Editing · Voice-over · Channel ops"
       },
       "tagline": {
-        "vi": "Kênh nội dung ngắn · TikTok · 2026",
-        "en": "Short-form channel · TikTok · 2026"
+        "vi": "Kênh TikTok · nội dung ngắn · 2026",
+        "en": "TikTok channel · short-form · 2026"
       },
       "headline": {
-        "vi": "Một ý tưởng thành kênh nội dung tự vận hành được.",
-        "en": "An idea turned into a channel that runs itself."
+        "vi": "Một mình dựng kênh TikTok từ video đầu tiên.",
+        "en": "Built a TikTok channel single-handedly, from the first video."
       },
       "summary": {
-        "vi": "Que Quá Quao là hành trình kết hợp chiến lược, kể chuyện và vận hành nội dung ngắn: từ kịch bản, dựng, lồng tiếng đến đăng tải và phát triển quy trình sáng tạo lặp lại.",
-        "en": "Que Quá Quao brings strategy, storytelling and execution into one short-form content workflow—from scripting and editing to voice work, publishing and channel operations."
+        "vi": "Kênh TikTok do một người làm hết: chọn đề, viết kịch bản, dựng, lồng tiếng, đăng bài và giữ nhịp ra video.",
+        "en": "A TikTok channel run end to end by one person: topics, scripts, edits, voice-over, publishing and the cadence."
       },
       "detail": {
         "vi": "Tôi phụ trách định hướng nội dung, viết kịch bản, biên tập video, xử lý giọng và quản lý kênh. Điều đáng giới thiệu không chỉ là một video bùng nổ, mà còn là khả năng đưa ý tưởng thành một quy trình sản xuất có thể duy trì.",
@@ -162,22 +165,22 @@
       },
       "contributions": [
         {
-          "vi": "Lên kế hoạch nội dung và xuất bản",
-          "en": "Planned content and publishing"
+          "vi": "Viết kịch bản và lên lịch đăng",
+          "en": "Wrote scripts and scheduled publishing"
         },
         {
-          "vi": "Viết kịch bản, dựng video, voice-over và xử lý giọng",
-          "en": "Scripted, edited and produced voice content"
+          "vi": "Dựng video, lồng tiếng, xử lý âm thanh",
+          "en": "Cut video, recorded voice-over, mixed audio"
         },
         {
-          "vi": "Xây dựng framework dựng và quản lý kênh",
-          "en": "Developed repeatable edit workflows and ran the channel"
+          "vi": "Vận hành kênh: đăng bài, trả lời bình luận",
+          "en": "Ran the channel: publishing and replies"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Một video khoảng 1,1 triệu lượt xem, kênh hơn 4.000 người theo dõi — con số do tôi tự ghi nhận.",
-          "en": "One video at roughly 1.1M views, the channel past 4,000 followers — figures I report myself."
+          "vi": "Một video 1,1 triệu lượt xem; kênh vượt 4.000 người theo dõi.",
+          "en": "One video at 1.1M views; the channel is past 4,000 followers."
         },
         "basis": "owner_reported"
       },
@@ -223,20 +226,20 @@
       "status": "playable_demo",
       "year": null,
       "role": {
-        "vi": "Thiết kế trải nghiệm · Định hướng game · Phát triển có AI hỗ trợ",
+        "vi": "Định hướng · Thiết kế trải nghiệm · Xây dựng với AI",
         "en": "Game direction · Experience design · AI-assisted building"
       },
       "tagline": {
-        "vi": "Game trình duyệt · Chơi được trên itch.io",
-        "en": "Browser game · Playable on itch.io"
+        "vi": "Game đối kháng trên trình duyệt · itch.io",
+        "en": "Browser arena brawler · itch.io"
       },
       "headline": {
-        "vi": "Một ý tưởng giao tranh trở thành trò chơi thật.",
-        "en": "An arena concept turned into something people can play."
+        "vi": "Từ ý tưởng thành game mở lên là chơi được.",
+        "en": "Took an idea all the way to a game you can just open and play."
       },
       "summary": {
-        "vi": "APEX CHAOS là game đấu trường 2D chạy trên trình duyệt, nơi nhân vật, nhịp chiến đấu và các cơ chế giao tranh được kết hợp thành một bản chơi công khai.",
-        "en": "APEX CHAOS is a browser-based 2D combat game combining distinct fighter identities, combat pacing and gameplay systems into a public playable build."
+        "vi": "Game đấu trường 2D trên trình duyệt: nhiều đấu sĩ, vũ khí nhặt trên sân và ba cách chơi — đấu với máy, đấu tại chỗ, sinh tồn theo đợt.",
+        "en": "A 2D browser arena: distinct fighters, weapon drops and three ways to play — versus the AI, local 1v1, and wave survival."
       },
       "detail": {
         "vi": "Dự án thể hiện quá trình biến một ý tưởng game thành trải nghiệm có thể thử trực tiếp. Tôi phát triển dự án bằng phương pháp AI-assisted/vibecoding, tập trung vào hướng thiết kế, vòng lặp chiến đấu và việc kiểm thử – tinh chỉnh sản phẩm.",
@@ -244,18 +247,22 @@
       },
       "contributions": [
         {
-          "vi": "Định hướng thiết kế nhân vật và giao tranh",
-          "en": "Directed fighter and combat experience"
+          "vi": "Thiết kế 5 đấu trường và 3 chế độ",
+          "en": "Designed five arenas and three modes"
         },
         {
-          "vi": "Phát triển và lặp thử nghiệm với AI hỗ trợ",
-          "en": "Built and iterated with AI assistance"
+          "vi": "Viết yêu cầu, kiểm thử, tinh chỉnh vòng lặp chiến đấu",
+          "en": "Specified, tested and tuned the combat loop"
+        },
+        {
+          "vi": "Duy trì repo: 3.582 commit, 13 tag",
+          "en": "Kept the repo: 3,582 commits, 13 tags"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Bản HTML5 công khai trên itch.io; mở là chơi được.",
-          "en": "A public HTML5 build on itch.io; open it and play."
+          "vi": "Bản công khai trên itch.io — mở là chơi, không cần cài, không cần tài khoản.",
+          "en": "A public build on itch.io — open it and play, no install, no account."
         },
         "basis": "public_artifact"
       },
@@ -301,20 +308,20 @@
       "status": "completed_event",
       "year": 2026,
       "role": {
-        "vi": "Điều phối cánh sân khấu · Theo dõi cue · Phối hợp bộ đàm",
-        "en": "Stage-side coordination · Cue tracking · Radio liaison"
+        "vi": "Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm",
+        "en": "Stage-side coordination · Cue tracking · Radio"
       },
       "tagline": {
         "vi": "Nhà hát Bến Thành · 08.01.2026",
         "en": "Bến Thành Theatre · 08 Jan 2026"
       },
       "headline": {
-        "vi": "Giữ nhịp cho những khoảnh khắc không có lần diễn lại.",
-        "en": "Keeping a live performance in sync, in real time."
+        "vi": "Giữ cánh gà để đêm diễn chạy đúng nhịp.",
+        "en": "Kept the show running on cue from the stage wing."
       },
       "summary": {
-        "vi": "Trong Một Chút Yêu Thương 3, tôi hỗ trợ ở cánh sân khấu: theo dõi lượt chuẩn bị, thứ tự ra vào của nghệ sĩ, vị trí biểu diễn và phối hợp cue cùng bộ phận sản xuất qua bộ đàm.",
-        "en": "At Một Chút Yêu Thương 3, I supported stage-side operations: performer readiness, entry and exit order, stage positioning and cue coordination over radio with the production team."
+        "vi": "Đứng ở cánh gà suốt đêm diễn: theo dõi nghệ sĩ đã sẵn sàng, thứ tự ra vào, vị trí trên sân khấu và báo cue qua bộ đàm.",
+        "en": "Stage-side for the whole show: performer readiness, entry order, stage positions and cues called over radio."
       },
       "detail": {
         "vi": "Công việc tập trung vào những điểm chuyển tiếp khán giả ít thấy: ai đã sẵn sàng, khi nào tiết mục tiếp theo cần chuẩn bị và thông tin nào phải truyền tới đạo diễn, stage manager hoặc kỹ thuật. Đây là đóng góp tại cánh sân khấu, không phải vai trò điều hành toàn bộ chương trình.",
@@ -322,22 +329,22 @@
       },
       "contributions": [
         {
-          "vi": "Theo dõi thứ tự và mức sẵn sàng của nghệ sĩ",
-          "en": "Tracked performer order and readiness"
+          "vi": "Theo dõi nghệ sĩ sẵn sàng cho tiết mục kế tiếp",
+          "en": "Tracked which artists were ready for the next act"
         },
         {
-          "vi": "Hướng dẫn vị trí và phối hợp cue khi cần",
-          "en": "Assisted positioning and cue transitions"
+          "vi": "Báo cue cho kỹ thuật và stage manager qua bộ đàm",
+          "en": "Called cues to tech and stage management over radio"
         },
         {
-          "vi": "Liên lạc bộ đàm với các bộ phận sản xuất",
-          "en": "Coordinated with production colleagues over radio"
+          "vi": "Giữ vị trí biểu diễn đúng như đã tập",
+          "en": "Kept performers on their rehearsed positions"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Đêm diễn có thật đã diễn ra; kết quả chương trình không phải thành tích của riêng tôi.",
-          "en": "A real benefit night happened; the show's results are not mine to claim."
+          "vi": "Giữ cue toàn bộ tiết mục đêm 08.01.2026; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
+          "en": "Held every cue on 8 Jan 2026; the show gave 500 grants of VND 2M and 2,000 helmets."
         },
         "basis": "owner_role_and_external_event"
       },
@@ -391,7 +398,7 @@
       "status": "release_candidate_not_commercially_verified",
       "year": 2026,
       "role": {
-        "vi": "Thiết kế sản phẩm học tập · Phát triển có AI hỗ trợ",
+        "vi": "Thiết kế lộ trình học · Phát triển có AI hỗ trợ",
         "en": "Learning product direction · AI-assisted development"
       },
       "tagline": {
@@ -399,12 +406,12 @@
         "en": "Learning product · Work in progress"
       },
       "headline": {
-        "vi": "Một lộ trình học không chỉ có đáp án.",
-        "en": "A learning journey designed for more than right answers."
+        "vi": "Biến việc học Toán thành trò chơi có lộ trình.",
+        "en": "Turned maths practice into a game that has a path."
       },
       "summary": {
-        "vi": "MathPath biến nội dung Toán thành một hành trình gồm các chặng học, luyện tập và đánh giá năng lực; kết hợp động lực khám phá với tính toàn vẹn của kết quả học.",
-        "en": "MathPath turns mathematics into a structured learning journey with stages, practice and skill feedback, combining gamified motivation with integrity in assessment."
+        "vi": "Sản phẩm học Toán chia thành chặng, có luyện tập và phản hồi theo từng bước; chấm điểm ở phía server để kết quả không bị sửa.",
+        "en": "A maths product split into stages with practice and step-level feedback; scoring runs on the server so results cannot be edited."
       },
       "detail": {
         "vi": "Từ Living Board bốn điểm đến đến bảy chặng Chương 1 và chương trình luyện đề K51, dự án thử nghiệm cách khiến người học biết mình đang ở đâu và bước tiếp theo là gì. Hồ sơ mã nguồn ghi nhận cơ chế mastery, chấm điểm phía server và một số vòng kiểm thử lịch sử; đây không phải tuyên bố đã có lớp học trả phí hoặc kết quả học viên được kiểm chứng.",
@@ -412,18 +419,22 @@
       },
       "contributions": [
         {
-          "vi": "Định hình hành trình học và gamification",
-          "en": "Shaped learning journeys and gamification"
+          "vi": "Thiết kế 7 chặng học và Living Board",
+          "en": "Designed the seven stages and the Living Board"
         },
         {
-          "vi": "Phát triển hướng sản phẩm cùng AI và kiểm thử lặp lại",
-          "en": "Built and iterated through AI-assisted workflows"
+          "vi": "Làm cơ chế mastery và chấm điểm phía server",
+          "en": "Built the mastery model and server-side scoring"
+        },
+        {
+          "vi": "Kiểm thử lặp lại cùng AI",
+          "en": "Iterated and tested with AI"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Có mã nguồn và tài liệu kiểm thử; chưa bán ra nên chưa có kết quả người học để trích dẫn.",
-          "en": "Source code and test records exist; not sold, so there are no learner results to cite."
+          "vi": "Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
+          "en": "A build that runs, with server-side scoring and a mastery model — not yet on sale."
         },
         "basis": "source_and_historical_test"
       },
@@ -456,20 +467,20 @@
       "status": "completed_course_project",
       "year": null,
       "role": {
-        "vi": "Trưởng nhóm · Voice-over · Diễn xuất trước ống kính",
-        "en": "Project lead · Voice-over · On-camera performance"
+        "vi": "Trưởng nhóm · Voice-over · Diễn xuất",
+        "en": "Project lead · Voice-over · On-camera"
       },
       "tagline": {
-        "vi": "Phim quảng bá · Học phần",
+        "vi": "Phim quảng bá · Bài tập học phần",
         "en": "Commercial-format film · Course project"
       },
       "headline": {
-        "vi": "Khi người làm nội dung cũng đứng trước ống kính.",
-        "en": "Leading a production—and stepping into the frame."
+        "vi": "Làm trọn một phim quảng bá, kể cả đứng trước ống kính.",
+        "en": "Made a promo film end to end, on camera included."
       },
       "summary": {
-        "vi": "China Town là dự án phim quảng bá thực hiện trong học phần, nơi tôi tham gia từ vai trò trưởng nhóm đến voice-over và xuất hiện trước máy quay.",
-        "en": "China Town is a commercial-format course film in which I led the team, performed voice-over and appeared on camera."
+        "vi": "Phim quảng bá làm trong học phần: dẫn nhóm, viết lời bình và xuất hiện trước máy quay.",
+        "en": "A promo film made for a course: led the team, voiced the narration and appeared on camera."
       },
       "detail": {
         "vi": "Dự án kết nối tổ chức nhóm, diễn đạt thông điệp và biểu diễn trong một sản phẩm video hoàn chỉnh. Theo thông tin tôi cung cấp, video đạt kết quả cao nhất học phần và thu hút hàng nghìn lượt xem trên Facebook cá nhân; đây không phải chiến dịch quảng cáo thương mại được khách hàng thuê.",
@@ -477,18 +488,18 @@
       },
       "contributions": [
         {
-          "vi": "Điều phối nhóm và sản phẩm hoàn chỉnh",
-          "en": "Led the team and final production"
+          "vi": "Điều phối nhóm và giữ tiến độ sản phẩm",
+          "en": "Coordinated the team and kept the edit on schedule"
         },
         {
-          "vi": "Lồng tiếng và trình diễn trước máy quay",
-          "en": "Performed voice-over and on camera"
+          "vi": "Lồng tiếng và diễn trước máy quay",
+          "en": "Recorded voice-over and performed on camera"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Kết quả cao nhất học phần và vài nghìn lượt xem trên Facebook cá nhân — do tôi tự ghi nhận.",
-          "en": "Top result in the course and a few thousand views on a personal Facebook post — reported by me."
+          "vi": "Điểm cao nhất học phần; video được vài nghìn lượt xem trên Facebook.",
+          "en": "Top mark in the course; a few thousand views on Facebook."
         },
         "basis": "owner_reported"
       },
@@ -529,20 +540,20 @@
       "status": "published_music",
       "year": 2026,
       "role": {
-        "vi": "Giọng hát cùng Hồ Đá Chà Gươm",
-        "en": "Vocalist with Hồ Đá Chà Gươm"
+        "vi": "Giọng hát",
+        "en": "Vocals"
       },
       "tagline": {
-        "vi": "Bản phát hành · Spotify · 2026",
+        "vi": "Đã phát hành · Spotify · 2026",
         "en": "Released track · Spotify · 2026"
       },
       "headline": {
-        "vi": "Một giọng hát trong tập thể âm nhạc.",
-        "en": "One voice in a shared musical story."
+        "vi": "Góp giọng vào một ca khúc đã phát hành chính thức.",
+        "en": "Sang on a song that is out on streaming."
       },
       "summary": {
-        "vi": "“Nếu ngày mai” đánh dấu phần đóng góp giọng hát của tôi trong một tác phẩm đã phát hành cùng Hồ Đá Chà Gươm, có thể nghe trên Spotify và xem lyric video chính thức.",
-        "en": "“Nếu ngày mai” documents my vocal contribution to a released work with Hồ Đá Chà Gươm, available on Spotify and in the official lyric video."
+        "vi": "Phần giọng hát trong một tác phẩm phát hành cùng Hồ Đá Chà Gươm, nghe trên Spotify và lyric video chính thức.",
+        "en": "Vocals on a release with Hồ Đá Chà Gươm, on Spotify and in the official lyric video."
       },
       "detail": {
         "vi": "Đây là một tác phẩm cộng tác: phần credit cần tôn trọng đầy đủ các thành viên và ekip, không chuyển vai trò giọng hát thành tác giả ca khúc hay người thể hiện duy nhất. Tác phẩm âm nhạc nên được nghe qua nguồn chính thức, không tái phát hành file nhạc trên portfolio.",
@@ -550,14 +561,14 @@
       },
       "contributions": [
         {
-          "vi": "Tham gia thể hiện giọng hát trong bản phát hành",
-          "en": "Contributed vocals to the released track"
+          "vi": "Thu giọng hát cho bản phát hành",
+          "en": "Recorded vocals for the release"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Đã phát hành trên Spotify kèm lyric video chính thức.",
-          "en": "Released on Spotify with an official lyric video."
+          "vi": "Có mặt trên Spotify và lyric video chính thức.",
+          "en": "On Spotify, with an official lyric video."
         },
         "basis": "public_artifact"
       },
@@ -1348,10 +1359,10 @@
     }
   ],
   "social": {
-    "linkedin": null,
-    "facebook": null,
-    "instagram": null,
-    "tiktok": "https://www.tiktok.com/@quequaquao",
+    "linkedin": "https://www.linkedin.com/in/quockhanh-le/",
+    "facebook": "https://www.facebook.com/menisrealforeverbae",
+    "instagram": "https://www.instagram.com/menisrealforeverbae/",
+    "tiktok": "https://www.tiktok.com/@menisrealforeverbae",
     "github": "https://github.com/Khanh-glitch",
     "discord": null
   },

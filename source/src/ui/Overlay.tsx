@@ -5,6 +5,28 @@ import { player, input } from '../world'
 import { audio } from '../audio'
 import { closePanel, resumeGame, startGame } from '../scene/Player'
 import { useShow } from '../stage/showState'
+import { ISLAND_FACTS } from '../content'
+
+// The published stylesheet is a reduced Tailwind build. Utilities written
+// after it was generated — arbitrary values like `bottom-[11rem]`, and even
+// plain ones like `rounded-lg` or `border-cyan-300` — have no rule at all, so
+// anything new in this file carries its own inline style instead of trusting a
+// class name to exist.
+const PANEL_BOX: React.CSSProperties = {
+  position: 'absolute', left: 20, bottom: 176, zIndex: 30,
+  width: 'min(86vw, 300px)', maxHeight: '62vh', overflowY: 'auto',
+  padding: 14, borderRadius: 16, pointerEvents: 'auto',
+  border: '1px solid rgba(255,255,255,0.15)',
+  background: 'rgba(5,9,22,0.95)', backdropFilter: 'blur(12px)',
+}
+const BTN: React.CSSProperties = {
+  borderRadius: 999, padding: '11px 20px', fontSize: 13, fontWeight: 600,
+  letterSpacing: '0.03em', cursor: 'pointer', color: '#fff',
+  border: '1px solid rgba(255,255,255,0.35)', background: 'transparent',
+}
+const BTN_PRIMARY: React.CSSProperties = {
+  ...BTN, borderColor: '#7fdcff', background: 'rgba(127,220,255,0.14)',
+}
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
@@ -140,9 +162,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
       const progress=ready?100:completedProgress.current
-      const stage=ready?'Sẵn sàng đón bạn':!shipRendered?'Đang chuẩn bị khởi hành':
-        exhibitFraction<1?'Mở các không gian trưng bày':skyFraction<1?'Thắp sáng hòn đảo':
-        !setupReady?'Kết nối các trải nghiệm':shaderFraction<1?'Hoàn thiện khung cảnh':'Chuẩn bị điểm đáp'
+      const stage=ready?'Sẵn sàng':shipRendered?'Đang dựng hòn đảo':'Đang mở buồng lái'
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -247,38 +267,51 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         }
         return 'assets/immersive/index.html' + (shipQuery.size ? `?${shipQuery}` : '')
       })()}
-      title="Immersive Space Shift · spaceship cockpit"
+      title="Buồng lái HX—9"
       className="absolute inset-0 h-full w-full border-0"
       allow="autoplay"
       onError={() => failSpace('Không tải được buồng lái không gian.')} />
     {failure && (
-      <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-[#02040a] px-6 text-center">
-        <p className="text-base text-white/85">{failure}</p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button onClick={retryShip}
-            className="rounded-full border border-cyan-300 px-6 py-3">
-            THỬ TẢI LẠI PHI THUYỀN
-          </button>
+      <div className="absolute inset-0 z-40 flex flex-col items-center justify-center text-center"
+        style={{ background: '#02040a', padding: '0 24px', gap: 10 }}>
+        <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>Bản 3D không mở được trên máy này.</p>
+        <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.55)' }}>
+          Buồng lái chưa mở được trên máy này. Có thể vào thẳng hòn đảo, hoặc thử lại bản 3D.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 10 }}>
           <button onClick={requestFallback}
             disabled={fallbackRequested && !islandReady}
-            className="rounded-full border border-white/40 px-6 py-3 disabled:opacity-35">
-            {!fallbackRequested ? 'TẢI ĐẢO DỰ PHÒNG'
-              : islandReady ? 'VÀO ĐẢO 3D' : 'ĐẢO ĐANG KHỞI TẠO'}
+            style={{ ...BTN_PRIMARY, opacity: fallbackRequested && !islandReady ? 0.4 : 1 }}>
+            {!fallbackRequested ? 'THỬ VÀO ĐẢO 3D'
+              : islandReady ? 'VÀO ĐẢO 3D' : 'ĐANG DỰNG ĐẢO'}
+          </button>
+          <button onClick={retryShip}
+            style={{ ...BTN, border: '1px solid rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.72)' }}>
+            THỬ LẠI BẢN 3D
           </button>
         </div>
       </div>
     )}
     {islandTrouble && !failure && (
-      <div className="absolute bottom-6 left-1/2 z-40 w-[min(90vw,28rem)] -translate-x-1/2 rounded-xl border border-white/20 bg-[#050916]/95 p-4 text-center">
-        <p className="text-sm">Đảo 3D chưa khởi tạo xong. Không thể vào khi chưa sẵn sàng.</p>
-        <button className="mt-3 rounded-full border border-cyan-300 px-5 py-2 text-sm"
-          onClick={() => window.location.reload()}>TẢI LẠI TRẢI NGHIỆM</button>
+      <div className="absolute z-40 text-sm text-center"
+        style={{
+          bottom: 24, left: '50%', transform: 'translateX(-50%)',
+          width: 'min(90vw, 420px)', padding: 16, borderRadius: 14,
+          border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(5,9,22,0.96)',
+        }}>
+        <p>Đảo 3D chưa dựng xong.</p>
+        <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 10 }}>
+          <button onClick={() => window.location.reload()}
+            style={{ ...BTN, padding: '9px 16px', border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.75)' }}>
+            THỬ LẠI BẢN 3D
+          </button>
+        </div>
       </div>
     )}
   </div>
 }
 
-function Minimap() {
+function Minimap({ mark }: { mark?: string | null }) {
   const arrow = useRef<SVGGElement>(null)
   useEffect(() => {
     let raf = 0
@@ -303,6 +336,9 @@ function Minimap() {
         <g key={e.id}>
           <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={e.id === 'orb' ? 3.4 : 2.4} fill={e.color} opacity={0.95} />
           <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={e.id === 'orb' ? 6 : 4.5} fill="none" stroke={e.color} strokeWidth="0.5" opacity={0.5} />
+          {e.id === mark && (
+            <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={9} fill="none" stroke="#fff" strokeWidth={1.1} opacity={0.9} />
+          )}
         </g>
       ))}
       <g ref={arrow}>
@@ -315,7 +351,106 @@ function Minimap() {
   )
 }
 
+// The keys were only ever printed inside the pause screen, which a first-time
+// visitor reaches by pressing a key he does not know about yet. This teaches
+// the three actions once and then gets out of the way: it disappears on the
+// first movement key, or after fourteen seconds of standing still.
+function FirstRunControls() {
+  const touch = useStore((s) => s.touch)
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    if (!shown) return
+    const off = () => setShown(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) off()
+    }
+    const timer = window.setTimeout(off, 12000)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', off)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', off)
+    }
+  }, [shown])
+  return (
+    <div
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2"
+      style={{ bottom: 28, opacity: shown ? 1 : 0, transition: 'opacity 700ms' }}
+      aria-hidden={!shown}
+    >
+      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[12px] text-white/85 backdrop-blur-md">
+        {touch ? (
+          <>
+            <span>kéo để nhìn</span>
+            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
+            <span>đứng gần rồi chạm</span>
+            <Kbd>MỞ</Kbd>
+            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
+            <span>chạm bản đồ để xem mục lục</span>
+          </>
+        ) : (
+          <>
+            <Kbd>W</Kbd>
+            <Kbd>A</Kbd>
+            <Kbd>S</Kbd>
+            <Kbd>D</Kbd>
+            <span>di chuyển</span>
+            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
+            <span>nhìn để chọn</span>
+            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
+            <Kbd>E</Kbd>
+            <span>mở hồ sơ</span>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Nine coloured dots with no names is a compass, not a map. This is the same
+// map with the names on it: what each landmark holds, using the counts the
+// panels already print, so the two can never disagree.
+function IslandIndex({ mark, onMark, onClose }: {
+  mark: string | null
+  onMark: (id: string) => void
+  onClose: () => void
+}) {
+  return (
+    <div style={PANEL_BOX} className="text-white">
+      <div className="flex items-baseline justify-between">
+        <div style={{ fontSize: 10, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.5)' }}>MỤC LỤC ĐẢO</div>
+        <button onClick={onClose} style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)' }}>ĐÓNG ✕</button>
+      </div>
+      <div className="flex flex-col" style={{ marginTop: 8 }}>
+        {EXHIBIT_LIST.map((e) => (
+          <button
+            key={e.id}
+            onClick={() => { onMark(e.id); onClose() }}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+              padding: '8px 8px', borderRadius: 8, textAlign: 'left', fontSize: 12.5,
+              background: e.id === mark ? 'rgba(255,255,255,0.1)' : 'transparent',
+            }}
+          >
+            <span style={{ width: 8, height: 8, borderRadius: 999, background: e.color, flexShrink: 0 }} />
+            <span style={{ color: 'rgba(255,255,255,0.92)' }}>{e.name}</span>
+            <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.45)', flexShrink: 0 }}>
+              {ISLAND_FACTS[e.id] ?? ''}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p style={{ marginTop: 8, fontSize: 11, lineHeight: 1.6, color: 'rgba(255,255,255,0.35)' }}>
+        Chọn một dòng để đánh dấu khu đó trên bản đồ.
+      </p>
+    </div>
+  )
+}
+
 function Hud() {
+  const [indexOpen, setIndexOpen] = useState(false)
+  const [mark, setMark] = useState<string | null>(null)
   const hover = useStore((s) => s.hover)
   const toast = useStore((s) => s.toast)
   const touch = useStore((s) => s.touch)
@@ -323,6 +458,19 @@ function Hud() {
   const paused = useStore((s) => s.paused)
   const focus = useShow((s) => s.focus)
   const active = !panel && !paused && !focus
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const st = useStore.getState()
+      if (st.phase !== 'playing' || st.panel || st.paused) return
+      setIndexOpen((v) => !v)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  // A panel covers the same corner; the index never competes with it.
+  useEffect(() => { if (panel) setIndexOpen(false) }, [panel])
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 text-white">
@@ -354,9 +502,23 @@ function Hud() {
       )}
       {/* The world itself carries the owner identity; no fixed corner branding. */}
       {/* Navigation stays in the scene; no persistent keyboard HUD. */}
-      <div className={`absolute bottom-5 left-5 transition-opacity duration-300 ${focus ? 'opacity-0' : 'opacity-100'}`}>
-        <Minimap />
+      <div className="absolute bottom-5 left-5" style={{ opacity: focus ? 0 : 1, transition: 'opacity 300ms' }}>
+        <button
+          onClick={() => setIndexOpen((v) => !v)}
+          className="block"
+          style={{ pointerEvents: 'auto' }}
+          aria-label="Mở mục lục đảo"
+        >
+          <Minimap mark={mark} />
+          <span className="block text-center text-[10px] tracking-[0.25em] text-white/45" style={{ marginTop: 4 }}>
+            {touch ? 'MỤC LỤC' : 'M · MỤC LỤC'}
+          </span>
+        </button>
       </div>
+      {active && indexOpen && (
+        <IslandIndex mark={mark} onMark={setMark} onClose={() => setIndexOpen(false)} />
+      )}
+      {active && !focus && <FirstRunControls />}
       <span className="sr-only" role="status" aria-live="polite">{toast}</span>
     </div>
   )
@@ -485,13 +647,15 @@ function TouchControls() {
       </div>
       <div className="absolute bottom-10 right-6 flex flex-col gap-3">
         <button
+          aria-label="Mở hồ sơ hạng mục đang ngắm"
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-sm font-bold text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('KeyE', true)}
           onPointerUp={() => key('KeyE', false)}
         >
-          E
+          MỞ
         </button>
         <button
+          aria-label="Nhảy"
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-lg text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('Space', true)}
           onPointerUp={() => key('Space', false)}
@@ -514,6 +678,11 @@ export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCall
   }, [])
   return (
     <>
+      {/* The shipped stylesheet predates `.sr-only`, so every screen-reader
+          status line in the island — the toast here, the now-playing line in
+          RealityHud — was rendering as visible text. One rule, both fixed,
+          without touching the frozen HUD module. */}
+      <style>{`.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}`}</style>
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,8,0.55)_100%)]" />
       {(phase === 'intro' || shipRetained) &&
         <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable}

@@ -244,7 +244,7 @@ place, a character budget per field measured from the real layout, find &
 replace, undo/redo, and an export that contains only what changed.
 
 ```bash
-node scripts/export-cockpit-copy.mjs            # refresh the 91 fields from source
+node scripts/export-cockpit-copy.mjs            # refresh the 93 fields from source
 node scripts/apply-cockpit-copy.mjs patch.json  # write an export back, then re-gate
 ```
 

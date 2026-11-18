@@ -56,7 +56,7 @@ bố cục buồng lái từ đây.
 ## Giữ dữ liệu khớp mã nguồn
 
 `index.html` có một khối `/* GENERATED:START */ … /* GENERATED:END */` chứa
-danh sách 91 ô. Khối này sinh từ chính các file nguồn:
+danh sách 93 ô. Khối này sinh từ chính các file nguồn:
 
 ```bash
 node scripts/export-cockpit-copy.mjs          # làm mới

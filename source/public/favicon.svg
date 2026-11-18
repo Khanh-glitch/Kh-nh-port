@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hồ sơ Lê Quốc Khánh">
+  <rect width="64" height="64" rx="14" fill="#050916"/>
+  <path d="M32 9 51.5 20.2v23.6L32 55 12.5 43.8V20.2z" fill="none" stroke="#7fdcff" stroke-width="3.4" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="5.6" fill="#ffffff"/>
+</svg>

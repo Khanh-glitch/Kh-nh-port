@@ -23,5 +23,5 @@ export const statuses={
  published_platform_reel:['Đã đăng bản reel','Published reel'],photo_documented:['Tư liệu ảnh gốc','Original photographs'],
  completed_student_experiment:['Thử nghiệm đã thực hiện','Completed experiment'],completed_editing_work:['Tác phẩm biên tập','Completed editing work'],
  source_link_available:['Có bản gốc để nghe','Original available'],thesis_working_draft:['Khóa luận đang triển khai','Thesis working draft'],
- owner_reported_case:['Tôi tự ghi nhận','Reported by me'],
+ owner_reported_case:['Chưa mở công khai','Not yet public'],
 };

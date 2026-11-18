@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {dirname,relative,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
@@ -21,7 +21,15 @@ assert(begin>=0&&end>begin,'Missing original production ESM map')
 const original=JSON.parse(html.slice(begin+script.length,end))
 const frozen=JSON.parse(readFileSync(frozenPath,'utf8'))
 const sourceRoot=resolve(root,'source/src')
-const rootModules=['App','ui/Overlay','scene/Experience']
+// Reviewed modules: the entry, the 2D overlay, the panel painter and the panel
+// copy. Everything else — every graphics/production module — stays byte-frozen.
+// `reality/tracks` and `reality/kit` joined the reviewed set on the owner's
+// instruction: the two songs already ship as local MP4s, and the HEX screens
+// were the only place that still showed a stand-in instead of that footage.
+// `scene/Player` and `scene/Cinema` joined on the owner's instruction: the
+// cinema needed a sit-in-seat flow, and the camera that walks the island is the
+// only thing that can hold an eye still in a seat.
+const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){
@@ -30,7 +38,8 @@ for(const [key,oldHash] of Object.entries(frozen)){
       'Unrelated production graphics module hash mismatch: '+key)
 }
 function compileFile(srcRoot,modulePath,prefix,map){
-  const path=resolve(srcRoot,modulePath+'.tsx')
+  const tsxPath=resolve(srcRoot,modulePath+'.tsx'), tsPath=resolve(srcRoot,modulePath+'.ts')
+  const path=existsSync(tsxPath)?tsxPath:tsPath
   const source=readFileSync(path,'utf8')
   const result=ts.transpileModule(source,{
     fileName:path,reportDiagnostics:true,
@@ -83,8 +92,7 @@ if(!html.includes('id="orbita-first-paint-document"')){
 const legacyBootStyle='<style id="orbita-no-legacy-loader">'+
   '#orbita-loading:not(.is-error){display:none!important}'+
   '#orbita-loading.is-error>.orbit,'+
-  '#orbita-loading.is-error>b,'+
-  '#orbita-loading.is-error>small{display:none!important}'+
+  '#orbita-loading.is-error>b{display:none!important}'+
   '</style>'
 if(!html.includes('id="orbita-no-legacy-loader"')){
   const m=html.match(/<head[^>]*>/i)
