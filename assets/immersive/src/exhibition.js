@@ -1724,6 +1724,10 @@ export function createExhibition(renderer) {
             top: Math.min(unionRect.top, minY), bottom: Math.max(unionRect.bottom, maxY) }
         : { left: minX, right: maxX, top: minY, bottom: maxY };
     }
+    // Opt-in probe for the browser acceptance run: the same rects the hover
+    // logic just used, so the test aims at what the visitor aims at instead of
+    // guessing fractions of the viewport.
+    if (window.__orbitaProbe) window.__orbitaDisplayRects = { rects: Object.fromEntries(rects), union: unionRect };
     return rects;
   }
   // Two displays side by side: the space between their projected edges is the

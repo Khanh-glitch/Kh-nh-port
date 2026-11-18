@@ -1,0 +1,59 @@
+name: Pointer acceptance — one gesture, one outcome (real browser)
+# Chạy tay: gh workflow run pointer-acceptance.yml --ref <branch>
+# Không gắn với push để không tốn phút CI ở mỗi lần sửa.
+on:
+  workflow_dispatch:
+concurrency:
+  group: pointer-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Install the toolchain the sync scripts need
+        run: npm ci --prefix source --no-audit --no-fund
+      - name: Contract tests that need no browser
+        run: |
+          node tests/hx9-pointer-contract.mjs
+          node tests/hx9-recruiter-screens.mjs
+          node tests/space-first-entry-contract.mjs
+      - name: Build the real pages
+        run: |
+          node scripts/sync-hx9-runtime.mjs
+          node scripts/sync-space-first-standalone.mjs
+          node scripts/build-pages.mjs
+      - name: Install isolated Playwright runtime for WebGL/DOM acceptance
+        run: |
+          npm install --prefix /tmp/orbita-playwright --no-save --no-package-lock --no-audit --no-fund playwright@1.60.0
+          mkdir -p source/node_modules/.bin
+          ln -sfn /tmp/orbita-playwright/node_modules/playwright source/node_modules/playwright
+          ln -sfn /tmp/orbita-playwright/node_modules/.bin/playwright source/node_modules/.bin/playwright
+          source/node_modules/.bin/playwright install chromium --with-deps
+      - name: Serve the built site
+        run: |
+          python3 -m http.server 4173 --directory dist-pages > /tmp/orbita-preview.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/orbita-preview.log
+          exit 1
+      - name: Drive the cockpit ladder with a real pointer
+        run: node scripts/pointer-acceptance-browser.mjs
+      - name: Keep the screenshots and the step log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pointer-evidence
+          path: pointer-evidence/
+          if-no-files-found: warn
+          retention-days: 7
