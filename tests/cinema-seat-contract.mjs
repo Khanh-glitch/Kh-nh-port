@@ -105,5 +105,26 @@ try {
  assert.equal(pickRowAt(1,6),-1,'below the list is no row')
  assert.equal(pickRowAt(0.5,1),-1,'a row past the end is no row')
  assert.equal(pickRowAt(Number.NaN,6),-1,'off-screen aim picks nothing')
+ // ── the room's own rules, from the source that draws them ──────────────────
+ // The geometry above is worthless if the screen starts a film behind the
+ // chooser, or if standing up strands the visitor with a cursor that cannot
+ // aim. These are the rules the owner asked for, asserted against the file
+ // that has to keep them.
+ const {readFileSync}=await import('node:fs')
+ const cinema=readFileSync('source/src/scene/Cinema.tsx','utf8')
+ assert.match(cinema, /projectFilm === null && realityPhase === 'idle' && !useSeat\.getState\(\)\.seated/,
+  'no film may start on its own while someone is seated')
+ assert.match(cinema, /seatNow\.seated && seatNow\.chooser/,
+  'the list is painted only when the visitor is seated and choosing')
+ assert.match(cinema, /setProjectFilm\(null\)\n\s*useSeat\.setState\(\{ chooser: true \}\)/,
+  'a film that ends gives the list back to a seated visitor')
+ assert.match(cinema, /if \(seat\.seated && seat\.chooser\) \{[\s\S]{0,220}if \(aimRow\.current >= 0\) pickFilm/,
+  'a press on the picture starts exactly the row under the crosshair')
+ assert.match(cinema, /if \(!document\.pointerLockElement && !st\.touch\)/,
+  'sitting keeps the pointer locked: there is no cursor in the cinema')
+ const player=readFileSync('source/src/scene/Player.tsx','utf8')
+ assert.match(player, /e\.code === 'Escape' && useSeat\.getState\(\)\.seated\) \{\s*seatStand\(\)/,
+  'Escape stands the visitor up instead of dropping the pointer lock')
+ assert.match(player, /orbita-seat-pick/, 'keys 1-6 reach the chooser without aiming')
  console.log('HX9_CINEMA_SEAT_AND_PICKER_PASS')
 } finally {rmSync(dir,{recursive:true,force:true})}

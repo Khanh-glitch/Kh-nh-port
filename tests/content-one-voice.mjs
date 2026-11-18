@@ -72,6 +72,17 @@ assert.deepEqual(retold.map((r) => r.name), [],
 const pointers = rows.filter((row) => byTitle.has(norm(row.name)))
 assert.ok(pointers.length >= 8, 'the island still points at the dossiers it used to retell')
 
+// A pointer must lead to the same place the dossier publishes. If a room row
+// sent the visitor somewhere the dossier does not mention, the two surfaces
+// would be describing two different works with one name.
+for (const row of pointers) {
+  if (!row.url) continue
+  const work = content.works.find((w) => norm(w.title.vi) === norm(row.name))
+  const published = (work.links ?? []).map((l) => l.url)
+  assert.ok(published.includes(row.url),
+    `${row.name}: the island row opens ${row.url}, which the dossier does not publish`)
+}
+
 // ── both surfaces speak in the first person, or about the thing itself ─────
 const bodies = [...panels.matchAll(/body:\[\s*'([^']+)'/g)].map((m) => m[1])
 for (const line of bodies) {
