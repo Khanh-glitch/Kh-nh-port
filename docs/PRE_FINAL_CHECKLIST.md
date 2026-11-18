@@ -1,0 +1,83 @@
+# Danh sách việc cần xong trước khi chốt hồ sơ
+
+Cập nhật theo commit `813945b` (nhánh `arena/26857eb8-kh-nh-port`, PR #29 đang mở).
+Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`, không phải ước lượng.
+
+---
+
+## 0. Đang ở đâu
+
+| Hạng mục | Trạng thái |
+|---|---|
+| 12 điểm góp ý về nội dung | Xong (điểm cuối: hai prototype AI dùng chung một câu) |
+| Màn hình khởi động 3D báo lỗi | Xong — tự chuyển nguồn thư viện, chỉ báo lỗi khi cả 3 nguồn trượt |
+| Ảnh biểu diễn quanh quả cầu + ảnh sự kiện main stage sót lại khi vào cảnh trường | Xong — ẩn theo trạng thái, hiện lại khi rút về đảo |
+| Khung video lơ lửng trong cảnh trường | Xong — video đầy khung, bỏ cắt/vignette/trong suốt |
+| Cổng kiểm tra tự động | 15/20 xanh; 5 đỏ có từ trước (mục B3) |
+| Bản dựng phát hành | `dist-pages` 247 MB, 88 tệp, tệp lớn nhất dưới 25 MiB |
+
+---
+
+## A. Phải xong trước khi chốt
+
+- [ ] **A1. Gộp PR #29 vào `main`.** Cloudflare Pages chỉ phát hành từ `main`. Chưa gộp thì mọi thứ ở trên chưa lên bản công khai.
+- [ ] **A2. Chạy lại đúng hai lệnh đóng gói ngay trước khi gộp**, theo thứ tự, nếu có bất kỳ thay đổi nào sau commit `813945b`:
+  ```
+  node scripts/sync-space-first-standalone.mjs
+  node scripts/build-pages.mjs
+  ```
+  Chỉ chạy `build-pages.mjs` là không đủ: nó không nhúng lại phần chữ của đảo.
+- [ ] **A3. Trang "XEM HỒ SƠ DẠNG DANH SÁCH" vẫn chỉ có một nguồn thư viện.** Trang chính đã tự chuyển nguồn, trang này thì chưa: mạng chặn `esm.sh` là nó trắng. Hai lựa chọn, phải chọn một trước khi chốt:
+  - sửa cách nạp thư viện của trang đó (chạm 8 script dựng, rủi ro cao, không có trình duyệt để kiểm ở đây), hoặc
+  - nhúng thư viện vào chính trang đó (nặng hơn ~1 MB nhưng không phụ thuộc mạng), hoặc
+  - chấp nhận rủi ro và ghi rõ trong hồ sơ là đường dẫn dự phòng chỉ dùng khi máy có mạng ra ngoài.
+- [ ] **A4. Font chữ đang lấy từ `fonts.googleapis.com`.** Không phải CDN thư viện nên không bị chặn cùng lúc, nhưng vẫn là một phụ thuộc ngoài trong một hồ sơ được quảng cáo là "một tệp, mở là xem". Nhúng subset woff2 (Be Vietnam Pro + Space Grotesk) hoặc chấp nhận chữ dự phòng của hệ điều hành.
+- [ ] **A5. Chạy bộ test cần trình duyệt thật** (máy này không có Chrome/Playwright nên chưa chạy lần nào):
+  `scripts/space-first-browser-test.mjs`, `scripts/integration-browser-smoke.mjs`, `scripts/hx9-cinematic-browser-test.mjs`, `scripts/space-first-recovery-browser-test.mjs`, `scripts/colossus-browser-smoke.mjs`.
+- [ ] **A6. Tự kiểm trên máy thật** (mục D bên dưới) ít nhất một lần trước khi gửi link cho ai.
+
+---
+
+## B. Nên xử lý (không chặn phát hành, nhưng để lại thì biết là để lại)
+
+- [ ] **B1. Biểu tượng tab + ảnh xem trước khi chia sẻ link.** Hiện `dist-pages` không có `favicon.ico`, không có `og:image`. Dán link lên LinkedIn/Facebook sẽ ra ô trống thay vì một khung hình. Cần: một `favicon.svg` + một ảnh 1200×630 + thẻ `og:image` trong `index.html`.
+- [ ] **B2. `_headers` mới có 2 dòng.** Chỉ `index.html` (no-cache) và `model/*.glb.gz`. Nên thêm cache dài cho `/portfolio/*` (ảnh, phim), `/assets/immersive/*`, `/reality/*`, để lần xem thứ hai không tải lại 18 MB phim.
+- [ ] **B3. Năm test đang đỏ, tất cả đều đỏ trước các thay đổi hôm nay.** Cần quyết định từng cái:
+  - `tests/portfolio-media-contract.mjs` — em đã bảo để nguyên, không sửa.
+  - `tests/hx9-fabrication.mjs`, `tests/hx9-intro-contract.mjs`, `tests/hx9-warp-handoff.mjs` — ba test này tìm những chuỗi cụ thể trong module buồng lái đã bị khoá hash. Chuỗi đã đổi từ trước; sửa test hay sửa module là việc của một vòng riêng.
+  - `tests/mua-ha-audio.mjs` — cần `Audio` của trình duyệt, chạy bằng Node thì lỗi `el.load is not a function`. Đây là giới hạn môi trường, không phải lỗi sản phẩm.
+- [ ] **B4. Dung lượng lần tải đầu.** `index.html` 1,68 MB (đã nhúng toàn bộ mã đảo), model 63 MB nhưng đường truyền khoảng 11 MB nhờ nén, phim `mua-ha` 18 MB. Trên mạng di động yếu, lần đầu mở có thể 20–40 giây. Nếu cần nhẹ hơn: hạ chất lượng render mặc định trên thiết bị cảm ứng, hoặc chỉ tải model buồng lái khi thật sự vào.
+- [ ] **B5. Độ mượt trên máy yếu.** Em đã gặp lag khi mở bản xem thử 1,9 MB. Bản chính nhẹ hơn nhưng vẫn là WebGL nặng; nên thử trên một máy cấu hình thấp để biết ngưỡng.
+- [ ] **B6. Kiểm lại ba địa chỉ liên hệ** trong thẻ Liên hệ: `mencan308@gmail.com`, LinkedIn `quockhanh-le`, GitHub `Khanh-glitch`. Tôi không tự sửa được vì không biết đâu là chính tả đúng.
+- [ ] **B7. Câu mô tả hồ sơ có một gạch ngang dài** ("… sản phẩm học Toán — đều có bản xem được ngay."). Nếu muốn sạch dấu câu kiểu cũ thì đổi thành dấu phẩy; không bắt buộc.
+
+---
+
+## C. Cần em quyết
+
+- [ ] **C1. Trang danh sách (A3):** sửa cho tự chuyển nguồn, hay nhúng thư viện, hay để nguyên?
+- [ ] **C2. "Ngồi xem" ở rạp phim:** em đã duyệt ý tưởng nhưng module rạp bị khoá hash nên chưa làm. Làm (phải mở khoá một module đồ hoạ) hay bỏ hẳn?
+- [ ] **C3. Bỏ hẳn 5 kênh báo chí (HTV, 1thegioi, NLĐO…)** đang khoá sau cổng ảnh: giữ nguyên như hiện tại, hay bỏ khỏi hồ sơ cho gọn?
+- [ ] **C4. Còn nội dung nào muốn thêm/bớt trước khi chốt?** Sau khi chốt, mọi thay đổi chữ phải chạy lại A2 và sẽ đổi hash của `index.html`.
+
+---
+
+## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
+
+- [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.
+- [ ] Điện thoại thật (iOS Safari và một máy Android): chạm **MỞ**, kéo để nhìn, mở bản đồ mục lục, thoát ra vào lại.
+- [ ] Vào cảnh trường UEH: xác nhận không còn ảnh biểu diễn/ảnh sự kiện sót lại, và các khung video hiện đúng hình.
+- [ ] Phát một bài hát: hình và tiếng khớp, nút tắt tiếng có tác dụng, thoát ra không còn tiếng.
+- [ ] Mạng chặn CDN (đổi DNS hoặc dùng 4G): trang chính phải tự nhảy qua nguồn khác và vào được.
+- [ ] Đo thời gian từ lúc mở link tới lúc buồng lái hiện ra.
+- [ ] Mở link bằng cửa sổ ẩn danh (không cache) và bằng điện thoại khác mạng.
+
+---
+
+## E. Thứ tự phát hành
+
+1. `node scripts/sync-space-first-standalone.mjs` → phải in `SPACE_FIRST_PUBLISHED_STANDALONE_OK` với `islandModules` đúng 6 mục.
+2. `node scripts/build-pages.mjs` → phải in `Ready: … dist-pages`.
+3. `node tests/space-first-entry-contract.mjs` (4/4), `node tests/integration-regression.mjs`, `node scripts/check-hx9-recruiter-triad.mjs --built`, `node scripts/export-cockpit-copy.mjs --check` (82 trường).
+4. Mở `dist-pages/index.html` bằng `python3 -m http.server` và bấm qua một lượt.
+5. Gộp PR #29 vào `main` → Cloudflare Pages tự dựng → mở đúng tên miền thật, kiểm lại lần cuối bằng cửa sổ ẩn danh.
