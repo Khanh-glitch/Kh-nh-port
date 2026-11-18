@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {dirname,relative,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
@@ -21,7 +21,9 @@ assert(begin>=0&&end>begin,'Missing original production ESM map')
 const original=JSON.parse(html.slice(begin+script.length,end))
 const frozen=JSON.parse(readFileSync(frozenPath,'utf8'))
 const sourceRoot=resolve(root,'source/src')
-const rootModules=['App','ui/Overlay','scene/Experience']
+// Reviewed modules: the entry, the 2D overlay, the panel painter and the panel
+// copy. Everything else — every graphics/production module — stays byte-frozen.
+const rootModules=['App','ui/Overlay','scene/Experience','content']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){
@@ -30,7 +32,8 @@ for(const [key,oldHash] of Object.entries(frozen)){
       'Unrelated production graphics module hash mismatch: '+key)
 }
 function compileFile(srcRoot,modulePath,prefix,map){
-  const path=resolve(srcRoot,modulePath+'.tsx')
+  const tsxPath=resolve(srcRoot,modulePath+'.tsx'), tsPath=resolve(srcRoot,modulePath+'.ts')
+  const path=existsSync(tsxPath)?tsxPath:tsPath
   const source=readFileSync(path,'utf8')
   const result=ts.transpileModule(source,{
     fileName:path,reportDiagnostics:true,

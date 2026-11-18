@@ -657,23 +657,25 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
   y += 12
   for (const b of p.body) y = wrap(ctx, b, L, y, R - L, 31) + 10
 
-  // stats
-  y += 4
-  const colW = (R - L - 24) / 3
-  p.stats.forEach((s, i) => {
-    ctx.fillStyle = A
-    ctx.font = `800 46px ${FONT}`
-    ctx.fillText(s.v, L + i * (colW + 12), y + 44)
-    ctx.fillStyle = 'rgba(255,255,255,0.45)'
-    ctx.font = `600 16px ${FONT}`
-    wrap(ctx, s.k.toUpperCase(), L + i * (colW + 12), y + 74, colW, 20)
-  })
-  y += 116
+  // stats — each one is a fact with a number in it, so only draw what exists
+  if (p.stats.length) {
+    y += 4
+    const colW = (R - L - 24) / 3
+    p.stats.forEach((s, i) => {
+      ctx.fillStyle = A
+      ctx.font = `800 46px ${FONT}`
+      ctx.fillText(s.v, L + i * (colW + 12), y + 44)
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'
+      ctx.font = `600 16px ${FONT}`
+      wrap(ctx, s.k.toUpperCase(), L + i * (colW + 12), y + 74, colW, 20)
+    })
+    y += 116
+  }
 
   // items
   ctx.fillStyle = 'rgba(255,255,255,0.34)'
   ctx.font = `700 16px ${FONT}`
-  ctx.fillText(p.id === 'beacon' ? 'KÊNH LIÊN HỆ' : 'DỰ ÁN & NĂNG LỰC', L, y)
+  ctx.fillText(p.id === 'beacon' ? 'LIÊN HỆ' : 'DỰ ÁN', L, y)
   y += 22
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'
   ctx.lineWidth = 2
@@ -705,31 +707,12 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
   ctx.lineTo(R, y)
   ctx.stroke()
 
-  // tags
-  y += 30
-  ctx.font = `600 17px ${FONT}`
-  let tx = L
-  for (const t of p.tags) {
-    const tw = ctx.measureText(t).width + 30
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-    ctx.beginPath()
-    ctx.roundRect(tx, y, tw, 34, 17)
-    ctx.stroke()
-    ctx.fillStyle = 'rgba(255,255,255,0.7)'
-    ctx.fillText(t, tx + 15, y + 23)
-    tx += tw + 10
-    if (tx > R - 80) {
-      tx = L
-      y += 44
-    }
-  }
-
   // footer hint — drawn only when it cannot collide with the last row
   if (h - 54 > y + 26) {
     ctx.fillStyle = 'rgba(255,255,255,0.4)'
     ctx.font = `600 18px ${FONT}`
     ctx.textAlign = 'center'
-    ctx.fillText('ESC  ·  hoặc nhìn ra ngoài tấm bảng để đóng', w / 2, h - 40)
+    ctx.fillText('ESC để đóng · hoặc nhìn ra ngoài tấm bảng', w / 2, h - 40)
     ctx.textAlign = 'left'
   }
 }

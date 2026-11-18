@@ -140,9 +140,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
       const progress=ready?100:completedProgress.current
-      const stage=ready?'Sẵn sàng đón bạn':!shipRendered?'Đang chuẩn bị khởi hành':
-        exhibitFraction<1?'Mở các không gian trưng bày':skyFraction<1?'Thắp sáng hòn đảo':
-        !setupReady?'Kết nối các trải nghiệm':shaderFraction<1?'Hoàn thiện khung cảnh':'Chuẩn bị điểm đáp'
+      const stage=ready?'Sẵn sàng':shipRendered?'Đang dựng hòn đảo':'Đang mở buồng lái'
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -247,7 +245,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         }
         return 'assets/immersive/index.html' + (shipQuery.size ? `?${shipQuery}` : '')
       })()}
-      title="Immersive Space Shift · spaceship cockpit"
+      title="Buồng lái HX—9"
       className="absolute inset-0 h-full w-full border-0"
       allow="autoplay"
       onError={() => failSpace('Không tải được buồng lái không gian.')} />
@@ -270,7 +268,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     )}
     {islandTrouble && !failure && (
       <div className="absolute bottom-6 left-1/2 z-40 w-[min(90vw,28rem)] -translate-x-1/2 rounded-xl border border-white/20 bg-[#050916]/95 p-4 text-center">
-        <p className="text-sm">Đảo 3D chưa khởi tạo xong. Không thể vào khi chưa sẵn sàng.</p>
+        <p className="text-sm">Đảo 3D chưa dựng xong nên chưa vào được.</p>
         <button className="mt-3 rounded-full border border-cyan-300 px-5 py-2 text-sm"
           onClick={() => window.location.reload()}>TẢI LẠI TRẢI NGHIỆM</button>
       </div>
@@ -485,6 +483,7 @@ function TouchControls() {
       </div>
       <div className="absolute bottom-10 right-6 flex flex-col gap-3">
         <button
+          aria-label="Mở hồ sơ hạng mục đang ngắm"
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-sm font-bold text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('KeyE', true)}
           onPointerUp={() => key('KeyE', false)}
@@ -492,6 +491,7 @@ function TouchControls() {
           E
         </button>
         <button
+          aria-label="Nhảy"
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-lg text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('Space', true)}
           onPointerUp={() => key('Space', false)}
