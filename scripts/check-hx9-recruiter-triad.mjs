@@ -2,6 +2,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 const read=p=>readFileSync(resolve(p),'utf8');
 const built=process.argv.includes('--built');
 const base=built?'dist-pages/assets/immersive/':'assets/immersive/';
@@ -17,9 +18,12 @@ const realitySource=read('source/src/ui/RealityHud.tsx');
 const sheets=read('source/src/reality/Sheets.tsx');
 const islandContent=read('source/src/content.ts');
 
+// The in-browser copy editor must still describe exactly what ships.
+const copySync=execFileSync(process.execPath,['scripts/export-cockpit-copy.mjs','--check'],{encoding:'utf8'});
+assert(copySync.includes('HX9_COPY_EDITOR_IN_SYNC'),copySync);
 assert.equal(content.person.name,'LÊ QUỐC KHÁNH');
 assert.equal(content.person.role.vi,'Creative Producer · Interactive Creator');
-assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện và giải trí · 2023–2026 (dự kiến theo CV)');
+assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV)');
 assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)');
 assert.equal(content.works.length,19);
 assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
@@ -63,11 +67,11 @@ for(const painter of ['paintIdentity','paintWorks','paintEvidence','paintNav'])
 assert(exhibition.includes('new THREE.CanvasTexture'));
 assert(exhibition.includes('uTriadPower'));
 assert(exhibition.includes('previous.call(this, shader, renderer)'));
-for(const label of ['HỒ SƠ CÁ NHÂN','TÁC PHẨM TIÊU BIỂU','LĨNH VỰC & BẰNG CHỨNG','KHÁM PHÁ'])
+for(const label of ['HỒ SƠ CÁ NHÂN','TÁC PHẨM','MỘT VIỆC ĐÃ LÀM','KHÁM PHÁ'])
  assert(exhibition.includes(label),'missing owner-facing display copy '+label);
 assert(exhibition.includes('home_order'));
 assert(exhibition.includes('portfolio.sections'));
-for(const label of ['HX—9 / DISPLAY 01','HX—9 / DISPLAY 02','HX—9 / DISPLAY 03'])
+for(const label of ['HX—9 / 01','HX—9 / 02','HX—9 / 03'])
  assert(exhibition.includes(label),'missing recruiter display '+label);
 assert(exhibition.includes('tx(person.education)'));
 assert(exhibition.includes('orbita-screen-focus-request'));

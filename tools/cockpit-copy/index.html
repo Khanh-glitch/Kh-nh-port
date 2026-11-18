@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HX—9 · Bàn sửa chữ</title>
+<style>
+  :root{
+    --bg:#04070d; --panel:#070f18; --panel2:#0a1520; --line:rgba(150,196,224,.18);
+    --ink:#eaf2f8; --dim:#8fa6b8; --amber:#ff9a3c; --amber-hi:#ffc478;
+    --cyan:#8fe3ff; --mint:#6dffc2; --bad:#ff6b6b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background-image:
+    radial-gradient(900px 500px at 78% 8%,rgba(255,154,60,.10),transparent 70%),
+    radial-gradient(700px 400px at 8% 96%,rgba(143,227,255,.08),transparent 70%)}
+  a{color:var(--cyan)}
+  /* ── top bars ─────────────────────────────────────────────────────────── */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(4,7,13,.92);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  .bar{display:flex;align-items:center;gap:14px;padding:11px 20px;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:3px;font-size:13px;color:var(--amber)}
+  .brand small{display:block;letter-spacing:1.6px;font-size:10px;color:var(--dim);font-weight:600}
+  .grow{flex:1}
+  .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--ink);font:600 12px/1 inherit;letter-spacing:.4px;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .btn:hover{border-color:var(--amber);color:var(--amber-hi)}
+  .btn.primary{background:rgba(255,154,60,.16);border-color:rgba(255,154,60,.6);color:var(--amber-hi)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+  input[type=search],input[type=text],select,textarea{
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:8px 10px;font:500 13px/1.3 inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+  .status{font:600 11px/1.2 var(--mono);letter-spacing:1px;color:var(--dim)}
+  .status.dirty{color:var(--amber)}
+  .status.ok{color:var(--mint)}
+  /* ── layout ───────────────────────────────────────────────────────────── */
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px 20px 80px;align-items:start}
+  @media (max-width:1080px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  .screens{display:grid;gap:18px}
+  .screen{border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));position:relative;overflow:hidden}
+  .screen::before{content:"";position:absolute;inset:10px;border:1px solid rgba(160,205,232,.10);
+    border-radius:10px;pointer-events:none}
+  .screen h3{margin:0 0 14px;font:800 10.5px/1 inherit;letter-spacing:3px;color:var(--dim);
+    display:flex;gap:10px;align-items:center}
+  .screen h3 b{color:var(--amber)}
+  /* ── fields ───────────────────────────────────────────────────────────── */
+  .f{display:block;border-radius:8px;padding:2px 6px;margin:0 -6px;position:relative;
+    transition:background .12s ease,box-shadow .12s ease}
+  .f:hover{background:rgba(143,227,255,.06)}
+  .f:focus-within{background:rgba(255,154,60,.10);box-shadow:inset 0 0 0 1px rgba(255,154,60,.45)}
+  .f.changed{box-shadow:inset 0 -2px 0 rgba(255,154,60,.85)}
+  .f.hit{background:rgba(109,255,194,.10)}
+  .f.miss{opacity:.28}
+  .f .vi{display:block;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+  .f .en{display:block;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;
+    font:500 12px/1.45 inherit;color:var(--dim);margin-top:3px}
+  .f .en::before{content:"EN ";font:800 9px/1 var(--mono);letter-spacing:1.6px;color:rgba(143,227,255,.65);
+    margin-right:6px;vertical-align:1px}
+  .f .en.hide,.f .vi.hide{display:none}
+  .f .badge{position:absolute;top:-9px;right:0;background:#0b1822;border:1px solid var(--line);
+    border-radius:6px;padding:2px 6px;font:700 9.5px/1.4 var(--mono);letter-spacing:.6px;color:var(--dim);
+    opacity:0;transition:opacity .12s ease;pointer-events:none;white-space:nowrap;z-index:3}
+  .f:hover .badge,.f:focus-within .badge{opacity:1}
+  .f .badge.over{color:var(--bad);border-color:rgba(255,107,107,.6)}
+  /* screen-specific type */
+  .rail{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);
+    padding-bottom:9px;margin-bottom:16px}
+  .rail .code{font:800 11px/1 inherit;letter-spacing:3px;color:var(--amber)}
+  .rail .lbl .vi,.rail .lbl .en{font:700 11px/1.3 inherit;letter-spacing:3px;color:var(--dim);
+    text-transform:none;display:inline}
+  .rail .lbl .en{margin-top:0;margin-left:12px}
+  .s01{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px}
+  .portrait{aspect-ratio:284/318;border-radius:12px;border:1px solid rgba(143,227,255,.35);
+    background:repeating-linear-gradient(180deg,rgba(143,227,255,.10) 0 1px,transparent 1px 4px),
+      linear-gradient(160deg,#1b2a37,#0b131b);position:relative}
+  .portrait::after{content:"ảnh chân dung";position:absolute;inset:auto 0 10px;text-align:center;
+    font:700 9px/1 var(--mono);letter-spacing:1.6px;color:rgba(150,196,224,.55)}
+  .name .vi{font:800 40px/1.02 inherit;letter-spacing:-1.5px}
+  .name .en{display:none}
+  .role .vi{font:700 13.5px/1.35 inherit;color:var(--cyan);letter-spacing:.2px}
+  .lead .vi{font:500 15px/1.5 inherit;color:#c9d8e3}
+  .radar{margin:14px 0 0;font:800 30px/1 inherit;color:#fff}
+  .radar small{display:block;font:700 9px/1 var(--mono);letter-spacing:2px;color:var(--dim);margin-top:6px}
+  .list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .list li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;font:600 12.5px/1.3 inherit;color:#cfdde8}
+  .list li b{font:800 12px/1 inherit;color:var(--amber-hi)}
+  .list li i{font:700 11px/1 var(--mono);color:var(--dim);font-style:normal}
+  .edu .vi{font:500 10.5px/1.4 inherit;color:#7d94a6}
+  .s02 .hero{border:1px solid rgba(255,154,60,.45);border-radius:12px;padding:16px;margin-bottom:14px;
+    background:linear-gradient(150deg,rgba(255,154,60,.08),rgba(143,227,255,.03))}
+  .s02 .hero .headline .vi{font:800 22px/1.25 inherit}
+  .s02 .hero .tagline .vi{font:700 15px/1.3 inherit;color:var(--amber-hi)}
+  .s02 .hero .wtitle .vi{font:800 34px/1.1 inherit;letter-spacing:-.8px}
+  .s02 .hero .wrole .vi{font:700 12.5px/1.35 inherit;color:var(--cyan)}
+  .thumbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .thumb{border:1px solid var(--line);border-radius:10px;padding:10px;background:rgba(255,255,255,.02)}
+  .thumb .n{font:800 9.5px/1 var(--mono);color:var(--dim);letter-spacing:1.6px}
+  .thumb .wtitle .vi{font:800 13px/1.3 inherit;margin-top:6px}
+  .thumb .en{display:none}
+  .chipstatus{display:inline-block;border:1px solid rgba(109,255,194,.5);border-radius:20px;
+    padding:3px 10px;font:800 10px/1.6 inherit;letter-spacing:.8px;color:var(--mint);margin-top:8px}
+  .chipstatus .vi{font-size:10px}
+  .chipstatus .en{display:inline;margin:0 0 0 8px;font-size:9.5px}
+  .chipstatus .en::before{content:""}
+  .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .foot .f .vi{font:800 10px/1.4 inherit;letter-spacing:1.4px;color:var(--dim)}
+  .foot .f .en{display:none}
+  .foot .f{border:1px solid var(--line);border-radius:20px;padding:4px 10px;margin:0}
+  .s03 .sect{display:flex;justify-content:space-between;align-items:center;font:800 11px/1 inherit;
+    letter-spacing:2.6px;color:var(--amber)}
+  .s03 .year{font:700 11px/1 var(--mono);color:var(--cyan);letter-spacing:1px}
+  .s03 .wtitle .vi{font:800 30px/1.1 inherit;margin:10px 0 4px;letter-spacing:-.6px}
+  .s03 .tagline .vi{font:600 12.5px/1.4 inherit;color:#9ddcff}
+  .s03 .wrole .vi{font:700 12px/1.4 inherit;color:var(--amber-hi);margin-top:4px}
+  .s03 .box{border:1px solid rgba(255,154,60,.35);border-radius:12px;padding:12px 14px;margin-top:12px;
+    background:rgba(255,154,60,.06)}
+  .lbl2{font:800 10px/1 inherit;letter-spacing:2.6px;color:var(--dim);margin:14px 0 8px;display:block}
+  .lbl2 .vi,.lbl2 .en{display:inline;font-size:10px}
+  .lbl2 .en{margin-left:10px;color:rgba(143,227,255,.55)}
+  .bullets{display:grid;gap:6px}
+  .bullets .f::before{content:"◆";color:var(--amber);font-size:9px;margin-right:8px;vertical-align:2px}
+  .bullets .f .vi{display:inline;font:500 13px/1.5 inherit;color:#d6e3ec}
+  .bullets .f .en{display:block;margin-left:17px}
+  .outcome .vi{font:500 13.5px/1.55 inherit;color:#e3edf4}
+  .s04 .big .vi{font:800 clamp(28px,5vw,44px)/1.05 inherit;letter-spacing:-1.5px}
+  .s04 .big2 .vi{font:800 clamp(28px,5vw,44px)/1.05 inherit;letter-spacing:-1.5px;color:var(--amber)}
+  .s04 .keyrow{display:flex;gap:12px;align-items:center;margin-top:14px}
+  .s04 .key{width:46px;height:40px;border:2px solid var(--amber-hi);border-radius:10px;display:grid;
+    place-items:center;font:800 20px/1 inherit;color:#fff;background:rgba(255,214,150,.14)}
+  .s04 .keytxt .vi{font:800 17px/1.2 inherit;color:var(--amber-hi)}
+  .s04 .keytxt .en{font:600 11.5px/1.4 inherit;color:var(--dim);margin-top:2px}
+  .s04 .bar2{height:8px;border-radius:6px;margin-top:14px;
+    background:linear-gradient(90deg,var(--amber),var(--cyan) 55%,var(--mint))}
+  .s04 .statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;
+    border-top:1px solid var(--line);padding-top:12px}
+  .s04 .statrow .f .vi{font:800 10px/1.5 inherit;letter-spacing:2px;color:var(--dim)}
+  .s04 .statrow .f .en{display:none}
+  .s05 .navbig .vi{font:800 26px/1.15 inherit;letter-spacing:-.5px}
+  .s05 .navstatus .vi{font:800 12px/1.5 inherit;color:var(--mint);letter-spacing:.6px}
+  /* ── sidebar ──────────────────────────────────────────────────────────── */
+  .side{position:sticky;top:96px;display:grid;gap:14px;font-size:13px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .card h4{margin:0 0 10px;font:800 10px/1 inherit;letter-spacing:2.6px;color:var(--dim)}
+  .meter{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin:8px 0 6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--mint);width:0}
+  .meter i.warn{background:var(--amber)}
+  .meter i.over{background:var(--bad)}
+  .mono{font:600 11px/1.6 var(--mono);color:var(--dim)}
+  .changes{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:230px;overflow:auto}
+  .changes li{display:grid;grid-template-columns:1fr auto;gap:6px;padding-bottom:7px;border-bottom:1px dashed rgba(150,196,224,.14)}
+  .changes .who{font:700 11px/1.4 inherit;color:var(--amber-hi)}
+  .changes .was{font:500 11px/1.45 inherit;color:#7d94a6;text-decoration:line-through}
+  .changes .now{font:600 11.5px/1.45 inherit;color:var(--ink)}
+  .changes button{background:none;border:none;color:var(--dim);cursor:pointer;font:700 11px/1 var(--mono)}
+  .changes button:hover{color:var(--bad)}
+  .empty{font:500 12px/1.5 inherit;color:#63798b}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  details summary{cursor:pointer;font:700 11px/1.6 inherit;color:var(--dim);letter-spacing:1px}
+  details[open] summary{color:var(--cyan);margin-bottom:8px}
+  textarea{width:100%;min-height:110px;font:500 11.5px/1.5 var(--mono);resize:vertical}
+  .hint{font:500 11px/1.55 inherit;color:#7d94a6;margin:6px 0 0}
+  kbd{font:700 10px/1 var(--mono);border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--dim)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#0b1822;border:1px solid var(--amber);color:var(--amber-hi);border-radius:10px;
+    padding:10px 16px;font:700 12px/1 inherit;letter-spacing:.4px;transition:.2s ease;z-index:50}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">HX—9 · BÀN SỬA CHỮ<small>buồng lái · chỉ sửa chữ, không sửa bố cục</small></div>
+    <div class="grow"></div>
+    <select id="workPick" title="Tác phẩm đang xem"></select>
+    <input type="search" id="find" placeholder="Tìm chữ… (Ctrl+F)" size="18">
+    <select id="langFilter" title="Hiện ngôn ngữ">
+      <option value="both">VI + EN</option>
+      <option value="vi">chỉ VI</option>
+      <option value="en">chỉ EN</option>
+    </select>
+    <span id="state" class="status ok">sẵn sàng</span>
+  </div>
+  <div class="bar" style="padding-top:0">
+    <button class="btn" id="undo" disabled>↶ Hoàn tác</button>
+    <button class="btn" id="redo" disabled>↷ Làm lại</button>
+    <button class="btn" id="resetAll" disabled>Xoá mọi sửa đổi</button>
+    <div class="grow"></div>
+    <button class="btn" id="btnReplace">Tìm &amp; thay</button>
+    <button class="btn" id="btnCopySummary" disabled>Tóm tắt để gửi</button>
+    <button class="btn" id="btnCopyJson" disabled>Copy JSON</button>
+    <button class="btn primary" id="btnDownload" disabled>Tải JSON</button>
+    <button class="btn" id="btnTxt">Tải .txt</button>
+  </div>
+  <div class="bar" id="replaceBar" style="display:none;padding-top:0">
+    <input type="text" id="fFind" placeholder="chữ cần tìm" size="22">
+    <input type="text" id="fWith" placeholder="thay bằng" size="22">
+    <label class="mono"><input type="checkbox" id="fCase"> phân biệt hoa thường</label>
+    <button class="btn" id="fCount">Đếm</button>
+    <button class="btn primary" id="fAll">Thay tất cả</button>
+    <span id="fResult" class="mono"></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="screens" id="screens"></main>
+  <aside class="side">
+    <div class="card">
+      <h4>ĐANG SỬA</h4>
+      <div id="inspector" class="empty">Bấm vào một dòng chữ trên màn hình để xem ngân sách ký tự.</div>
+    </div>
+    <div class="card">
+      <h4>ĐÃ SỬA <span id="changeCount" class="mono">(0)</span></h4>
+      <ul class="changes" id="changeList"></ul>
+      <p class="hint">Mọi thứ được lưu tạm trong trình duyệt này. Xong thì bấm <b>Tải JSON</b> rồi gửi lại — không cần copy tay.</p>
+    </div>
+    <div class="card">
+      <h4>NHẬN LẠI BẢN ĐÃ SỬA</h4>
+      <details>
+        <summary>Nạp file JSON hoặc dán JSON</summary>
+        <input type="file" id="importFile" accept="application/json,.json" style="margin-bottom:8px">
+        <textarea id="importText" placeholder='{"schema":"hx9-copy-patch@1","changes":{…}}'></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="btnImportText">Nạp từ ô dán</button>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h4>PHÍM TẮT</h4>
+      <p class="hint">
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> hoàn tác · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> làm lại<br>
+        <kbd>Ctrl</kbd>+<kbd>F</kbd> tìm · <kbd>Ctrl</kbd>+<kbd>S</kbd> tải JSON<br>
+        <kbd>Enter</kbd> thoát ô · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng (ô nhiều dòng)
+      </p>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script id="hx9-data">/* GENERATED:START */
+window.HX9_COPY = {"generatedAt":"2026-11-18","fields":[{"id":"name","kind":"name","label":"Tên hiển thị","group":"01","single":true,"max":24,"vi":"LÊ QUỐC KHÁNH","en":"LÊ QUỐC KHÁNH"},{"id":"person.role","kind":"person","key":"role","label":"Chức danh","group":"01","max":46,"vi":"Creative Producer · Interactive Creator","en":"Creative Producer · Interactive Creator"},{"id":"person.lead","kind":"person","key":"lead","label":"Câu mở (2–3 dòng)","group":"01","max":118,"vi":"Nội dung và trải nghiệm cho sân khấu, màn hình, trình duyệt — từ ý tưởng đến lúc chạy.","en":"Content and experiences for stage, screen and browser, from first idea to launch."},{"id":"person.education","kind":"person","key":"education","label":"Học vấn","group":"01","max":78,"vi":"UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV)","en":"UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)"},{"id":"ui.d1","kind":"ui","key":"d1","label":"Tên màn 01","max":22,"group":"01","vi":"HỒ SƠ PHI CÔNG","en":"PILOT PROFILE"},{"id":"ui.discipline","kind":"ui","key":"discipline","label":"Nhãn lĩnh vực","max":14,"group":"01","vi":"LĨNH VỰC","en":"DISCIPLINES"},{"id":"ui.works","kind":"ui","key":"works","label":"Đơn vị “hồ sơ”","max":9,"group":"01","vi":"HỒ SƠ","en":"FILES"},{"id":"ui.featured","kind":"ui","key":"featured","label":"Đơn vị “tác phẩm”","max":10,"group":"01","vi":"TÁC PHẨM","en":"FEATURED"},{"id":"ui.tail","kind":"ui","key":"tail","label":"Dòng chân màn 02","max":30,"group":"01","vi":"XEM · NGHE · CHƠI · SỬ DỤNG","en":"WATCH · LISTEN · PLAY · USE"},{"id":"ui.keysSelect","kind":"ui","key":"keysSelect","label":"Chip: đổi tác phẩm","max":22,"group":"01","vi":"‹ › ĐỔI TÁC PHẨM","en":"‹ › CHANGE WORK"},{"id":"ui.keysQuick","kind":"ui","key":"keysQuick","label":"Chip: 1–6","max":8,"group":"01","vi":"1–6","en":"1–6"},{"id":"ui.keysSwipe","kind":"ui","key":"keysSwipe","label":"Chip: vuốt","max":18,"group":"01","vi":"VUỐT ĐỔI MÀN","en":"SWIPE TO CHANGE"},{"id":"ui.keysAll","kind":"ui","key":"keysAll","label":"Chip: xem cả ba","max":16,"group":"01","vi":"E CẢ BA MÀN","en":"E ALL THREE"},{"id":"ui.keysBack","kind":"ui","key":"keysBack","label":"Chip: lùi ra","max":14,"group":"01","vi":"ESC LÙI RA","en":"ESC BACK"},{"id":"ui.keysZoom","kind":"ui","key":"keysZoom","label":"Chip: rê chuột (chỉ trợ năng)","max":22,"group":"01","vi":"RÊ CHUỘT ĐỂ GHÉ MẮT","en":"HOVER TO LEAN IN"},{"id":"ui.d2","kind":"ui","key":"d2","label":"Tên màn 02","max":18,"group":"02","vi":"TÁC PHẨM","en":"WORK"},{"id":"ui.d3","kind":"ui","key":"d3","label":"Tên màn 03","max":24,"group":"03","vi":"MỘT VIỆC ĐÃ LÀM","en":"ONE JOB, IN FULL"},{"id":"ui.contribution","kind":"ui","key":"contribution","label":"Nhãn “tôi đã làm”","max":20,"group":"03","vi":"TÔI ĐÃ LÀM","en":"WHAT I DID"},{"id":"ui.outcome","kind":"ui","key":"outcome","label":"Nhãn kết quả","max":10,"group":"03","vi":"KẾT QUẢ","en":"OUTCOME"},{"id":"ui.source","kind":"ui","key":"source","label":"Nhãn nguồn","max":8,"group":"03","vi":"NGUỒN","en":"SOURCE"},{"id":"ui.related","kind":"ui","key":"related","label":"Nhãn cùng lĩnh vực","max":18,"group":"03","vi":"CÙNG LĨNH VỰC","en":"SAME FIELD"},{"id":"ui.channels","kind":"ui","key":"channels","label":"Nhãn kênh cá nhân","max":20,"group":"03","vi":"KÊNH CÁ NHÂN","en":"PERSONAL CHANNEL"},{"id":"ui.navRail","kind":"ui","key":"navRail","label":"NAV · mã","max":14,"group":"05","vi":"HX—9 / NAV","en":"HX—9 / NAV"},{"id":"ui.navTitle","kind":"ui","key":"navTitle","label":"NAV · nhãn phải","max":18,"group":"05","vi":"FLIGHT CONTROL","en":"FLIGHT CONTROL"},{"id":"ui.navHeadline","kind":"ui","key":"navHeadline","label":"NAV · dòng lớn","max":24,"group":"05","vi":"ĐIỂM ĐẾN · ORBITA","en":"DESTINATION · ORBITA"},{"id":"ui.navReady","kind":"ui","key":"navReady","label":"NAV · trạng thái sẵn sàng","max":34,"group":"05","vi":"ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC","en":"READY · PRESS J TO ACCELERATE"},{"id":"ui.navPrep","kind":"ui","key":"navPrep","label":"NAV · trạng thái đang chuẩn bị","max":34,"group":"05","vi":"ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA","en":"PREPARING ORBITA ISLAND"},{"id":"ui.navBrowsing","kind":"ui","key":"navBrowsing","label":"NAV · trạng thái xem tự do","max":34,"group":"05","vi":"TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG","en":"ROUTE WATCH · LISTEN · PLAY READY"},{"id":"ui.destRail","kind":"ui","key":"destRail","label":"Takeover · mã","max":24,"group":"04","vi":"HX—9 / DESTINATION LOCK","en":"HX—9 / DESTINATION LOCK"},{"id":"ui.destRailLabel","kind":"ui","key":"destRailLabel","label":"Takeover · nhãn phải","max":28,"group":"04","vi":"KHÓA ĐIỂM ĐẾN ORBITA","en":"ORBITA DESTINATION LOCKED"},{"id":"ui.destOpen","kind":"ui","key":"destOpen","label":"Takeover · chip mở","max":8,"group":"04","vi":"ĐÃ MỞ","en":"OPEN"},{"id":"ui.destPlanet","kind":"ui","key":"destPlanet","label":"Takeover · nhãn hành tinh","max":10,"group":"04","vi":"ORBITA","en":"ORBITA"},{"id":"ui.destLine1","kind":"ui","key":"destLine1","label":"Takeover · dòng 1","max":12,"group":"04","vi":"ĐIỂM ĐẾN","en":"DESTINATION"},{"id":"ui.destLine2","kind":"ui","key":"destLine2","label":"Takeover · dòng 2","max":14,"group":"04","vi":"ĐÃ SẴN SÀNG","en":"IS READY"},{"id":"ui.destKey","kind":"ui","key":"destKey","label":"Takeover · phím J","max":26,"group":"04","vi":"ẤN J ĐỂ VÀO ĐẢO","en":"PRESS J TO ENTER"},{"id":"ui.destKeyAlt","kind":"ui","key":"destKeyAlt","label":"Takeover · dòng phụ","max":32,"group":"04","vi":"hoặc Enter / chạm màn hình","en":"or Enter / tap the screen"},{"id":"ui.destReady","kind":"ui","key":"destReady","label":"Takeover · thanh nạp","max":14,"group":"04","vi":"SẴN SÀNG 100%","en":"READY 100%"},{"id":"ui.destGate","kind":"ui","key":"destGate","label":"Takeover · góc phải dưới","max":26,"group":"04","vi":"ORBITA · CỔNG ĐÃ MỞ","en":"ORBITA · GATE OPEN"},{"id":"ui.statFiles","kind":"ui","key":"statFiles","label":"Takeover · nhãn số 1","max":10,"group":"04","vi":"HỒ SƠ","en":"FILES"},{"id":"ui.statFields","kind":"ui","key":"statFields","label":"Takeover · nhãn số 2","max":10,"group":"04","vi":"LĨNH VỰC","en":"FIELDS"},{"id":"ui.statScreens","kind":"ui","key":"statScreens","label":"Takeover · nhãn số 3","max":12,"group":"04","vi":"MÀN HÌNH","en":"SCREENS"},{"id":"status.active_channel","kind":"status","key":"active_channel","label":"Trạng thái: kênh đang chạy","group":"02","max":24,"vi":"Kênh đang hoạt động","en":"Active channel"},{"id":"status.playable_demo","kind":"status","key":"playable_demo","label":"Trạng thái: bản chơi được","group":"02","max":24,"vi":"Chơi được ngay","en":"Playable now"},{"id":"status.completed_event","kind":"status","key":"completed_event","label":"Trạng thái: đã diễn ra","group":"02","max":24,"vi":"Đã diễn ra","en":"Completed"},{"id":"status.release_candidate_not_commercially_verified","kind":"status","key":"release_candidate_not_commercially_verified","label":"Trạng thái: bản đang hoàn thiện","group":"02","max":24,"vi":"Bản đang hoàn thiện","en":"Work in progress"},{"id":"status.completed_course_project","kind":"status","key":"completed_course_project","label":"Trạng thái: dự án học phần","group":"02","max":24,"vi":"Dự án học phần","en":"Course project"},{"id":"status.published_music","kind":"status","key":"published_music","label":"Trạng thái: đã phát hành","group":"02","max":24,"vi":"Đã phát hành","en":"Published release"},{"id":"status.owner_reported_case","kind":"status","key":"owner_reported_case","label":"Trạng thái: tự ghi nhận","group":"02","max":24,"vi":"Tôi tự ghi nhận","en":"Reported by me"},{"id":"work.que-qua-quao.title","kind":"work","workId":"que-qua-quao","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"Que Quá Quao","en":"Que Quá Quao"},{"id":"work.que-qua-quao.tagline","kind":"work","workId":"que-qua-quao","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Kênh nội dung ngắn · TikTok · 2026","en":"Short-form channel · TikTok · 2026"},{"id":"work.que-qua-quao.headline","kind":"work","workId":"que-qua-quao","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Một ý tưởng thành kênh nội dung tự vận hành được.","en":"An idea turned into a channel that runs itself."},{"id":"work.que-qua-quao.role","kind":"work","workId":"que-qua-quao","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Chiến lược nội dung · Sản xuất · Vận hành kênh","en":"Content strategy · Production · Channel operations"},{"id":"work.que-qua-quao.outcome","kind":"work","workId":"que-qua-quao","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Một video khoảng 1,1 triệu lượt xem, kênh hơn 4.000 người theo dõi — con số do tôi tự ghi nhận.","en":"One video at roughly 1.1M views, the channel past 4,000 followers — figures I report myself."},{"id":"work.que-qua-quao.contrib.0","kind":"contrib","workId":"que-qua-quao","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Lên kế hoạch nội dung và xuất bản","en":"Planned content and publishing"},{"id":"work.que-qua-quao.contrib.1","kind":"contrib","workId":"que-qua-quao","index":1,"label":"Việc đã làm 2","group":"03","max":62,"vi":"Viết kịch bản, dựng video, voice-over và xử lý giọng","en":"Scripted, edited and produced voice content"},{"id":"work.que-qua-quao.contrib.2","kind":"contrib","workId":"que-qua-quao","index":2,"label":"Việc đã làm 3","group":"03","max":62,"vi":"Xây dựng framework dựng và quản lý kênh","en":"Developed repeatable edit workflows and ran the channel"},{"id":"work.mot-chut-yeu-thuong-3.title","kind":"work","workId":"mot-chut-yeu-thuong-3","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"Một Chút Yêu Thương 3","en":"Một Chút Yêu Thương 3"},{"id":"work.mot-chut-yeu-thuong-3.tagline","kind":"work","workId":"mot-chut-yeu-thuong-3","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Nhà hát Bến Thành · 08.01.2026","en":"Bến Thành Theatre · 08 Jan 2026"},{"id":"work.mot-chut-yeu-thuong-3.headline","kind":"work","workId":"mot-chut-yeu-thuong-3","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Giữ nhịp cho những khoảnh khắc không có lần diễn lại.","en":"Keeping a live performance in sync, in real time."},{"id":"work.mot-chut-yeu-thuong-3.role","kind":"work","workId":"mot-chut-yeu-thuong-3","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Điều phối cánh sân khấu · Theo dõi cue · Phối hợp bộ đàm","en":"Stage-side coordination · Cue tracking · Radio liaison"},{"id":"work.mot-chut-yeu-thuong-3.outcome","kind":"work","workId":"mot-chut-yeu-thuong-3","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Đêm diễn có thật đã diễn ra; kết quả chương trình không phải thành tích của riêng tôi.","en":"A real benefit night happened; the show's results are not mine to claim."},{"id":"work.mot-chut-yeu-thuong-3.contrib.0","kind":"contrib","workId":"mot-chut-yeu-thuong-3","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Theo dõi thứ tự và mức sẵn sàng của nghệ sĩ","en":"Tracked performer order and readiness"},{"id":"work.mot-chut-yeu-thuong-3.contrib.1","kind":"contrib","workId":"mot-chut-yeu-thuong-3","index":1,"label":"Việc đã làm 2","group":"03","max":62,"vi":"Hướng dẫn vị trí và phối hợp cue khi cần","en":"Assisted positioning and cue transitions"},{"id":"work.mot-chut-yeu-thuong-3.contrib.2","kind":"contrib","workId":"mot-chut-yeu-thuong-3","index":2,"label":"Việc đã làm 3","group":"03","max":62,"vi":"Liên lạc bộ đàm với các bộ phận sản xuất","en":"Coordinated with production colleagues over radio"},{"id":"work.neu-ngay-mai.title","kind":"work","workId":"neu-ngay-mai","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"Nếu Ngày Mai","en":"Nếu Ngày Mai"},{"id":"work.neu-ngay-mai.tagline","kind":"work","workId":"neu-ngay-mai","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Bản phát hành · Spotify · 2026","en":"Released track · Spotify · 2026"},{"id":"work.neu-ngay-mai.headline","kind":"work","workId":"neu-ngay-mai","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Một giọng hát trong tập thể âm nhạc.","en":"One voice in a shared musical story."},{"id":"work.neu-ngay-mai.role","kind":"work","workId":"neu-ngay-mai","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Giọng hát cùng Hồ Đá Chà Gươm","en":"Vocalist with Hồ Đá Chà Gươm"},{"id":"work.neu-ngay-mai.outcome","kind":"work","workId":"neu-ngay-mai","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Đã phát hành trên Spotify kèm lyric video chính thức.","en":"Released on Spotify with an official lyric video."},{"id":"work.neu-ngay-mai.contrib.0","kind":"contrib","workId":"neu-ngay-mai","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Tham gia thể hiện giọng hát trong bản phát hành","en":"Contributed vocals to the released track"},{"id":"work.china-town.title","kind":"work","workId":"china-town","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"China Town","en":"China Town"},{"id":"work.china-town.tagline","kind":"work","workId":"china-town","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Phim quảng bá · Học phần","en":"Commercial-format film · Course project"},{"id":"work.china-town.headline","kind":"work","workId":"china-town","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Khi người làm nội dung cũng đứng trước ống kính.","en":"Leading a production—and stepping into the frame."},{"id":"work.china-town.role","kind":"work","workId":"china-town","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Trưởng nhóm · Voice-over · Diễn xuất trước ống kính","en":"Project lead · Voice-over · On-camera performance"},{"id":"work.china-town.outcome","kind":"work","workId":"china-town","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Kết quả cao nhất học phần và vài nghìn lượt xem trên Facebook cá nhân — do tôi tự ghi nhận.","en":"Top result in the course and a few thousand views on a personal Facebook post — reported by me."},{"id":"work.china-town.contrib.0","kind":"contrib","workId":"china-town","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Điều phối nhóm và sản phẩm hoàn chỉnh","en":"Led the team and final production"},{"id":"work.china-town.contrib.1","kind":"contrib","workId":"china-town","index":1,"label":"Việc đã làm 2","group":"03","max":62,"vi":"Lồng tiếng và trình diễn trước máy quay","en":"Performed voice-over and on camera"},{"id":"work.mathpath.title","kind":"work","workId":"mathpath","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"MathPath","en":"MathPath"},{"id":"work.mathpath.tagline","kind":"work","workId":"mathpath","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Sản phẩm học tập · Bản đang hoàn thiện","en":"Learning product · Work in progress"},{"id":"work.mathpath.headline","kind":"work","workId":"mathpath","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Một lộ trình học không chỉ có đáp án.","en":"A learning journey designed for more than right answers."},{"id":"work.mathpath.role","kind":"work","workId":"mathpath","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Thiết kế sản phẩm học tập · Phát triển có AI hỗ trợ","en":"Learning product direction · AI-assisted development"},{"id":"work.mathpath.outcome","kind":"work","workId":"mathpath","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Có mã nguồn và tài liệu kiểm thử; chưa bán ra nên chưa có kết quả người học để trích dẫn.","en":"Source code and test records exist; not sold, so there are no learner results to cite."},{"id":"work.mathpath.contrib.0","kind":"contrib","workId":"mathpath","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Định hình hành trình học và gamification","en":"Shaped learning journeys and gamification"},{"id":"work.mathpath.contrib.1","kind":"contrib","workId":"mathpath","index":1,"label":"Việc đã làm 2","group":"03","max":62,"vi":"Phát triển hướng sản phẩm cùng AI và kiểm thử lặp lại","en":"Built and iterated through AI-assisted workflows"},{"id":"work.apex-chaos.title","kind":"work","workId":"apex-chaos","key":"title","label":"Tên tác phẩm","group":"02","max":26,"vi":"APEX CHAOS","en":"APEX CHAOS"},{"id":"work.apex-chaos.tagline","kind":"work","workId":"apex-chaos","key":"tagline","label":"Định dạng · nơi · năm","group":"02","max":44,"vi":"Game trình duyệt · Chơi được trên itch.io","en":"Browser game · Playable on itch.io"},{"id":"work.apex-chaos.headline","kind":"work","workId":"apex-chaos","key":"headline","label":"Câu lập luận","group":"02","max":92,"vi":"Một ý tưởng giao tranh trở thành trò chơi thật.","en":"An arena concept turned into something people can play."},{"id":"work.apex-chaos.role","kind":"work","workId":"apex-chaos","key":"role","label":"Vai trò","group":"02","max":58,"vi":"Thiết kế trải nghiệm · Định hướng game · Phát triển có AI hỗ trợ","en":"Game direction · Experience design · AI-assisted building"},{"id":"work.apex-chaos.outcome","kind":"work","workId":"apex-chaos","key":"outcome","label":"Kết quả (màn 03)","group":"03","max":112,"vi":"Bản HTML5 công khai trên itch.io; mở là chơi được.","en":"A public HTML5 build on itch.io; open it and play."},{"id":"work.apex-chaos.contrib.0","kind":"contrib","workId":"apex-chaos","index":0,"label":"Việc đã làm 1","group":"03","max":62,"vi":"Định hướng thiết kế nhân vật và giao tranh","en":"Directed fighter and combat experience"},{"id":"work.apex-chaos.contrib.1","kind":"contrib","workId":"apex-chaos","index":1,"label":"Việc đã làm 2","group":"03","max":62,"vi":"Phát triển và lặp thử nghiệm với AI hỗ trợ","en":"Built and iterated with AI assistance"}],"static":{"sections":[{"id":"live-production","label":{"vi":"Sự kiện & Sân khấu","en":"Live Production"},"count":3},{"id":"film-content","label":{"vi":"Nội dung & Phim","en":"Film & Content"},"count":7},{"id":"games-interactive","label":{"vi":"Game & Tương tác","en":"Games & Interactive"},"count":2},{"id":"digital-products","label":{"vi":"Sản phẩm số","en":"Digital Products"},"count":2},{"id":"music-performance","label":{"vi":"Âm nhạc & Biểu diễn","en":"Music & Performance"},"count":3},{"id":"research-experiments","label":{"vi":"Nghiên cứu & Thử nghiệm","en":"Research & Experiments"},"count":2}],"works":{"que-qua-quao":{"id":"que-qua-quao","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":2026,"status":"active_channel","links":["Kênh TikTok","Video nổi bật"],"related":[{"vi":"China Town","en":"China Town"},{"vi":"Motivational Voice-over","en":"Motivational Voice-over"}]},"apex-chaos":{"id":"apex-chaos","section":"games-interactive","sectionLabel":{"vi":"Game & Tương tác","en":"Games & Interactive"},"year":"","status":"playable_demo","links":["Chơi APEX CHAOS","Mã nguồn"],"related":[{"vi":"Ragnarok: The Last Island","en":"Ragnarok: The Last Island"}]},"mot-chut-yeu-thuong-3":{"id":"mot-chut-yeu-thuong-3","section":"live-production","sectionLabel":{"vi":"Sự kiện & Sân khấu","en":"Live Production"},"year":2026,"status":"completed_event","links":["Báo Pháp Luật TP.HCM","Báo SGGP"],"related":[{"vi":"Bản Giao Hưởng Xanh","en":"Bản Giao Hưởng Xanh"},{"vi":"GET DOWNTOWN 2023","en":"GET DOWNTOWN 2023"},{"vi":"EventFlow","en":"EventFlow"}]},"mathpath":{"id":"mathpath","section":"digital-products","sectionLabel":{"vi":"Sản phẩm số","en":"Digital Products"},"year":2026,"status":"release_candidate_not_commercially_verified","links":["Mã nguồn MathPath"],"related":[{"vi":"Advanced Mathematics Tutoring","en":"Advanced Mathematics Tutoring"},{"vi":"Nghiên cứu AI & hình ảnh quảng bá sự kiện","en":"Nghiên cứu AI & hình ảnh quảng bá sự kiện"},{"vi":"EventFlow","en":"EventFlow"}]},"china-town":{"id":"china-town","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"completed_course_project","links":["Xem video gốc"],"related":[{"vi":"Que Quá Quao","en":"Que Quá Quao"},{"vi":"Motivational Voice-over","en":"Motivational Voice-over"}]},"neu-ngay-mai":{"id":"neu-ngay-mai","section":"music-performance","sectionLabel":{"vi":"Âm nhạc & Biểu diễn","en":"Music & Performance"},"year":2026,"status":"published_music","links":["Spotify","Official lyric video"],"related":[{"vi":"Biểu diễn trực tiếp","en":"Biểu diễn trực tiếp"},{"vi":"Mùa Hạ Thứ 18","en":"Mùa Hạ Thứ 18"}]},"get-downtown-2023":{"id":"get-downtown-2023","section":"live-production","sectionLabel":{"vi":"Sự kiện & Sân khấu","en":"Live Production"},"year":2023,"status":"completed_event","links":["UEH Youth — Tổng kết chương trình"],"related":[{"vi":"Một Chút Yêu Thương 3","en":"Một Chút Yêu Thương 3"},{"vi":"EventFlow","en":"EventFlow"}]},"ban-giao-huong-xanh":{"id":"ban-giao-huong-xanh","section":"live-production","sectionLabel":{"vi":"Sự kiện & Sân khấu","en":"Live Production"},"year":2026,"status":"completed_event","links":["Báo Người Lao Động"],"related":[{"vi":"Một Chút Yêu Thương 3","en":"Một Chút Yêu Thương 3"},{"vi":"GET DOWNTOWN 2023","en":"GET DOWNTOWN 2023"}]},"ragnarok-the-last-island":{"id":"ragnarok-the-last-island","section":"games-interactive","sectionLabel":{"vi":"Game & Tương tác","en":"Games & Interactive"},"year":2026,"status":"active_development","links":["Repository phát triển"],"related":[{"vi":"APEX CHAOS","en":"APEX CHAOS"}]},"eventflow":{"id":"eventflow","section":"digital-products","sectionLabel":{"vi":"Sản phẩm số","en":"Digital Products"},"year":2026,"status":"active_rebuild","links":["Repository EventFlow"],"related":[{"vi":"GET DOWNTOWN 2023","en":"GET DOWNTOWN 2023"},{"vi":"Một Chút Yêu Thương 3","en":"Một Chút Yêu Thương 3"},{"vi":"MathPath","en":"MathPath"}]},"mua-ha-thu-18":{"id":"mua-ha-thu-18","section":"music-performance","sectionLabel":{"vi":"Âm nhạc & Biểu diễn","en":"Music & Performance"},"year":"","status":"published_platform_reel","links":["Reel gốc"],"related":[{"vi":"Nếu Ngày Mai","en":"Nếu Ngày Mai"},{"vi":"Biểu diễn trực tiếp","en":"Biểu diễn trực tiếp"}]},"live-performance":{"id":"live-performance","section":"music-performance","sectionLabel":{"vi":"Âm nhạc & Biểu diễn","en":"Music & Performance"},"year":"","status":"photo_documented","links":[],"related":[{"vi":"Nếu Ngày Mai","en":"Nếu Ngày Mai"},{"vi":"Mùa Hạ Thứ 18","en":"Mùa Hạ Thứ 18"}]},"crowd-effect-experiment":{"id":"crowd-effect-experiment","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"completed_student_experiment","links":["Video nguyên bản"],"related":[{"vi":"China Town","en":"China Town"},{"vi":"Nghiên cứu AI & hình ảnh quảng bá sự kiện","en":"Nghiên cứu AI & hình ảnh quảng bá sự kiện"}]},"war-remnants-documentary":{"id":"war-remnants-documentary","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"completed_course_project","links":["Video nguyên bản"],"related":[{"vi":"China Town","en":"China Town"},{"vi":"Crowd Effect Experiment","en":"Crowd Effect Experiment"}]},"veinora-interior-film":{"id":"veinora-interior-film","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"completed_editing_work","links":["Video nguyên bản"],"related":[{"vi":"China Town","en":"China Town"}]},"motivational-voiceover":{"id":"motivational-voiceover","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"source_link_available","links":["Nghe bản gốc"],"related":[{"vi":"Historical Voice-over","en":"Historical Voice-over"},{"vi":"China Town","en":"China Town"}]},"historical-voiceover":{"id":"historical-voiceover","section":"film-content","sectionLabel":{"vi":"Nội dung & Phim","en":"Film & Content"},"year":"","status":"source_link_available","links":["Nghe bản gốc"],"related":[{"vi":"Motivational Voice-over","en":"Motivational Voice-over"}]},"ai-event-visual-research":{"id":"ai-event-visual-research","section":"research-experiments","sectionLabel":{"vi":"Nghiên cứu & Thử nghiệm","en":"Research & Experiments"},"year":2026,"status":"thesis_working_draft","links":[],"related":[{"vi":"MathPath","en":"MathPath"},{"vi":"Crowd Effect Experiment","en":"Crowd Effect Experiment"}]},"advanced-math-tutoring":{"id":"advanced-math-tutoring","section":"research-experiments","sectionLabel":{"vi":"Nghiên cứu & Thử nghiệm","en":"Research & Experiments"},"year":"","status":"owner_reported_case","links":[],"related":[{"vi":"MathPath","en":"MathPath"},{"vi":"Nghiên cứu AI & hình ảnh quảng bá sự kiện","en":"Nghiên cứu AI & hình ảnh quảng bá sự kiện"}]}},"homeOrder":["que-qua-quao","mot-chut-yeu-thuong-3","neu-ngay-mai","china-town","mathpath","apex-chaos"],"counts":{"works":19,"sections":6},"person":"LÊ QUỐC KHÁNH","ui":{"d1":{"vi":"HỒ SƠ PHI CÔNG","en":"PILOT PROFILE"},"d2":{"vi":"TÁC PHẨM","en":"WORK"},"d3":{"vi":"MỘT VIỆC ĐÃ LÀM","en":"ONE JOB, IN FULL"},"discipline":{"vi":"LĨNH VỰC","en":"DISCIPLINES"},"contribution":{"vi":"TÔI ĐÃ LÀM","en":"WHAT I DID"},"overview":{"vi":"TỔNG QUAN","en":"OVERVIEW"},"outcome":{"vi":"KẾT QUẢ","en":"OUTCOME"},"related":{"vi":"CÙNG LĨNH VỰC","en":"SAME FIELD"},"channels":{"vi":"KÊNH CÁ NHÂN","en":"PERSONAL CHANNEL"},"source":{"vi":"NGUỒN","en":"SOURCE"},"navRail":{"vi":"HX—9 / NAV","en":"HX—9 / NAV"},"navTitle":{"vi":"FLIGHT CONTROL","en":"FLIGHT CONTROL"},"navHeadline":{"vi":"ĐIỂM ĐẾN · ORBITA","en":"DESTINATION · ORBITA"},"navReady":{"vi":"ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC","en":"READY · PRESS J TO ACCELERATE"},"navPrep":{"vi":"ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA","en":"PREPARING ORBITA ISLAND"},"navBrowsing":{"vi":"TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG","en":"ROUTE WATCH · LISTEN · PLAY READY"},"destRail":{"vi":"HX—9 / DESTINATION LOCK","en":"HX—9 / DESTINATION LOCK"},"destRailLabel":{"vi":"KHÓA ĐIỂM ĐẾN ORBITA","en":"ORBITA DESTINATION LOCKED"},"destOpen":{"vi":"ĐÃ MỞ","en":"OPEN"},"destPlanet":{"vi":"ORBITA","en":"ORBITA"},"destLine1":{"vi":"ĐIỂM ĐẾN","en":"DESTINATION"},"destLine2":{"vi":"ĐÃ SẴN SÀNG","en":"IS READY"},"destKey":{"vi":"ẤN J ĐỂ VÀO ĐẢO","en":"PRESS J TO ENTER"},"destKeyAlt":{"vi":"hoặc Enter / chạm màn hình","en":"or Enter / tap the screen"},"destReady":{"vi":"SẴN SÀNG 100%","en":"READY 100%"},"destGate":{"vi":"ORBITA · CỔNG ĐÃ MỞ","en":"ORBITA · GATE OPEN"},"statFiles":{"vi":"HỒ SƠ","en":"FILES"},"statFields":{"vi":"LĨNH VỰC","en":"FIELDS"},"statScreens":{"vi":"MÀN HÌNH","en":"SCREENS"},"works":{"vi":"HỒ SƠ","en":"FILES"},"featured":{"vi":"TÁC PHẨM","en":"FEATURED"},"tail":{"vi":"XEM · NGHE · CHƠI · SỬ DỤNG","en":"WATCH · LISTEN · PLAY · USE"},"keysSelect":{"vi":"‹ › ĐỔI TÁC PHẨM","en":"‹ › CHANGE WORK"},"keysQuick":{"vi":"1–6","en":"1–6"},"keysAll":{"vi":"E CẢ BA MÀN","en":"E ALL THREE"},"keysZoom":{"vi":"RÊ CHUỘT ĐỂ GHÉ MẮT","en":"HOVER TO LEAN IN"},"keysSwipe":{"vi":"VUỐT ĐỔI MÀN","en":"SWIPE TO CHANGE"},"keysBack":{"vi":"ESC LÙI RA","en":"ESC BACK"}}}};
+/* GENERATED:END */</script>
+<script>
+(() => {
+  'use strict';
+  const DATA = window.HX9_COPY;
+  const FIELDS = DATA.fields;
+  const S = DATA.static;
+  const BY_ID = new Map(FIELDS.map(f => [f.id, f]));
+  const STORE = 'hx9-copy-draft-v1';
+  const STATUS_IDS = [...new Set(FIELDS.filter(f => f.kind === 'status').map(f => f.key))];
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /** working copy: id -> {vi, en} (single-language fields only use vi) */
+  const base = new Map();
+  for (const f of FIELDS) base.set(f.id, { vi: f.vi, en: f.single ? f.vi : f.en });
+  const work = new Map();
+  for (const [id, v] of base) work.set(id, { ...v });
+  let history = [snapshot()];
+  let cursor = 0;
+  let selected = S.homeOrder[1] ?? S.homeOrder[0];
+  let focused = null;
+
+  function snapshot() { return JSON.stringify([...work]); }
+  function restore(json) {
+    work.clear();
+    for (const [id, v] of JSON.parse(json)) work.set(id, v);
+  }
+  const changed = () => {
+    const out = [];
+    for (const f of FIELDS) {
+      const now = work.get(f.id), was = base.get(f.id);
+      if (now.vi !== was.vi) out.push({ id: f.id, lang: 'vi', field: f, was: was.vi, now: now.vi });
+      if (!f.single && now.en !== was.en) out.push({ id: f.id, lang: 'en', field: f, was: was.en, now: now.en });
+    }
+    return out;
+  };
+
+  let plainText = null;
+  function supportsPlainText() {
+    if (plainText !== null) return plainText;
+    const probe = document.createElement('div');
+    probe.setAttribute('contenteditable', 'plaintext-only');
+    plainText = probe.contentEditable === 'plaintext-only';
+    return plainText;
+  }
+
+  /* ── markup helpers ──────────────────────────────────────────────────── */
+  const field = (id, cls = '', tag = 'div') => {
+    const f = BY_ID.get(id);
+    if (!f) return '';
+    const now = work.get(id);
+    const badge = `${f.label} · ${now.vi.length}/${f.max}`;
+    return `<${tag} class="f ${cls}" data-id="${id}" data-max="${f.max}" title="${esc(f.label)}">
+      <span class="badge" data-badge>${esc(badge)}</span>
+      <span class="vi" data-lang="vi" data-id="${id}" data-multi="${f.id === 'person.lead' ? 1 : 0}">${esc(now.vi)}</span>
+      ${f.single ? '' : `<span class="en" data-lang="en" data-id="${id}">${esc(now.en)}</span>`}
+    </${tag}>`;
+  };
+
+  function screen01() {
+    const list = S.sections.map((s, i) => `<li><b>${i + 1}</b><span>${esc(s.label.vi)}</span><i>${String(s.count).padStart(2, '0')}</i></li>`).join('');
+    return `<section class="screen s01">
+      <div class="rail"><span class="code">HX—9 / 01</span>${field('ui.d1', 'lbl', 'span')}</div>
+      <div class="portrait"></div>
+      <div>
+        ${field('name', 'name')}
+        ${field('person.role', 'role')}
+        ${field('person.lead', 'lead')}
+        <div class="radar">${S.counts.works}<small>${field('ui.works', '', 'span').replace(/class="f /, 'class="f ')}</small></div>
+        <span class="lbl2">${field('ui.discipline', '', 'span')} · ${String(S.counts.sections).padStart(2, '0')}</span>
+        <ul class="list">${list}</ul>
+        ${field('person.education', 'edu')}
+      </div>
+    </section>`;
+  }
+
+  function screen02() {
+    const w = S.works[selected];
+    const thumbs = S.homeOrder.map((id, i) => {
+      const ww = S.works[id];
+      return `<div class="thumb"><div class="n">${String(i + 1).padStart(2, '0')}</div>${field(`work.${id}.title`, 'wtitle')}</div>`;
+    }).join('');
+    return `<section class="screen s02">
+      <div class="rail"><span class="code">HX—9 / 02</span>${field('ui.d2', 'lbl', 'span')}
+        <span class="grow"></span>
+        <span class="mono">${String(S.homeOrder.length).padStart(2, '0')} ${field('ui.featured', '', 'span')} · ${S.counts.works} ${field('ui.works', '', 'span')}</span>
+      </div>
+      <div class="hero">
+        <div class="sect"><span>${esc(w.sectionLabel.vi)}</span><span class="year">${esc(String(w.year))}</span></div>
+        ${field(`work.${selected}.headline`, 'headline')}
+        ${field(`work.${selected}.tagline`, 'tagline')}
+        ${field(`work.${selected}.title`, 'wtitle')}
+        ${field(`work.${selected}.role`, 'wrole')}
+        <span class="chipstatus">${field(`status.${w.status}`, '', 'span')}</span>
+      </div>
+      <div class="thumbgrid">${thumbs}</div>
+      <div class="foot"><span class="mono">trạng thái:</span>${STATUS_IDS.map(k => field(`status.${k}`, '', 'span')).join('')}</div>
+      <div class="foot">
+        ${field('ui.keysSelect', '', 'span')}
+        ${field('ui.keysQuick', '', 'span')}
+        ${field('ui.keysSwipe', '', 'span')}
+        ${field('ui.keysAll', '', 'span')}
+        ${field('ui.keysBack', '', 'span')}
+        ${field('ui.keysZoom', '', 'span')}
+        <span class="grow"></span>
+        ${field('ui.tail', '', 'span')}
+      </div>
+    </section>`;
+  }
+
+  function screen03() {
+    const w = S.works[selected];
+    const links = w.links.map(l => `<span class="mono">${esc(l)}</span>`).join(' · ');
+    const related = w.related.map(t => `<span class="mono">${esc(t.vi)}</span>`).join(' · ');
+    return `<section class="screen s03">
+      <div class="rail"><span class="code">HX—9 / 03</span>${field('ui.d3', 'lbl', 'span')}
+        <span class="grow"></span><span class="chipstatus">${field(`status.${w.status}`, '', 'span')}</span>
+      </div>
+      <div class="sect"><span>${esc(w.sectionLabel.vi)}</span><span class="year">${esc(String(w.year))}</span></div>
+      ${field(`work.${selected}.title`, 'wtitle')}
+      ${field(`work.${selected}.tagline`, 'tagline')}
+      ${field(`work.${selected}.role`, 'wrole')}
+      <span class="lbl2">${field('ui.contribution', '', 'span')}</span>
+      <div class="bullets">
+        ${field(`work.${selected}.contrib.0`)}
+        ${field(`work.${selected}.contrib.1`)}
+        ${field(`work.${selected}.contrib.2`)}
+      </div>
+      <span class="lbl2">${field('ui.outcome', '', 'span')}</span>
+      <div class="box">${field(`work.${selected}.outcome`, 'outcome')}</div>
+      <span class="lbl2">${field('ui.source', '', 'span')}</span>
+      <div class="mono">${links}</div>
+      <span class="lbl2">${field('ui.related', '', 'span')}</span>
+      <div class="mono">${related}</div>
+      <span class="lbl2">${field('ui.channels', '', 'span')}</span>
+    </section>`;
+  }
+
+  function screen04() {
+    return `<section class="screen s04">
+      <div class="rail"><span class="code">${esc(work.get('ui.destRail').vi)}</span>${field('ui.destRailLabel', 'lbl', 'span')}
+        <span class="grow"></span><span class="chipstatus">${field('ui.destOpen', '', 'span')}</span></div>
+      <span class="mono">${field('ui.destPlanet', '', 'span')}</span>
+      ${field('ui.destLine1', 'big')}
+      ${field('ui.destLine2', 'big2')}
+      <div class="keyrow">
+        <div class="key">J</div>
+        <div class="keytxt">${field('ui.destKey', 'keytxt')}${field('ui.destKeyAlt', 'keytxt')}</div>
+      </div>
+      <div class="bar2"></div>
+      <span class="mono">${field('ui.destReady', '', 'span')}</span>
+      <div class="statrow">
+        ${field('ui.statFiles', '', 'span')}
+        ${field('ui.statFields', '', 'span')}
+        ${field('ui.statScreens', '', 'span')}
+        ${field('ui.destGate')}
+      </div>
+    </section>`;
+  }
+
+  function screen05() {
+    return `<section class="screen s05">
+      <div class="rail"><span class="code">${esc(work.get('ui.navRail').vi)}</span>${field('ui.navTitle', 'lbl', 'span')}</div>
+      ${field('ui.navHeadline', 'navbig')}
+      ${field('ui.navReady', 'navstatus')}
+      ${field('ui.navPrep', 'navstatus')}
+      ${field('ui.navBrowsing', 'navstatus')}
+    </section>`;
+  }
+
+  function render() {
+    $('#screens').innerHTML = screen01() + screen02() + screen03() + screen04() + screen05();
+    // editable hosts
+    const plain = supportsPlainText();
+    for (const el of document.querySelectorAll('.f [data-lang]')) {
+      el.setAttribute('contenteditable', plain ? 'plaintext-only' : 'true');
+      el.setAttribute('spellcheck', 'false');
+    }
+    const pick = $('#workPick');
+    if (!pick.options.length) {
+      pick.innerHTML = S.homeOrder.map(id => `<option value="${id}">${esc(S.works[id].title?.vi ?? id)}</option>`).join('');
+      pick.value = selected;
+    }
+    paintChanged();
+    applyLangFilter();
+    applyFind();
+  }
+
+  /* ── editing ─────────────────────────────────────────────────────────── */
+  function setValue(id, lang, value, { commit = true, silent = false } = {}) {
+    const rec = work.get(id);
+    if (!rec) return;
+    if (rec[lang] === value) return;
+    rec[lang] = value;
+    // mirror into every other rendering of the same field
+    for (const el of document.querySelectorAll(`.f [data-lang="${lang}"][data-id="${CSS.escape(id)}"]`)) {
+      if (document.activeElement !== el) el.textContent = value;
+    }
+    if (rec.en !== undefined && BY_ID.get(id)?.single) rec.en = value;
+    if (!silent) paintChanged();
+    if (commit) commitHistory();
+  }
+
+  let commitTimer = null;
+  function commitHistory() {
+    clearTimeout(commitTimer);
+    commitTimer = setTimeout(() => {
+      const snap = snapshot();
+      if (history[cursor] === snap) return;
+      history = history.slice(0, cursor + 1);
+      history.push(snap);
+      cursor = history.length - 1;
+      save();
+      paintHistory();
+    }, 500);
+  }
+  function undo() {
+    if (cursor <= 0) return;
+    cursor -= 1; restore(history[cursor]); render(); save(); paintHistory();
+  }
+  function redo() {
+    if (cursor >= history.length - 1) return;
+    cursor += 1; restore(history[cursor]); render(); save(); paintHistory();
+  }
+
+  function save() {
+    try {
+      const dump = snapshot();
+      localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), work: dump, cursor, history }));
+      setState(changed().length ? 'dirty' : 'ok');
+    } catch {}
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data?.work) return false;
+      const saved = new Map(JSON.parse(data.work));
+      // only fields that still exist
+      for (const [id, v] of saved) if (work.has(id)) work.set(id, v);
+      if (Array.isArray(data.history) && data.history.length) { history = data.history; cursor = data.cursor ?? history.length - 1; }
+      return changed().length > 0;
+    } catch { return false; }
+  }
+
+  function paintChanged() {
+    const list = changed();
+    $('#changeCount').textContent = `(${list.length})`;
+    for (const id of ['btnCopySummary', 'btnCopyJson', 'btnDownload']) $('#' + id).disabled = !list.length;
+    $('#resetAll').disabled = !list.length;
+    // field marks + badges
+    for (const el of document.querySelectorAll('.f')) {
+      const id = el.dataset.id;
+      const rec = work.get(id), was = base.get(id);
+      const dirty = rec && was && (rec.vi !== was.vi || rec.en !== was.en);
+      el.classList.toggle('changed', !!dirty);
+      const badge = el.querySelector('[data-badge]');
+      if (badge) {
+        const max = Number(el.dataset.max) || 0;
+        const len = (rec?.vi ?? '').length;
+        badge.textContent = `${BY_ID.get(id)?.label ?? id} · ${len}/${max}`;
+        badge.classList.toggle('over', max > 0 && len > max);
+      }
+    }
+    const ul = $('#changeList');
+    if (!list.length) { ul.innerHTML = '<li class="empty" style="border:0">Chưa sửa gì.</li>'; return; }
+    ul.innerHTML = list.map(c => `<li>
+      <div>
+        <div class="who">${esc(c.field.label)} <span class="mono">${c.lang.toUpperCase()}</span></div>
+        <div class="was">${esc(c.was || '∅')}</div>
+        <div class="now">${esc(c.now)}</div>
+      </div>
+      <button data-revert="${esc(c.id)}:${c.lang}" title="trả lại như cũ">↺</button>
+    </li>`).join('');
+    setState('dirty');
+  }
+
+  function setState(kind) {
+    const el = $('#state');
+    const n = changed().length;
+    el.className = 'status ' + (kind === 'dirty' ? 'dirty' : 'ok');
+    el.textContent = n ? `${n} chỗ đã sửa · lưu tạm` : 'sẵn sàng';
+  }
+
+  function inspect(id) {
+    const f = BY_ID.get(id);
+    if (!f) { $('#inspector').innerHTML = '<div class="empty">Chọn một dòng chữ.</div>'; return; }
+    const rec = work.get(id);
+    const parts = ['vi', 'en'].filter(l => !f.single || l === 'vi');
+    $('#inspector').innerHTML = parts.map(lang => {
+      const len = (rec[lang] ?? '').length;
+      const pct = Math.min(100, Math.round(len / f.max * 100));
+      const cls = len > f.max ? 'over' : pct > 85 ? 'warn' : '';
+      return `<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:8px">
+          <b style="font:700 12px/1.4 inherit">${esc(f.label)}</b>
+          <span class="mono">${lang.toUpperCase()} ${len}/${f.max}</span>
+        </div>
+        <div class="meter"><i class="${cls}" style="width:${pct}%"></i></div>
+        ${len > f.max ? '<div class="mono" style="color:var(--bad)">dài hơn ngân sách — chữ sẽ bị thu nhỏ hoặc rớt dòng trên kính</div>' : ''}
+      </div>`;
+    }).join('') + '<p class="hint">Ngân sách đo từ khung thật của màn hình tương ứng (kể cả phần chữ đã bị rút gọn).</p>';
+  }
+
+  /* ── filters ─────────────────────────────────────────────────────────── */
+  let langMode = 'both';
+  function applyLangFilter() {
+    document.body.dataset.lang = langMode;
+    for (const el of document.querySelectorAll('.f .en')) el.classList.toggle('hide', langMode === 'vi');
+    for (const el of document.querySelectorAll('.f .vi')) el.classList.toggle('hide', langMode === 'en');
+  }
+  let findTerm = '';
+  function applyFind() {
+    const term = findTerm.trim().toLowerCase();
+    const fields = document.querySelectorAll('.f');
+    if (!term) { for (const f of fields) f.classList.remove('miss', 'hit'); return; }
+    for (const f of fields) {
+      const text = [...f.querySelectorAll('[data-lang]')].map(e => e.textContent).join(' ').toLowerCase();
+      const hit = text.includes(term);
+      f.classList.toggle('hit', hit);
+      f.classList.toggle('miss', !hit);
+    }
+  }
+
+  /* ── export / import ─────────────────────────────────────────────────── */
+  function patchObject() {
+    const changes = {};
+    for (const c of changed()) changes[c.field.single ? c.id : `${c.id}.${c.lang}`] = c.lang === 'vi' ? c.field.single ? c.now : c.now : c.now;
+    return { schema: 'hx9-copy-patch@1', generatedAt: new Date().toISOString(), source: 'tools/cockpit-copy', changes };
+  }
+  function summaryText() {
+    const lines = ['HX—9 · bản sửa chữ trên bàn sửa (gửi kèm file JSON là đủ)', ''];
+    for (const c of changed()) {
+      lines.push(`- [${c.field.label}] ${c.lang.toUpperCase()}: "${c.was}" → "${c.now}"`);
+    }
+    return lines.join('\n');
+  }
+  function fullText() {
+    const out = [];
+    for (const f of FIELDS) {
+      const rec = work.get(f.id);
+      out.push(`${f.label}\n  VI: ${rec.vi}${f.single ? '' : `\n  EN: ${rec.en}`}`);
+    }
+    return out.join('\n\n');
+  }
+  function download(name, text, type = 'application/json') {
+    const blob = new Blob([text], { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg); }
+    catch { toast('Trình duyệt chặn clipboard — hãy dùng nút Tải JSON'); }
+  }
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+  function applyImported(obj) {
+    const changes = obj?.changes;
+    if (!changes || typeof changes !== 'object') { toast('JSON không đúng dạng hx9-copy-patch@1'); return; }
+    let n = 0, unknown = 0;
+    for (const [key, value] of Object.entries(changes)) {
+      const dot = key.lastIndexOf('.');
+      const lang = key.slice(dot + 1);
+      const id = key.slice(0, dot);
+      const f = BY_ID.get(id);
+      if (!f) { unknown += 1; continue; }
+      const useLang = f.single ? 'vi' : (lang === 'en' ? 'en' : 'vi');
+      work.get(id)[useLang] = String(value);
+      if (f.single) work.get(id).en = String(value);
+      n += 1;
+    }
+    history = history.slice(0, cursor + 1);
+    history.push(snapshot());
+    cursor = history.length - 1;
+    render(); save(); paintHistory();
+    toast(`nạp ${n} chỗ${unknown ? ` · bỏ qua ${unknown} khoá lạ` : ''}`);
+  }
+
+  function paintHistory() {
+    $('#undo').disabled = cursor <= 0;
+    $('#redo').disabled = cursor >= history.length - 1;
+  }
+
+  /* ── events ──────────────────────────────────────────────────────────── */
+  document.addEventListener('input', (event) => {
+    const el = event.target;
+    if (!el.matches?.('[data-lang][data-id]')) return;
+    setValue(el.dataset.id, el.dataset.lang, el.textContent.replace(/\u00a0/g, ' '));
+    inspect(el.dataset.id);
+  });
+  document.addEventListener('focusin', (event) => {
+    const el = event.target;
+    if (!el.matches?.('[data-lang][data-id]')) return;
+    focused = el.dataset.id;
+    inspect(focused);
+  });
+  document.addEventListener('keydown', (event) => {
+    const el = event.target;
+    const editing = el.matches?.('[data-lang][data-id]');
+    if (!editing) return;
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); el.blur(); }
+    if (event.key === 'Escape') el.blur();
+    if (el.dataset.multi !== '1' && event.key === 'Enter') event.preventDefault();
+  });
+  document.addEventListener('paste', (event) => {
+    const el = event.target.closest?.('[data-lang][data-id]');
+    if (!el) return;
+    event.preventDefault();
+    const text = (event.clipboardData?.getData('text') ?? '').replace(/\s*\n\s*/g, el.dataset.multi === '1' ? '\n' : ' ');
+    document.execCommand('insertText', false, text);
+  });
+  document.addEventListener('click', (event) => {
+    const revert = event.target.closest?.('[data-revert]');
+    if (!revert) return;
+    const [id, lang] = revert.dataset.revert.split(':');
+    const f = BY_ID.get(id);
+    work.get(id)[lang] = base.get(id)[lang];
+    if (f?.single) work.get(id).en = base.get(id).en;
+    render(); save();
+  });
+
+  $('#workPick').addEventListener('change', (event) => { selected = event.target.value; render(); });
+  $('#langFilter').addEventListener('change', (event) => { langMode = event.target.value; applyLangFilter(); });
+  $('#find').addEventListener('input', (event) => { findTerm = event.target.value; applyFind(); });
+  $('#undo').addEventListener('click', undo);
+  $('#redo').addEventListener('click', redo);
+  $('#resetAll').addEventListener('click', () => {
+    if (!confirm('Trả toàn bộ chữ về bản đang nằm trong mã nguồn?')) return;
+    work.clear();
+    for (const [id, v] of base) work.set(id, { ...v });
+    history = [snapshot()]; cursor = 0;
+    render(); save(); paintHistory();
+  });
+  $('#btnDownload').addEventListener('click', () => {
+    const d = new Date().toISOString().slice(0, 10);
+    download(`hx9-copy-${d}.json`, JSON.stringify(patchObject(), null, 2));
+    toast('đã tải JSON — gửi file này lại là xong');
+  });
+  $('#btnCopyJson').addEventListener('click', () => copy(JSON.stringify(patchObject(), null, 2), 'đã copy JSON'));
+  $('#btnCopySummary').addEventListener('click', () => copy(summaryText(), 'đã copy bản tóm tắt'));
+  $('#btnTxt').addEventListener('click', () => download('hx9-copy-full.txt', fullText(), 'text/plain'));
+  $('#btnReplace').addEventListener('click', () => {
+    const bar = $('#replaceBar');
+    bar.style.display = bar.style.display === 'none' ? 'flex' : 'none';
+    if (bar.style.display === 'flex') $('#fFind').focus();
+  });
+  $('#fCount').addEventListener('click', () => {
+    const term = $('#fFind').value;
+    if (!term) return;
+    const flags = $('#fCase').checked ? 'g' : 'gi';
+    const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+    const count = FIELDS.reduce((n, f) => {
+      const rec = work.get(f.id);
+      const langs = f.single ? ['vi'] : ['vi', 'en'];
+      return n + langs.reduce((m, l) => m + ((rec[l].match(re) || []).length), 0);
+    }, 0);
+    $('#fResult').textContent = `${count} chỗ khớp`;
+  });
+  $('#fAll').addEventListener('click', () => {
+    const term = $('#fFind').value, withText = $('#fWith').value;
+    if (!term) return;
+    const flags = $('#fCase').checked ? 'g' : 'gi';
+    const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+    let n = 0;
+    for (const f of FIELDS) {
+      const rec = work.get(f.id);
+      for (const lang of f.single ? ['vi'] : ['vi', 'en']) {
+        const before = rec[lang];
+        const after = before.replace(re, withText);
+        if (after !== before) { rec[lang] = after; n += 1; }
+      }
+      if (f.single) rec.en = rec.vi;
+    }
+    history = history.slice(0, cursor + 1); history.push(snapshot()); cursor = history.length - 1;
+    render(); save(); paintHistory();
+    toast(`thay ở ${n} ô`);
+  });
+  $('#importFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try { applyImported(JSON.parse(await file.text())); }
+    catch { toast('file JSON không đọc được'); }
+  });
+  $('#btnImportText').addEventListener('click', () => {
+    try { applyImported(JSON.parse($('#importText').value)); }
+    catch { toast('ô dán không phải JSON hợp lệ'); }
+  });
+  document.addEventListener('keydown', (event) => {
+    const meta = event.ctrlKey || event.metaKey;
+    if (!meta) return;
+    const key = event.key.toLowerCase();
+    if (key === 'z' && !event.shiftKey) { event.preventDefault(); undo(); }
+    else if ((key === 'z' && event.shiftKey) || key === 'y') { event.preventDefault(); redo(); }
+    else if (key === 'f') { event.preventDefault(); $('#find').focus(); $('#find').select(); }
+    else if (key === 's') { event.preventDefault(); if (changed().length) $('#btnDownload').click(); }
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (changed().length) { event.preventDefault(); event.returnValue = ''; }
+  });
+
+  /* ── boot ────────────────────────────────────────────────────────────── */
+  load();
+  render();
+  paintHistory();
+  setState(changed().length ? 'dirty' : 'ok');
+  if (changed().length) toast('đã khôi phục bản nháp đang sửa');
+})();
+</script>
+</body>
+</html>

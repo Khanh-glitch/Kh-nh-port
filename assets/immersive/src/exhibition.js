@@ -322,9 +322,9 @@ const social = [
 ];
 const statuses = {
     active_channel: ['Kênh đang hoạt động', 'Active channel'],
-    playable_demo: ['Demo có thể chơi', 'Playable demo'],
-    completed_event: ['Sự kiện đã diễn ra', 'Completed event'],
-    release_candidate_not_commercially_verified: ['Bản ứng viên phát hành', 'Release candidate'],
+    playable_demo: ['Chơi được ngay', 'Playable now'],
+    completed_event: ['Đã diễn ra', 'Completed'],
+    release_candidate_not_commercially_verified: ['Bản đang hoàn thiện', 'Work in progress'],
     completed_course_project: ['Dự án học phần', 'Course project'],
     published_music: ['Đã phát hành', 'Published release'],
     active_development: ['Đang phát triển', 'In development'],
@@ -335,13 +335,7 @@ const statuses = {
     completed_editing_work: ['Tác phẩm biên tập', 'Completed editing work'],
     source_link_available: ['Có bản gốc để nghe', 'Original available'],
     thesis_working_draft: ['Khóa luận đang triển khai', 'Thesis working draft'],
-    owner_reported_case: ['Trường hợp do chủ hồ sơ ghi nhận', 'Owner-reported case'],
-};
-const basisLabels = {
-    owner_reported: ['Chủ hồ sơ ghi nhận', 'Owner-reported'],
-    public_artifact: ['Có bản công khai', 'Public artifact'],
-    owner_role_and_external_event: ['Vai trò do chủ hồ sơ ghi nhận', 'Owner-reported role'],
-    source_and_historical_test: ['Mã nguồn & bản thử lịch sử', 'Source & historical test'],
+    owner_reported_case: ['Tôi tự ghi nhận', 'Reported by me'],
 };
 const sectionColors = {
     'live-production': '#b9a4f3',
@@ -366,25 +360,43 @@ const iconPaths = {
 };
 const ui = {
     d1: { vi: 'HỒ SƠ PHI CÔNG', en: 'PILOT PROFILE' },
-    d2: { vi: 'TÁC PHẨM TIÊU BIỂU', en: 'SELECTED WORKS' },
-    d3: { vi: 'HỒ SƠ BẰNG CHỨNG', en: 'EVIDENCE FILE' },
-    verified: { vi: 'HỒ SƠ ĐÃ ĐỐI CHIẾU', en: 'VERIFIED PORTFOLIO' },
+    d2: { vi: 'TÁC PHẨM', en: 'WORK' },
+    d3: { vi: 'MỘT VIỆC ĐÃ LÀM', en: 'ONE JOB, IN FULL' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
-    contribution: { vi: 'ĐÓNG GÓP CỦA TÔI', en: 'MY CONTRIBUTION' },
+    contribution: { vi: 'TÔI ĐÃ LÀM', en: 'WHAT I DID' },
     overview: { vi: 'TỔNG QUAN', en: 'OVERVIEW' },
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
-    related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME DISCIPLINE' },
-    channels: { vi: 'KÊNH CÁ NHÂN', en: 'CHANNELS' },
+    related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME FIELD' },
+    channels: { vi: 'KÊNH CÁ NHÂN', en: 'PERSONAL CHANNEL' },
+    source: { vi: 'NGUỒN', en: 'SOURCE' },
+    navRail: { vi: 'HX—9 / NAV', en: 'HX—9 / NAV' },
+    navTitle: { vi: 'FLIGHT CONTROL', en: 'FLIGHT CONTROL' },
+    navHeadline: { vi: 'ĐIỂM ĐẾN · ORBITA', en: 'DESTINATION · ORBITA' },
+    navReady: { vi: 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC', en: 'READY · PRESS J TO ACCELERATE' },
+    navPrep: { vi: 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA', en: 'PREPARING ORBITA ISLAND' },
+    navBrowsing: { vi: 'TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG', en: 'ROUTE WATCH · LISTEN · PLAY READY' },
+    destRail: { vi: 'HX—9 / DESTINATION LOCK', en: 'HX—9 / DESTINATION LOCK' },
+    destRailLabel: { vi: 'KHÓA ĐIỂM ĐẾN ORBITA', en: 'ORBITA DESTINATION LOCKED' },
+    destOpen: { vi: 'ĐÃ MỞ', en: 'OPEN' },
+    destPlanet: { vi: 'ORBITA', en: 'ORBITA' },
+    destLine1: { vi: 'ĐIỂM ĐẾN', en: 'DESTINATION' },
+    destLine2: { vi: 'ĐÃ SẴN SÀNG', en: 'IS READY' },
+    destKey: { vi: 'ẤN J ĐỂ VÀO ĐẢO', en: 'PRESS J TO ENTER' },
+    destKeyAlt: { vi: 'hoặc Enter / chạm màn hình', en: 'or Enter / tap the screen' },
+    destReady: { vi: 'SẴN SÀNG 100%', en: 'READY 100%' },
+    destGate: { vi: 'ORBITA · CỔNG ĐÃ MỞ', en: 'ORBITA · GATE OPEN' },
+    statFiles: { vi: 'HỒ SƠ', en: 'FILES' },
+    statFields: { vi: 'LĨNH VỰC', en: 'FIELDS' },
+    statScreens: { vi: 'MÀN HÌNH', en: 'SCREENS' },
     works: { vi: 'HỒ SƠ', en: 'FILES' },
     featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
     tail: { vi: 'XEM · NGHE · CHƠI · SỬ DỤNG', en: 'WATCH · LISTEN · PLAY · USE' },
-    keysSelect: { vi: '‹ › CHỌN', en: '‹ › SELECT' },
-    keysQuick: { vi: '1–6 MỞ NHANH', en: '1–6 JUMP' },
-    keysAll: { vi: 'E XEM CẢ BA MÀN', en: 'E ALL DISPLAYS' },
+    keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
+    keysQuick: { vi: '1–6', en: '1–6' },
+    keysAll: { vi: 'E CẢ BA MÀN', en: 'E ALL THREE' },
     keysZoom: { vi: 'RÊ CHUỘT ĐỂ GHÉ MẮT', en: 'HOVER TO LEAN IN' },
-    keysSwipe: { vi: 'VUỐT ĐỂ ĐỔI MÀN', en: 'SWIPE TO CHANGE' },
-    keysBack: { vi: 'ESC TRỞ VỀ', en: 'ESC BACK' },
-    pilotCaption: { vi: 'ẢNH TỪ CV', en: 'CV PHOTO' },
+    keysSwipe: { vi: 'VUỐT ĐỔI MÀN', en: 'SWIPE TO CHANGE' },
+    keysBack: { vi: 'ESC LÙI RA', en: 'ESC BACK' },
 };
 
 const ARROW = 'M7 17 17 7M8 7h9v9';
@@ -411,7 +423,6 @@ function paintIdentity(p) {
     c.drawImage(p.backdrop, 0, 0);
     const person = portfolio.person;
     rail(p, 'HX—9 / 01', tx(ui.d1), C.cyan);
-    chip(c, tx(ui.verified), w - 48, 34, 11.5, C.mint, { align: 'right', dot: true, h: 26, fill: 'rgba(109,255,194,.07)' });
     // portrait · chamfered optical frame with holographic scan
     const px = 48, py = 86, pw = 284, ph = 318;
     c.save();
@@ -435,7 +446,6 @@ function paintIdentity(p) {
     c.fillRect(px, py, pw, ph);
     c.fillStyle = grad(c, 0, py + ph - 90, 0, py + ph, [[0, 'rgba(3,8,14,0)'], [1, 'rgba(3,8,14,.92)']]);
     c.fillRect(px, py + ph - 90, pw, 90);
-    text(c, 'ID-01 · ' + tx(ui.pilotCaption), px + 20, py + ph - 20, 12, C.amberHi, 800, 'left', 2.2);
     c.restore();
     // name block
     const words = person.name.split(' ');
@@ -665,7 +675,7 @@ function hero(p, id, a, dx) {
 function paintWorks(p) {
     const { c, w, s, tx, regions } = p;
     c.drawImage(p.backdrop, 0, 0);
-    text(c, 'HX—9 / DISPLAY 02', 56, 50, 14, C.amber, 800, 'left', 3);
+    text(c, 'HX—9 / 02', 56, 50, 14, C.amber, 800, 'left', 3);
     text(c, tx(ui.d2), 56, 90, 32, '#fff', 800, 'left', 0.5);
     c.fillStyle = grad(c, 56, 0, w - 56, 0, [[0, 'rgba(255,154,60,.9)'], [0.35, 'rgba(150,196,224,.2)'], [1, 'rgba(150,196,224,0)']]);
     c.fillRect(56, 106, w - 112, 1.6);
@@ -745,7 +755,7 @@ function paintWorks(p) {
         c.stroke();
     });
     // footer — hint chips shrink on narrow surfaces so nothing clips
-    const footerKeys = [ui.keysSelect, ui.keysQuick, ui.keysZoom, ui.keysSwipe, ui.keysAll, ui.keysBack];
+    const footerKeys = [ui.keysSelect, ui.keysQuick, ui.keysSwipe, ui.keysAll, ui.keysBack];
     const tailW = measure(c, tx(ui.tail), 14, 800, 3.2);
     const rowW = (size, padX, gap) => footerKeys.reduce((a, k) => a + measure(c, tx(k), size, 700, 1.6) + padX * 2 + gap, 0) - gap;
     const compact = rowW(12, 14, 10) > w - 112 - tailW - 40;
@@ -815,16 +825,14 @@ function dossier(p, id, a, dy) {
         c.fillStyle = C.amber;
         c.fillRect(48, y0 + 14, 4, hh - 28);
         text(c, tx(ui.outcome), 72, y0 + 30, 12.5, C.amber, 800, 'left', 3);
-        const basis = basisLabels[wk.outcome.basis]?.[s.lang === 'vi' ? 0 : 1];
-        if (basis)
-            chip(c, basis.toUpperCase(), w - 66, y0 + 12, 11, C.mint, { align: 'right', h: 24, track: 1, fill: 'rgba(109,255,194,.06)', weight: 800 });
         wrap(c, tx(wk.outcome.text), 72, y0 + 58, w - 144, 18.5, 25, '#e3edf4', 500, 2);
         cur = y0 + hh;
     }
     // links (real destinations)
     const links = wk.links ?? [];
     let lx = 48;
-    const ly = Math.min(cur + 16, 598);
+    text(c, tx(ui.source), 48, Math.min(cur + 32, 580), 11.5, C.dim, 800, 'left', 2.4);
+    const ly = Math.min(cur + 46, 596);
     links.slice(0, 3).forEach((l, i) => {
         const label = truncate(c, l.label, 250, 17, 800);
         const bw = measure(c, label, 17, 800, 0.3) + 66;
@@ -915,7 +923,7 @@ function paintEvidence(p) {
 // to the portfolio they were showing. Nothing here fakes progress - it can only
 // appear because the parent said the island is ready.
 function paintDestination(p) {
-    const { c, w, h, s, regions } = p;
+    const { c, w, h, s, regions, tx } = p;
     const appear = p.appear ?? 1;
     const ease = appear * appear * (3 - 2 * appear);
     const vi = s.lang === 'vi';
@@ -950,8 +958,8 @@ function paintDestination(p) {
         c.stroke();
     }
     c.restore();
-    rail(p, 'HX—9 / DESTINATION LOCK', vi ? 'KHÓA ĐIỂM ĐẾN ORBITA' : 'ORBITA DESTINATION LOCKED', accent);
-    chip(c, vi ? 'ĐÃ MỞ' : 'OPEN', w - m, 34, 13, ok, { align: 'right', dot: true, fill: 'rgba(109,255,194,.10)' });
+    rail(p, tx(ui.destRail), tx(ui.destRailLabel), accent);
+    chip(c, tx(ui.destOpen), w - m, 34, 13, ok, { align: 'right', dot: true, fill: 'rgba(109,255,194,.10)' });
     // ── composition: wide pages put the planet right, tall ones behind ─────
     const tall = h / w > 0.9;
     const planetX = tall ? w - m - Math.min(150, w * 0.26) : w - m - Math.min(190, w * 0.2);
@@ -984,7 +992,7 @@ function paintDestination(p) {
     c.stroke();
     c.restore();
     c.restore();
-    text(c, 'ORBITA', planetX, planetY + planetR + 40, 15, alpha(accentHiSafe(), 0.85), 800, 'center', 4);
+    text(c, tx(ui.destPlanet), planetX, planetY + planetR + 40, 15, alpha(accentHiSafe(), 0.85), 800, 'center', 4);
     // ── headline block, rising into place with the crossfade ───────────────
     const colW = tall ? w - m * 2 : Math.min(w * 0.52, w - m * 2 - planetR * 2.4);
     const baseY = tall ? h * 0.56 : h * 0.47;
@@ -1011,8 +1019,8 @@ function paintDestination(p) {
         c.restore();
     }
     const titleSize = Math.min(tall ? 62 : 74, w * 0.085);
-    const line1 = vi ? 'ĐIỂM ĐẾN' : 'DESTINATION';
-    const line2 = vi ? 'ĐÃ SẴN SÀNG' : 'IS READY';
+    const line1 = tx(ui.destLine1);
+    const line2 = tx(ui.destLine2);
     let ty = baseY;
     fit(c, line1, m, ty, colW, titleSize, C.ink, 800, 'left', -1.6, 26);
     ty += titleSize * 0.98;
@@ -1034,8 +1042,8 @@ function paintDestination(p) {
     text(c, 'J', m + keyW / 2, keyY + keyH * 0.73, Math.round(keyH * 0.62), '#fff', 800, 'center', 0);
     const hintX = m + keyW + 18;
     const hintW = colW - keyW - 18;
-    fit(c, vi ? 'ấn J để tăng tốc' : 'press J to accelerate', hintX, keyY + keyH * 0.44, hintW, Math.round(keyH * 0.42), C.amberHi, 800, 'left', 0.4, 14);
-    fit(c, vi ? 'Enter hoặc chạm màn hình này cũng vào được' : 'Enter or tapping this screen works too', hintX, keyY + keyH * 0.44 + Math.round(keyH * 0.36), hintW, 16, C.mute, 700, 'left', 0.2, 11);
+    fit(c, tx(ui.destKey), hintX, keyY + keyH * 0.44, hintW, Math.round(keyH * 0.42), C.amberHi, 800, 'left', 0.4, 14);
+    fit(c, tx(ui.destKeyAlt), hintX, keyY + keyH * 0.44 + Math.round(keyH * 0.36), hintW, 16, C.mute, 700, 'left', 0.2, 11);
     // The destination charge is genuinely full: this bar cannot be partial,
     // because it only exists once the island reported its own first paint.
     const barY = keyY + keyH + Math.round(h * 0.055);
@@ -1046,12 +1054,14 @@ function paintDestination(p) {
     rr(c, m, barY, barW, 8, 4);
     c.fillStyle = grad(c, m, 0, m + barW, 0, [[0, accent], [0.55, accentAlt], [1, ok]]);
     c.fill();
-    text(c, vi ? 'SẴN SÀNG 100%' : 'READY 100%', m, barY - 14, 11, ok, 800, 'left', 3);
+    text(c, tx(ui.destReady), m, barY - 14, 11, ok, 800, 'left', 3);
     c.restore();
     // ── telemetry strip ────────────────────────────────────────────────────
-    const cells = vi
-        ? [['QUỸ ĐẠO', 'ỔN ĐỊNH'], ['NHIÊN LIỆU', 'ĐẦY'], ['CỬA SẬP', 'MỞ']]
-        : [['ORBIT', 'STABLE'], ['FUEL', 'FULL'], ['HATCH', 'OPEN']];
+    const cells = [
+        [tx(ui.statFiles), String(portfolio.works.length)],
+        [tx(ui.statFields), String(portfolio.sections.length).padStart(2, '0')],
+        [tx(ui.statScreens), '03'],
+    ];
     const stripY = h - Math.round(Math.max(40, m * 0.55));
     c.save();
     c.strokeStyle = 'rgba(150,196,224,.16)';
@@ -1068,23 +1078,23 @@ function paintDestination(p) {
         const lw = measure(c, label, 12, 800, 2.6);
         text(c, value, x + lw + 10, stripY - 8, 12, ok, 800, 'left', 2.2);
     });
-    text(c, vi ? 'ORBITA · CỔNG ĐÃ MỞ' : 'ORBITA · GATE OPEN', w - m, stripY - 8, 12, alpha(accentHiSafe(), 0.8), 800, 'right', 3);
+    text(c, tx(ui.destGate), w - m, stripY - 8, 12, alpha(accentHiSafe(), 0.8), 800, 'right', 3);
     if (s.embedded && s.islandReady)
         regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
 }
 function accentHiSafe() { return C.amberHi; }
 const DESTINATION_SCREENS = new Set([0, 2, 3]);
 function paintNav(p) {
-    const { c, w, h, s, regions } = p;
+    const { c, w, h, s, regions, tx } = p;
     c.drawImage(p.backdrop, 0, 0);
-    rail(p, 'HX—9 / NAV', 'FLIGHT CONTROL', C.amber);
+    rail(p, tx(ui.navRail), tx(ui.navTitle), C.amber);
     const vi = s.lang === 'vi';
     const ready = s.islandReady;
     const hot = p.hot('nav:launch');
     if (s.embedded && ready) {
         regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
     }
-    text(c, vi ? 'ĐIỂM ĐẾN · ORBITA' : 'DESTINATION · ORBITA', 56, 168, 52, '#fff', 800, 'left', -1);
+    text(c, tx(ui.navHeadline), 56, 168, 52, '#fff', 800, 'left', -1);
     const statusCol = ready ? C.mint : C.amberHi;
     c.beginPath();
     c.arc(64, 218, 6, 0, Math.PI * 2);
@@ -1093,11 +1103,7 @@ function paintNav(p) {
     c.shadowBlur = 14;
     c.fill();
     c.shadowBlur = 0;
-    const statusText = !s.embedded
-        ? (vi ? 'TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG' : 'ROUTE WATCH · LISTEN · PLAY READY')
-        : ready
-            ? (vi ? 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC' : 'READY · PRESS J TO ACCELERATE')
-            : (vi ? 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA' : 'PREPARING ORBITA ISLAND');
+    const statusText = !s.embedded ? tx(ui.navBrowsing) : ready ? tx(ui.navReady) : tx(ui.navPrep);
     fit(c, statusText, 82, 225, 560, 20, hot && ready ? '#fff' : statusCol, 800, 'left', 1.6, 14);
     rr(c, 56, 262, 520, 10, 5);
     c.fillStyle = 'rgba(255,255,255,.08)';
@@ -1106,7 +1112,7 @@ function paintNav(p) {
     rr(c, 56, 262, fillW, 10, 5);
     c.fillStyle = grad(c, 56, 0, 576, 0, [[0, C.amber], [1, C.cyan]]);
     c.fill();
-    text(c, 'HX—9 · ORBITAL PORTFOLIO', 56, 330, 15, C.mute, 700, 'left', 3);
+    text(c, `${portfolio.works.length} ${tx(ui.works)} · ${String(portfolio.sections.length).padStart(2, '0')} ${tx(ui.discipline)}`, 56, 330, 15, C.mute, 700, 'left', 3);
     text(c, vi ? 'XEM · NGHE · CHƠI · SỬ DỤNG' : 'WATCH · LISTEN · PLAY · USE', 56, 370, 16, C.amber, 800, 'left', 3.5);
     // destination planet
     const px = w - 210, py = 238;
@@ -1584,9 +1590,9 @@ class TriadSurfaces {
    ──────────────────────────────────────────────────────────────────────────── */
 const PANEL_ORDER = [2, 0, 3]; // identity, selected works, evidence (DOM order)
 const PANEL_LABEL = {
-  2: 'HX—9 / DISPLAY 01 · HỒ SƠ CÁ NHÂN · PILOT PROFILE',
-  0: 'HX—9 / DISPLAY 02 · TÁC PHẨM TIÊU BIỂU · SELECTED WORKS',
-  3: 'HX—9 / DISPLAY 03 · LĨNH VỰC & BẰNG CHỨNG · EVIDENCE FILE',
+  2: 'HX—9 / 01 · HỒ SƠ CÁ NHÂN · PILOT PROFILE',
+  0: 'HX—9 / 02 · TÁC PHẨM · WORK',
+  3: 'HX—9 / 03 · MỘT VIỆC ĐÃ LÀM · ONE JOB, IN FULL',
 };
 const esc = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
