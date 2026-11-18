@@ -88,7 +88,9 @@ try {
   // chứ không phải một sự kiện tự chế.
   const box = await ship.boundingBox()
   const move = async (x, y) => {
-    await page.mouse.move(box.x + x, box.y + y, { steps: 3 })
+    // Một bước nhảy, không phải một đường kéo: mỗi điểm dừng phải được đo như
+    // một cú chỉ riêng, nếu không mắt sẽ đuổi theo từng điểm giữa đường.
+    await page.mouse.move(box.x + x, box.y + y, { steps: 1 })
   }
   const key = (code) => frame.evaluate((code) => window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })), code)
   const wait = (ms = 1500) => page.waitForTimeout(ms)
@@ -130,6 +132,18 @@ try {
   const findOff = () => scan({ kind: 'off' })
   const findGap = () => scan({ kind: 'gap' })
   const record = (name, detail) => report.steps.push({ name, ...detail })
+  // Góc nhìn được giảm chấn, nên sau mỗi cử chỉ phải chờ nó dừng ở đúng đích
+  // thay vì đọc đúng một nhịp.
+  const waitMode = async (expected, label, timeout = 4000) => {
+    const until = Date.now() + timeout
+    let seen = await state()
+    while (seen.mode !== expected && Date.now() < until) {
+      await wait(250)
+      seen = await state()
+    }
+    expect(seen.mode === expected, `${label}: đang là ${seen.mode}, phải là ${expected}`)
+    return seen
+  }
 
   // 1. Buồng lái: con trỏ ẩn hẳn, chưa mở màn nào.
   await move(550, 360)
@@ -155,9 +169,7 @@ try {
     const off = await findOff()
     if (!off) fail('không tìm được chỗ nào ngoài màn để lùi về ba màn')
     await move(...off)
-    await wait(2000)
-    const stage = await state()
-    expect(stage.mode === 'all', `lùi ra ngoài màn phải về ba màn, đang là ${stage.mode}`)
+    const stage = await waitMode('all', 'lùi ra ngoài màn phải về ba màn', 6000)
     return stage
   }
 
@@ -166,9 +178,7 @@ try {
     const point = await findOn(index)
     if (!point) fail(`không tìm được điểm nào chỉ vào màn ${index}`)
     await move(...point)
-    await wait(2200)
-    const focused = await state()
-    expect(focused.mode === index, `rê vào màn ${index} phải vào màn đó, đang là ${focused.mode}`)
+    const focused = await waitMode(index, `rê vào màn ${index} phải vào màn đó`, 6000)
     record(`focus-${index}`, { mode: focused.mode, point })
     if (index === 0) await shot('03-one-display')
   }
@@ -189,14 +199,11 @@ try {
   const middlePoint = await findOn(0)
   if (!middlePoint) fail('không tìm được điểm nào chỉ vào màn giữa')
   await move(...middlePoint)
-  await wait(2200)
-  expect((await state()).mode === 0, 'vào màn giữa từ khe phải vào lại được')
+  await waitMode(0, 'vào màn giữa từ khe phải vào lại được', 6000)
   const escape = await findOff()
   if (!escape) fail('không tìm được chỗ nào ngoài màn để thoát')
   await move(...escape)
-  await wait(2400)
-  const lifted = await state()
-  expect(lifted.mode === 'all', `rời màn phải về ba màn, đang là ${lifted.mode}`)
+  const lifted = await waitMode('all', 'rời màn phải về ba màn', 6000)
   const lastRequest = lifted.requests.at(-1)
   expect(lastRequest === 'all', `rời màn phải xin 'all', lần cuối xin ${JSON.stringify(lastRequest)}`)
   record('lift-out', { mode: lifted.mode, request: lastRequest })
@@ -206,14 +213,11 @@ try {
   const againOn = await findOn(0)
   if (!againOn) fail('không tìm lại được màn giữa để thử lần hai')
   await move(...againOn)
-  await wait(2200)
-  expect((await state()).mode === 0, 'vào màn giữa lần hai phải vào lại được')
+  await waitMode(0, 'vào màn giữa lần hai phải vào lại được', 6000)
   const againOff = await findOff()
   if (!againOff) fail('không tìm lại được chỗ thoát lần hai')
   await move(...againOff)
-  await wait(2400)
-  const again = await state()
-  expect(again.mode === 'all', `rời màn lần hai vẫn phải về ba màn, đang là ${again.mode}`)
+  const again = await waitMode('all', 'rời màn lần hai vẫn phải về ba màn', 6000)
   record('lift-out-again', { mode: again.mode })
 
   // 6. Esc: về buồng lái, con trỏ vẫn ẩn.
