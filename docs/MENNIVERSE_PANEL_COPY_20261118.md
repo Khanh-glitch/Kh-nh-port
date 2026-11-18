@@ -124,17 +124,17 @@ Khu: Bệ Ragnarok (ragnarok) · kicker: `GAME · ĐANG LÀM`
 
 **Phụ đề** — RPG sinh tồn pixel: khám phá, tài nguyên, chiến đấu, thời tiết và chu kỳ thế giới.
 
-- Colossus dựng một lát cắt của thế giới này bằng 3D; mã nguồn mở trên GitHub.
+- Colossus dựng một lát cắt của thế giới này bằng 3D.
 
 | Số liệu | Giá trị |
 |---|---|
-| Engine | **Godot** |
+| Nền tảng | **Godot** |
 | Đồ hoạ | **Pixel art** |
 | Trạng thái | **Đang làm** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Soul-of-Hero | REPOSITORY | Mã nguồn và lịch sử triển khai trên GitHub. | https://github.com/Khanh-glitch/Soul-of-Hero |
+| Soul-of-Hero | MÃ NGUỒN | Mã và lịch sử triển khai trên GitHub. | https://github.com/Khanh-glitch/Soul-of-Hero |
 | Gameplay & VFX | ĐANG THỬ | Cơ chế sinh tồn, bản đồ, boss và hiệu ứng đang được so sánh giữa các bản. | — |
 
 Nút: **XEM MÃ NGUỒN** → https://github.com/Khanh-glitch/Soul-of-Hero
@@ -166,11 +166,10 @@ Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 |---|---|
 | Thời gian | **24 giờ** |
 | Kết quả | **Top 26** |
-| Đơn vị tổ chức | **VNGGames** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Prompt To Play 2026 | BÀI DỰ THI | Prototype puzzle-RPG nộp cho game jam. | — |
+| Bản dự thi | PROTOTYPE PUZZLE-RPG | Nguyên mẫu chơi được, nộp cho game jam. | — |
 | Quy trình & tư liệu dự thi | THƯ MỤC DRIVE | Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục. | https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy |
 
 ## Sân khấu chính

@@ -635,9 +635,10 @@ function drawPanel(
   const R = w - 78
   const A = p.accent
 
-  // accent bar + kicker
+  // accent bar + kicker. The bar is drawn after the title is wrapped, so it can
+  // bracket the whole title: on the one card whose title runs to two lines it
+  // used to stop halfway down and read as an unfinished bracket.
   ctx.fillStyle = A
-  ctx.fillRect(L - 26, 84, 4, 132)
   ctx.font = `700 21px ${FONT}`
   ctx.textAlign = 'left'
   ctx.fillStyle = A
@@ -660,6 +661,8 @@ function drawPanel(
     } else line = test
   }
   if (line) lines.push(line)
+  ctx.fillStyle = A
+  ctx.fillRect(L - 26, 84, 4, 132 + Math.max(0, Math.min(lines.length, 2) - 1) * 76)
   lines.slice(0, 2).forEach((t, i) => ctx.fillText(t, L, 196 + i * 76))
   ctx.shadowBlur = 0
 

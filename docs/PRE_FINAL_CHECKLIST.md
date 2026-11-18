@@ -80,6 +80,10 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - **Một chức danh duy nhất.** Trước đây thẻ đầu và buồng lái nói hai câu khác nhau về cùng một người. Nay cùng ba nghề: thẻ giữ câu đầy đủ "Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số."; buồng lái dùng bản gọn "Sản xuất nội dung · sự kiện · trải nghiệm số." vì câu đầy đủ ở khổ hẹp bị thu từ 19 px xuống 15 px, nhỏ hơn cả dòng mô tả ngay dưới nó. Hai cửa kiểm ghi nhớ chức danh đã cập nhật theo.
 - **Địa chỉ tuyệt đối.** Ảnh chia sẻ, `og:url`, `canonical` và thẻ Twitter nay trỏ `https://menniverse.pages.dev/` để dán link vào chat là hiện ảnh.
 
+- Rà đủ 12 tấm thẻ ở cỡ thật. Ba chỗ sửa thêm: thẻ Ragnarok đổi nhãn "ENGINE"→"NỀN TẢNG" và "REPOSITORY"→"MÃ NGUỒN", bỏ vế "mã nguồn mở trên GitHub" khỏi câu mô tả vì dòng ngay dưới đã mở đúng chỗ đó; thẻ VNG bỏ dòng lặp lại chính tên thẻ ("Prompt To Play 2026" → "Bản dự thi") và bỏ ô số liệu thứ ba vốn chỉ nhắc lại tên đơn vị đã nằm ở dòng nhỏ trên cùng. Thanh màu dọc bên tiêu đề nay dài theo tiêu đề: thẻ duy nhất có tiêu đề hai dòng (Ragnarok) trước đây bị thanh này hụt giữa chừng.
+- Thẻ quả cầu vẫn để nguyên theo lệnh của em. Những gì tôi thấy nhưng không sửa: đây là thẻ duy nhất còn cao bằng cả khung nên nửa dưới trống; cùng một ý "8 ảnh" nhắc ba lần (ô số liệu, tên dòng, câu mô tả); và tiêu đề đang là tiếng Anh trong khi 11 thẻ còn lại là tiếng Việt.
+- Thẻ sân khấu: dòng mô tả GET DOWNTOWN có "hỗ trợ tiến sự kiện" — tôi chưa rõ là "tiền sự kiện" (trước khi diễn ra) hay ý khác, nên chưa sửa.
+
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
 - [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.
