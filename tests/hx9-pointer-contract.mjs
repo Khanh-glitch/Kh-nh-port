@@ -182,16 +182,22 @@ assert.match(onPointerMoveBody[1], /pointer\.armed = true/, 'rê chuột phải 
 
 // Ra khỏi màn là một cử chỉ đi LÊN, không phải lướt ngang: quét ngang qua
 // buồng lái không được phép giật mắt về ba màn giữa đường.
-const liftRule = /const LIFT_ABOVE_PX = (\d+)/.exec(exhibition)
-assert.ok(liftRule, 'exhibition.js mất ngưỡng rời màn')
+// The rule moved into its own module so it can be executed in a test; this
+// static contract still checks that the cockpit delegates to it instead of
+// keeping a second copy of the condition. Behaviour: tests/hx9-exit-rules.mjs.
+const exitRules = readFileSync('assets/immersive/src/exitRules.js', 'utf8')
+const liftRule = /export const LIFT_ABOVE_PX = (\d+)/.exec(exitRules)
+assert.ok(liftRule, 'exitRules.js mất ngưỡng rời màn')
 const liftPx = Number(liftRule[1])
+assert.match(exhibition, /import \{ exitByLift \} from 'ship\/exitRules'/,
+  'exhibition.js phải dùng luật rời màn ở mô-đun dùng chung')
 const hoverBody = /function hover\(\) \{([\s\S]*?)\n  \}/.exec(exhibition)
 assert.ok(hoverBody, 'exhibition.js không còn hover()')
 assert.match(hoverBody[1], /pointer\.anchorY = pointer\.y/, 'hover phải ghi lại chỗ vừa chạm màn')
 assert.match(
   hoverBody[1],
-  new RegExp(`pointer\\.y < unionRect\\.top - LIFT_ABOVE_PX && pointer\\.anchorY - pointer\\.y >= LIFT_ABOVE_PX`),
-  'rời màn phải đòi cả hai: ở trên màn VÀ đã đi lên từ chỗ chạm màn',
+  /if \(unionRect && exitByLift\(pointer\.y, unionRect\.top, pointer\.anchorY\)\)/,
+  'rời màn phải đo đủ ba số: vị trí hiện tại, mép trên của màn, chỗ vừa chạm màn',
 )
 assert.ok(liftPx >= 16, `ngưỡng đi lên ${liftPx}px quá nhỏ để phân biệt với lướt ngang`)
 // Bàn tay ảo: có phần tử, có CSS, và không bao giờ ăn mất cú bấm của người xem.

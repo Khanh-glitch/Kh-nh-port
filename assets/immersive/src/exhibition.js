@@ -10,6 +10,7 @@
    available to assistive technology (a canvas cannot be read on its own). */
 import * as THREE from 'three';
 import content from 'ship/content';
+import { exitByLift } from 'ship/exitRules';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1217,11 +1218,9 @@ const IDLE_BEFORE_AUTOPLAY = 11;
 const DESTINATION_HOLD = 8;
 const FADE_MS = 560; // crossfade between a screen's content and the takeover
 const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - left to right
-// How far above the top edge of the displays the pointer has to travel before
-// it counts as "left the screens" and the eye goes back to the pilot seat.
 // Leaving a display is an upward gesture, never a sideways one: sweeping across
-// the cockpit used to snap the eye back mid-sweep, which read as a stutter.
-const LIFT_ABOVE_PX = 24;
+// the cockpit used to snap the eye back mid-sweep, which read as a stutter. The
+// rule itself lives in `ship/exitRules` so it can be tested without a browser.
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
 /**
@@ -1840,7 +1839,7 @@ export function createExhibition(renderer) {
     // and it climbed there from where it last touched a display. A sideways
     // sweep passes the first test on a corner but never the second, so it can
     // no longer shake the camera back and forth.
-    if (unionRect && pointer.y < unionRect.top - LIFT_ABOVE_PX && pointer.anchorY - pointer.y >= LIFT_ABOVE_PX) {
+    if (unionRect && exitByLift(pointer.y, unionRect.top, pointer.anchorY)) {
       hideHand();
       liftOut();
     }

@@ -154,7 +154,7 @@ const existingShipMap=shipMap.imports
 // legacy React ship. Only rebuild that legacy ship when it is still embedded;
 // otherwise verify the authored runtime instead of silently regenerating it.
 const legacyShip=Boolean(existingShipMap['ship/components/Cockpit'])
-const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView']
+const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView','ship/exitRules']
 if(legacyShip){
   for(const path of shipModules){
     const key='ship/'+path
