@@ -14,12 +14,13 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 let createCanvas
+let GlobalFonts
 try {
-  ({ createCanvas } = await import('@napi-rs/canvas'))
+  ({ createCanvas, GlobalFonts } = await import('@napi-rs/canvas'))
 } catch {
   for (const base of [process.cwd(), root]) {
     try {
-      ({ createCanvas } = createRequire(resolve(base, 'package.json'))('@napi-rs/canvas'))
+      ({ createCanvas, GlobalFonts } = createRequire(resolve(base, 'package.json'))('@napi-rs/canvas'))
       break
     } catch { /* try the next base */ }
   }
@@ -31,7 +32,20 @@ if (!createCanvas) {
 
 const W = 1200
 const H = 630
-const FONT = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif'
+// The card is drawn in the same face the page sets its own text in, from the
+// very woff2 files the page embeds — so a link preview and the site it opens
+// are one document, not two house styles.
+const fontDir = resolve(dirname(fileURLToPath(import.meta.url)), 'fonts')
+for (const file of [
+  'be-vietnam-pro-vietnamese-400-normal.woff2', 'be-vietnam-pro-latin-400-normal.woff2',
+  'be-vietnam-pro-vietnamese-600-normal.woff2', 'be-vietnam-pro-latin-600-normal.woff2',
+  'be-vietnam-pro-vietnamese-700-normal.woff2', 'be-vietnam-pro-latin-700-normal.woff2',
+  'be-vietnam-pro-vietnamese-800-normal.woff2', 'be-vietnam-pro-latin-800-normal.woff2',
+  'space-grotesk-vietnamese-700-normal.woff2', 'space-grotesk-latin-700-normal.woff2',
+]) {
+  GlobalFonts.registerFromPath(resolve(fontDir, file), 'ORBITA Text')
+}
+const FONT = '"Be Vietnam Pro", "ORBITA Text", system-ui, sans-serif'
 const canvas = createCanvas(W, H)
 const c = canvas.getContext('2d')
 
@@ -74,12 +88,12 @@ stats.forEach(([value, label], i) => {
   c.fillStyle = '#7fdcff'
   c.font = `800 52px ${FONT}`
   c.fillText(value, x, 452)
-  c.fillStyle = 'rgba(255,255,255,0.5)'
+  c.fillStyle = 'rgba(255,255,255,0.68)'
   c.font = `600 18px ${FONT}`
   c.fillText(label.toUpperCase(), x, 486)
 })
 
-c.fillStyle = 'rgba(255,255,255,0.42)'
+c.fillStyle = 'rgba(255,255,255,0.62)'
 c.font = `500 22px ${FONT}`
 c.fillText('Buồng lái HX—9 rồi một hòn đảo 3D.', 80, 566)
 

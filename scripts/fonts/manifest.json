@@ -1,5 +1,5 @@
 {
-  "note": "Weights and subsets the two published pages actually ask for. Files come from the @fontsource packages at the versions below, unchanged.",
+  "note": "Weights and subsets the two published pages actually ask for. The island draws its small technical labels in JetBrains Mono on canvas, so the page that runs the island needs that face too. Files come from the @fontsource packages at the versions below, unchanged.",
   "sources": {
     "be-vietnam-pro": "@fontsource/be-vietnam-pro@5.3.0",
     "space-grotesk": "@fontsource/space-grotesk@5.3.0",
@@ -12,13 +12,84 @@
   },
   "targets": {
     "index.html": [
-      { "family": "Be Vietnam Pro", "file": "be-vietnam-pro", "weights": [300, 400, 500, 600, 700, 800], "subsets": ["vietnamese", "latin"] },
-      { "family": "Space Grotesk", "file": "space-grotesk", "weights": [400, 600, 700], "subsets": ["vietnamese", "latin"] }
+      {
+        "family": "Be Vietnam Pro",
+        "file": "be-vietnam-pro",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "subsets": [
+          "vietnamese",
+          "latin"
+        ]
+      },
+      {
+        "family": "Space Grotesk",
+        "file": "space-grotesk",
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "subsets": [
+          "vietnamese",
+          "latin"
+        ]
+      },
+      {
+        "family": "JetBrains Mono",
+        "file": "jetbrains-mono",
+        "weights": [
+          500,
+          700
+        ],
+        "subsets": [
+          "latin"
+        ]
+      }
     ],
     "assets/immersive/index.html": [
-      { "family": "Be Vietnam Pro", "file": "be-vietnam-pro", "weights": [400, 600, 700], "subsets": ["vietnamese", "latin"] },
-      { "family": "Chakra Petch", "file": "chakra-petch", "weights": [600, 700], "subsets": ["vietnamese", "latin"] },
-      { "family": "JetBrains Mono", "file": "jetbrains-mono", "weights": [500, 700], "subsets": ["latin"] }
+      {
+        "family": "Be Vietnam Pro",
+        "file": "be-vietnam-pro",
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "subsets": [
+          "vietnamese",
+          "latin"
+        ]
+      },
+      {
+        "family": "Chakra Petch",
+        "file": "chakra-petch",
+        "weights": [
+          600,
+          700
+        ],
+        "subsets": [
+          "vietnamese",
+          "latin"
+        ]
+      },
+      {
+        "family": "JetBrains Mono",
+        "file": "jetbrains-mono",
+        "weights": [
+          500,
+          700
+        ],
+        "subsets": [
+          "latin"
+        ]
+      }
     ]
   }
 }

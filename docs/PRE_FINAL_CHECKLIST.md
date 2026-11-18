@@ -31,7 +31,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
   - sửa cách nạp thư viện của trang đó (chạm 8 script dựng, rủi ro cao, không có trình duyệt để kiểm ở đây), hoặc
   - nhúng thư viện vào chính trang đó (nặng hơn ~1 MB nhưng không phụ thuộc mạng), hoặc
   - chấp nhận rủi ro và ghi rõ trong hồ sơ là đường dẫn dự phòng chỉ dùng khi máy có mạng ra ngoài.
-- [x] **A4. Chữ đã nằm trong tệp.** Trước đây trang gọi Google để lấy Be Vietnam Pro + Space Grotesk, mà CSS lại xin một font thứ ba chưa bao giờ được tải — nên chữ thật ra rơi về font của máy. Nay bốn font (Be Vietnam Pro, Space Grotesk, Chakra Petch, JetBrains Mono) được nhúng thẳng vào hai trang dưới dạng base64 woff2, có `unicode-range` tiếng Việt riêng, và `--font-sans` trỏ đúng Be Vietnam Pro. Đổi lại trang chủ nặng 1,7 MB → 2,1 MB, trang buồng lái 318 KB → 552 KB; bỏ mạng vẫn đúng font. Nguồn: `@fontsource` 5.3.0, chép nguyên byte vào `scripts/fonts/`, sinh bằng `scripts/inline-fonts.mjs` (có `--check`).
+- [x] **A4. Chữ đã nằm trong tệp, và đúng font.** Trước đây trang gọi Google để lấy Be Vietnam Pro + Space Grotesk, mà CSS lại xin một font thứ ba ("Inter") chưa bao giờ được tải — nên chữ thật ra rơi về font của máy. Nay bốn font được nhúng thẳng vào hai trang dưới dạng base64 woff2, có `unicode-range` tiếng Việt riêng: trang chủ dùng Be Vietnam Pro (300–800) + Space Grotesk + JetBrains Mono (chữ nhỏ vẽ trên canvas trong đảo xin đúng font này, trước đó rơi về monospace của máy); trang buồng lái dùng Be Vietnam Pro + Chakra Petch + JetBrains Mono. Đổi lại trang chủ nặng 1,7 MB → 2,1 MB, trang buồng lái 318 KB → 552 KB; bỏ mạng vẫn đúng font. Nguồn: `@fontsource` 5.3.0, chép nguyên byte vào `scripts/fonts/`, sinh bằng `scripts/inline-fonts.mjs` (có `--check`, và một bài kiểm chặn việc gọi lại máy chủ font). Ảnh chia sẻ cũng được vẽ lại bằng chính Be Vietnam Pro thay vì font mặc định của máy.
 - [ ] **A5. Chạy bộ test cần trình duyệt thật** (máy này không có Chrome/Playwright nên chưa chạy lần nào):
   `scripts/space-first-browser-test.mjs`, `scripts/integration-browser-smoke.mjs`, `scripts/hx9-cinematic-browser-test.mjs`, `scripts/space-first-recovery-browser-test.mjs`, `scripts/colossus-browser-smoke.mjs`.
 - [ ] **A6. Tự kiểm trên máy thật** (mục D bên dưới) ít nhất một lần trước khi gửi link cho ai.
@@ -61,6 +61,12 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - [ ] **C4. Còn nội dung nào muốn thêm/bớt trước khi chốt?** Sau khi chốt, mọi thay đổi chữ phải chạy lại A2 và sẽ đổi hash của `index.html`.
 
 ---
+
+## C5. Những gì tôi nhìn thấy khi tự dựng lại 12 tấm thẻ
+
+- Nhãn nhỏ trên thẻ quá mờ: tên miền liên kết (`↗ github.com`), nhãn dưới số liệu, dòng "Esc để đóng". Đo trên nền thẻ, độ tương phản chỉ khoảng 3,8–4,1:1 — dưới mức đọc được cho chữ 15–18 px, và tệ hơn nữa khi bầu trời phía sau sáng. Đã nâng: liên kết 0,42 → 0,60; nhãn số liệu 0,45 → 0,58; dòng Esc 0,40 → 0,52; số thứ tự 0,28 → 0,34. Thứ bậc vẫn giữ: tên trắng, mô tả 0,55, nhãn mờ hơn.
+- Dòng email trên thẻ liên hệ chỉ có một mũi tên trơ trọi ở lề phải. Nay ghi `↗ gửi thư`.
+- Ảnh chia sẻ dùng font mặc định của máy, khác hẳn font trang. Nay vẽ bằng Be Vietnam Pro, và ba nhãn dưới số liệu được nâng từ 0,50 lên 0,68.
 
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 

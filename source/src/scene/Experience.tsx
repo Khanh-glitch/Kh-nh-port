@@ -683,7 +683,9 @@ function drawPanel(
       ctx.fillStyle = A
       ctx.font = `800 46px ${FONT}`
       ctx.fillText(s.v, L + i * (colW + 12), y + 44)
-      ctx.fillStyle = 'rgba(255,255,255,0.45)'
+      // 0.45 white over the glass landed near 4:1 against the sky behind it —
+      // readable on a desk, not on a card seen from three metres away.
+      ctx.fillStyle = 'rgba(255,255,255,0.58)'
       ctx.font = `600 16px ${FONT}`
       wrap(ctx, s.k.toUpperCase(), L + i * (colW + 12), y + 74, colW, 20)
     })
@@ -708,7 +710,7 @@ function drawPanel(
     ctx.moveTo(L, y)
     ctx.lineTo(R, y)
     ctx.stroke()
-    ctx.fillStyle = 'rgba(255,255,255,0.28)'
+    ctx.fillStyle = 'rgba(255,255,255,0.34)'
     ctx.font = `700 18px ${FONT}`
     ctx.fillText(String(i + 1).padStart(2, '0'), L, y + 34)
     ctx.fillStyle = '#fff'
@@ -728,10 +730,15 @@ function drawPanel(
       const mail = it.url.startsWith('mailto:')
       const host = it.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').split('/')[0]
       ctx.textAlign = 'right'
-      ctx.fillStyle = 'rgba(255,255,255,0.42)'
+      // The host is the only thing on the row that says the row goes
+      // somewhere; at 0.42 it read as a smudge. It now sits above the
+      // description in weight, not below it.
+      ctx.fillStyle = 'rgba(255,255,255,0.60)'
       ctx.font = `600 15px ${FONT}`
-      // A mailto row is already named by its address; repeating it is noise.
-      ctx.fillText(mail ? '↗' : `↗ ${host}`, R, afterName + 12)
+      // A mailto row is already named by its address, so it says what the
+      // arrow does instead of repeating the address. A bare arrow on its own
+      // read as a stray mark in the right margin.
+      ctx.fillText(mail ? '↗ gửi thư' : `↗ ${host}`, R, afterName + 12)
       ctx.textAlign = 'left'
       rowLinks?.push({ index: i, url: it.url, host, label: it.name, y0: rowTop, y1: y })
     }
@@ -745,7 +752,7 @@ function drawPanel(
   // The old test reserved 80 px whether or not the card needed it, which
   // silently dropped the only way out of the two fullest cards.
   if (y < h - 56) {
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'
+    ctx.fillStyle = 'rgba(255,255,255,0.52)'
     ctx.font = `600 18px ${FONT}`
     ctx.textAlign = 'center'
     ctx.fillText('ESC để đóng · hoặc nhìn ra ngoài tấm bảng', w / 2, h - 40)
