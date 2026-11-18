@@ -21,6 +21,16 @@ const ROOMS = {
   stage: 'Sân khấu chính (stage)', products: 'Xưởng sản phẩm (products)',
   beacon: 'Cột tín hiệu (beacon)', vng: 'Khu Prompt To Play (vng)',
 }
+// A panel that lost its accent paints in whatever colour ran last, and an item
+// without a description draws an empty row. Neither throws at runtime.
+const REQUIRED = ['id', 'kicker', 'title', 'subtitle', 'accent']
+for (const [id, p] of Object.entries(PANELS)) {
+  const missing = REQUIRED.filter((k) => !p[k])
+  if (missing.length) throw new Error(`panel ${id} is missing ${missing.join(', ')}`)
+  for (const [i, item] of p.items.entries()) {
+    if (!item.name || !item.meta || !item.desc) throw new Error(`panel ${id} item ${i + 1} is incomplete`)
+  }
+}
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|')
 const lines = [
   '# MENIVERSE · Bộ chữ trên đảo (2026-11-18)',

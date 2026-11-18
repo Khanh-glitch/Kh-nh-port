@@ -84,10 +84,8 @@ Khu: Khối Rubik (rubik) · kicker: `HỌC VẤN & THỰC HÀNH`
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
 | UEH · Quản trị dịch vụ sự kiện & giải trí | HỌC VẤN | Đại học Kinh tế TP. Hồ Chí Minh, khóa 2023–2026. | — |
-| Sen Việt · Thực tập sản xuất sự kiện | THỰC TẬP | Hỗ trợ lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất, thiết kế và truyền thông. | — |
-| Khóa luận · Hình ảnh quảng bá sự kiện có AI | NGHIÊN CỨU | So sánh cách nhìn của người làm sản xuất và người tham dự với ấn phẩm do AI tạo ra, tại TP. Hồ Chí Minh. | — |
-| ORBITA · web 3D | SẢN PHẨM | Buồng lái và hòn đảo 3D đang mở trong tab này. | https://github.com/Khanh-glitch/Kh-nh-port |
-| APEX CHAOS · thiết kế game | GAME | Thiết kế vòng chơi, dựng prototype, tinh chỉnh thao tác qua từng bản. | https://github.com/Khanh-glitch/APEX-CHAOS |
+| Sen Việt · Thực tập sản xuất sự kiện | THỰC TẬP | Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông. | — |
+| Khóa luận · Ấn phẩm quảng bá do AI tạo | NGHIÊN CỨU | So sánh cách nhìn của người làm sản xuất và người tham dự, tại TP. Hồ Chí Minh. | — |
 
 ## Colossus Game Lab
 
@@ -223,9 +221,7 @@ Khu: Sân khấu chính (stage) · kicker: `SÂN KHẤU · HỒ SƠ CHƯƠNG TR�
 
 Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
 
-**Phụ đề** — Năm màn hình: công cụ sự kiện, nền tảng học, game và chính hồ sơ này.
-
-- Sản phẩm nào đã mở thì có link dùng thử; cái còn trong nhà thì ghi rõ là chưa mở bán.
+**Phụ đề** — Năm sản phẩm: công cụ sự kiện, nền tảng học, game, hồ sơ này.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -235,11 +231,11 @@ Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| EventFlow Pro | CHƯA MỞ BÁN | Demo quy trình brief → nhu cầu sản xuất → BOQ → báo giá → proposal PDF. | — |
-| MathPath | CHƯA MỞ BÁN | Học Toán chia chặng, luyện tập và phản hồi từng bước; chấm điểm phía server. | — |
-| ORBITA | ĐANG MỞ | Hồ sơ WebGL có buồng lái mở màn và hòn đảo 3D — chính trải nghiệm đang xem. | https://github.com/Khanh-glitch/Kh-nh-port |
-| Alphabet Engine | ĐANG MỞ | Prototype biến chữ cái thành vũ khí, chiến đấu phản ứng dây chuyền. | https://github.com/Khanh-glitch/alphabet-engine |
-| APEX CHAOS | ĐANG MỞ | Game đấu trường trình duyệt; màn hình hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
+| EventFlow Pro | CHƯA MỞ BÁN | Brief → nhu cầu sản xuất → BOQ → báo giá → proposal. | — |
+| MathPath | CHƯA MỞ BÁN | Học Toán chia chặng; chấm điểm phía server. | — |
+| ORBITA | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
+| Alphabet Engine | ĐANG MỞ | Xếp chữ thành vũ khí, chiến đấu dây chuyền. | https://github.com/Khanh-glitch/alphabet-engine |
+| APEX CHAOS | ĐANG MỞ | Đấu trường trình duyệt; hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
 ## Signal Beacon
 
