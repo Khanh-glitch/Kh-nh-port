@@ -12,9 +12,9 @@ import { Label } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
-import { SCREEN_HALF_H, SCREEN_HALF_W, SCREEN_LOCAL, SEATS, DEFAULT_SEAT } from './cinema/seats'
+import { SEATS, DEFAULT_SEAT } from './cinema/seats'
 import { film } from './cinema/ambientFilm'
-import { drawPickList, pickRowAt } from './cinema/pickList'
+import { aimOnPicture, drawPickList } from './cinema/pickList'
 import { create } from 'zustand'
 
 const ex = EXHIBITS.cinema
@@ -603,17 +603,12 @@ export function Cinema() {
       group.worldToLocal(localCamera)
       aimPoint.copy(state.camera.position).addScaledVector(aimDir, 8)
       group.worldToLocal(aimPoint).sub(localCamera)
-      let row = -1
-      if (aimPoint.z < -0.05) {
-        const distance = (SCREEN_LOCAL[2] - localCamera.z) / aimPoint.z
-        if (distance > 0.4 && distance < 40) {
-          const hx = localCamera.x + aimPoint.x * distance
-          const hy = localCamera.y + aimPoint.y * distance
-          const u = (hx + SCREEN_HALF_W) / (2 * SCREEN_HALF_W)
-          const v = 1 - (hy - (SCREEN_LOCAL[1] - SCREEN_HALF_H)) / (2 * SCREEN_HALF_H)
-          row = u >= 0 && u <= 1 ? pickRowAt(v, PROJECT_FILMS.length) : -1
-        }
-      }
+      const aim = aimOnPicture(
+        [localCamera.x, localCamera.y, localCamera.z],
+        [aimPoint.x, aimPoint.y, aimPoint.z],
+        PROJECT_FILMS.length,
+      )
+      const row = aim.row
       aimRow.current = row
       if (t - st.lastDraw > 1 / 24) {
         st.lastDraw = t

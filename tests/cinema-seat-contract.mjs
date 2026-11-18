@@ -63,6 +63,44 @@ try {
   assert.equal(pickRowAt((PICK_ROW_TOP+i*PICK_ROW_H+2)/PICK_H,6),i,'row '+i+' starts where it is painted')
   assert.equal(pickRowAt((PICK_ROW_TOP+(i+1)*PICK_ROW_H-6)/PICK_H,6),i,'row '+i+' ends where it is painted')
  }
+ // ── the crosshair, from every seat ─────────────────────────────────────────
+ const {aimOnPicture}=await F('picker')
+ const localDir=(seat)=>{
+  const cp=Math.cos(seat.pitch)
+  const wx=-Math.sin(seat.yaw)*cp, wy=Math.sin(seat.pitch), wz=-Math.cos(seat.yaw)*cp
+  // world → room, the inverse of the group's own yaw
+  return [wx*cy-wz*sy, wy, wx*sy+wz*cy]
+ }
+ const rowsSeen=new Set()
+ for (const seat of SEATS){
+  const dir=localDir(seat)
+  const centre=aimOnPicture(seat.local,dir,6)
+  assert.ok(Math.abs(centre.u-0.5)<0.02||Math.abs(centre.v-0.5)<0.02,
+   'sitting down points the crosshair at the middle of the picture, seat '+seat.id)
+  assert.equal(centre.row,pickRowAt(centre.v,6),'the aimed row is the painted row, seat '+seat.id)
+  // Sweeping the head up and down the picture must reach every listed row, and
+  // the row under the crosshair must shrink as the eye rises.
+  let previous=99
+  for (let step=-14;step<=14;step++){
+   const pitch=seat.pitch+step*0.02
+   const cp=Math.cos(pitch)
+   const wx=-Math.sin(seat.yaw)*cp, wy=Math.sin(pitch), wz=-Math.cos(seat.yaw)*cp
+   const aim=aimOnPicture(seat.local,[wx*cy-wz*sy, wy, wx*sy+wz*cy],6)
+   if (aim.row>=0){
+    assert.ok(aim.row<=previous,'row under the crosshair only shrinks as the eye rises')
+    previous=aim.row
+    rowsSeen.add(aim.row)
+   }
+  }
+  // Turn far enough to the side and the crosshair leaves the picture entirely.
+  const aside=seat.yaw+Math.PI/2, cp0=Math.cos(seat.pitch)
+  const wx=-Math.sin(aside)*cp0, wy=Math.sin(seat.pitch), wz=-Math.cos(aside)*cp0
+  assert.equal(aimOnPicture(seat.local,[wx*cy-wz*sy, wy, wx*sy+wz*cy],6).row,-1,
+   'aiming off the side of the picture picks no row, seat '+seat.id)
+  assert.equal(aimOnPicture(seat.local,[0,0,1],6).row,-1,'looking away from the screen picks no row')
+  assert.equal(aimOnPicture([seat.local[0],seat.local[1],-30],[0,0,-1],6).row,-1,'behind the screen picks no row')
+ }
+ assert.deepEqual([...rowsSeen].sort(),[0,1,2,3,4,5],'every listed row can be reached by looking')
  assert.equal(pickRowAt(0,6),-1,'above the list is no row')
  assert.equal(pickRowAt(1,6),-1,'below the list is no row')
  assert.equal(pickRowAt(0.5,1),-1,'a row past the end is no row')

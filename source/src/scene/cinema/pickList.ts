@@ -1,5 +1,6 @@
 import { FONT } from '../../gfx'
 import { film } from './ambientFilm'
+import { SCREEN_HALF_H, SCREEN_HALF_W, SCREEN_LOCAL } from './seats'
 
 /** The picture's own pixel space. The list is painted here, so the row the eye
  *  reads and the row the crosshair picks share one coordinate system. */
@@ -13,6 +14,29 @@ export function pickRowAt(v: number, count: number): number {
   if (!(v >= 0 && v <= 1)) return -1
   const row = Math.floor((v * PICK_H - PICK_ROW_TOP) / PICK_ROW_H)
   return row >= 0 && row < count ? row : -1
+}
+
+/** Where the crosshair lands on the picture, in the picture's own space.
+ *
+ *  `eye` and `dir` are the sitting visitor's eye and heading in the room's
+ *  coordinates; the screen is a plane at `SCREEN_LOCAL`. Returns the row under
+ *  the crosshair (−1 when the aim misses the picture), plus the `u`/`v` it hit,
+ *  so a caller can tell "off the side" from "above the list". */
+export function aimOnPicture(
+  eye: readonly [number, number, number],
+  dir: readonly [number, number, number],
+  count: number,
+): { row: number; u: number; v: number } {
+  const miss = { row: -1, u: -1, v: -1 }
+  if (!(dir[2] < -0.05)) return miss
+  const distance = (SCREEN_LOCAL[2] - eye[2]) / dir[2]
+  if (!(distance > 0.4 && distance < 40)) return miss
+  const x = eye[0] + dir[0] * distance
+  const y = eye[1] + dir[1] * distance
+  const u = (x + SCREEN_HALF_W) / (2 * SCREEN_HALF_W)
+  const v = 1 - (y - (SCREEN_LOCAL[1] - SCREEN_HALF_H)) / (2 * SCREEN_HALF_H)
+  if (!(u >= 0 && u <= 1)) return { row: -1, u, v }
+  return { row: pickRowAt(v, count), u, v }
 }
 
 export type PickListFrame = {
