@@ -9,7 +9,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 | Hạng mục | Trạng thái |
 |---|---|
-| 12 điểm góp ý về nội dung | Xong (điểm cuối: hai prototype AI dùng chung một câu) |
+| 12 điểm góp ý về nội dung | Xong phần đã nêu; **nội dung chưa chốt** — xem mục F |
 | Màn hình khởi động 3D báo lỗi | Xong — tự chuyển nguồn thư viện, chỉ báo lỗi khi cả 3 nguồn trượt |
 | Ảnh biểu diễn quanh quả cầu + ảnh sự kiện main stage sót lại khi vào cảnh trường | Xong — ẩn theo trạng thái, hiện lại khi rút về đảo |
 | Khung video lơ lửng trong cảnh trường | Xong — video đầy khung, bỏ cắt/vignette/trong suốt |
@@ -81,3 +81,22 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 3. `node tests/space-first-entry-contract.mjs` (4/4), `node tests/integration-regression.mjs`, `node scripts/check-hx9-recruiter-triad.mjs --built`, `node scripts/export-cockpit-copy.mjs --check` (82 trường).
 4. Mở `dist-pages/index.html` bằng `python3 -m http.server` và bấm qua một lượt.
 5. Gộp PR #29 vào `main` → Cloudflare Pages tự dựng → mở đúng tên miền thật, kiểm lại lần cuối bằng cửa sổ ẩn danh.
+
+---
+
+## F. Nội dung chưa chốt (tự rà lại, chưa sửa)
+
+Đọc cả 12 thẻ sau khi dựng lại ảnh. Những chỗ dưới đây là lỗi thật, không phải khẩu vị:
+
+- [ ] **F1. Cùng một con số được nói ba lần.** Thẻ quả cầu: phụ đề "Tám khung ảnh chụp trong lúc biểu diễn", mục 1 "Tám khung ảnh trong phòng", thống kê "Ảnh trong phòng · 8". Ba dòng, một dữ kiện. Cùng kiểu ở thẻ sản phẩm ("Năm sản phẩm…" + "Màn hình · 05" + 5 mục) và thẻ phim ("Sáu video…" + 6 mục).
+- [ ] **F2. Đếm số trong phụ đề** — "Sáu video", "Năm sản phẩm", "Tám khung ảnh" — là trang trí, không phải thông tin; danh sách bên dưới đã tự nói.
+- [ ] **F3. Thẻ VNG nói ba lần một chuyện.** Phụ đề "prototype puzzle-RPG làm trong 24 giờ", thân bài "Kết hợp tìm đường và nhiều cơ chế giải đố…", mục 1 "Prototype puzzle-RPG nộp trong 24 giờ", mục 2 "Tìm đường và các cơ chế giải đố…". Mục 1 và 2 mô tả cùng một thứ.
+- [ ] **F4. Thẻ rubik hứa sáu hướng nhưng chỉ có ba mục.** Thân bài "Sáu mặt của khối là sáu hướng: tổ chức hiện trường, nghiên cứu, thiết kế game, sản phẩm số, nội dung và âm nhạc" — dưới thẻ chỉ có học vấn, thực tập, khóa luận.
+- [ ] **F5. Thẻ robot nói hai bệ nhưng có ba mục.** Phụ đề "Hai bệ máy dựng APEX CHAOS và Ragnarok", danh sách có thêm Alphabet Engine.
+- [ ] **F6. Thẻ nhạc có hai dòng cho cùng một bài.** "Nếu Ngày Mai" (GIỌNG HÁT) và "Nếu Ngày Mai · Spotify" (BẢN PHÁT HÀNH) — một bài, hai mục.
+- [ ] **F7. Kiểu chữ sau dấu chấm giữa không thống nhất.** Sân khấu viết hoa từng vế ("Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện"), phim viết thường ("Dẫn nhóm · lời bình · lên hình").
+- [ ] **F8. Ba chương trình sân khấu ghi địa điểm lệch nhau.** "UEH · 09.12.2023", "Nhà hát Bến Thành · 08.01.2026", "28.04.2026" (mục thứ ba không có địa điểm).
+- [ ] **F9. Hai nhãn thống kê tối nghĩa.** "Lượt xem một video" (nghe như đang nói về đúng một clip) và "Hồ sơ trong kho" ("kho" là gì).
+- [ ] **F10. Nhịp cuối thẻ không đều.** Thẻ hồ sơ còn khoảng 180 px trống dưới mục cuối; thẻ phim thì dòng ESC gần như chạm mục 06.
+- [ ] **F11. Cột mũi tên ↗ chỉ có ở dòng có link**, nên các dòng trong cùng một thẻ nhìn so le (thẻ hồ sơ: mục 01 và 03 có, mục 02 không).
+- [ ] **F12. Mười hai tiêu đề thẻ đang là tiếng Anh** (Performance Gallery, Capability Cube, Product Lab, Mini Cinema, Main Stage, Colossus Game Lab…) trong khi mọi dòng khác là tiếng Việt. Nếu đây là chủ ý thì giữ; nếu không thì đây là việc lớn nhất còn lại.
