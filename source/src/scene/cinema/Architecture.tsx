@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rbox } from '../../gfx'
+import { SEAT_COLUMNS, SEAT_ROWS, SEAT_TIERS } from './seatLayout'
 import { kit, led } from '../kit/materials'
 import { hash, latheHard, merge, placed, plate, pleated, slotPath, strut, v3 } from '../kit/geo'
 
@@ -30,10 +31,9 @@ export interface CinemaArchProps {
   beamMat: THREE.Material
 }
 
-const ROWS = [-1.0, 1.3, 3.6]
-const TIER = [0.1, 0.22, 0.34]
-const SEAT_X = [2.5, 3.7]
 const QRD = [0, 1, 4, 2, 2, 4, 1] // n² mod 7 — dãy giếng Schroeder
+// The seat geometry is the single source of truth: the sitting logic reads these
+// numbers instead of keeping a second copy of the layout that can drift.
 
 function buildSeat() {
   const shell: THREE.BufferGeometry[] = [
@@ -213,10 +213,10 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
     const h = seatHw.current
     if (s && h) {
       let n = 0
-      ROWS.forEach((z, ri) => {
+      SEAT_ROWS.forEach((z, ri) => {
         for (const sx of [-1, 1])
-          for (const ax of SEAT_X) {
-            o.position.set(sx * ax, TIER[ri], z)
+          for (const ax of SEAT_COLUMNS) {
+            o.position.set(sx * ax, SEAT_TIERS[ri], z)
             o.rotation.set(0, 0, 0)
             o.scale.setScalar(1)
             o.updateMatrix()
@@ -386,12 +386,12 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
 
       {/* khán đài + ghế recliner */}
       {sxs.map((s) =>
-        ROWS.map((z, ri) => (
+        SEAT_ROWS.map((z, ri) => (
           <group key={`${s}-${ri}`}>
-            <mesh position={[s * 3.5, TIER[ri] / 2, z]} geometry={rbox(3.15, TIER[ri], 2.3, 0.02, 2)} material={K.carpet} receiveShadow />
-            <mesh position={[s * 1.945, TIER[ri] - 0.01, z]} material={M.floorGlow}><boxGeometry args={[0.015, 0.012, 2.2]} /></mesh>
-            {SEAT_X.length > 1 && (
-              <group position={[s * 3.1, TIER[ri], z]}>
+            <mesh position={[s * 3.5, SEAT_TIERS[ri] / 2, z]} geometry={rbox(3.15, SEAT_TIERS[ri], 2.3, 0.02, 2)} material={K.carpet} receiveShadow />
+            <mesh position={[s * 1.945, SEAT_TIERS[ri] - 0.01, z]} material={M.floorGlow}><boxGeometry args={[0.015, 0.012, 2.2]} /></mesh>
+            {SEAT_COLUMNS.length > 1 && (
+              <group position={[s * 3.1, SEAT_TIERS[ri], z]}>
                 <mesh position={[0, 0.36, -0.04]} geometry={rbox(0.2, 0.32, 0.78, 0.05, 3)} material={K.leather} />
                 <mesh position={[0, 0.54, -0.2]} rotation={[Math.PI / 2, 0, 0]} material={K.titanium}><torusGeometry args={[0.055, 0.012, 6, 16]} /></mesh>
                 <mesh position={[0, 0.535, -0.2]} rotation={[Math.PI / 2, 0, 0]} material={led('#ffb070', 2)}><ringGeometry args={[0.04, 0.05, 16]} /></mesh>

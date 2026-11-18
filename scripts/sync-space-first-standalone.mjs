@@ -38,8 +38,15 @@ const sourceRoot=resolve(root,'source/src')
 // `scene/Platform` (the floor ring) and `scene/Products` (the product card)
 // are in the reviewed set for that text change only — no geometry, material,
 // placement, light or motion was touched.
-const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
+// The cinema now keeps its numbers in their own modules instead of inside one
+// 1000-line component: the seating bank the room paints (`seatLayout`), the
+// seats the visitor can take (`seats`), the ambient reel (`ambientFilm`) and the
+// list painted on the picture (`pickList`). They are part of the reviewed set,
+// and the last four of them are new modules that the embed map gains.
+const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList']
+const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
+const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){
   if(!allowed.has(key))
@@ -76,14 +83,16 @@ function compileFile(srcRoot,modulePath,prefix,map){
 const mainMap={...original}
 for(const path of rootModules){
   const key='orbita/'+path
-  assert(original[key]?.startsWith('data:text/javascript;base64,'),
+  if(added.has(key))assert.equal(original[key],undefined,'New module already shipped: '+key)
+  else assert(original[key]?.startsWith('data:text/javascript;base64,'),
     'Missing source island module '+key)
-  mainMap[key]=compileFile(sourceRoot,path,'orbita/',original)
+  mainMap[key]=compileFile(sourceRoot,path,'orbita/',mainMap)
   frozen[key]=sha(mainMap[key])
 }
+for(const key of added)assert(mainMap[key],'Added module was not compiled: '+key)
 for(const [key,value] of Object.entries(original))
   if(!allowed.has(key))assert.equal(mainMap[key],value,'Unreviewed island changed: '+key)
-assert.deepEqual(Object.keys(mainMap),Object.keys(original))
+assert.deepEqual(Object.keys(mainMap),[...Object.keys(original),...addedModules.map(x=>'orbita/'+x)])
 html=html.slice(0,begin+script.length)+JSON.stringify(mainMap)+html.slice(end)
 const firstPaintStyle='<style id="orbita-first-paint-document">'+
   'html,body,#root{min-height:100%;background:#02040a!important}'+
