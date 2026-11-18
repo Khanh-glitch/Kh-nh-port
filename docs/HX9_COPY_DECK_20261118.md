@@ -12,8 +12,8 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên hiển thị | LÊ QUỐC KHÁNH | MEN LEE | 13/24 |
-| Chức danh | Sản xuất nội dung & trải nghiệm tương tác | Content & interactive producer | 41/46 |
-| Câu mở (2–3 dòng) | Tôi làm nội dung và trải nghiệm: video ngắn, sân khấu, sản phẩm học, game trình duyệt. | Content and experiences: short-form video, live stage, a learning product, a browser game. | 86/118 |
+| Chức danh | Sản xuất nội dung & trải nghiệm số | Content & digital experience producer | 34/46 |
+| Câu mở (2–3 dòng) | Video ngắn, đêm diễn, sản phẩm học, game trình duyệt — tôi làm từ ý tưởng đến lúc chạy được. | Short-form video, live shows, a learning product, a browser game — I take each from idea to something that runs. | 92/118 |
 | Học vấn | UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 | UEH · Event & Entertainment Services Management · 2023–2026 | 53/78 |
 | Tên màn 01 | HỒ SƠ PHI CÔNG | PILOT PROFILE | 14/22 |
 | Nhãn lĩnh vực | LĨNH VỰC | DISCIPLINES | 8/14 |
@@ -74,24 +74,24 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Nhãn nguồn | MỞ RA XEM | OPEN | 9/8 |
 | Nhãn cùng lĩnh vực | CÙNG LĨNH VỰC | SAME FIELD | 13/18 |
 | Nhãn kênh cá nhân | KÊNH CÁ NHÂN | PERSONAL CHANNEL | 12/20 |
-| Kết quả (màn 03) | 1,1 triệu lượt xem cho một video; kênh vượt 4.000 người theo dõi. | 1.1M views on a single video; the channel is past 4,000 followers. | 65/112 |
+| Kết quả (màn 03) | Một video 1,1 triệu lượt xem; kênh đã vượt 4.000 người theo dõi. | One video at 1.1M views; the channel is past 4,000 followers. | 64/112 |
 | Việc đã làm 1 | Viết kịch bản và lên lịch đăng | Wrote scripts and scheduled publishing | 30/62 |
 | Việc đã làm 2 | Dựng video, lồng tiếng, xử lý âm thanh | Cut video, recorded voice-over, mixed audio | 38/62 |
 | Việc đã làm 3 | Vận hành kênh: đăng bài, trả lời bình luận | Ran the channel: publishing and replies | 42/62 |
-| Kết quả (màn 03) | Đêm diễn 08.01.2026: giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm. | 8 Jan 2026: held cues across the show, which gave 500 grants of VND 2M and 2,000 helmets. | 105/112 |
+| Kết quả (màn 03) | Đêm diễn 08.01.2026 tôi giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm. | I held cues across the 8 Jan 2026 show; it gave out 500 grants of VND 2M and 2,000 helmets. | 108/112 |
 | Việc đã làm 1 | Theo dõi nghệ sĩ sẵn sàng cho tiết mục kế tiếp | Tracked which artists were ready for the next act | 46/62 |
 | Việc đã làm 2 | Báo cue cho kỹ thuật và stage manager qua bộ đàm | Called cues to tech and stage management over radio | 48/62 |
 | Việc đã làm 3 | Giữ vị trí biểu diễn đúng như đã tập | Kept performers on their rehearsed positions | 36/62 |
 | Kết quả (màn 03) | Có mặt trên Spotify và lyric video chính thức. | On Spotify, with an official lyric video. | 46/112 |
 | Việc đã làm 1 | Thu giọng hát cho bản phát hành | Recorded vocals for the release | 31/62 |
-| Kết quả (màn 03) | Kết quả cao nhất học phần; video đạt vài nghìn lượt xem trên Facebook. | Top result in the course; a few thousand views on a personal Facebook post. | 70/112 |
+| Kết quả (màn 03) | Điểm cao nhất học phần; video được vài nghìn lượt xem trên Facebook. | Top mark in the course; a few thousand views on Facebook. | 68/112 |
 | Việc đã làm 1 | Điều phối nhóm và giữ tiến độ sản phẩm | Coordinated the team and kept the edit on schedule | 38/62 |
 | Việc đã làm 2 | Lồng tiếng và diễn trước máy quay | Recorded voice-over and performed on camera | 33/62 |
-| Kết quả (màn 03) | Bản chạy được, chấm điểm phía server, có cơ chế mastery; chưa mở bán. | A working build with server-side scoring and a mastery model; not yet sold. | 69/112 |
+| Kết quả (màn 03) | Bản đã chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán. | A build that runs, with server-side scoring and a mastery model — not yet on sale. | 81/112 |
 | Việc đã làm 1 | Thiết kế 7 chặng học và Living Board | Designed the seven stages and the Living Board | 36/62 |
 | Việc đã làm 2 | Làm cơ chế mastery và chấm điểm phía server | Built the mastery model and server-side scoring | 43/62 |
 | Việc đã làm 3 | Kiểm thử lặp lại cùng AI | Iterated and tested with AI | 24/62 |
-| Kết quả (màn 03) | Chơi trên itch.io, không cần cài; 3.582 commit và 13 bản phát hành. | Playable on itch.io with no install; 3,582 commits and 13 releases. | 67/112 |
+| Kết quả (màn 03) | Bản công khai trên itch.io — mở là chơi, không cần cài, không cần tài khoản. | A public build on itch.io — open it and play, no install, no account. | 76/112 |
 | Việc đã làm 1 | Thiết kế 5 đấu trường và 3 chế độ | Designed five arenas and three modes | 33/62 |
 | Việc đã làm 2 | Viết yêu cầu, kiểm thử, tinh chỉnh vòng lặp chiến đấu | Specified, tested and tuned the combat loop | 53/62 |
 | Việc đã làm 3 | Duy trì repo: 3.582 commit, 13 tag | Kept the repo: 3,582 commits, 13 tags | 34/62 |

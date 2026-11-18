@@ -23,7 +23,7 @@ const copySync=execFileSync(process.execPath,['scripts/export-cockpit-copy.mjs',
 assert(copySync.includes('HX9_COPY_EDITOR_IN_SYNC'),copySync);
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH');
 assert.equal(content.person.name.en,'MEN LEE');
-assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm tương tác');
+assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số');
 assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026');
 assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026');
 assert.equal(content.works.length,19);

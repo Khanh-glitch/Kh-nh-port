@@ -8,12 +8,12 @@
       "en": "MEN LEE"
     },
     "role": {
-      "vi": "Sản xuất nội dung & trải nghiệm tương tác",
-      "en": "Content & interactive producer"
+      "vi": "Sản xuất nội dung & trải nghiệm số",
+      "en": "Content & digital experience producer"
     },
     "lead": {
-      "vi": "Tôi làm nội dung và trải nghiệm: video ngắn, sân khấu, sản phẩm học, game trình duyệt.",
-      "en": "Content and experiences: short-form video, live stage, a learning product, a browser game."
+      "vi": "Video ngắn, đêm diễn, sản phẩm học, game trình duyệt — tôi làm từ ý tưởng đến lúc chạy được.",
+      "en": "Short-form video, live shows, a learning product, a browser game — I take each from idea to something that runs."
     },
     "intro": {
       "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
@@ -179,8 +179,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "1,1 triệu lượt xem cho một video; kênh vượt 4.000 người theo dõi.",
-          "en": "1.1M views on a single video; the channel is past 4,000 followers."
+          "vi": "Một video 1,1 triệu lượt xem; kênh đã vượt 4.000 người theo dõi.",
+          "en": "One video at 1.1M views; the channel is past 4,000 followers."
         },
         "basis": "owner_reported"
       },
@@ -261,8 +261,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Chơi trên itch.io, không cần cài; 3.582 commit và 13 bản phát hành.",
-          "en": "Playable on itch.io with no install; 3,582 commits and 13 releases."
+          "vi": "Bản công khai trên itch.io — mở là chơi, không cần cài, không cần tài khoản.",
+          "en": "A public build on itch.io — open it and play, no install, no account."
         },
         "basis": "public_artifact"
       },
@@ -343,8 +343,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Đêm diễn 08.01.2026: giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
-          "en": "8 Jan 2026: held cues across the show, which gave 500 grants of VND 2M and 2,000 helmets."
+          "vi": "Đêm diễn 08.01.2026 tôi giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
+          "en": "I held cues across the 8 Jan 2026 show; it gave out 500 grants of VND 2M and 2,000 helmets."
         },
         "basis": "owner_role_and_external_event"
       },
@@ -433,8 +433,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Bản chạy được, chấm điểm phía server, có cơ chế mastery; chưa mở bán.",
-          "en": "A working build with server-side scoring and a mastery model; not yet sold."
+          "vi": "Bản đã chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
+          "en": "A build that runs, with server-side scoring and a mastery model — not yet on sale."
         },
         "basis": "source_and_historical_test"
       },
@@ -498,8 +498,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Kết quả cao nhất học phần; video đạt vài nghìn lượt xem trên Facebook.",
-          "en": "Top result in the course; a few thousand views on a personal Facebook post."
+          "vi": "Điểm cao nhất học phần; video được vài nghìn lượt xem trên Facebook.",
+          "en": "Top mark in the course; a few thousand views on Facebook."
         },
         "basis": "owner_reported"
       },
