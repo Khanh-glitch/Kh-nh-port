@@ -70,6 +70,8 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 - Bộ đệm máy chủ: trước đây chỉ `index.html` và file model `.gz` có luật, còn 69 MiB model, 170 MiB phim/ảnh và 5,9 MiB mp3 không có luật nào — khách quay lại lần hai vẫn tải lại từ đầu. Nay trang chủ và trang buồng lái luôn kiểm lại (`no-cache`), model giữ 30 ngày, ảnh/phim/nhạc 7 ngày, mã nguồn buồng lái 1 ngày, và toàn site thêm `nosniff` + `Referrer-Policy`.
 
+- Thẻ phim: câu "Ý tưởng và kịch bản của tôi; AI dựng prototype." đã bỏ khỏi **cả hai** dòng prototype — nó chỉ lặp lại điều nhãn "Ý TƯỞNG · PROTOTYPE AI" đã nói, và hai dòng liền nhau giống nhau từng chữ thì đọc ra như lỗi. Nhãn vẫn giữ nguyên chữ PROTOTYPE theo ý em; dòng không có mô tả được thu lại cho khỏi hụt. Thông tin "hai prototype làm cùng AI" vẫn còn ở dòng giới thiệu đầu thẻ.
+
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
 - [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.

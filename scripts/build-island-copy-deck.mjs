@@ -28,7 +28,9 @@ for (const [id, p] of Object.entries(PANELS)) {
   const missing = REQUIRED.filter((k) => !p[k])
   if (missing.length) throw new Error(`panel ${id} is missing ${missing.join(', ')}`)
   for (const [i, item] of p.items.entries()) {
-    if (!item.name || !item.meta || !item.desc) throw new Error(`panel ${id} item ${i + 1} is incomplete`)
+    // Name and kind are required. A description is not: the two film rows
+    // that are only an idea and an AI prototype say everything in the label.
+    if (!item.name || !item.meta) throw new Error(`panel ${id} item ${i + 1} is incomplete`)
   }
 }
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|')

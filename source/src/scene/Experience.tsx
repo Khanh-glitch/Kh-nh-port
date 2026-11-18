@@ -721,8 +721,10 @@ function drawPanel(
     ctx.fillText(it.meta.toUpperCase(), L + 48, afterName + 12)
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
     ctx.font = `400 20px ${FONT}`
-    const afterDesc = wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26)
-    y = Math.max(y + 88, afterDesc + 10)
+    const afterDesc = it.desc ? wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26) : afterName + 12
+    // A row with nothing under its label does not need the height of a row
+    // that has a sentence there. Two of the film rows are name-and-kind.
+    y = Math.max(y + (it.desc ? 88 : 72), afterDesc + (it.desc ? 10 : 26))
     // A row with a destination says where it goes, on the meta line, where
     // nothing else can reach it. Without the printed host the row looked like
     // a link and did nothing; the target under it was invisible.

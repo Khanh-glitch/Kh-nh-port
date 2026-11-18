@@ -151,8 +151,8 @@ Khu: Rạp chiếu (cinema) · kicker: `RẠP PHIM`
 | Crowd Effect Experiment | PHIM THỬ NGHIỆM | Ý tưởng · kịch bản · lồng tiếng · lên hình. | — |
 | Thanh Âm Của Hòa Bình | PHIM TÀI LIỆU | Dẫn nhóm · dựng video. | — |
 | CoravaMaris | PHIM DỰ ÁN | Âm thanh · trình bày ý tưởng · thiết kế màn chơi. | — |
-| The Foot Betrays You | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
-| Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
+| The Foot Betrays You | Ý TƯỞNG · PROTOTYPE AI |  | — |
+| Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI |  | — |
 
 ## Prompt To Play
 
