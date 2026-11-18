@@ -86,6 +86,10 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 ## F. Nội dung (đã sửa F1–F9, F12; còn F10, F11)
 
+> **Thẻ quả cầu (orb) đang treo.** Chủ hồ sơ có cách trình bày khác cho khu này và
+> sẽ nói khi nào làm. Không sửa thẻ quả cầu, không sửa bố cục khu quả cầu, cho tới
+> khi có lệnh mới.
+
 Đọc cả 12 thẻ sau khi dựng lại ảnh. Những chỗ dưới đây là lỗi thật, không phải khẩu vị:
 
 - [x] **F1. Cùng một con số được nói ba lần.** Thẻ quả cầu: phụ đề "Tám khung ảnh chụp trong lúc biểu diễn", mục 1 "Tám khung ảnh trong phòng", thống kê "Ảnh trong phòng · 8". Ba dòng, một dữ kiện. Cùng kiểu ở thẻ sản phẩm ("Năm sản phẩm…" + "Màn hình · 05" + 5 mục) và thẻ phim ("Sáu video…" + 6 mục).
