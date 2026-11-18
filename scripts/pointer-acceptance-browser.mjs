@@ -117,7 +117,9 @@ try {
   for (let i = 0; i < 20; i += 1) {
     const seen = await state()
     if (seen.rects?.rects && Object.keys(seen.rects.rects).length === 3) break
-    await move(550, 360)
+    // Khuấy con trỏ ở chỗ trống, không ở giữa màn: ở giữa thì chính phép đo
+    // sẽ làm mắt lao vào màn giữa và bài kiểm tự phá kết quả của nó.
+    await move(14, 700)
     await wait(400)
   }
   const triad = await state()
