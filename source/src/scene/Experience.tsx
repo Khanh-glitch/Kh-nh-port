@@ -691,10 +691,11 @@ function drawPanel(
   }
 
   // items
-  ctx.fillStyle = 'rgba(255,255,255,0.34)'
-  ctx.font = `700 16px ${FONT}`
-  ctx.fillText(p.id === 'beacon' ? 'LIÊN HỆ' : 'DỰ ÁN', L, y)
-  y += 22
+  // There used to be a grey word here — "DỰ ÁN" on eleven cards and "LIÊN HỆ"
+  // on the twelfth — announcing what the numbered list below already is, and
+  // saying the wrong thing on the film, song and product cards. It is gone,
+  // and the space it took keeps the last row clear of the close strip.
+  y += 10
   ctx.strokeStyle = 'rgba(255,255,255,0.12)'
   ctx.lineWidth = 2
   // Row height is MEASURED, not assumed. A fixed 96 px row overlapped the moment
@@ -724,11 +725,13 @@ function drawPanel(
     // nothing else can reach it. Without the printed host the row looked like
     // a link and did nothing; the target under it was invisible.
     if (it.url) {
+      const mail = it.url.startsWith('mailto:')
       const host = it.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').split('/')[0]
       ctx.textAlign = 'right'
       ctx.fillStyle = 'rgba(255,255,255,0.42)'
       ctx.font = `600 15px ${FONT}`
-      ctx.fillText(`↗ ${host}`, R, afterName + 12)
+      // A mailto row is already named by its address; repeating it is noise.
+      ctx.fillText(mail ? '↗' : `↗ ${host}`, R, afterName + 12)
       ctx.textAlign = 'left'
       rowLinks?.push({ index: i, url: it.url, host, label: it.name, y0: rowTop, y1: y })
     }
@@ -833,7 +836,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         const R = PANEL_W - 78
         // The action button and the close strip keep their own bands; a row is
         // only clipped where one of those actually starts.
-        const floor = url ? 985 : 1180
+        const floor = url ? 985 : 1210
         const y1 = Math.min(r.y1, floor)
         if (y1 - r.y0 < 40) return null
         return (
@@ -869,8 +872,8 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label="ĐÓNG"
         hint="Đóng bảng"
         maxDist={4}
-        size={[WORLD_W, WORLD_H * 0.09, 0.06]}
-        position={[0, -WORLD_H * 0.475, 0.02]}
+        size={[WORLD_W, WORLD_H * 0.051, 0.06]}
+        position={[0, -WORLD_H * 0.4745, 0.02]}
         onClick={() => closePanel(true)}
       />
       {/* The card body swallows clicks. Without this, a click anywhere on the

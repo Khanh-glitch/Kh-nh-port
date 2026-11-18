@@ -209,7 +209,7 @@ Khu: Sân khấu chính (stage) · kicker: `SÂN KHẤU · HỒ SƠ CHƯƠNG TR�
 
 Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
 
-**Phụ đề** — Năm sản phẩm: công cụ sự kiện, nền tảng học, game, hồ sơ này.
+**Phụ đề** — Năm sản phẩm: công cụ sự kiện, nền tảng học, game.
 
 | Số liệu | Giá trị |
 |---|---|

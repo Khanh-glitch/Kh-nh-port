@@ -244,7 +244,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'products',
     kicker:'SẢN PHẨM SỐ',
     title:'Product Lab',
-    subtitle:'Năm sản phẩm: công cụ sự kiện, nền tảng học, game, hồ sơ này.',
+    subtitle:'Năm sản phẩm: công cụ sự kiện, nền tảng học, game.',
     body:[],
     stats:[
       { k:'Đã mở công khai', v:'03' },
