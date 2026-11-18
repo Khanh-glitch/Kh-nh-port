@@ -20,6 +20,9 @@ html=html.replace(pattern,(_,json)=>{
   map.imports['ship/exhibition']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exhibition.js',root)).toString('base64')
   map.imports['ship/readingView']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/readingView.js',root)).toString('base64')
   map.imports['ship/optics']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/optics.js',root)).toString('base64')
+  // A new module rather than a rewritten one: the exit gesture lives in its own
+  // file so it can be tested in Node, and the cockpit loads it like any other.
+  map.imports['ship/exitRules']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exitRules.js',root)).toString('base64')
   const content=JSON.parse(readFileSync(new URL('assets/immersive/portfolio/cockpit_content.json',root),'utf8'))
   if(content.works.length!==19 || content.sections.length!==6)throw Error('Incomplete cockpit content')
   map.imports['ship/content']='data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(content)+';').toString('base64')

@@ -4,6 +4,7 @@ import { EXHIBIT_LIST, DISC_R } from '../layout'
 import { player, input } from '../world'
 import { audio } from '../audio'
 import { closePanel, resumeGame, startGame } from '../scene/Player'
+import { LoadReport } from './LoadReport'
 import { useShow } from '../stage/showState'
 import { ISLAND_FACTS } from '../content'
 
@@ -292,6 +293,21 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         </div>
       </div>
     )}
+    {/* The island can be ready before the cockpit has finished its own
+        assembly, and the visitor used to have no way to stop waiting for the
+        part he did not ask for. This appears only when the island has really
+        painted, so it can never skip into an empty scene. */}
+    {islandReady && !failure && !retiring && (
+      <div className="absolute z-40 flex flex-col items-center" style={{ bottom: 22, left: '50%', transform: 'translateX(-50%)', gap: 6 }}>
+        <button onClick={() => { onWarpReveal?.(); startGame() }}
+          style={{ ...BTN_PRIMARY, padding: '11px 20px' }}>
+          VÀO ĐẢO NGAY
+        </button>
+        <span style={{ fontSize: 11, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+          hòn đảo đã dựng xong · bỏ qua phần còn lại của buồng lái
+        </span>
+      </div>
+    )}
     {islandTrouble && !failure && (
       <div className="absolute z-40 text-sm text-center"
         style={{
@@ -557,26 +573,54 @@ function PanelView() {
         overflow: 'hidden',
       }}
     >
-      {/* One small control that is genuinely easier to hit with a mouse than a
-          plane in the world, and doubles as the keyboard instruction. */}
-      <button
-        onClick={() => closePanel(true)}
+      {/* The way out has to be findable while the card is up. The old control
+          was a 24-pixel-tall `ESC ✕` in the corner: the owner pressed E, saw
+          panels and a returned cursor, and could not find it. This one says what
+          it does in words, is big enough for a thumb, and repeats the keys. */}
+      <div
         style={{
           position: 'absolute',
-          right: 12,
-          top: 12,
-          pointerEvents: 'auto',
-          borderRadius: 999,
-          border: '1px solid rgba(255,255,255,0.2)',
-          background: 'rgba(8,10,22,0.55)',
-          color: 'rgba(255,255,255,0.8)',
-          padding: '6px 12px',
-          fontSize: 11,
-          letterSpacing: '0.18em',
+          right: 16,
+          top: 16,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: 6,
+          pointerEvents: 'none',
         }}
       >
-        ESC ✕
-      </button>
+        <button
+          onClick={() => closePanel(true)}
+          aria-label="Đóng hồ sơ (Esc hoặc E)"
+          style={{
+            pointerEvents: 'auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            minHeight: 44,
+            borderRadius: 999,
+            border: '1px solid rgba(255,255,255,0.5)',
+            background: 'rgba(6,9,20,0.86)',
+            color: 'rgba(255,255,255,0.95)',
+            padding: '10px 18px',
+            fontSize: 13,
+            fontWeight: 700,
+            letterSpacing: '0.14em',
+            cursor: 'pointer',
+            backdropFilter: 'blur(6px)',
+          }}
+        >
+          ĐÓNG <span aria-hidden="true">✕</span>
+        </button>
+        <span style={{
+          color: 'rgba(255,255,255,0.6)',
+          fontSize: 11,
+          letterSpacing: '0.12em',
+          textShadow: '0 1px 6px rgba(0,0,0,0.8)',
+        }}>
+          ESC hoặc E
+        </span>
+      </div>
     </div>
   )
 }
@@ -692,6 +736,7 @@ export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCall
           onWarpReveal={onWarpReveal} retiring={phase !== 'intro'} onRetired={retireShip} />}
       {phase !== 'intro' && <Hud />}
       <PanelView />
+      <LoadReport />
       <Paused />
       <TouchControls />
       {handoffFlash && <>

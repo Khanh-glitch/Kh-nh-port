@@ -38,8 +38,20 @@ const sourceRoot=resolve(root,'source/src')
 // `scene/Platform` (the floor ring) and `scene/Products` (the product card)
 // are in the reviewed set for that text change only — no geometry, material,
 // placement, light or motion was touched.
-const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
+// The cinema now keeps its numbers in their own modules instead of inside one
+// 1000-line component: the seating bank the room paints (`seatLayout`), the
+// seats the visitor can take (`seats`), the ambient reel (`ambientFilm`) and the
+// list painted on the picture (`pickList`). They are part of the reviewed set,
+// and the last four of them are new modules that the embed map gains.
+// `scene/cinema/screenPlan` decides which of the cinema's six screens is on
+// the projector, `ui/panelKeys` decides what E and Esc do to a dossier, and
+// `ui/loadReport` + `ui/LoadReport` are the report the owner opens with
+// Shift + L. All four are new, and all four are pure enough to be checked
+// without a browser.
+const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport']
+const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
+const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){
   if(!allowed.has(key))
@@ -76,14 +88,20 @@ function compileFile(srcRoot,modulePath,prefix,map){
 const mainMap={...original}
 for(const path of rootModules){
   const key='orbita/'+path
-  assert(original[key]?.startsWith('data:text/javascript;base64,'),
+  // A module that was added in an earlier run is simply already in the map:
+  // the step stays idempotent.
+  if(!added.has(key))assert(original[key]?.startsWith('data:text/javascript;base64,'),
     'Missing source island module '+key)
-  mainMap[key]=compileFile(sourceRoot,path,'orbita/',original)
+  mainMap[key]=compileFile(sourceRoot,path,'orbita/',mainMap)
   frozen[key]=sha(mainMap[key])
 }
+for(const key of added)assert(mainMap[key],'Added module was not compiled: '+key)
 for(const [key,value] of Object.entries(original))
   if(!allowed.has(key))assert.equal(mainMap[key],value,'Unreviewed island changed: '+key)
-assert.deepEqual(Object.keys(mainMap),Object.keys(original))
+// Second and later runs already carry the added modules inside `original`, so
+// compare the key sets rather than their positions.
+assert.deepEqual([...Object.keys(mainMap)].sort(),
+  [...new Set([...Object.keys(original),...addedModules.map(x=>'orbita/'+x)])].sort())
 html=html.slice(0,begin+script.length)+JSON.stringify(mainMap)+html.slice(end)
 const firstPaintStyle='<style id="orbita-first-paint-document">'+
   'html,body,#root{min-height:100%;background:#02040a!important}'+
@@ -141,7 +159,7 @@ const existingShipMap=shipMap.imports
 // legacy React ship. Only rebuild that legacy ship when it is still embedded;
 // otherwise verify the authored runtime instead of silently regenerating it.
 const legacyShip=Boolean(existingShipMap['ship/components/Cockpit'])
-const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView']
+const authoredShipModules=['ship/displays','ship/exhibition','ship/content','ship/portfolioData','ship/readingView','ship/exitRules']
 if(legacyShip){
   for(const path of shipModules){
     const key='ship/'+path

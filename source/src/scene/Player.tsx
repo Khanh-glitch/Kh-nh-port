@@ -7,8 +7,7 @@ import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
 import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
-
-let lockedOnce = false
+import { panelKeyAction } from '../ui/panelKeys'
 
 export function requestLock() {
   const el = canvasRef.el
@@ -27,10 +26,12 @@ function checkLockLater() {
     const st = useStore.getState()
     if (st.phase !== 'playing' || st.panel) return
     if (useSeat.getState().seated) return
-    if (!st.locked && !st.freeMouse) {
-      if (lockedOnce) st.setPaused(true)
-      else st.setFree(true)
-    }
+    // Phones have no pointer lock, and the free-cursor fallback is gone from
+    // the desktop entirely: a cursor that can walk but cannot aim is the state
+    // this used to fall into. If the lock did not arrive, say so on the pause
+    // screen, where one click on the whole page brings it back.
+    if (st.touch || st.freeMouse) return
+    if (!st.locked) st.setPaused(true)
   }, 700)
 }
 
@@ -152,24 +153,23 @@ export function Player() {
       const s = st.getState()
       s.setLocked(locked)
       if (locked) {
-        lockedOnce = true
         s.setPaused(false)
       } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch &&
                  !useSeat.getState().seated) s.setPaused(true)
     }
     const onLockError = () => {
       const s = st.getState()
-      // A seated visitor chooses with a cursor on purpose; losing the lock is
-      // not a reason to throw a pause screen over the film.
+      // A seated visitor aims at the film list, so a refused lock must not turn
+      // into a pause screen over the film either: the crosshair keeps working.
       if (useSeat.getState().seated) {
-        s.setFree(true)
         s.setPaused(false)
         return
       }
-      if (!lockedOnce) {
-        s.setFree(true)
+      if (s.touch) {
         s.setPaused(false)
-      } else s.setPaused(true)
+        return
+      }
+      s.setPaused(true)
     }
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement === el) look(e.movementX, e.movementY)
@@ -222,26 +222,49 @@ export function Player() {
           return
         }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
+        // Sitting in the cinema: 1-6 put a film on the screen without aiming.
+        if (useSeat.getState().seated) {
+          const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)
+          if (n) window.dispatchEvent(new CustomEvent('orbita-seat-pick', { detail: Number(n[1]) - 1 }))
+        }
         if (e.code === 'KeyI' && !s.panel) openPanel('about')
         if (e.code === 'KeyM') {
           s.setMuted(!s.muted)
           audio.setMuted(!s.muted)
         }
-        if (e.code === 'KeyE' && !s.panel && !s.paused) {
-          if (hovered.current) activate('key', hovered.current)
-          else {
-            let best: string | null = null
-            let bd = 16
-            for (const ex of EXHIBIT_LIST) {
-              const d = Math.hypot(ex.x - player.pos.x, ex.z - player.pos.z)
-              if (d < bd) {
-                bd = d
-                best = ex.id
-              }
-            }
-            if (best) openPanel((best === 'station' ? 'about' : best) as PanelId)
+        // E opens a dossier and E closes it: the key that opened the drawer is
+        // the key that shuts it. Esc closes anything that is open. The rule
+        // itself lives in `ui/panelKeys.ts` so it can be walked without a
+        // browser; this handler only carries it out.
+        if (e.code === 'KeyE' || e.code === 'Escape') {
+          const target = e.target as HTMLElement | null
+          const typed = !!target && (target.isContentEditable ||
+            !!target.closest?.('input,textarea,select'))
+          const action = panelKeyAction(e.code, {
+            panel: s.panel, paused: s.paused,
+            seated: useSeat.getState().seated, typed,
+          })
+          if (action === 'close') {
+            e.preventDefault()
+            closePanel(false)
+            return
           }
-        } else if (e.code === 'Escape' && s.panel) closePanel(false)
+          if (action === 'open') {
+            if (hovered.current) activate('key', hovered.current)
+            else {
+              let best: string | null = null
+              let bd = 16
+              for (const ex of EXHIBIT_LIST) {
+                const d = Math.hypot(ex.x - player.pos.x, ex.z - player.pos.z)
+                if (d < bd) {
+                  bd = d
+                  best = ex.id
+                }
+              }
+              if (best) openPanel((best === 'station' ? 'about' : best) as PanelId)
+            }
+          }
+        }
       }
     }
     const kd = (e: KeyboardEvent) => onKey(e, true)

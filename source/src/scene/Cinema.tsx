@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { EXHIBITS, openExternal } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast, useStore } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, roundRect } from '../gfx'
+import { FONT, beamGeometry, beamMaterial, canvasTex } from '../gfx'
 import { useReality } from '../reality/state'
 import { Hit } from './Hit'
 import { DomOcclusion } from './domOcclusion'
@@ -12,6 +12,10 @@ import { Label } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
+import { SEATS, DEFAULT_SEAT } from './cinema/seats'
+import { film } from './cinema/ambientFilm'
+import { aimOnPicture, drawPickList } from './cinema/pickList'
+import { screenPlan } from './cinema/screenPlan'
 import { create } from 'zustand'
 
 const ex = EXHIBITS.cinema
@@ -139,7 +143,7 @@ export function attachSplitFilm(video: HTMLVideoElement, parts: string[], start:
 // Same-origin films are real WebGL textures, so the screen is depth-tested
 // pixel-for-pixel against the cinema, furniture and moving objects. The media
 // element enters the existing HRTF/reverb bus rather than playing in 2D.
-function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () => void }) {
+function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNext: () => void; onFail: (why: string) => void }) {
   const phase = useReality(s => s.phase)
   const media = useMemo(() => {
     const video = document.createElement('video')
@@ -160,20 +164,45 @@ function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () =
     source.connect(bus.input)
     media.video.muted = false // global mute is applied by the shared master bus
     media.video.onended = onNext
-    const play = () => { void media.video.play().catch(() => { toast('Bấm để cho phép phim phát có tiếng') }) }
+    // Sound is the browser's decision, the picture is ours. An unmuted play()
+    // that the autoplay policy refuses used to leave a black screen and one
+    // small toast; now the film starts silent so the room has something on it,
+    // and the first gesture turns the sound back on.
+    let wantedSound = true
+    const unmute = () => {
+      if (!wantedSound || !media.video.muted) return
+      media.video.muted = false
+      void media.video.play().catch(() => { /* stays silent, stays visible */ })
+    }
+    const start = () => {
+      void media.video.play().catch(() => {
+        if (media.video.muted) return
+        media.video.muted = true
+        void media.video.play().then(() => {
+          toast('Phim đang chạy không tiếng · bấm vào màn hình để bật tiếng', 4200)
+          window.addEventListener('pointerdown', unmute, { once: true })
+        }).catch(() => onFail('Trình duyệt không phát được phim này.'))
+      })
+    }
     let releaseMedia: (() => void) | undefined
-    if (film.parts) releaseMedia = attachSplitFilm(media.video, film.parts, play)
-    else { media.video.src = film.src; play() }
+    if (film.parts) releaseMedia = attachSplitFilm(media.video, film.parts, start)
+    else { media.video.src = film.src; start() }
     const resume = () => {
-      if (!media.video.paused) return
+      // The old guard returned while the video was playing, so a film that had
+      // started muted could never get its sound back. Resuming means "make it
+      // play", and "unmute it" when the picture is already there.
       if (audio.ctx.state === 'suspended') void audio.ctx.resume()
+      unmute()
+      if (!media.video.paused) return
       void media.video.play().catch(() => {})
     }
     window.addEventListener('pointerdown', resume)
     window.addEventListener('keydown', resume)
     return () => {
+      wantedSound = false
       window.removeEventListener('pointerdown', resume)
       window.removeEventListener('keydown', resume)
+      window.removeEventListener('pointerdown', unmute)
       media.video.onended = null
       releaseMedia?.()
       media.video.pause()
@@ -181,7 +210,28 @@ function LocalCinemaFilm({ index, onNext }: { index: number | null; onNext: () =
       media.video.load()
       source.disconnect()
     }
-  }, [index, phase, media, onNext])
+  }, [index, phase, media, onNext, onFail])
+  // Report the film's first decoded frame, and count a film as blank again the
+  // moment another one is chosen. `screenPlan` reads this to decide whether the
+  // video texture or the reel owns the projector.
+  useEffect(() => {
+    const video = media.video
+    useFilmFrame.setState({ ready: false })
+    const frame = () => useFilmFrame.setState({ ready: true })
+    const failed = () => {
+      useFilmFrame.setState({ ready: false })
+      if (index === null || !PROJECT_FILMS[index]?.src) return
+      onFail('Phim không tải được trên đường truyền này.')
+    }
+    video.addEventListener('loadeddata', frame)
+    video.addEventListener('playing', frame)
+    video.addEventListener('error', failed)
+    return () => {
+      video.removeEventListener('loadeddata', frame)
+      video.removeEventListener('playing', frame)
+      video.removeEventListener('error', failed)
+    }
+  }, [index, media, onFail])
   useEffect(() => () => media.texture.dispose(), [media])
   const film = index === null ? null : PROJECT_FILMS[index]
   if (!film?.src || phase !== 'idle') return null
@@ -301,180 +351,12 @@ function CinemaTeaser() {
   </mesh>
 }
 
+/** How far from the room's centre the projector is still readable on screen.
+ *  The pad ring is 10.2 and the room is about 11 wide; 40 is the whole approach,
+ *  including the path that comes in from the side. */
+const CINEMA_READABLE_RANGE = 40
 const SW = 1024
 const SH = 450
-const TITLES = ['ÁNH SÁNG', 'CHUYỂN ĐỘNG', 'HẠT & NHỊP', 'KHÔNG GIAN']
-const SUBS = ['Đồ họa không gian', 'Chuyển động trừu tượng', 'Hiệu ứng thị giác', 'Nghiên cứu ánh sáng']
-
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1) * 43758.5453
-  return s - Math.floor(s)
-}
-
-function film(ctx: CanvasRenderingContext2D, W: number, H: number, t: number, reel: number, rt: number) {
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.shadowBlur = 0
-  if (reel === 0) {
-    const g = ctx.createLinearGradient(0, 0, 0, H)
-    g.addColorStop(0, '#06000f')
-    g.addColorStop(1, '#240838')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-    ctx.globalCompositeOperation = 'lighter'
-    for (let i = 0; i < 16; i++) {
-      const x0 = W * (0.05 + (i / 15) * 0.9)
-      const ang = -Math.PI / 2 + Math.sin(t * 0.8 + i * 0.7) * 0.85 + (i - 7.5) * 0.06
-      const hue = (i * 24 + t * 45) % 360
-      ctx.strokeStyle = `hsla(${hue},100%,62%,0.6)`
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.moveTo(x0, H * 0.96)
-      ctx.lineTo(x0 + Math.cos(ang) * W * 1.1, H * 0.96 + Math.sin(ang) * W * 1.1)
-      ctx.stroke()
-      ctx.strokeStyle = `hsla(${hue},100%,70%,0.12)`
-      ctx.lineWidth = 16
-      ctx.stroke()
-    }
-    const rg = ctx.createRadialGradient(W / 2, H * 0.1, 0, W / 2, H * 0.1, W * 0.6)
-    rg.addColorStop(0, `hsla(${(t * 30) % 360},100%,60%,0.35)`)
-    rg.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = rg
-    ctx.fillRect(0, 0, W, H)
-    ctx.globalCompositeOperation = 'source-over'
-    ctx.fillStyle = '#05010b'
-    for (let i = 0; i < 52; i++) {
-      const x = (i / 51) * W
-      const y = H * 0.9 - 12 * Math.abs(Math.sin(i * 1.7)) + Math.sin(t * 3.2 + i) * 7
-      ctx.beginPath()
-      ctx.arc(x, y, 17, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillRect(x - 22, y, 44, H)
-      if (i % 3 === 0) {
-        ctx.strokeStyle = '#05010b'
-        ctx.lineWidth = 6
-        ctx.beginPath()
-        ctx.moveTo(x, y + 10)
-        ctx.lineTo(x + Math.sin(t * 4 + i) * 12, y - 38 - Math.abs(Math.sin(t * 3 + i)) * 20)
-        ctx.stroke()
-      }
-    }
-  } else if (reel === 1) {
-    const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#071022')
-    g.addColorStop(1, '#10052a')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, W, H)
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
-    ctx.lineWidth = 1
-    for (let x = -((t * 40) % 60); x < W; x += 60) {
-      ctx.beginPath()
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, H)
-      ctx.stroke()
-    }
-    const cues = ['LX 014', 'VID 007', 'SFX 021', 'PYRO 003', 'LASER 09', 'AUDIO 12', 'FOLLOW 02', 'HAZE 05']
-    const cols = ['#ff4fd8', '#38d9ff', '#ffd400', '#ff7a1f', '#7aff8a', '#9a6bff', '#ff3b3b', '#bfe6ff']
-    for (let r = 0; r < 4; r++)
-      for (let i = 0; i < 9; i++) {
-        const x = ((i * 190 - t * (60 + r * 22)) % (W + 380)) - 190 + (r % 2) * 40
-        const w = 150 + hash(i * 3 + r) * 60
-        const c = cols[(i + r * 3) % 8]
-        ctx.fillStyle = c + '33'
-        roundRect(ctx, x, 150 + r * 54, w, 40, 8)
-        ctx.fill()
-        ctx.strokeStyle = c
-        ctx.lineWidth = 2
-        ctx.stroke()
-        ctx.fillStyle = '#fff'
-        ctx.font = `600 18px ${FONT}`
-        ctx.textAlign = 'left'
-        ctx.fillText(cues[(i + r * 2) % 8], x + 12, 176 + r * 54)
-      }
-    ctx.fillStyle = '#ff3b3b'
-    ctx.fillRect(W * 0.3, 120, 3, 300)
-    const words = ['HOUSE LIGHTS', 'INTRO VIDEO', 'ARTIST ENTRANCE', 'DROP', 'PYRO · 3…2…1', 'FINALE']
-    const wi = Math.floor(t / 1.6) % words.length
-    const ph = (t / 1.6) % 1
-    ctx.textAlign = 'left'
-    ctx.fillStyle = `rgba(255,255,255,${Math.min(1, ph * 6) * (1 - Math.max(0, ph - 0.8) * 5)})`
-    ctx.font = `700 64px ${FONT}`
-    ctx.fillText(words[wi], 60 + (1 - Math.min(1, ph * 5)) * 60, 100)
-    ctx.fillStyle = '#7fe9ff'
-    ctx.font = `600 22px ${FONT}`
-    ctx.fillText(`CUE ${String(wi * 14 + 1).padStart(3, '0')} · GO`, 62, 130)
-  } else if (reel === 2) {
-    ctx.fillStyle = rt < 0.05 ? '#000' : 'rgba(2,3,12,0.14)'
-    ctx.fillRect(0, 0, W, H)
-    ctx.globalCompositeOperation = 'lighter'
-    for (let i = 0; i < 160; i++) {
-      const a = hash(i) * 6.283
-      const r0 = 40 + hash(i + 50) * 260
-      const sp = 0.25 + hash(i + 99) * 0.6
-      const ang = a + t * sp
-      const x = W / 2 + Math.cos(ang) * r0 * 1.7 + Math.sin(t * 0.9 + i) * 30
-      const y = H / 2 + Math.sin(ang * 1.3) * r0 * 0.7 + Math.cos(t * 0.7 + i * 2) * 20
-      ctx.fillStyle = `hsla(${(i * 7 + t * 40) % 360},100%,62%,0.9)`
-      ctx.beginPath()
-      ctx.arc(x, y, 1.5 + hash(i + 7) * 3, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.globalCompositeOperation = 'source-over'
-  } else {
-    ctx.fillStyle = '#02030a'
-    ctx.fillRect(0, 0, W, H)
-    ctx.globalCompositeOperation = 'lighter'
-    ctx.translate(W / 2, H / 2)
-    for (let i = 0; i < 26; i++) {
-      const z = ((i / 26 + t * 0.12) % 1)
-      const s = Math.pow(z, 2.6) * 1.6 + 0.02
-      ctx.save()
-      ctx.rotate(t * 0.3 + i * 0.12)
-      ctx.strokeStyle = `hsla(${(i * 14 + t * 50) % 360},100%,60%,${Math.min(1, z * 2) * (1 - z * 0.4)})`
-      ctx.lineWidth = 2 + z * 8
-      ctx.beginPath()
-      const n = 6
-      for (let k = 0; k <= n; k++) {
-        const a = (k / n) * Math.PI * 2
-        const px = Math.cos(a) * W * 0.5 * s
-        const py = Math.sin(a) * W * 0.5 * s
-        if (k === 0) ctx.moveTo(px, py)
-        else ctx.lineTo(px, py)
-      }
-      ctx.stroke()
-      ctx.restore()
-    }
-    ctx.globalCompositeOperation = 'source-over'
-    ctx.setTransform(1, 0, 0, 1, 0, 0)
-  }
-  ctx.globalCompositeOperation = 'source-over'
-  // letterbox + chú thích
-  ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, W, 34)
-  ctx.fillRect(0, H - 34, W, 34)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = 'rgba(255,255,255,0.75)'
-  ctx.font = `500 15px ${FONT}`
-  ctx.fillText(`REEL 0${reel + 1}/04 · ${TITLES[reel]}`, 24, H - 12)
-  const f = Math.floor((rt * 24) % 24)
-  const s = Math.floor(rt) % 60
-  ctx.textAlign = 'right'
-  ctx.fillText(`00:00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`, W - 24, H - 12)
-  if (rt < 3.2) {
-    const a = Math.min(1, rt * 2) * (1 - Math.max(0, rt - 2.4) / 0.8)
-    ctx.globalAlpha = Math.max(0, a)
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#fff'
-    ctx.shadowColor = '#000'
-    ctx.shadowBlur = 24
-    ctx.font = `700 76px ${FONT}`
-    ctx.fillText(TITLES[reel], W / 2, H / 2 + 20)
-    ctx.shadowBlur = 0
-    ctx.font = `500 22px ${FONT}`
-    ctx.fillText(SUBS[reel].toUpperCase(), W / 2, H / 2 + 62)
-    ctx.globalAlpha = 1
-  }
-}
-
 function posterTex(title: string, a: string, b: string, sub: string) {
   return canvasTex(256, 384, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, w, h)
@@ -515,68 +397,67 @@ function posterTex(title: string, a: string, b: string, sub: string) {
  * The state lives here rather than in `store.ts` because that module is frozen
  * by the publish contract; zustand is already an import-map dependency.
  */
-// A real recliner: right bank, middle row, inner column (the seats sit at
-// x = ±2.5 and ±3.7 in rows z = -1.0 / 1.3 / 3.6, cushions 0.1–0.34 m up).
-// Sitting on the aisle floor instead — where this used to land — read as
-// hovering next to the chairs rather than taking one.
-export const SEAT_LOCAL: [number, number, number] = [2.5, 1.35, 1.3]
-/** The aisle beside that seat: where the visitor's feet end up on standing. */
-const AISLE_LOCAL: [number, number, number] = [1.05, 1.7, 1.3]
-/** Where the picture is, in the room's own coordinates. */
-const SCREEN_LOCAL: [number, number, number] = [0, 2.95, -5.8]
-/** Seat → screen, flattened, plus the pitch that puts the picture dead ahead. */
-const SEAT_LOOK = (() => {
-  const dx = SCREEN_LOCAL[0] - SEAT_LOCAL[0]
-  const dz = SCREEN_LOCAL[2] - SEAT_LOCAL[2]
-  const len = Math.hypot(dx, dz)
-  return { x: dx / len, z: dz / len, pitch: Math.atan2(SCREEN_LOCAL[1] - SEAT_LOCAL[1], len) }
-})()
-export const useSeat = create<{ seated: boolean; chooser: boolean }>(() => ({ seated: false, chooser: false }))
-export const seatWorld = () => worldPos(ex, SEAT_LOCAL[0], SEAT_LOCAL[1], SEAT_LOCAL[2])
-/** The heading that looks at the picture from that seat. Without it the eye
- *  keeps the visitor's own heading and can end up facing the wall. */
-export const SEAT_YAW = (() => {
-  const c = Math.cos(ex.rotY)
-  const s = Math.sin(ex.rotY)
-  const wx = SEAT_LOOK.x * c + SEAT_LOOK.z * s
-  const wz = -SEAT_LOOK.x * s + SEAT_LOOK.z * c
-  return Math.atan2(-wx, -wz)
-})()
-export const SEAT_PITCH = SEAT_LOOK.pitch
+export const useSeat = create<{ seated: boolean; chooser: boolean; seat: number }>(
+  () => ({ seated: false, chooser: false, seat: DEFAULT_SEAT }),
+)
+/**
+ * Has the film on the screen decoded a frame yet?
+ *
+ * A nine-megabyte teaser needs seconds to buffer, and the screen texture is the
+ * video element: until it paints, the projector is black. That is not a loading
+ * state a visitor can read — it is indistinguishable from a broken room. So the
+ * screen asks this store. While it says no, the ambient reel keeps painting and
+ * the film takes over the moment it has pixels.
+ */
+export const useFilmFrame = create<{ ready: boolean }>(() => ({ ready: false }))
+const seatAt = (id: number) => SEATS[id] ?? SEATS[DEFAULT_SEAT]
+export const seatWorld = () => {
+  const seat = seatAt(useSeat.getState().seat)
+  return worldPos(ex, seat.local[0], seat.local[1], seat.local[2])
+}
 /** The eye the visitor leaves behind when he sits down, so the move to the seat
  *  is a visible settle rather than a jump-cut. Owned here, played by Player. */
 export const seatBlend = { t: 1, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion() }
-export const seatSit = () => {
+export const seatSit = (id: number = DEFAULT_SEAT) => {
   const st = useStore.getState()
   if (useSeat.getState().seated) return
+  const seat = seatAt(id)
   // Turn to the screen first, then let the camera blend into it: the visitor
-  // must end up on the seat he clicked, looking at the film.
-  player.yaw = SEAT_YAW
-  player.pitch = SEAT_PITCH
+  // must end up on the seat he chose, looking at the film.
+  player.yaw = seat.yaw
+  player.pitch = seat.pitch
   seatBlend.t = 0
-  useSeat.setState({ seated: true, chooser: true })
-  // Choosing happens with a visible cursor: hand the pointer back and keep the
-  // pause screen away, or the seat would come with a locked cursor and no way
-  // to click a row.
-  st.setFree(true)
+  useSeat.setState({ seated: true, chooser: true, seat: seat.id })
+  // The whole session keeps one pointer story from here on: aiming with the
+  // crosshair, keys 1-6 for the list. Nothing hands the cursor back, so the
+  // seat can never end with a pointer that cannot press a row.
+  st.setFree(false)
   st.setPaused(false)
-  if (document.pointerLockElement) document.exitPointerLock()
-  toast('Đã ngồi vào ghế · bấm một dòng để chiếu · Esc đứng dậy', 4600)
+  if (!document.pointerLockElement && !st.touch) {
+    const el = canvasRef.el
+    if (el) {
+      try {
+        const p = el.requestPointerLock() as unknown as Promise<void> | undefined
+        p?.catch?.(() => {})
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · Esc đứng dậy`, 4600)
 }
 export const seatStand = () => {
   const st = useStore.getState()
   if (!useSeat.getState().seated) return
+  const seat = seatAt(useSeat.getState().seat)
   useSeat.setState({ seated: false, chooser: false })
   seatBlend.t = 0
   st.setPaused(false)
   // Step out into the aisle rather than stand up inside the seating bank.
-  const aisle = worldPos(ex, AISLE_LOCAL[0], AISLE_LOCAL[1], AISLE_LOCAL[2])
+  const aisle = worldPos(ex, seat.aisle[0], seat.aisle[1], seat.aisle[2])
   player.pos.set(aisle.x, aisle.y, aisle.z)
   const el = canvasRef.el
-  if (st.touch || !el) {
-    st.setFree(true)
-    return
-  }
+  if (st.touch || !el) return
   st.setFree(false)
   try {
     const p = el.requestPointerLock() as unknown as Promise<void> | undefined
@@ -584,134 +465,14 @@ export const seatStand = () => {
   } catch {
     /* ignore */
   }
-  // A browser that refuses the lock right after Esc still lets the visitor
-  // walk with a visible cursor. Falling back to that beats a pause screen.
+  // A browser that refuses the lock right after Esc is not left with a cursor
+  // that can walk but cannot aim: it gets the pause screen, whose one click
+  // brings the lock back.
   window.setTimeout(() => {
     const s2 = useStore.getState()
-    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) {
-      s2.setFree(true)
-      s2.setPaused(false)
-    }
+    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) s2.setPaused(true)
   }, 750)
   toast('Đứng dậy · đi tiếp', 2400)
-}
-
-const CHOOSER_PX_W = 1024
-const CHOOSER_PX_H = 660
-const CHOOSER_WORLD_W = 2.35
-const CHOOSER_WORLD_H = (CHOOSER_WORLD_W * CHOOSER_PX_H) / CHOOSER_PX_W
-const CHOOSER_ROW_TOP = 176
-const CHOOSER_ROW_H = 66
-/** Where the chooser hangs, in the room's own coordinates: three metres in
- *  front of the seat, above knee height, clear of the projected picture. */
-const CHOOSER_LOCAL: [number, number, number] = [
-  SEAT_LOCAL[0] + SEAT_LOOK.x * 3.0,
-  SEAT_LOCAL[1] + Math.tan(SEAT_PITCH) * 3.0,
-  SEAT_LOCAL[2] + SEAT_LOOK.z * 3.0,
-]
-/** Turned to face the seat, so the list is square-on instead of edge-on. */
-const CHOOSER_YAW = Math.atan2(-SEAT_LOOK.x, -SEAT_LOOK.z)
-/** The stand-up button, in chooser pixels, right-aligned on the footer. */
-const CHOOSER_STAND_X = 820
-const CHOOSER_STAND_W = 148
-
-function chooserTexture() {
-  return canvasTex(CHOOSER_PX_W, CHOOSER_PX_H, (ctx, w, h) => {
-    ctx.fillStyle = 'rgba(6,8,16,0.92)'
-    ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)'
-    ctx.lineWidth = 2
-    ctx.strokeRect(1, 1, w - 2, h - 2)
-    ctx.fillStyle = '#ff4d4d'
-    ctx.fillRect(48, 62, 5, 40)
-    ctx.font = `700 22px ${FONT}`
-    ctx.fillStyle = '#ff8080'
-    ctx.fillText('RẠP PHIM', 70, 78)
-    ctx.font = `800 54px ${FONT}`
-    ctx.fillStyle = '#ffffff'
-    ctx.fillText('CHỌN PHIM', 68, 138)
-
-    PROJECT_FILMS.forEach((film, i) => {
-      const top = CHOOSER_ROW_TOP + i * CHOOSER_ROW_H
-      ctx.beginPath()
-      ctx.moveTo(48, top)
-      ctx.lineTo(w - 48, top)
-      ctx.strokeStyle = 'rgba(255,255,255,0.13)'
-      ctx.stroke()
-      ctx.font = `700 18px ${FONT}`
-      ctx.fillStyle = 'rgba(255,255,255,0.32)'
-      ctx.fillText(String(i + 1).padStart(2, '0'), 54, top + 40)
-      ctx.font = `600 27px ${FONT}`
-      ctx.fillStyle = '#ffffff'
-      const label = film.label.length > 40 ? film.label.slice(0, 39) + '…' : film.label
-      ctx.fillText(label, 104, top + 42)
-    })
-    ctx.beginPath()
-    ctx.moveTo(48, CHOOSER_ROW_TOP + PROJECT_FILMS.length * CHOOSER_ROW_H)
-    ctx.lineTo(w - 48, CHOOSER_ROW_TOP + PROJECT_FILMS.length * CHOOSER_ROW_H)
-    ctx.strokeStyle = 'rgba(255,255,255,0.13)'
-    ctx.stroke()
-    ctx.font = `600 17px ${FONT}`
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'
-    ctx.fillText('BẤM MỘT DÒNG ĐỂ CHIẾU', 56, h - 34)
-    // The way out has to be visible and clickable: a visitor who does not know
-    // about Esc would otherwise sit here with a cursor and nothing to press.
-    ctx.fillStyle = 'rgba(255,255,255,0.09)'
-    roundRect(ctx, CHOOSER_STAND_X, h - 62, CHOOSER_STAND_W, 44, 8)
-    ctx.fill()
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)'
-    ctx.lineWidth = 2
-    roundRect(ctx, CHOOSER_STAND_X, h - 62, CHOOSER_STAND_W, 44, 8)
-    ctx.stroke()
-    ctx.font = `700 18px ${FONT}`
-    ctx.fillStyle = '#ffffff'
-    ctx.textAlign = 'center'
-    ctx.fillText('ĐỨNG DẬY', CHOOSER_STAND_X + CHOOSER_STAND_W / 2, h - 33)
-    ctx.textAlign = 'left'
-  }).tex
-}
-
-/** The screen that only exists while the visitor is choosing. */
-function CinemaChooser({ onPick }: { onPick: (index: number) => void }) {
-  const chooser = useSeat((s) => s.chooser)
-  const tex = useMemo(() => chooserTexture(), [])
-  if (!chooser) return null
-  return (
-    <group position={CHOOSER_LOCAL} rotation={[0, CHOOSER_YAW, 0]}>
-      <mesh renderOrder={19}>
-        <planeGeometry args={[CHOOSER_WORLD_W, CHOOSER_WORLD_H]} />
-        <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
-      </mesh>
-      {PROJECT_FILMS.map((film, i) => {
-        const yc = CHOOSER_ROW_TOP + i * CHOOSER_ROW_H + CHOOSER_ROW_H / 2
-        return (
-          <Hit
-            key={`seat-${film.id}`}
-            id={`cinema-seat-film-${i}`}
-            label={film.label}
-            hint="Chiếu phim này"
-            maxDist={14}
-            size={[CHOOSER_WORLD_W * 0.94, (CHOOSER_ROW_H / CHOOSER_PX_H) * CHOOSER_WORLD_H * 0.96, 0.06]}
-            position={[0, (0.5 - yc / CHOOSER_PX_H) * CHOOSER_WORLD_H, 0.04]}
-            onClick={() => onPick(i)}
-          />
-        )
-      })}
-      <Hit
-        id="cinema-seat-stand"
-        label="Đứng dậy"
-        hint="Rời ghế, đi tiếp"
-        maxDist={14}
-        size={[(CHOOSER_STAND_W / CHOOSER_PX_W) * CHOOSER_WORLD_W, (44 / CHOOSER_PX_H) * CHOOSER_WORLD_H, 0.06]}
-        position={[
-          (CHOOSER_STAND_X + CHOOSER_STAND_W / 2 - CHOOSER_PX_W / 2) / CHOOSER_PX_W * CHOOSER_WORLD_W,
-          (0.5 - (CHOOSER_PX_H - 40) / CHOOSER_PX_H) * CHOOSER_WORLD_H,
-          0.04,
-        ]}
-        onClick={seatStand}
-      />
-    </group>
-  )
 }
 
 export function Cinema() {
@@ -731,6 +492,22 @@ export function Cinema() {
   }, [])
   const realityPhase = useReality((s) => s.phase)
   useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
+  // A film that cannot be played must not leave the room dark and silent: drop
+  // it and let the screen fall back to the list, with the reason said out loud.
+  const filmFailed = useCallback((why: string) => {
+    toast(why + ' · màn hình trở lại danh sách', 4200)
+    setProjectFilm(null)
+  }, [])
+  // Entering a cinema and seeing chairs and a screen is still not knowing that
+  // the chairs are the way in. Said once per entry, and only when standing.
+  const invited = useRef(false)
+  useEffect(() => {
+    if (!inside) { invited.current = false; return }
+    if (invited.current || useSeat.getState().seated) return
+    if (useReality.getState().phase !== 'idle') return
+    invited.current = true
+    toast('Chạm vào một ghế để ngồi · màn hình sẽ hiện sáu phim', 4200)
+  }, [inside])
   // Opening the list stops whatever was on: the room comes back up and the
   // choice happens in front of a dark screen, not over a running film.
   useEffect(() => { if (chooser) setProjectFilm(null) }, [chooser])
@@ -760,6 +537,11 @@ export function Cinema() {
     return c.getContext('2d', { willReadFrequently: true })!
   }, [])
   const st = useRef({ reel: 0, reelT: 0, flash: 0, lastDraw: 0, scoreOn: false, lastAvg: 0 }).current
+  // Which painted row the crosshair is on. Read by the screen's own click and
+  // by the painter, so what is lit is exactly what a press would choose.
+  const aimRow = useRef(-1)
+  const aimDir = useMemo(() => new THREE.Vector3(), [])
+  const aimPoint = useMemo(() => new THREE.Vector3(), [])
   const roomLight = useRef<THREE.PointLight>(null)
   const entrance = useMemo(() => worldPos(ex, 0, 0, 6.2), [])
   const leftDoor = useRef<THREE.Group>(null)
@@ -802,12 +584,24 @@ export function Cinema() {
 
   const advanceFilm = useCallback(() => setProjectFilm(i => i === null ? 0 : (i + 1) % PROJECT_FILMS.length), [])
   const pickFilm = useCallback((index: number) => {
+    aimRow.current = -1
     useSeat.setState({ chooser: false })
     setProjectFilm(index)
     st.reel = index
     st.reelT = 0
     st.flash = 1
   }, [st])
+  // Number keys reach the seat without aiming: the crosshair stays where the
+  // visitor left it while his hand is on the keyboard.
+  useEffect(() => {
+    const onPick = (event: Event) => {
+      const index = (event as CustomEvent).detail
+      if (typeof index === 'number' && useSeat.getState().seated && useSeat.getState().chooser)
+        pickFilm(Math.max(0, Math.min(PROJECT_FILMS.length - 1, index)))
+    }
+    window.addEventListener('orbita-seat-pick', onPick)
+    return () => window.removeEventListener('orbita-seat-pick', onPick)
+  }, [pickFilm])
   // A seated visitor who finishes a film gets the list back; everyone else
   // keeps the old behaviour of moving on to the next film.
   const filmEnded = useCallback(() => {
@@ -821,9 +615,9 @@ export function Cinema() {
   const next = () => {
     const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
     setProjectFilm(nextFilm)
-    // Release the cursor so native video/Drive controls remain usable.
-    useStore.getState().setFree(true)
-    if (document.pointerLockElement) document.exitPointerLock()
+    // The film plays on the room's own screen, not in a DOM overlay, so there
+    // is nothing to click inside it: the pointer stays locked and the cursor
+    // stays out of the way.
     st.reel = nextFilm
     st.reelT = 0
     st.flash = 1
@@ -872,16 +666,65 @@ export function Cinema() {
     }
     if (busRef.current) busRef.current.input.gain.setTargetAtTime(projectFilm === null ? 0.8 : 0.0001, audio.ctx.currentTime, 0.15)
     st.reelT += dt
-    if (projectFilm === null && st.reelT > 16) {
+    st.flash = Math.max(0, st.flash - dt * 3)
+    const seatNow = useSeat.getState()
+    // One decision, taken once per frame, about who owns the projector. See
+    // `cinema/screenPlan.ts`: a chosen film only takes the screen once it has a
+    // decoded frame, and a visitor who is not looking at the room still gets a
+    // list on it instead of a black rectangle.
+    const plan = screenPlan({
+      realityPhase,
+      filmIndex: projectFilm,
+      filmSrc: projectFilm !== null && !!PROJECT_FILMS[projectFilm]?.src,
+      filmReady: useFilmFrame.getState().ready,
+      seated: seatNow.seated,
+      chooser: seatNow.chooser,
+      facing: isFacing(state.camera, ex.x, ex.z),
+      near: Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < CINEMA_READABLE_RANGE,
+      sincePaint: t - st.lastDraw,
+    })
+    if (plan.mode === 'reel' && st.reelT > 16) {
       st.reel = (st.reel + 1) % 4
       st.reelT = 0
     }
-    st.flash = Math.max(0, st.flash - dt * 3)
-    if (projectFilm === null && isFacing(state.camera, ex.x, ex.z) && t - st.lastDraw > 1 / 26) {
+    if (plan.mode === 'chooser' && group && seatNow.seated && seatNow.chooser) {
+      // Where does the crosshair land on the picture? Read it in the room's own
+      // space, the same space the list is painted in, in the same pixels.
+      state.camera.getWorldDirection(aimDir)
+      localCamera.copy(state.camera.position)
+      group.worldToLocal(localCamera)
+      aimPoint.copy(state.camera.position).addScaledVector(aimDir, 8)
+      group.worldToLocal(aimPoint).sub(localCamera)
+      const aim = aimOnPicture(
+        [localCamera.x, localCamera.y, localCamera.z],
+        [aimPoint.x, aimPoint.y, aimPoint.z],
+        PROJECT_FILMS.length,
+      )
+      const row = aim.row
+      aimRow.current = row
+      if (plan.redraw) {
+        st.lastDraw = t
+        drawPickList(screenTex.ctx, { t, aimRow: row, rows: PROJECT_FILMS.map((f) => f.label) })
+        screenTex.tex.needsUpdate = true
+      }
+    } else if (plan.redraw) {
+      aimRow.current = -1
       st.lastDraw = t
       const ctx = screenTex.ctx
       ctx.save()
-      film(ctx, SW, SH, t, st.reel, st.reelT)
+      if (plan.mode === 'lobby') {
+        // Standing anywhere in the room: the six films and one line saying what
+        // to do. It costs six canvas paints a second and it is never black.
+        drawPickList(ctx, {
+          t,
+          aimRow: -1,
+          rows: PROJECT_FILMS.map((f) => f.label),
+          headline: 'SÁU PHIM ĐANG CHIẾU',
+          footer: 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI · ESC ĐỂ RA',
+        })
+      } else {
+        film(ctx, SW, SH, t, st.reel, st.reelT)
+      }
       ctx.restore()
       if (st.flash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${st.flash})`
@@ -967,9 +810,8 @@ export function Cinema() {
 
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
-      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} />
+      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} onFail={filmFailed} />
       <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={filmEnded} />
-      <CinemaChooser onPick={pickFilm} />
       <PadRing radius={10.2} color={ex.color} />
       <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
@@ -992,12 +834,41 @@ export function Cinema() {
       <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={projectFilm === null ? 55 : 0} distance={13} decay={2} />
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />
 
-      {!seated && (
-        <Hit id="cinema-seat" label="NGỒI XEM" hint="Chọn một ghế trong khán đài" maxDist={9}
-          size={[2.6, 1.4, 2.6]} position={[SEAT_LOCAL[0], 1.15, SEAT_LOCAL[2]]}
-          onClick={seatSit} />
-      )}
-      <Hit id="cinema-screen" label="Mini Cinema · Màn hình" hint="Đổi phim" panel="cinema" maxDist={40} size={[8.4, 3.8, 0.3]} position={[0, 2.95, -5.8]} onClick={next} />
+      {/* Every cushion is a seat: the eye goes where the visitor aimed, not to
+          one remembered chair in the bank. */}
+      {!seated && SEATS.map((seat) => (
+        <Hit
+          key={`cinema-seat-${seat.id}`}
+          id={`cinema-seat-${seat.id}`}
+          label={`NGỒI XEM · GHẾ ${seat.id + 1}`}
+          hint="Ngồi vào ghế này"
+          maxDist={9}
+          size={[0.95, 1.5, 0.95]}
+          position={[seat.local[0], seat.local[1] - 0.62, seat.local[2]]}
+          onClick={() => seatSit(seat.id)}
+        />
+      ))}
+      {/* One surface, one meaning at a time: while the list is painted on it a
+          press starts the aimed film; while a film plays it moves on. */}
+      <Hit
+        id="cinema-screen"
+        label="Mini Cinema · Màn hình"
+        hint={seated && chooser ? 'Chiếu dòng đang ngắm' : 'Đổi phim'}
+        panel="cinema"
+        maxDist={40}
+        size={[8.4, 3.8, 0.3]}
+        position={[0, 2.95, -5.8]}
+        onClick={() => {
+          const seat = useSeat.getState()
+          if (seat.seated && seat.chooser) {
+            // Nothing aimed means nothing chosen: a stray press must not put a
+            // film the visitor never looked at on the screen.
+            if (aimRow.current >= 0) pickFilm(aimRow.current)
+            return
+          }
+          next()
+        }}
+      />
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
         size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}
         onClick={() => openExternal(`https://drive.google.com/file/d/${PROJECT_FILMS[projectFilm ?? 0].id}/view`)} />

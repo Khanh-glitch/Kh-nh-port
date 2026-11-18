@@ -1,0 +1,78 @@
+name: Pointer acceptance — one gesture, one outcome (real browser)
+# Chạy tay: gh workflow run pointer-acceptance.yml --ref <branch>
+# Hoặc tự chạy khi tin nhắn commit có chữ [acceptance]; các lần đẩy khác thì
+# không tốn phút CI.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['arena/**']
+concurrency:
+  group: pointer-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[acceptance]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - name: Install the toolchain the sync scripts need
+        run: npm ci --prefix source --no-audit --no-fund
+      - name: Contract tests that need no browser
+        run: |
+          node tests/hx9-pointer-contract.mjs
+          node tests/hx9-recruiter-screens.mjs
+          node tests/space-first-entry-contract.mjs
+      - name: Build the real pages
+        run: |
+          node scripts/sync-hx9-runtime.mjs
+          node scripts/sync-space-first-standalone.mjs
+          node scripts/build-pages.mjs
+      - name: Install isolated Playwright runtime for WebGL/DOM acceptance
+        run: |
+          npm install --prefix /tmp/orbita-playwright --no-save --no-package-lock --no-audit --no-fund playwright@1.60.0
+          mkdir -p source/node_modules/.bin
+          ln -sfn /tmp/orbita-playwright/node_modules/playwright source/node_modules/playwright
+          ln -sfn /tmp/orbita-playwright/node_modules/.bin/playwright source/node_modules/.bin/playwright
+          source/node_modules/.bin/playwright install chromium --with-deps
+      - name: Serve the built site
+        run: |
+          python3 -m http.server 4173 --directory dist-pages > /tmp/orbita-preview.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/orbita-preview.log
+          exit 1
+      - name: Drive the cockpit ladder with a real pointer
+        run: node scripts/pointer-acceptance-browser.mjs
+      - name: Say out loud what happened
+        # Log tải về bị chặn ở một số môi trường, nên kết quả được đẩy ra
+        # annotation của check run — đọc lại được bằng API.
+        if: always()
+        run: |
+          test -f pointer-evidence/result.json || { echo "::error::no result.json"; exit 0; }
+          node -e "
+            const report = require('./pointer-evidence/result.json');
+            const brief = { ok: report.ok, error: report.error, failure: report.failure, diagnostic: report.diagnostic,
+              coverage: report.coverage, focused: report.focusedCount,
+              steps: (report.steps || []).map((s) => ({ name: s.name, mode: s.mode, request: s.request, pair: s.pair })) };
+            const text = JSON.stringify(brief).slice(0, 4000);
+            if (report.ok) console.log('::notice title=Pointer acceptance::' + text);
+            else console.log('::error title=Pointer acceptance::' + text);
+          "
+      - name: Keep the screenshots and the step log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pointer-evidence
+          path: pointer-evidence/
+          if-no-files-found: warn
+          retention-days: 7

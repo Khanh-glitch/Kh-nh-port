@@ -686,13 +686,26 @@ export default function SpaceScene() {
         // they overlap the space paint and the HX-9 module import instead of
         // queueing behind them. Errors become values so nothing rejects early.
         const modelNames = ['seat', 'dashboard', 'controls', 'structure', 'shell', 'glass'];
-        const modelDownloads = modelNames.map((name, index) => fetch(
-            new URL('model/' + name + '.glb', document.baseURI),
-            { priority: index === 0 ? 'high' : 'low' }
-        ).then(response => {
-            if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
-            return response.arrayBuffer();
-        }).then(buffer => ({ buffer }), error => ({ error })));
+        // The shipped copy carries byte-identical gzip sidecars next to every
+        // GLB and names them in one meta tag: 11.24 MiB on the wire instead of
+        // 51.49 MiB. A host without the sidecars (local dev, any older deploy)
+        // simply reads the GLB, so both paths stay correct.
+        const gzippedModels = new Set(
+            (document.querySelector('meta[name="orbita-glb-gzip"]')?.content || '')
+                .split(',').map(name => name.trim()).filter(Boolean)
+        );
+        const canInflate = typeof DecompressionStream === 'function';
+        const modelDownloads = modelNames.map((name, index) => {
+            const gzipped = canInflate && gzippedModels.has(name);
+            const url = new URL('model/' + name + '.glb' + (gzipped ? '.gz' : ''), document.baseURI);
+            return fetch(url, { priority: index === 0 ? 'high' : 'low' }).then(response => {
+                if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
+                if (!gzipped || !response.body) return response.arrayBuffer();
+                return new Response(
+                    response.body.pipeThrough(new DecompressionStream('gzip'))
+                ).arrayBuffer();
+            }).then(buffer => ({ buffer }), error => ({ error }));
+        });
         const progress = text => window.dispatchEvent(new CustomEvent('orbita-hx9-progress', {detail:text}));
         const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         let sliceStarted = performance.now();

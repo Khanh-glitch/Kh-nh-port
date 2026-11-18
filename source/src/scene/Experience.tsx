@@ -15,7 +15,7 @@ import { highGuard } from '../highGuard'
 import { perfLadder, RUNG_CONCESSIONS, type PerfRung } from '../perfLadder'
 import { RealityHost } from '../reality/RealityHost'
 import { PANELS, type PanelContent, type PanelId } from '../content'
-import { closePanel } from './Player'
+import { closePanel, requestLock } from './Player'
 import { Hit } from './Hit'
 import { openExternal, NGAY_MAI_CUE, NGAY_MAI_VIDEO_ID, HEX_MAIN_STAGE_VIDEO_SRC } from '../layout'
 import { loadYouTubeAPI, type YTPlayer } from '../stage/showState'
@@ -1323,7 +1323,16 @@ export function HexVideoLayer() {
     const canvas = gl.domElement
     const prior = canvas.style.pointerEvents
     const release = () => { canvas.style.pointerEvents = 'none' }
-    const restore = (event: KeyboardEvent) => { if (event.key === 'Escape') canvas.style.pointerEvents = prior }
+    // Esc ends the video hand-off for real: the cursor goes away and the hand
+    // goes back to the look control, or the pause screen offers one click to
+    // get it back. Leaving it in free-cursor mode was a dead end.
+    const restore = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      canvas.style.pointerEvents = prior
+      if (!useStore.getState().freeMouse) return
+      useStore.getState().setFree(false)
+      requestLock()
+    }
     window.addEventListener('orbita-hex-video-interact', release)
     window.addEventListener('keydown', restore)
     return () => {

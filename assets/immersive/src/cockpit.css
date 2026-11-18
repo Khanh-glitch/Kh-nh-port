@@ -17,6 +17,17 @@
 .hx9-exhibition[hidden] { display:none!important; }
 .hx9-exhibition * { box-sizing:border-box; }
 
+/* The virtual hand: the cockpit hides the pointer, so the two gestures are
+   shown, not guessed. It sits above the dock line, never takes a click, and
+   steps aside the moment the visitor actually touches a display. */
+.ex-hand { position:fixed; left:50%; bottom:clamp(22px,6vh,68px); transform:translateX(-50%) translateY(6px); display:flex; align-items:center; gap:12px; padding:10px 18px 10px 14px; border:1px solid #ff9a3c4d; border-radius:999px; background:#050b12d9; box-shadow:0 14px 34px #000a; opacity:0; transition:opacity .26s ease,transform .26s ease; }
+.ex-hand[data-show='true'] { opacity:1; transform:translateX(-50%) translateY(0); }
+.ex-hand svg { width:24px; height:24px; flex:none; color:#ffb377; animation:ex-hand-move 2.6s ease-in-out infinite; }
+.ex-hand-label { font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:#ffe0c4; white-space:nowrap; }
+@keyframes ex-hand-move { 0%,100% { transform:translate(-3px,2px); } 50% { transform:translate(3px,-2px); } }
+@media (prefers-reduced-motion: reduce) { .ex-hand svg { animation:none; } }
+@media (max-width:640px) { .ex-hand { padding:8px 14px; gap:9px; } .ex-hand-label { font-size:10px; letter-spacing:.12em; } }
+
 .ex-panel { position:fixed; left:-10px; top:-10px; width:1px; height:1px; padding:0; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 
 /* Keyboard / screen-reader reveal: the mirror becomes a real, readable panel. */
