@@ -42,9 +42,13 @@ try {
   mark('loaded')
   // Máy chủ CI lạnh và 52 MB mô hình đi qua một tiến trình python duy nhất:
   // chờ rộng tay, đừng biến sự chậm của máy thành lỗi của giao diện.
-  await page.waitForSelector('iframe[title*="spaceship cockpit"]', { timeout: 300000 })
+  // Buồng lái là một iframe riêng (thẻ iframe trong Overlay, tiêu đề
+  // "Buồng lái HX—9") để cảnh dựng tàu không dùng chung ngữ cảnh WebGL với đảo.
+  const shipSelector = 'iframe[title*="Buồng lái"]'
+  await page.waitForSelector(shipSelector, { timeout: 300000 })
   mark('iframe')
-  const frame = await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
+  const ship = await page.$(shipSelector)
+  const frame = await ship.contentFrame()
   await frame.waitForFunction(() => window.__orbitaHx9?.complete === true, null, { timeout: 600000 })
   mark('cinematic-complete')
 
@@ -178,6 +182,11 @@ try {
   console.log(`POINTER_ACCEPTANCE_PASS ${JSON.stringify(report)}`)
 } catch (error) {
   report.error = String(error)
+  try {
+    report.iframes = await page.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.title || f.src))
+  } catch {
+    report.iframes = null
+  }
   console.error(`POINTER_ACCEPTANCE_FAILED ${JSON.stringify(report)}`)
   process.exitCode = 1
 } finally {
