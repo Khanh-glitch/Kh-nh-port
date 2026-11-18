@@ -1732,7 +1732,6 @@ export function createExhibition(renderer) {
     // guessing fractions of the viewport.
     if (window.__orbitaProbe) window.__orbitaDisplayRects = { rects: Object.fromEntries(rects), union: unionRect };
     if (window.__orbitaProbe) {
-      window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, cursor: canvas?.style.cursor ?? null };
       // Hand the acceptance run the same hit test the visitor's pointer uses,
       // so it aims at real geometry instead of guessing screen fractions.
       window.__orbitaProbePick = pick;
@@ -1925,6 +1924,8 @@ export function createExhibition(renderer) {
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
     if (pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
+    // Written after hover(), so the run sees the cursor the visitor would see.
+    if (window.__orbitaProbe) window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, armed: pointer.armed, cursor: canvas?.style.cursor ?? null };
   }
   function park() {
     parked = true;
