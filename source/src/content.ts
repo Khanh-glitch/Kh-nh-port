@@ -1,5 +1,5 @@
 /**
- * Copy for the MENIVERSE island panels.
+ * Copy for the MENNIVERSE island panels.
  *
  * Rules this file follows, same as the cockpit deck:
  *   · every line carries one fact about the work — if it carries none, it goes;
@@ -34,7 +34,7 @@ export interface PanelContent {
 export const STUDIO = {
   name: 'LÊ QUỐC KHÁNH',
   person: 'LÊ QUỐC KHÁNH',
-  role: 'Sản xuất nội dung & trải nghiệm số · UX Creator',
+  role: 'Sản xuất nội dung · sự kiện · trải nghiệm số.',
   email: 'mencan308@gmail.com',
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',
@@ -70,7 +70,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { k:'Hồ sơ đã làm', v:'19' },
     ],
     items:[
-      { name:'ORBITA · hồ sơ 3D', meta:'TRẢI NGHIỆM WEBGL', desc:'Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE · hồ sơ 3D', meta:'TRẢI NGHIỆM WEBGL', desc:'Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
       { name:'EventFlow Pro', meta:'PROTOTYPE QUY TRÌNH', desc:'Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán.' },
       { name:'APEX CHAOS', meta:'GAME TRÌNH DUYỆT', desc:'Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
     ],
@@ -173,15 +173,15 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Ragnarok: The Last Island',
     subtitle:'RPG sinh tồn pixel: khám phá, tài nguyên, chiến đấu, thời tiết và chu kỳ thế giới.',
     body:[
-      'Colossus dựng một lát cắt của thế giới này bằng 3D; mã nguồn mở trên GitHub.',
+      'Colossus dựng một lát cắt của thế giới này bằng 3D.',
     ],
     stats:[
-      { k:'Engine', v:'Godot' },
+      { k:'Nền tảng', v:'Godot' },
       { k:'Đồ hoạ', v:'Pixel art' },
       { k:'Trạng thái', v:'Đang làm' },
     ],
     items:[
-      { name:'Soul-of-Hero', meta:'REPOSITORY', desc:'Mã nguồn và lịch sử triển khai trên GitHub.', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
+      { name:'Soul-of-Hero', meta:'MÃ NGUỒN', desc:'Mã và lịch sử triển khai trên GitHub.', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
       { name:'Gameplay & VFX', meta:'ĐANG THỬ', desc:'Cơ chế sinh tồn, bản đồ, boss và hiệu ứng đang được so sánh giữa các bản.' },
     ],
     accent:'#5dffb0',
@@ -215,10 +215,9 @@ export const PANELS: Record<PanelId, PanelContent> = {
     stats:[
       { k:'Thời gian', v:'24 giờ' },
       { k:'Kết quả', v:'Top 26' },
-      { k:'Đơn vị tổ chức', v:'VNGGames' },
     ],
     items:[
-      { name:'Prompt To Play 2026', meta:'BÀI DỰ THI', desc:'Prototype puzzle-RPG nộp cho game jam.' },
+      { name:'Bản dự thi', meta:'PROTOTYPE PUZZLE-RPG', desc:'Nguyên mẫu chơi được, nộp cho game jam.' },
       { name:'Quy trình & tư liệu dự thi', meta:'THƯ MỤC DRIVE', desc:'Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục.', url:'https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy' },
     ],
     accent:'#e65a26',
@@ -252,7 +251,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'EventFlow Pro', meta:'CHƯA MỞ BÁN', desc:'Brief → nhu cầu sản xuất → BOQ → báo giá → proposal.' },
       { name:'MathPath', meta:'CHƯA MỞ BÁN', desc:'Học Toán chia chặng; chấm điểm phía server.' },
-      { name:'ORBITA', meta:'ĐANG MỞ', desc:'Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE', meta:'ĐANG MỞ', desc:'Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này.', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
       { name:'Alphabet Engine', meta:'ĐANG MỞ', desc:'Ghép chữ thành vũ khí; đánh liên hoàn.', url:'https://github.com/Khanh-glitch/alphabet-engine' },
       { name:'APEX CHAOS', meta:'ĐANG MỞ', desc:'Đấu trường trình duyệt; hologram dẫn tới bản chơi.', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
     ],

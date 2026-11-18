@@ -1,8 +1,8 @@
-# MENIVERSE · Bộ chữ trên đảo (2026-11-18)
+# MENNIVERSE · Bộ chữ trên đảo (2026-11-18)
 
 Sinh từ `source/src/content.ts` — đúng chuỗi mà bảng nổi trong đảo vẽ ra. Sinh lại: `node scripts/build-island-copy-deck.mjs`.
 
-Hồ sơ: **LÊ QUỐC KHÁNH** · Sản xuất nội dung & trải nghiệm số · UX Creator · mencan308@gmail.com · TP. Hồ Chí Minh, Việt Nam
+Hồ sơ: **LÊ QUỐC KHÁNH** · Sản xuất nội dung · sự kiện · trải nghiệm số. · mencan308@gmail.com · TP. Hồ Chí Minh, Việt Nam
 
 ## LÊ QUỐC KHÁNH
 
@@ -21,7 +21,7 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| ORBITA · hồ sơ 3D | TRẢI NGHIỆM WEBGL | Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web. | https://github.com/Khanh-glitch/Kh-nh-port |
+| MENNIVERSE · hồ sơ 3D | TRẢI NGHIỆM WEBGL | Buồng lái HX—9 mở màn, rồi hòn đảo 3D đang đứng đây — toàn bộ dựng bằng web. | https://github.com/Khanh-glitch/Kh-nh-port |
 | EventFlow Pro | PROTOTYPE QUY TRÌNH | Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán. | — |
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
@@ -124,17 +124,17 @@ Khu: Bệ Ragnarok (ragnarok) · kicker: `GAME · ĐANG LÀM`
 
 **Phụ đề** — RPG sinh tồn pixel: khám phá, tài nguyên, chiến đấu, thời tiết và chu kỳ thế giới.
 
-- Colossus dựng một lát cắt của thế giới này bằng 3D; mã nguồn mở trên GitHub.
+- Colossus dựng một lát cắt của thế giới này bằng 3D.
 
 | Số liệu | Giá trị |
 |---|---|
-| Engine | **Godot** |
+| Nền tảng | **Godot** |
 | Đồ hoạ | **Pixel art** |
 | Trạng thái | **Đang làm** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Soul-of-Hero | REPOSITORY | Mã nguồn và lịch sử triển khai trên GitHub. | https://github.com/Khanh-glitch/Soul-of-Hero |
+| Soul-of-Hero | MÃ NGUỒN | Mã và lịch sử triển khai trên GitHub. | https://github.com/Khanh-glitch/Soul-of-Hero |
 | Gameplay & VFX | ĐANG THỬ | Cơ chế sinh tồn, bản đồ, boss và hiệu ứng đang được so sánh giữa các bản. | — |
 
 Nút: **XEM MÃ NGUỒN** → https://github.com/Khanh-glitch/Soul-of-Hero
@@ -166,11 +166,10 @@ Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 |---|---|
 | Thời gian | **24 giờ** |
 | Kết quả | **Top 26** |
-| Đơn vị tổ chức | **VNGGames** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Prompt To Play 2026 | BÀI DỰ THI | Prototype puzzle-RPG nộp cho game jam. | — |
+| Bản dự thi | PROTOTYPE PUZZLE-RPG | Nguyên mẫu chơi được, nộp cho game jam. | — |
 | Quy trình & tư liệu dự thi | THƯ MỤC DRIVE | Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục. | https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy |
 
 ## Sân khấu chính
@@ -202,7 +201,7 @@ Khu: Xưởng sản phẩm (products) · kicker: `XƯỞNG SẢN PHẨM`
 |---|---|---|---|
 | EventFlow Pro | CHƯA MỞ BÁN | Brief → nhu cầu sản xuất → BOQ → báo giá → proposal. | — |
 | MathPath | CHƯA MỞ BÁN | Học Toán chia chặng; chấm điểm phía server. | — |
-| ORBITA | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
+| MENNIVERSE | ĐANG MỞ | Hồ sơ WebGL: buồng lái mở màn, rồi hòn đảo này. | https://github.com/Khanh-glitch/Kh-nh-port |
 | Alphabet Engine | ĐANG MỞ | Ghép chữ thành vũ khí; đánh liên hoàn. | https://github.com/Khanh-glitch/alphabet-engine |
 | APEX CHAOS | ĐANG MỞ | Đấu trường trình duyệt; hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
 

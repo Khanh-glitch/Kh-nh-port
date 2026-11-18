@@ -29,7 +29,16 @@ const sourceRoot=resolve(root,'source/src')
 // `scene/Player` and `scene/Cinema` joined on the owner's instruction: the
 // cinema needed a sit-in-seat flow, and the camera that walks the island is the
 // only thing that can hold an eye still in a seat.
-const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema']
+// The island's landmark names were mixed: the middle of the island called
+// itself "Central Information Station" in the index and "ORBITA Atlas" on the
+// sign above it, the mast read "Signal Beacon" while every road to it led to
+// the contact channels, and the piano and the cube carried two names each.
+// One name per structure now lives in `layout`, and the sign that stands over
+// each structure is the same string: `scene/Station`, `scene/Beacon`,
+// `scene/Platform` (the floor ring) and `scene/Products` (the product card)
+// are in the reviewed set for that text change only — no geometry, material,
+// placement, light or motion was touched.
+const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Beacon','scene/Platform','scene/Products']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){

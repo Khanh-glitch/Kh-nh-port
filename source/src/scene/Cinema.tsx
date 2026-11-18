@@ -10,6 +10,7 @@ import { Hit } from './Hit'
 import { DomOcclusion } from './domOcclusion'
 import { Label } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
+import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
 import { create } from 'zustand'
 
@@ -514,27 +515,105 @@ function posterTex(title: string, a: string, b: string, sub: string) {
  * The state lives here rather than in `store.ts` because that module is frozen
  * by the publish contract; zustand is already an import-map dependency.
  */
-export const SEAT_LOCAL: [number, number, number] = [0, 1.2, 2.4]
+// A real recliner: right bank, middle row, inner column (the seats sit at
+// x = ±2.5 and ±3.7 in rows z = -1.0 / 1.3 / 3.6, cushions 0.1–0.34 m up).
+// Sitting on the aisle floor instead — where this used to land — read as
+// hovering next to the chairs rather than taking one.
+export const SEAT_LOCAL: [number, number, number] = [2.5, 1.35, 1.3]
+/** The aisle beside that seat: where the visitor's feet end up on standing. */
+const AISLE_LOCAL: [number, number, number] = [1.05, 1.7, 1.3]
+/** Where the picture is, in the room's own coordinates. */
+const SCREEN_LOCAL: [number, number, number] = [0, 2.95, -5.8]
+/** Seat → screen, flattened, plus the pitch that puts the picture dead ahead. */
+const SEAT_LOOK = (() => {
+  const dx = SCREEN_LOCAL[0] - SEAT_LOCAL[0]
+  const dz = SCREEN_LOCAL[2] - SEAT_LOCAL[2]
+  const len = Math.hypot(dx, dz)
+  return { x: dx / len, z: dz / len, pitch: Math.atan2(SCREEN_LOCAL[1] - SEAT_LOCAL[1], len) }
+})()
 export const useSeat = create<{ seated: boolean; chooser: boolean }>(() => ({ seated: false, chooser: false }))
 export const seatWorld = () => worldPos(ex, SEAT_LOCAL[0], SEAT_LOCAL[1], SEAT_LOCAL[2])
+/** The heading that looks at the picture from that seat. Without it the eye
+ *  keeps the visitor's own heading and can end up facing the wall. */
+export const SEAT_YAW = (() => {
+  const c = Math.cos(ex.rotY)
+  const s = Math.sin(ex.rotY)
+  const wx = SEAT_LOOK.x * c + SEAT_LOOK.z * s
+  const wz = -SEAT_LOOK.x * s + SEAT_LOOK.z * c
+  return Math.atan2(-wx, -wz)
+})()
+export const SEAT_PITCH = SEAT_LOOK.pitch
+/** The eye the visitor leaves behind when he sits down, so the move to the seat
+ *  is a visible settle rather than a jump-cut. Owned here, played by Player. */
+export const seatBlend = { t: 1, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion() }
 export const seatSit = () => {
+  const st = useStore.getState()
+  if (useSeat.getState().seated) return
+  // Turn to the screen first, then let the camera blend into it: the visitor
+  // must end up on the seat he clicked, looking at the film.
+  player.yaw = SEAT_YAW
+  player.pitch = SEAT_PITCH
+  seatBlend.t = 0
   useSeat.setState({ seated: true, chooser: true })
-  // The visitor chooses with the mouse: one row, one click. Releasing the lock
-  // also keeps the browser's own Esc handling from fighting the seat.
-  useStore.getState().setFree(true)
+  // Choosing happens with a visible cursor: hand the pointer back and keep the
+  // pause screen away, or the seat would come with a locked cursor and no way
+  // to click a row.
+  st.setFree(true)
+  st.setPaused(false)
   if (document.pointerLockElement) document.exitPointerLock()
-  toast('Ngồi xuống · chọn phim · Esc để đứng dậy', 4200)
+  toast('Đã ngồi vào ghế · bấm một dòng để chiếu · Esc đứng dậy', 4600)
+}
+export const seatStand = () => {
+  const st = useStore.getState()
+  if (!useSeat.getState().seated) return
+  useSeat.setState({ seated: false, chooser: false })
+  seatBlend.t = 0
+  st.setPaused(false)
+  // Step out into the aisle rather than stand up inside the seating bank.
+  const aisle = worldPos(ex, AISLE_LOCAL[0], AISLE_LOCAL[1], AISLE_LOCAL[2])
+  player.pos.set(aisle.x, aisle.y, aisle.z)
+  const el = canvasRef.el
+  if (st.touch || !el) {
+    st.setFree(true)
+    return
+  }
+  st.setFree(false)
+  try {
+    const p = el.requestPointerLock() as unknown as Promise<void> | undefined
+    p?.catch?.(() => {})
+  } catch {
+    /* ignore */
+  }
+  // A browser that refuses the lock right after Esc still lets the visitor
+  // walk with a visible cursor. Falling back to that beats a pause screen.
+  window.setTimeout(() => {
+    const s2 = useStore.getState()
+    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) {
+      s2.setFree(true)
+      s2.setPaused(false)
+    }
+  }, 750)
+  toast('Đứng dậy · đi tiếp', 2400)
 }
 
 const CHOOSER_PX_W = 1024
 const CHOOSER_PX_H = 660
 const CHOOSER_WORLD_W = 2.35
 const CHOOSER_WORLD_H = (CHOOSER_WORLD_W * CHOOSER_PX_H) / CHOOSER_PX_W
-const CHOOSER_ROW_TOP = 182
-const CHOOSER_ROW_H = 74
+const CHOOSER_ROW_TOP = 176
+const CHOOSER_ROW_H = 66
 /** Where the chooser hangs, in the room's own coordinates: three metres in
  *  front of the seat, above knee height, clear of the projected picture. */
-const CHOOSER_LOCAL: [number, number, number] = [0, 1.72, -0.7]
+const CHOOSER_LOCAL: [number, number, number] = [
+  SEAT_LOCAL[0] + SEAT_LOOK.x * 3.0,
+  SEAT_LOCAL[1] + Math.tan(SEAT_PITCH) * 3.0,
+  SEAT_LOCAL[2] + SEAT_LOOK.z * 3.0,
+]
+/** Turned to face the seat, so the list is square-on instead of edge-on. */
+const CHOOSER_YAW = Math.atan2(-SEAT_LOOK.x, -SEAT_LOOK.z)
+/** The stand-up button, in chooser pixels, right-aligned on the footer. */
+const CHOOSER_STAND_X = 820
+const CHOOSER_STAND_W = 148
 
 function chooserTexture() {
   return canvasTex(CHOOSER_PX_W, CHOOSER_PX_H, (ctx, w, h) => {
@@ -574,8 +653,20 @@ function chooserTexture() {
     ctx.stroke()
     ctx.font = `600 17px ${FONT}`
     ctx.fillStyle = 'rgba(255,255,255,0.4)'
+    ctx.fillText('BẤM MỘT DÒNG ĐỂ CHIẾU', 56, h - 34)
+    // The way out has to be visible and clickable: a visitor who does not know
+    // about Esc would otherwise sit here with a cursor and nothing to press.
+    ctx.fillStyle = 'rgba(255,255,255,0.09)'
+    roundRect(ctx, CHOOSER_STAND_X, h - 62, CHOOSER_STAND_W, 44, 8)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'
+    ctx.lineWidth = 2
+    roundRect(ctx, CHOOSER_STAND_X, h - 62, CHOOSER_STAND_W, 44, 8)
+    ctx.stroke()
+    ctx.font = `700 18px ${FONT}`
+    ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
-    ctx.fillText('BẤM MỘT DÒNG ĐỂ CHIẾU · ESC ĐỂ ĐỨNG DẬY', w / 2, h - 34)
+    ctx.fillText('ĐỨNG DẬY', CHOOSER_STAND_X + CHOOSER_STAND_W / 2, h - 33)
     ctx.textAlign = 'left'
   }).tex
 }
@@ -586,7 +677,7 @@ function CinemaChooser({ onPick }: { onPick: (index: number) => void }) {
   const tex = useMemo(() => chooserTexture(), [])
   if (!chooser) return null
   return (
-    <group position={CHOOSER_LOCAL}>
+    <group position={CHOOSER_LOCAL} rotation={[0, CHOOSER_YAW, 0]}>
       <mesh renderOrder={19}>
         <planeGeometry args={[CHOOSER_WORLD_W, CHOOSER_WORLD_H]} />
         <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
@@ -606,6 +697,19 @@ function CinemaChooser({ onPick }: { onPick: (index: number) => void }) {
           />
         )
       })}
+      <Hit
+        id="cinema-seat-stand"
+        label="Đứng dậy"
+        hint="Rời ghế, đi tiếp"
+        maxDist={14}
+        size={[(CHOOSER_STAND_W / CHOOSER_PX_W) * CHOOSER_WORLD_W, (44 / CHOOSER_PX_H) * CHOOSER_WORLD_H, 0.06]}
+        position={[
+          (CHOOSER_STAND_X + CHOOSER_STAND_W / 2 - CHOOSER_PX_W / 2) / CHOOSER_PX_W * CHOOSER_WORLD_W,
+          (0.5 - (CHOOSER_PX_H - 40) / CHOOSER_PX_H) * CHOOSER_WORLD_H,
+          0.04,
+        ]}
+        onClick={seatStand}
+      />
     </group>
   )
 }
@@ -889,15 +993,18 @@ export function Cinema() {
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />
 
       {!seated && (
-        <Hit id="cinema-seat" label="NGỒI XEM" hint="Ngồi vào ghế giữa rạp" maxDist={9}
-          size={[3.2, 1.5, 2.6]} position={[SEAT_LOCAL[0], 1.05, SEAT_LOCAL[2]]}
+        <Hit id="cinema-seat" label="NGỒI XEM" hint="Chọn một ghế trong khán đài" maxDist={9}
+          size={[2.6, 1.4, 2.6]} position={[SEAT_LOCAL[0], 1.15, SEAT_LOCAL[2]]}
           onClick={seatSit} />
       )}
       <Hit id="cinema-screen" label="Mini Cinema · Màn hình" hint="Đổi phim" panel="cinema" maxDist={40} size={[8.4, 3.8, 0.3]} position={[0, 2.95, -5.8]} onClick={next} />
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
         size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}
         onClick={() => openExternal(`https://drive.google.com/file/d/${PROJECT_FILMS[projectFilm ?? 0].id}/view`)} />
-      <Hit id="cinema-sign" label="Mini Cinema" hint="Chọn phim dự án" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} onClick={next} />
+      {/* The screen changes the film; the sign opens the dossier. Both used to
+          do the same thing, so the one object that looked like an entrance was
+          not an entrance. */}
+      <Hit id="cinema-sign" label="Mini Cinema" hint="Xem phim và nội dung" panel="cinema" maxDist={40} size={[9.4, 1.8, 0.6]} position={[0, 4.75, 6.5]} />
     </group>
   )
 }

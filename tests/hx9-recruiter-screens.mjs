@@ -13,7 +13,7 @@ const sheets=readFileSync('source/src/reality/Sheets.tsx','utf8')
 
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH')
 assert.equal(content.person.name.en,'MEN LEE')
-assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số · UX Creator')
+assert.equal(content.person.role.vi,'Sản xuất nội dung · sự kiện · trải nghiệm số.')
 assert.equal(content.works.length,19)
 assert.equal(content.sections.length,6)
 assert.equal(content.home_order.length,6)
@@ -42,8 +42,8 @@ for(const url of ['https://www.linkedin.com/in/quockhanh-le/','https://www.faceb
  assert(exhibition.includes(url),'personal channel missing from the display kit: '+url)
 assert(!exhibition.includes('discord:'))
 assert(!exhibition.includes('Chưa xác thực liên kết')&&!exhibition.includes('Link not verified'))
-// The island reads MENIVERSE; protocol constants keep their ORBITA_ prefix.
-assert(exhibition.includes('MENIVERSE'),'island wordmark must be MENIVERSE')
+// The island reads MENNIVERSE; protocol constants keep their ORBITA_ prefix.
+assert(exhibition.includes('MENNIVERSE'),'island wordmark must be MENNIVERSE')
 assert(!/ORBITA(?!_)/.test(exhibition),'stale ORBITA display string in the cockpit')
 assert(!exhibition.includes("vi: 'NGUỒN'"),'the provenance stamp must stay deleted')
 
@@ -76,7 +76,7 @@ for(const label of ['HX—9 / 01','HX—9 / 02','HX—9 / 03'])
  assert(exhibition.includes(label),'missing recruiter display mirror '+label)
 for(const key of ['ui.d1.vi','ui.d2.vi','ui.d3.vi','ui.a11yEnter'])
  assert(exhibition.includes(key),'a11y screen labels must read the copy model: '+key);
-assert(exhibition.includes('KHÁM PHÁ MENIVERSE')===false,'the launch button no longer carries its own sentence')
+assert(exhibition.includes('KHÁM PHÁ MENNIVERSE')===false,'the launch button no longer carries its own sentence')
 assert(exhibition.includes('home_order'))
 assert(exhibition.includes('portfolio.sections'))
 assert(exhibition.includes('tx(person.education)'))

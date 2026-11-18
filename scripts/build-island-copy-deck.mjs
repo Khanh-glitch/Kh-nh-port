@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders docs/MENIVERSE_PANEL_COPY_20261118.md from source/src/content.ts, so
+// Renders docs/MENNIVERSE_PANEL_COPY_20261118.md from source/src/content.ts, so
 // the review sheet can never drift from the copy the island actually paints.
 //   node scripts/build-island-copy-deck.mjs
 import { createRequire } from 'node:module'
@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const require = createRequire(import.meta.url)
 const ts = require('../source/node_modules/typescript')
 
-const OUT = 'docs/MENIVERSE_PANEL_COPY_20261118.md'
+const OUT = 'docs/MENNIVERSE_PANEL_COPY_20261118.md'
 const src = readFileSync(new URL('../source/src/content.ts', import.meta.url), 'utf8')
 const js = ts.transpileModule(src, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
@@ -36,7 +36,7 @@ for (const [id, p] of Object.entries(PANELS)) {
 }
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|')
 const lines = [
-  '# MENIVERSE · Bộ chữ trên đảo (2026-11-18)',
+  '# MENNIVERSE · Bộ chữ trên đảo (2026-11-18)',
   '',
   'Sinh từ `source/src/content.ts` — đúng chuỗi mà bảng nổi trong đảo vẽ ra. Sinh lại: `node scripts/build-island-copy-deck.mjs`.',
   '',
@@ -59,4 +59,4 @@ for (const [id, p] of Object.entries(PANELS)) {
   if (p.action) lines.push(`Nút: **${p.action.label}** → ${p.action.url}`, '')
 }
 writeFileSync(OUT, lines.join('\n'))
-console.log(`MENIVERSE_PANEL_COPY_WRITTEN: ${Object.keys(PANELS).length} panels → ${OUT}`)
+console.log(`MENNIVERSE_PANEL_COPY_WRITTEN: ${Object.keys(PANELS).length} panels → ${OUT}`)
