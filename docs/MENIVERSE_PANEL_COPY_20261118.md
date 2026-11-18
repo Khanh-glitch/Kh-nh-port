@@ -15,9 +15,9 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 
 | Số liệu | Giá trị |
 |---|---|
-| Lượt xem một video | **1,1M** |
+| Video nhiều lượt xem nhất | **1,1M** |
 | Người theo dõi | **4.000+** |
-| Hồ sơ trong kho | **19** |
+| Hồ sơ đã làm | **19** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
@@ -25,52 +25,43 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 | EventFlow Pro | PROTOTYPE QUY TRÌNH | Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán. | — |
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
-## Performance Gallery
+## Ảnh biểu diễn
 
-Khu: Phòng ảnh biểu diễn (orb) · kicker: `ẢNH BIỂU DIỄN`
+Khu: Phòng ảnh biểu diễn (orb) · kicker: `PHÒNG TRƯNG BÀY`
 
-**Phụ đề** — Tám khung ảnh chụp trong lúc biểu diễn.
+**Phụ đề** — Chụp trong lúc biểu diễn, không dàn dựng.
 
 | Số liệu | Giá trị |
 |---|---|
-| Ảnh trong phòng | **8** |
 | Kho ảnh gốc | **28** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Tám khung ảnh trong phòng | ẢNH TRƯNG BÀY | Chụp trong lúc biểu diễn; đứng gần khung để xem ảnh gốc. | — |
-| Kho ảnh biểu diễn | THƯ MỤC ẢNH | Toàn bộ 28 tấm, mở bằng Drive. | https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu |
+| Tám khung ảnh trong phòng | ẢNH TRƯNG BÀY | Đứng gần khung để xem ảnh gốc. | — |
+| Kho ảnh biểu diễn | THƯ MỤC ẢNH | Toàn bộ ảnh gốc, mở bằng Drive. | https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu |
 
 Nút: **XEM KHO ẢNH** → https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu
 
-## Music & Recordings
+## Nhạc & bản thu
 
-Khu: Đàn piano (piano) · kicker: `NHẠC & BẢN THU`
+Khu: Đàn piano (piano) · kicker: `CÂY ĐÀN`
 
-**Phụ đề** — Một bài tự sáng tác, một phần giọng hát phát hành cùng Hồ Đá Chà Gươm.
-
-- Phím đàn trong phòng bấm được: đứng gần rồi chạm vào phím.
+**Phụ đề** — Phím đàn trong phòng bấm được: đứng gần rồi chạm vào phím.
 
 | Số liệu | Giá trị |
 |---|---|
-| Bài tự sáng tác | **01** |
-| Bài hát cùng nhóm | **01** |
 | Năm phát hành | **2026** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Mùa Hạ Thứ 18 | SÁNG TÁC | Bản do tôi viết; có thu âm và video quay tại UEH. | https://www.facebook.com/reel/848691413758411 |
-| Nếu Ngày Mai | GIỌNG HÁT | Phần hát trong tác phẩm của Hồ Đá Chà Gươm, có lyric video chính thức. | https://www.youtube.com/watch?v=179btG24VE8 |
-| Nếu Ngày Mai · Spotify | BẢN PHÁT HÀNH | Nghe bản phát hành trên Spotify. | https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12 |
+| Mùa Hạ Thứ 18 | SÁNG TÁC | Bản do tôi viết; thu âm và video quay tại UEH. | https://www.facebook.com/reel/848691413758411 |
+| Nếu Ngày Mai | GIỌNG HÁT · SPOTIFY | Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video và bản phát hành trên Spotify. | https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12 |
 
-## Capability Cube
+## Học vấn & thực hành
 
-Khu: Khối Rubik (rubik) · kicker: `HỌC VẤN & THỰC HÀNH`
+Khu: Khối Rubik (rubik) · kicker: `KHỐI RUBIK`
 
 **Phụ đề** — Đang học ở UEH, đã thực tập sản xuất sự kiện, làm khóa luận về AI tạo sinh.
-
-- Quản trị dịch vụ sự kiện & giải trí tại UEH, 2023–2026, dự kiến xong tháng 10/2026.
-- Sáu mặt của khối là sáu hướng: tổ chức hiện trường, nghiên cứu, thiết kế game, sản phẩm số, nội dung và âm nhạc.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -80,30 +71,28 @@ Khu: Khối Rubik (rubik) · kicker: `HỌC VẤN & THỰC HÀNH`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| UEH · Quản trị dịch vụ sự kiện & giải trí | HỌC VẤN | Đại học Kinh tế TP. Hồ Chí Minh, khóa 2023–2026. | — |
+| UEH · Quản trị dịch vụ sự kiện & giải trí | HỌC VẤN | Đại học Kinh tế TP. Hồ Chí Minh. | — |
 | Sen Việt · Thực tập sản xuất sự kiện | THỰC TẬP | Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông. | — |
 | Khóa luận · Ấn phẩm quảng bá do AI tạo | NGHIÊN CỨU | So sánh cách nhìn của người làm sản xuất và người tham dự, tại TP. Hồ Chí Minh. | — |
 
-## Colossus Game Lab
+## Game & cuộc thi
 
-Khu: Colossus (robot) · kicker: `GAME & CUỘC THI`
+Khu: Colossus (robot) · kicker: `BỆ MÁY GAME`
 
 **Phụ đề** — Hai bệ máy dựng APEX CHAOS và Ragnarok thành mô hình 3D.
 
 - Chạm vào bệ để triệu hồi mô hình, hoặc mở hồ sơ game.
-- Khu Prompt To Play là bài dự thi puzzle-RPG làm trong 24 giờ cho VNGGames.
+- Khu Prompt To Play là bài dự thi puzzle-RPG của VNGGames.
 
 | Số liệu | Giá trị |
 |---|---|
 | Thời gian làm bài | **24 giờ** |
 | Kết quả | **Top 26** |
-| Game trên bệ | **02** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D có bản chơi công khai trên itch.io. | https://realbae.itch.io/apex-chaos |
 | Ragnarok: The Last Island | GAME ĐANG LÀM | RPG sinh tồn pixel; hệ thống gameplay và VFX đang dựng theo từng nhóm. | https://github.com/Khanh-glitch/Soul-of-Hero |
-| Alphabet Engine | PROTOTYPE | Roguelite xếp chữ cái thành vũ khí. | https://github.com/Khanh-glitch/alphabet-engine |
 
 ## APEX CHAOS
 
@@ -149,11 +138,11 @@ Khu: Bệ Ragnarok (ragnarok) · kicker: `GAME · ĐANG LÀM`
 
 Nút: **XEM MÃ NGUỒN** → https://github.com/Khanh-glitch/Soul-of-Hero
 
-## Mini Cinema
+## Phim & nội dung
 
-Khu: Rạp chiếu (cinema) · kicker: `PHIM & NỘI DUNG`
+Khu: Rạp chiếu (cinema) · kicker: `RẠP PHIM`
 
-**Phụ đề** — Sáu video: phim học phần, thử nghiệm và hai prototype.
+**Phụ đề** — Phim học phần, phim thử nghiệm và hai prototype làm cùng AI.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
@@ -168,9 +157,9 @@ Khu: Rạp chiếu (cinema) · kicker: `PHIM & NỘI DUNG`
 
 Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 
-**Phụ đề** — Bài dự thi game jam: prototype puzzle-RPG làm trong 24 giờ.
+**Phụ đề** — Bài dự thi game jam của VNGGames.
 
-- Kết hợp tìm đường và nhiều cơ chế giải đố trong một màn chơi ngắn, làm kịp để nộp trong 24 giờ.
+- Kết hợp tìm đường và nhiều cơ chế giải đố trong một màn chơi ngắn.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -180,42 +169,33 @@ Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Prompt To Play 2026 | BÀI DỰ THI | Prototype puzzle-RPG nộp trong 24 giờ; kết quả Top 26. | — |
-| Puzzle-RPG prototype | GAME JAM | Tìm đường và các cơ chế giải đố trong một màn chơi ngắn. | — |
+| Prompt To Play 2026 | BÀI DỰ THI | Prototype puzzle-RPG nộp cho game jam. | — |
 | Quy trình & tư liệu dự thi | THƯ MỤC DRIVE | Slide dự thi, nguyên mẫu và quá trình làm trong một thư mục. | https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy |
 
-## Main Stage
+## Sân khấu chính
 
-Khu: Sân khấu chính (stage) · kicker: `SÂN KHẤU · HỒ SƠ CHƯƠNG TRÌNH`
+Khu: Sân khấu chính (stage) · kicker: `HỒ SƠ CHƯƠNG TRÌNH`
 
-**Phụ đề** — Ba chương trình biểu diễn, xem lại từ bàn FOH.
+**Phụ đề** — Xem lại từ bàn FOH, đổi cảnh ngay tại chỗ.
 
-- Chọn chương trình ở bàn FOH để xem tư liệu và đổi cảnh.
 - Mỗi hồ sơ ghi phần tôi làm và kết quả chung của chương trình.
 
 | Số liệu | Giá trị |
 |---|---|
-| Chương trình | **03** |
 | Bàn điều khiển | **FOH 3D** |
 | Vai trò | **Cánh sân khấu** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| GET DOWNTOWN 2023 | UEH · 09.12.2023 | Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện | — |
-| MỘT CHÚT YÊU THƯƠNG 3 | Nhà hát Bến Thành · 08.01.2026 | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | — |
-| BẢN GIAO HƯỞNG XANH | 28.04.2026 | Điều phối cánh sân khấu · Phối hợp cue | — |
+| GET DOWNTOWN 2023 | UEH · 09.12.2023 | Hậu cần · xử lý rủi ro · hỗ trợ tiền sự kiện | — |
+| MỘT CHÚT YÊU THƯƠNG 3 | Nhà hát Bến Thành · 08.01.2026 | Điều phối cánh sân khấu · theo dõi cue · bộ đàm | — |
+| BẢN GIAO HƯỞNG XANH | Cung Văn hóa Lao động · 28.04.2026 | Điều phối cánh sân khấu · phối hợp cue | — |
 
-## Product Lab
+## Sản phẩm số
 
-Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
+Khu: Xưởng sản phẩm (products) · kicker: `XƯỞNG SẢN PHẨM`
 
-**Phụ đề** — Năm sản phẩm: công cụ sự kiện, nền tảng học, game.
-
-| Số liệu | Giá trị |
-|---|---|
-| Đã mở công khai | **03** |
-| Chưa mở bán | **02** |
-| Màn hình | **05** |
+**Phụ đề** — Công cụ sự kiện, nền tảng học, game trình duyệt và prototype.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
@@ -225,11 +205,11 @@ Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
 | Alphabet Engine | ĐANG MỞ | Xếp chữ thành vũ khí, chiến đấu dây chuyền. | https://github.com/Khanh-glitch/alphabet-engine |
 | APEX CHAOS | ĐANG MỞ | Đấu trường trình duyệt; hologram dẫn tới bản chơi. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
-## Signal Beacon
+## Kênh liên hệ
 
 Khu: Cột tín hiệu (beacon) · kicker: `LIÊN HỆ`
 
-**Phụ đề** — Ba kênh đang dùng để trao đổi công việc.
+**Phụ đề** — Kênh tôi đang dùng để trao đổi công việc.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
