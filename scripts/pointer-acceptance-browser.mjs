@@ -75,6 +75,7 @@ try {
 
   const state = () =>
     frame.evaluate(() => ({
+      probe: window.__orbitaProbeState ?? null,
       mode: window.__probe.modes.at(-1) ?? 'dock',
       modes: window.__probe.modes.slice(),
       requests: window.__probe.requests.slice(),
@@ -108,9 +109,10 @@ try {
   await move(550, 360)
   await wait(800)
   const dock = await state()
+  const dockCursor = dock.probe?.cursor ?? dock.cursor
   expect(dock.mode === 'dock', `mở đầu phải ở buồng lái, đang là ${dock.mode}`)
-  expect(dock.cursor === 'none', `con trỏ phải ẩn ở buồng lái, đang là "${dock.cursor}"`)
-  record('cockpit', { mode: dock.mode, cursor: dock.cursor })
+  expect(dockCursor === 'none', `con trỏ phải ẩn ở buồng lái, đang là "${dockCursor}" (thấy: ${JSON.stringify(dock.probe)})`)
+  record('cockpit', { mode: dock.mode, cursor: dockCursor, probe: dock.probe })
   await shot('01-cockpit')
 
   // 2. E: mở ba màn.
@@ -173,7 +175,8 @@ try {
   await wait(2000)
   const back = await state()
   expect(back.mode === 'dock', `Esc phải về buồng lái, đang là ${back.mode}`)
-  expect(back.cursor === 'none', `buồng lái phải ẩn con trỏ, đang là "${back.cursor}"`)
+  const backCursor = back.probe?.cursor ?? back.cursor
+  expect(backCursor === 'none', `buồng lái phải ẩn con trỏ, đang là "${backCursor}"`)
   record('escape', { mode: back.mode })
   await shot('06-cockpit-again')
 

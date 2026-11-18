@@ -1728,6 +1728,7 @@ export function createExhibition(renderer) {
     // logic just used, so the test aims at what the visitor aims at instead of
     // guessing fractions of the viewport.
     if (window.__orbitaProbe) window.__orbitaDisplayRects = { rects: Object.fromEntries(rects), union: unionRect };
+    if (window.__orbitaProbe) window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, cursor: canvas?.style.cursor ?? null };
     return rects;
   }
   // Two displays side by side: the space between their projected edges is the
