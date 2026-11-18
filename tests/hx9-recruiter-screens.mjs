@@ -74,8 +74,9 @@ for(const painter of ['paintIdentity','paintWorks','paintEvidence','paintNav','p
  assert(exhibition.includes(painter),'missing triad painter '+painter)
 for(const label of ['HX—9 / 01','HX—9 / 02','HX—9 / 03'])
  assert(exhibition.includes(label),'missing recruiter display mirror '+label)
-for(const label of ['HỒ SƠ CÁ NHÂN','TÁC PHẨM','MỘT VIỆC ĐÃ LÀM','KHÁM PHÁ'])
- assert(exhibition.includes(label),'missing owner-facing display copy: '+label)
+for(const key of ['ui.d1.vi','ui.d2.vi','ui.d3.vi','ui.a11yEnter'])
+ assert(exhibition.includes(key),'a11y screen labels must read the copy model: '+key);
+assert(exhibition.includes('KHÁM PHÁ MENIVERSE')===false,'the launch button no longer carries its own sentence')
 assert(exhibition.includes('home_order'))
 assert(exhibition.includes('portfolio.sections'))
 assert(exhibition.includes('tx(person.education)'))

@@ -2,10 +2,9 @@
 
 Sinh từ đúng mô hình ô chữ mà bàn sửa dùng — `scripts/cockpit-copy-fields.mjs` đọc `assets/immersive/portfolio/cockpit_content.json` và bảng `ui` trong `assets/immersive/src/exhibition.js`. Đây là **bộ chữ đã áp vào kính**, không phải đề xuất.
 
-Bản ghi chữ thật trên canvas (kèm cỡ chữ, từ lần chụp trước): [`HX9_COCKPIT_TEXT.md`](HX9_COCKPIT_TEXT.md). Sửa chữ: `tools/cockpit-copy/index.html` → xuất JSON → `node scripts/apply-cockpit-copy.mjs <file>`.
+Sinh lại: `node scripts/build-copy-deck.mjs`. Sửa chữ: `tools/cockpit-copy/index.html` → xuất JSON → `node scripts/apply-cockpit-copy.mjs <file>`.
 
-Tổng: **93 ô**, tất cả song ngữ VI/EN.
-
+Tổng: **82 ô**, tất cả song ngữ VI/EN.
 
 ## Màn 01 · Hồ sơ phi công
 
@@ -19,26 +18,24 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Nhãn lĩnh vực | LĨNH VỰC | DISCIPLINES | 8/14 |
 | Đơn vị “hồ sơ” | HỒ SƠ | FILES | 5/9 |
 | Đơn vị “tác phẩm” | TÁC PHẨM | FEATURED | 8/10 |
-| Dòng chân màn 02 | XEM · NGHE · CHƠI · SỬ DỤNG | WATCH · LISTEN · PLAY · USE | 27/30 |
 | Chip: đổi tác phẩm | ‹ › ĐỔI TÁC PHẨM | ‹ › CHANGE WORK | 16/22 |
-| Chip: 1–6 | 1–6 | 1–6 | 3/8 |
 | Chip: vuốt | VUỐT ĐỔI MÀN | SWIPE TO CHANGE | 12/18 |
 | Chip: xem cả ba | E CẢ BA MÀN | E ALL THREE | 11/16 |
 | Chip: lùi ra | ESC LÙI RA | ESC BACK | 10/14 |
-| Chip: rê chuột (chỉ trợ năng) | RÊ CHUỘT ĐỂ GHÉ MẮT | HOVER TO LEAN IN | 19/22 |
 
 ## Màn 02 · Tác phẩm
 
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên màn 02 | TÁC PHẨM | WORK | 8/18 |
+| Nút vào đảo (chỉ trợ năng) | VÀO MENIVERSE | ENTER MENIVERSE | 13/18 |
 | Trạng thái: kênh đang chạy | Kênh đang hoạt động | Active channel | 19/24 |
 | Trạng thái: bản chơi được | Chơi được ngay | Playable now | 14/24 |
 | Trạng thái: đã diễn ra | Đã diễn ra | Completed | 10/24 |
 | Trạng thái: bản đang hoàn thiện | Bản đang hoàn thiện | Work in progress | 19/24 |
 | Trạng thái: dự án học phần | Dự án học phần | Course project | 14/24 |
 | Trạng thái: đã phát hành | Đã phát hành | Published release | 12/24 |
-| Trạng thái: tự ghi nhận | Tôi tự ghi nhận | Reported by me | 15/24 |
+| Trạng thái: chưa công khai | Chưa mở công khai | Not yet public | 17/24 |
 | Tên tác phẩm | Que Quá Quao | Que Quá Quao | 12/26 |
 | Định dạng · nơi · năm | Kênh TikTok · nội dung ngắn · 2026 | TikTok channel · short-form · 2026 | 34/44 |
 | Câu lập luận | Một mình dựng kênh TikTok từ video đầu tiên. | Built a TikTok channel single-handedly, from the first video. | 44/92 |
@@ -69,7 +66,7 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên màn 03 | MỘT VIỆC ĐÃ LÀM | ONE JOB, IN FULL | 15/24 |
-| Nhãn “tôi đã làm” | TÔI ĐÃ LÀM | WHAT I DID | 10/20 |
+| Nhãn “phần đã làm” | PHẦN ĐÃ LÀM | MY PART | 11/20 |
 | Nhãn kết quả | KẾT QUẢ | OUTCOME | 7/10 |
 | Nhãn nguồn | MỞ RA XEM | OPEN | 9/8 |
 | Nhãn cùng lĩnh vực | CÙNG LĨNH VỰC | SAME FIELD | 13/18 |
@@ -101,29 +98,20 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Takeover · mã | HX—9 / DESTINATION LOCK | HX—9 / DESTINATION LOCK | 23/24 |
-| Takeover · nhãn phải | KHÓA ĐIỂM ĐẾN MENIVERSE | MENIVERSE DESTINATION LOCKED | 23/28 |
-| Takeover · chip mở | ĐÃ MỞ | OPEN | 5/8 |
 | Takeover · nhãn hành tinh | MENIVERSE | MENIVERSE | 9/10 |
 | Takeover · dòng 1 | ĐIỂM ĐẾN | DESTINATION | 8/12 |
 | Takeover · dòng 2 | ĐÃ SẴN SÀNG | IS READY | 11/14 |
-| Takeover · phím J | ẤN J ĐỂ VÀO ĐẢO | PRESS J TO ENTER | 15/26 |
+| Takeover · việc phím J làm | VÀO ĐẢO MENIVERSE | ENTER MENIVERSE | 17/26 |
 | Takeover · dòng phụ | hoặc Enter / chạm màn hình | or Enter / tap the screen | 26/32 |
-| Takeover · thanh nạp | SẴN SÀNG 100% | READY 100% | 13/14 |
-| Takeover · góc phải dưới | MENIVERSE · CỔNG ĐÃ MỞ | MENIVERSE · GATE OPEN | 22/26 |
-| Takeover · nhãn số 1 | HỒ SƠ | FILES | 5/10 |
-| Takeover · nhãn số 2 | LĨNH VỰC | FIELDS | 8/10 |
-| Takeover · nhãn số 3 | MÀN HÌNH | SCREENS | 8/12 |
 
 ## Nav rail
 
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | NAV · mã | HX—9 / NAV | HX—9 / NAV | 10/14 |
-| NAV · nhãn phải | FLIGHT CONTROL | FLIGHT CONTROL | 14/18 |
 | NAV · dòng lớn | ĐIỂM ĐẾN · MENIVERSE | DESTINATION · MENIVERSE | 20/24 |
 | NAV · trạng thái sẵn sàng | ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC | READY · PRESS J TO ACCELERATE | 30/34 |
-| NAV · trạng thái đang chuẩn bị | ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO MENIVERSE | PREPARING MENIVERSE ISLAND | 38/34 |
-| NAV · trạng thái xem tự do | TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG | ROUTE WATCH · LISTEN · PLAY READY | 35/34 |
+| NAV · trạng thái đang chuẩn bị | ĐANG DỰNG ĐẢO MENIVERSE | BUILDING MENIVERSE ISLAND | 23/34 |
 
 ## Đã xoá trong đợt này
 
@@ -131,3 +119,9 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 - Nhãn `NGUỒN` trên hàng nút link → `MỞ RA XEM`
 - Dải đếm `HỒ SƠ 19 · LĨNH VỰC 06 · MÀN HÌNH 03` ở màn điểm đến
 - Tên đảo: ORBITA → MENIVERSE (tên sự kiện `ORBITA_SPACE_*` giữ nguyên)
+- `XEM · NGHE · CHƠI · SỬ DỤNG` ở chân màn 02 — khẩu hiệu lặp lại lưới tác phẩm ngay trên nó
+- Chip phím `1–6` và chip trợ năng `RÊ CHUỐT ĐỂ GHÉ MẮT` — thao tác tự lộ ra khi dùng, không cần nhắc
+- `SẴN SÀNG 100%` ở màn điểm đến — đã có thanh tiến trình và chip `ĐÃ MỞ` nói cùng một việc
+- `KHÓA ĐIỂM ĐẾN MENIVERSE` và `TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG` — trùng dòng lớn và trạng thái ngay dưới
+- `FLIGHT CONTROL` trên nav rail — nhãn tiếng Anh không thêm thông tin so với mã `HX—9 / NAV`
+- Ba ô đếm `stat*` còn sót trong bảng `ui` sau khi bỏ dải đếm — không còn chỗ nào vẽ

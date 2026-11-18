@@ -335,7 +335,7 @@ const statuses = {
     completed_editing_work: ['Tác phẩm biên tập', 'Completed editing work'],
     source_link_available: ['Có bản gốc để nghe', 'Original available'],
     thesis_working_draft: ['Khóa luận đang triển khai', 'Thesis working draft'],
-    owner_reported_case: ['Tôi tự ghi nhận', 'Reported by me'],
+    owner_reported_case: ['Chưa mở công khai', 'Not yet public'],
 };
 const sectionColors = {
     'live-production': '#b9a4f3',
@@ -363,38 +363,27 @@ const ui = {
     d2: { vi: 'TÁC PHẨM', en: 'WORK' },
     d3: { vi: 'MỘT VIỆC ĐÃ LÀM', en: 'ONE JOB, IN FULL' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
-    contribution: { vi: 'TÔI ĐÃ LÀM', en: 'WHAT I DID' },
+    contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'MY PART' },
     overview: { vi: 'TỔNG QUAN', en: 'OVERVIEW' },
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
     related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME FIELD' },
     channels: { vi: 'KÊNH CÁ NHÂN', en: 'PERSONAL CHANNEL' },
     source: { vi: 'MỞ RA XEM', en: 'OPEN' },
     navRail: { vi: 'HX—9 / NAV', en: 'HX—9 / NAV' },
-    navTitle: { vi: 'FLIGHT CONTROL', en: 'FLIGHT CONTROL' },
     navHeadline: { vi: 'ĐIỂM ĐẾN · MENIVERSE', en: 'DESTINATION · MENIVERSE' },
     navReady: { vi: 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC', en: 'READY · PRESS J TO ACCELERATE' },
-    navPrep: { vi: 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO MENIVERSE', en: 'PREPARING MENIVERSE ISLAND' },
-    navBrowsing: { vi: 'TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG', en: 'ROUTE WATCH · LISTEN · PLAY READY' },
+    navPrep: { vi: 'ĐANG DỰNG ĐẢO MENIVERSE', en: 'BUILDING MENIVERSE ISLAND' },
+    a11yEnter: { vi: 'VÀO MENIVERSE', en: 'ENTER MENIVERSE' },
     destRail: { vi: 'HX—9 / DESTINATION LOCK', en: 'HX—9 / DESTINATION LOCK' },
-    destRailLabel: { vi: 'KHÓA ĐIỂM ĐẾN MENIVERSE', en: 'MENIVERSE DESTINATION LOCKED' },
-    destOpen: { vi: 'ĐÃ MỞ', en: 'OPEN' },
     destPlanet: { vi: 'MENIVERSE', en: 'MENIVERSE' },
     destLine1: { vi: 'ĐIỂM ĐẾN', en: 'DESTINATION' },
     destLine2: { vi: 'ĐÃ SẴN SÀNG', en: 'IS READY' },
-    destKey: { vi: 'ẤN J ĐỂ VÀO ĐẢO', en: 'PRESS J TO ENTER' },
+    destKey: { vi: 'VÀO ĐẢO MENIVERSE', en: 'ENTER MENIVERSE' },
     destKeyAlt: { vi: 'hoặc Enter / chạm màn hình', en: 'or Enter / tap the screen' },
-    destReady: { vi: 'SẴN SÀNG 100%', en: 'READY 100%' },
-    destGate: { vi: 'MENIVERSE · CỔNG ĐÃ MỞ', en: 'MENIVERSE · GATE OPEN' },
-    statFiles: { vi: 'HỒ SƠ', en: 'FILES' },
-    statFields: { vi: 'LĨNH VỰC', en: 'FIELDS' },
-    statScreens: { vi: 'MÀN HÌNH', en: 'SCREENS' },
     works: { vi: 'HỒ SƠ', en: 'FILES' },
     featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
-    tail: { vi: 'XEM · NGHE · CHƠI · SỬ DỤNG', en: 'WATCH · LISTEN · PLAY · USE' },
     keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
-    keysQuick: { vi: '1–6', en: '1–6' },
     keysAll: { vi: 'E CẢ BA MÀN', en: 'E ALL THREE' },
-    keysZoom: { vi: 'RÊ CHUỘT ĐỂ GHÉ MẮT', en: 'HOVER TO LEAN IN' },
     keysSwipe: { vi: 'VUỐT ĐỔI MÀN', en: 'SWIPE TO CHANGE' },
     keysBack: { vi: 'ESC LÙI RA', en: 'ESC BACK' },
 };
@@ -694,7 +683,7 @@ function paintWorks(p) {
     c.fill();
     text(c, 'VI', lx + 29, ly + 24, 14, vi ? '#1b0f03' : C.mute, 800, 'center', 1.5);
     text(c, 'EN', lx + 79, ly + 24, 14, vi ? C.mute : '#1b0f03', 800, 'center', 1.5);
-    text(c, `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)} · 19 ${tx(ui.works)}`, lx - 26, 76, 14, C.mute, 700, 'right', 2.2);
+    text(c, `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)} · ${portfolio.works.length} ${tx(ui.works)}`, lx - 26, 76, 14, C.mute, 700, 'right', 2.2);
     // hero with cross-fade
     const e = ease(s.transition);
     if (s.transition < 1) {
@@ -755,18 +744,15 @@ function paintWorks(p) {
         c.stroke();
     });
     // footer — hint chips shrink on narrow surfaces so nothing clips
-    const footerKeys = [ui.keysSelect, ui.keysQuick, ui.keysSwipe, ui.keysAll, ui.keysBack];
-    const tailW = measure(c, tx(ui.tail), 14, 800, 3.2);
+    const footerKeys = [ui.keysSelect, ui.keysSwipe, ui.keysAll, ui.keysBack];
     const rowW = (size, padX, gap) => footerKeys.reduce((a, k) => a + measure(c, tx(k), size, 700, 1.6) + padX * 2 + gap, 0) - gap;
-    const compact = rowW(12, 14, 10) > w - 112 - tailW - 40;
+    const compact = rowW(12, 14, 10) > w - 152;
     const [fs, fpx, fgap, fh] = compact ? [10, 9, 7, 26] : [12, 14, 10, 30];
     let fx = 56;
     for (const k of footerKeys) {
         const r = chip(c, tx(k), fx, 674, fs, C.mute, { weight: 700, track: 1.6, h: fh, padX: fpx, fill: 'rgba(255,255,255,.03)' });
         fx += r.w + fgap;
     }
-    if (!compact || fx + 24 < w - 56)
-        text(c, tx(ui.tail), w - 56, 695, 14, C.amber, 800, 'right', 3.2);
 }
 // ═════════════════════════════════════════════════════════════════════════
 // DISPLAY 03 · EVIDENCE  (right)
@@ -958,8 +944,7 @@ function paintDestination(p) {
         c.stroke();
     }
     c.restore();
-    rail(p, tx(ui.destRail), tx(ui.destRailLabel), accent);
-    chip(c, tx(ui.destOpen), w - m, 34, 13, ok, { align: 'right', dot: true, fill: 'rgba(109,255,194,.10)' });
+    rail(p, tx(ui.destRail), '', accent);
     // ── composition: wide pages put the planet right, tall ones behind ─────
     const tall = h / w > 0.9;
     const planetX = tall ? w - m - Math.min(150, w * 0.26) : w - m - Math.min(190, w * 0.2);
@@ -1054,21 +1039,8 @@ function paintDestination(p) {
     rr(c, m, barY, barW, 8, 4);
     c.fillStyle = grad(c, m, 0, m + barW, 0, [[0, accent], [0.55, accentAlt], [1, ok]]);
     c.fill();
-    text(c, tx(ui.destReady), m, barY - 14, 11, ok, 800, 'left', 3);
+    // readiness is the bar itself; the percentage label was redundant
     c.restore();
-    // ── telemetry strip ────────────────────────────────────────────────────
-    const cells = [];
-    const stripY = h - Math.round(Math.max(40, m * 0.55));
-    c.save();
-    c.restore();
-    const cellW = (w - m * 2) / cells.length;
-    cells.forEach(([label, value], i) => {
-        const x = m + i * cellW;
-        text(c, label, x, stripY - 8, 12, C.dim, 800, 'left', 2.6);
-        const lw = measure(c, label, 12, 800, 2.6);
-        text(c, value, x + lw + 10, stripY - 8, 12, ok, 800, 'left', 2.2);
-    });
-    text(c, tx(ui.destGate), w - m, stripY - 8, 12, alpha(accentHiSafe(), 0.8), 800, 'right', 3);
     if (s.embedded && s.islandReady)
         regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
 }
@@ -1077,7 +1049,7 @@ const DESTINATION_SCREENS = new Set([0, 2, 3]);
 function paintNav(p) {
     const { c, w, h, s, regions, tx } = p;
     c.drawImage(p.backdrop, 0, 0);
-    rail(p, tx(ui.navRail), tx(ui.navTitle), C.amber);
+    rail(p, tx(ui.navRail), '', C.amber);
     const vi = s.lang === 'vi';
     const ready = s.islandReady;
     const hot = p.hot('nav:launch');
@@ -1093,7 +1065,7 @@ function paintNav(p) {
     c.shadowBlur = 14;
     c.fill();
     c.shadowBlur = 0;
-    const statusText = !s.embedded ? tx(ui.navBrowsing) : ready ? tx(ui.navReady) : tx(ui.navPrep);
+    const statusText = ready ? tx(ui.navReady) : tx(ui.navPrep);
     fit(c, statusText, 82, 225, 560, 20, hot && ready ? '#fff' : statusCol, 800, 'left', 1.6, 14);
     rr(c, 56, 262, 520, 10, 5);
     c.fillStyle = 'rgba(255,255,255,.08)';
@@ -1103,7 +1075,6 @@ function paintNav(p) {
     c.fillStyle = grad(c, 56, 0, 576, 0, [[0, C.amber], [1, C.cyan]]);
     c.fill();
     text(c, `${portfolio.works.length} ${tx(ui.works)} · ${String(portfolio.sections.length).padStart(2, '0')} ${tx(ui.discipline)}`, 56, 330, 15, C.mute, 700, 'left', 3);
-    text(c, vi ? 'XEM · NGHE · CHƠI · SỬ DỤNG' : 'WATCH · LISTEN · PLAY · USE', 56, 370, 16, C.amber, 800, 'left', 3.5);
     // destination planet
     const px = w - 210, py = 238;
     const g = c.createRadialGradient(px - 28, py - 34, 6, px, py, 96);
@@ -1159,14 +1130,13 @@ function paintTagline(p) {
     c.fillRect(0, 0, w, h);
     c.fillStyle = grad(c, 0, 0, w, h, [[0, 'rgba(255,154,60,.14)'], [1, 'rgba(143,227,255,.08)']]);
     c.fillRect(0, 0, w, h);
-    { const label = 'MENIVERSE'; let size = 56; const maxW = w - 72; while (size > 20 && measure(c, label, size, 700, 2) > maxW) size -= 2; text(c, label, 36, 92, size, '#eef5fa', 700, 'left', 2); }
-    ['XEM.', 'NGHE.', 'CHƠI.'].forEach((t, i) => {
-        c.save();
-        c.shadowColor = 'rgba(255,154,60,.6)';
-        c.shadowBlur = 18;
-        text(c, t, 36, 200 + i * 100, 82, C.amber, 700, 'left', 1);
-        c.restore();
-    });
+    // Hull nameplate: it tells the visitor which space they are standing in.
+    // The three verbs that used to sit under it were a slogan, so they went.
+    const label = 'MENIVERSE';
+    let size = 92;
+    const maxW = w - 72;
+    while (size > 24 && measure(c, label, size, 700, 2) > maxW) size -= 2;
+    text(c, label, 36, h / 2 + size * 0.35, size, '#eef5fa', 700, 'left', 2);
 }
 
 /* CRT / MFD life for a physical display, chained on top of the untouched
@@ -1580,9 +1550,9 @@ class TriadSurfaces {
    ──────────────────────────────────────────────────────────────────────────── */
 const PANEL_ORDER = [2, 0, 3]; // identity, selected works, evidence (DOM order)
 const PANEL_LABEL = {
-  2: 'HX—9 / 01 · HỒ SƠ CÁ NHÂN · PILOT PROFILE',
-  0: 'HX—9 / 02 · TÁC PHẨM · WORK',
-  3: 'HX—9 / 03 · MỘT VIỆC ĐÃ LÀM · ONE JOB, IN FULL',
+  2: `HX—9 / 01 · ${ui.d1.vi} · ${ui.d1.en}`,
+  0: `HX—9 / 02 · ${ui.d2.vi} · ${ui.d2.en}`,
+  3: `HX—9 / 03 · ${ui.d3.vi} · ${ui.d3.en}`,
 };
 const esc = value => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
@@ -1639,7 +1609,7 @@ export function createExhibition(renderer) {
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
         `<ul>${portfolio.sections.map(section =>
           `<li><span>${esc(tx(section.label))}</span> <b>${section.work_ids.length}</b></li>`).join('')}</ul>`,
-        `<p class="ex-keys">${esc(tx(ui.keysSelect))} · ${esc(tx(ui.keysQuick))} · ${esc(tx(ui.keysZoom))} · ${esc(tx(ui.keysSwipe))} · ${esc(tx(ui.keysAll))} · ${esc(tx(ui.keysBack))}</p>`,
+        `<p class="ex-keys">${esc(tx(ui.keysSelect))} · ${esc(tx(ui.keysSwipe))} · ${esc(tx(ui.keysAll))} · ${esc(tx(ui.keysBack))}</p>`,
       ].join('');
     }
     const worksPanel = panels.get(0);
@@ -1653,7 +1623,7 @@ export function createExhibition(renderer) {
           `<span class="ex-work-role">${esc(tx(work.role))}</span></li>`;
       }).join('');
       worksPanel.innerHTML = `<h2>${esc(tx(ui.d2))}</h2><ul class="ex-works">${titles}</ul>` +
-        `<p class="ex-keys">${esc(tx(ui.tail))} · ${portfolio.works.length} ${esc(tx(ui.works))}</p>`;
+        `<p class="ex-keys">${portfolio.works.length} ${esc(tx(ui.works))}</p>`;
     }
     const evidence = panels.get(3);
     if (evidence) {
@@ -1668,8 +1638,8 @@ export function createExhibition(renderer) {
         `<ul class="ex-channels">${social.map(channel =>
           `<li><a href="${esc(channel.url)}" rel="noopener noreferrer" target="_blank">${esc(channel.label)}</a></li>`).join('')}</ul>` +
         `<button type="button" class="ex-launch" data-launch="true"${ready ? '' : ' aria-disabled="true"'}>` +
-        `${lang() === 'vi' ? 'KHÁM PHÁ MENIVERSE · ẤN J ĐỂ KHỞI HÀNH' : 'EXPLORE MENIVERSE · PRESS J TO LAUNCH'}</button>` +
-        `<p class="ex-keys">${ready ? (lang() === 'vi' ? 'Đảo đã sẵn sàng' : 'Island ready') : (lang() === 'vi' ? 'Đang mở đảo MENIVERSE' : 'Preparing MENIVERSE island')}</p>`;
+        `${esc(tx(ui.a11yEnter))}</button>` +
+        `<p class="ex-keys">${esc(tx(ready ? ui.navReady : ui.navPrep))}</p>`;
     }
   }
   triad.onChange = () => {
