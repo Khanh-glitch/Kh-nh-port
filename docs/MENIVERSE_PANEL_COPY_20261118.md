@@ -157,23 +157,16 @@ Nút: **XEM MÃ NGUỒN** → https://github.com/Khanh-glitch/Soul-of-Hero
 
 Khu: Rạp chiếu (cinema) · kicker: `PHIM & NỘI DUNG`
 
-**Phụ đề** — Bốn video: phim học phần, phim thử nghiệm và dự án nhóm.
-
-- Chọn phim trên màn hình để xem bản gốc ngay tại rạp.
-- Vai trò đổi theo phim: dẫn nhóm, viết lời bình, đứng trước máy quay hoặc dựng hậu kỳ.
-
-| Số liệu | Giá trị |
-|---|---|
-| Video | **04** |
-| Năm | **2026** |
-| Vai trò | **Dẫn · Dựng** |
+**Phụ đề** — Sáu video: phim học phần, thử nghiệm và hai prototype.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| China Town | PHIM HỌC PHẦN | Dẫn nhóm, viết lời bình và xuất hiện trước máy quay; điểm cao nhất học phần. | https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view |
-| Crowd Effect Experiment | PHIM THỬ NGHIỆM | Ý tưởng, kịch bản, thiết kế thử nghiệm, lồng tiếng và xuất hiện trước ống kính. | https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view |
-| War Remnants · Thanh Âm Của Hòa Bình | PHIM TÀI LIỆU | Dẫn nhóm và dựng video cho dự án tài liệu học phần. | https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view |
-| CoravaMaris | DỰ ÁN NHÓM | Phần âm thanh, trình bày ý tưởng và thiết kế màn chơi. | — |
+| China Town | PHIM HỌC PHẦN | Dẫn nhóm · lời bình · lên hình. | — |
+| Crowd Effect Experiment | PHIM THỬ NGHIỆM | Ý tưởng · kịch bản · lồng tiếng · lên hình. | — |
+| Thanh Âm Của Hòa Bình | PHIM TÀI LIỆU | Dẫn nhóm · dựng video. | — |
+| CoravaMaris | DỰ ÁN NHÓM | Âm thanh · trình bày ý tưởng · thiết kế màn chơi. | — |
+| The Foot Betrays You | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
+| Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI | Tôi đặt ý tưởng, AI dựng bản thử. | — |
 
 ## Prompt To Play
 
@@ -209,13 +202,13 @@ Khu: Sân khấu chính (stage) · kicker: `SÂN KHẤU · HỒ SƠ CHƯƠNG TR�
 |---|---|
 | Chương trình | **03** |
 | Bàn điều khiển | **FOH 3D** |
-| Tư liệu | **Ảnh · Video** |
+| Vai trò | **Cánh sân khấu** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| GET DOWNTOWN 2023: \|SI:N\| | CHƯƠNG TRÌNH | Footage và ảnh tư liệu chính thức của chương trình tại UEH. | — |
-| MỘT CHÚT YÊU THƯƠNG 3 | CHƯƠNG TRÌNH | Đêm 08.01.2026 tại Nhà hát Bến Thành; giữ cue toàn bộ tiết mục, chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm. | — |
-| BẢN GIAO HƯỞNG XANH | CHƯƠNG TRÌNH | Tư liệu chương trình nghệ thuật, kèm nguồn và quyền sử dụng trong khu FOH. | — |
+| GET DOWNTOWN 2023 | Live concert · UEH · 09.12.2023 | Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện | — |
+| MỘT CHÚT YÊU THƯƠNG 3 | Nhà hát Bến Thành · 08.01.2026 | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | — |
+| BẢN GIAO HƯỞNG XANH | Chương trình nghệ thuật · 28.04.2026 | Điều phối cánh sân khấu · Phối hợp cue | — |
 
 ## Product Lab
 
