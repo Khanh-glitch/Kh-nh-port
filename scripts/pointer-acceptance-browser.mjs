@@ -97,6 +97,20 @@ try {
     report.shots.push(`${out}/${name}.png`)
   }
   const centre = (rect) => [Math.round((rect.left + rect.right) / 2), Math.round((rect.top + rect.bottom) / 2)]
+  // Một điểm chắc chắn nằm ngoài mọi màn và ngoài khe giữa hai màn. Khe chỉ
+  // tính khi con trỏ cùng hàng dọc với cụm màn, nên đi ra dưới hoặc lên trên
+  // cụm là ra khỏi màn — hai đường thoát mà giao diện thật sự có.
+  let union = null
+  const emptySpot = () => {
+    const width = box.width
+    const height = box.height
+    if (!union) return [20, 20]
+    const below = Math.round(union.bottom) + 16
+    if (below < height - 4) return [Math.max(8, Math.round(union.left / 2)), below]
+    const above = Math.round(union.top) - 16
+    if (above > 4) return [Math.round((union.left + union.right) / 2), above]
+    return [Math.max(4, Math.round(union.left) - 16), Math.round((union.top + union.bottom) / 2)]
+  }
   const record = (name, detail) => report.steps.push({ name, ...detail })
 
   // 1. Buồng lái: con trỏ ẩn hẳn, chưa mở màn nào.
@@ -119,35 +133,52 @@ try {
     if (seen.rects?.rects && Object.keys(seen.rects.rects).length === 3) break
     // Khuấy con trỏ ở chỗ trống, không ở giữa màn: ở giữa thì chính phép đo
     // sẽ làm mắt lao vào màn giữa và bài kiểm tự phá kết quả của nó.
-    await move(14, 700)
+    union = seen.rects?.union ?? null
+    await move(...emptySpot())
     await wait(400)
   }
   const triad = await state()
   const rects = triad.rects?.rects ?? {}
+  union = triad.rects?.union ?? null
   expect(triad.mode === 'all', `E phải mở ba màn, đang là ${triad.mode}`)
   expect(Object.keys(rects).length === 3, `phải thấy ba khung màn, đang thấy ${Object.keys(rects).length}`)
   record('three-screens', { mode: triad.mode, rects: Object.keys(rects) })
   await shot('02-three-screens')
 
-  // 3. Rê vào từng màn.
-  for (const index of [0, 2, 3]) {
-    if (!rects[index]) fail(`khung màn ${index} không đo được`)
-    await move(...centre(rects[index]))
+  // Mỗi lần đổi góc nhìn, khung chiếu của ba màn lại đổi theo, nên bài kiểm
+  // luôn quay về ba màn, đo lại khung, rồi mới rê vào đúng khung vừa đo.
+  const backToTriad = async () => {
+    await move(...emptySpot())
     await wait(1800)
+    const stage = await state()
+    union = stage.rects?.union ?? union
+    return { stage, live: stage.rects?.rects ?? {} }
+  }
+
+  // 3. Rê vào từng màn: vào đúng màn đó.
+  for (const index of [0, 2, 3]) {
+    const { stage, live } = await backToTriad()
+    expect(stage.mode === 'all', `trước khi rê vào màn ${index} phải đang ở ba màn, đang là ${stage.mode}`)
+    if (!live[index]) fail(`không đo được khung màn ${index}`)
+    await move(...centre(live[index]))
+    await wait(2000)
     const focused = await state()
     expect(focused.mode === index, `rê vào màn ${index} phải vào màn đó, đang là ${focused.mode}`)
     record(`focus-${index}`, { mode: focused.mode })
     if (index === 0) await shot('03-one-display')
   }
 
-  // 4. Khe giữa hai màn bên trái: xin góc nhìn lưng chừng.
-  const ordered = [2, 0, 3].filter((i) => rects[i]).map((i) => [i, rects[i]])
+  // 4. Khe giữa hai màn: xin góc nhìn lưng chừng.
+  const { live: fresh } = await backToTriad()
+  const ordered = [2, 0, 3].filter((i) => fresh[i]).map((i) => [i, fresh[i]])
   const [leftIndex, leftRect] = ordered[0]
   const [, middleRect] = ordered[1]
   const gapX = Math.round((leftRect.right + middleRect.left) / 2)
-  const gapY = Math.round((Math.max(leftRect.top, middleRect.top) + Math.min(leftRect.bottom, middleRect.bottom)) / 2)
-  await move(gapX, gapY)
-  await wait(900)
+  const gapTop = Math.max(leftRect.top, middleRect.top)
+  const gapBottom = Math.min(leftRect.bottom, middleRect.bottom)
+  expect(gapBottom > gapTop, 'hai màn bên không cùng hàng dọc, không có khe để thử')
+  await move(gapX, Math.round((gapTop + gapBottom) / 2))
+  await wait(1200)
   const pair = await state()
   const pairRequest = pair.requests.filter((d) => d && typeof d === 'object' && d.pair).at(-1)
   expect(Boolean(pairRequest), 'rê vào khe giữa hai màn phải xin góc nhìn lưng chừng')
@@ -156,8 +187,11 @@ try {
   await shot('04-between-two-displays')
 
   // 5. Rời màn: về BA MÀN, không rơi về ghế lái. Đây là điều chủ dự án sửa lại.
-  await move(14, 700)
+  await move(...centre(fresh[0]))
   await wait(2000)
+  expect((await state()).mode === 0, 'vào màn giữa từ khe phải vào lại được')
+  await move(...emptySpot())
+  await wait(2200)
   const lifted = await state()
   expect(lifted.mode === 'all', `rời màn phải về ba màn, đang là ${lifted.mode}`)
   const lastRequest = lifted.requests.at(-1)
@@ -165,13 +199,11 @@ try {
   record('lift-out', { mode: lifted.mode, request: lastRequest })
   await shot('05-back-to-three-screens')
 
-  // 5b. Vào một màn rồi rời ra lần nữa, để chắc đường thoát không chỉ đúng
-  // một lần: màn giữa → rê ra vùng trống → ba màn.
-  await move(...centre(rects[0]))
-  await wait(1600)
-  expect((await state()).mode === 0, 'vào màn giữa lần hai phải vào lại được')
-  await move(14, 700)
+  // 5b. Làm lại lần nữa để chắc đường thoát không chỉ đúng một lần.
+  await move(...centre(fresh[0]))
   await wait(2000)
+  await move(...emptySpot())
+  await wait(2200)
   const again = await state()
   expect(again.mode === 'all', `rời màn lần hai vẫn phải về ba màn, đang là ${again.mode}`)
   record('lift-out-again', { mode: again.mode })
