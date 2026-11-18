@@ -99,7 +99,7 @@ export function buildFields({ content, ui, statuses }) {
   const push = (field) => { fields.push(field); return field; };
   const two = (vi, en) => ({ vi: vi ?? '', en: en ?? '' });
 
-  push({ id: 'name', kind: 'name', label: 'Tên hiển thị', group: '01', single: true, max: 24, vi: content.person.name, en: content.person.name });
+  push({ id: 'name', kind: 'name', label: 'Tên hiển thị', group: '01', max: 24, ...two(content.person.name?.vi, content.person.name?.en) });
 
   for (const [key, label, budget] of [
     ['role', 'Chức danh', B(46)],

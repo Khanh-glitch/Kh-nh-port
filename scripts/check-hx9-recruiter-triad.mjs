@@ -21,10 +21,11 @@ const islandContent=read('source/src/content.ts');
 // The in-browser copy editor must still describe exactly what ships.
 const copySync=execFileSync(process.execPath,['scripts/export-cockpit-copy.mjs','--check'],{encoding:'utf8'});
 assert(copySync.includes('HX9_COPY_EDITOR_IN_SYNC'),copySync);
-assert.equal(content.person.name,'LÊ QUỐC KHÁNH');
-assert.equal(content.person.role.vi,'Creative Producer · Interactive Creator');
-assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV)');
-assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)');
+assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH');
+assert.equal(content.person.name.en,'MEN LEE');
+assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm tương tác');
+assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026');
+assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026');
 assert.equal(content.works.length,19);
 assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
 assert(islandContent.includes("v:'8'")&&islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 8/28 source');
@@ -38,7 +39,8 @@ for(const section of content.sections)for(const id of section.work_ids)assert(id
 for(const work of content.works)assert(work.title?.vi&&work.role?.vi,'missing sourced work title/role '+work.id);
 
 // Personal channels and project channels are separate, not mutually overwritten.
-assert.equal(content.social.tiktok,'https://www.tiktok.com/@quequaquao');
+assert.equal(content.social.tiktok,'https://www.tiktok.com/@menisrealforeverbae');
+assert.equal(content.works.find(w=>w.id==='que-qua-quao').links.find(l=>l.kind==='profile').url,'https://www.tiktok.com/@quequaquao');
 for(const url of [
  'https://www.linkedin.com/in/quockhanh-le/',
  'https://www.facebook.com/menisrealforeverbae',

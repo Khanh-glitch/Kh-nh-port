@@ -54,12 +54,6 @@ function setWork(id, key, lang, value) {
 
 for (const [path, raw] of Object.entries(patch.changes ?? {})) {
   const value = String(raw);
-  if (fields.get(path)?.single) {
-    // single-language field (the display name)
-    content.person.name = value;
-    applied.push({ path, value });
-    continue;
-  }
   const dot = path.lastIndexOf('.');
   const lang = path.slice(dot + 1);
   const id = path.slice(0, dot);
@@ -70,6 +64,13 @@ for (const [path, raw] of Object.entries(patch.changes ?? {})) {
     if (ui[field.key]) { ui[field.key][lang] = value; ok = true; }
   } else if (field.kind === 'status') {
     if (statuses[field.key]) { statuses[field.key][lang === 'vi' ? 0 : 1] = value; ok = true; }
+  } else if (field.kind === 'name') {
+    if (!content.person.name || typeof content.person.name !== 'object') {
+      const current = String(content.person.name ?? '');
+      content.person.name = { vi: current, en: current };
+    }
+    content.person.name[lang] = value;
+    ok = true;
   } else if (field.kind === 'person') {
     if (content.person[field.key]) { content.person[field.key][lang] = value; ok = true; }
   } else if (field.kind === 'work' || field.kind === 'contrib') {

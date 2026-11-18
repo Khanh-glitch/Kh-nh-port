@@ -1028,7 +1028,7 @@ export default function SpaceScene() {
                 return;
             }
             // The original space gets its own first paints before construction.
-            // Orbita is not mounted until every real cockpit assembly has been
+            // MENIVERSE is not mounted until every real cockpit assembly has been
             // built and the combined scene has submitted a frame.
             realRenderedFrames++;
             if (!startModel && realRenderedFrames >= 2) {

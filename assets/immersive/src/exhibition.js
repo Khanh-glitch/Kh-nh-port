@@ -1,7 +1,7 @@
 /* HX-9 · TRIAD DISPLAY SYSTEM
    The six physical GLB display surfaces are CanvasTextures painted from the
    owner's own portfolio (`redesign-cockpit-display-system`): identity, selected
-   works, evidence dossier, canopy navigation, K-roundel and the ORBITA tag.
+   works, evidence dossier, canopy navigation, K-roundel and the MENIVERSE tag.
    A CRT / MFD pass is chained on top of the untouched HX-9 fabrication shader,
    so the ship build, the camera and the flight code stay exactly as shipped.
    Interaction is UV ray-casting against the real meshes: no DOM projection, no
@@ -274,7 +274,7 @@ function ensureFonts() {
       await Promise.race([
         Promise.all([
           document.fonts.load('800 40px Manrope', 'LÊ QUỐC KHÁNH ẤỞỮ'),
-          document.fonts.load('700 24px Manrope', 'Điểm đến · ORBITA'),
+          document.fonts.load('700 24px Manrope', 'Điểm đến · MENIVERSE'),
           document.fonts.load('500 20px Manrope', 'Tiếng Việt 2026 — 01'),
         ]).then(() => document.fonts.ready),
         timeout,
@@ -368,23 +368,23 @@ const ui = {
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
     related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME FIELD' },
     channels: { vi: 'KÊNH CÁ NHÂN', en: 'PERSONAL CHANNEL' },
-    source: { vi: 'NGUỒN', en: 'SOURCE' },
+    source: { vi: 'MỞ RA XEM', en: 'OPEN' },
     navRail: { vi: 'HX—9 / NAV', en: 'HX—9 / NAV' },
     navTitle: { vi: 'FLIGHT CONTROL', en: 'FLIGHT CONTROL' },
-    navHeadline: { vi: 'ĐIỂM ĐẾN · ORBITA', en: 'DESTINATION · ORBITA' },
+    navHeadline: { vi: 'ĐIỂM ĐẾN · MENIVERSE', en: 'DESTINATION · MENIVERSE' },
     navReady: { vi: 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC', en: 'READY · PRESS J TO ACCELERATE' },
-    navPrep: { vi: 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO ORBITA', en: 'PREPARING ORBITA ISLAND' },
+    navPrep: { vi: 'ĐANG CHUẨN BỊ KHÔNG GIAN ĐẢO MENIVERSE', en: 'PREPARING MENIVERSE ISLAND' },
     navBrowsing: { vi: 'TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG', en: 'ROUTE WATCH · LISTEN · PLAY READY' },
     destRail: { vi: 'HX—9 / DESTINATION LOCK', en: 'HX—9 / DESTINATION LOCK' },
-    destRailLabel: { vi: 'KHÓA ĐIỂM ĐẾN ORBITA', en: 'ORBITA DESTINATION LOCKED' },
+    destRailLabel: { vi: 'KHÓA ĐIỂM ĐẾN MENIVERSE', en: 'MENIVERSE DESTINATION LOCKED' },
     destOpen: { vi: 'ĐÃ MỞ', en: 'OPEN' },
-    destPlanet: { vi: 'ORBITA', en: 'ORBITA' },
+    destPlanet: { vi: 'MENIVERSE', en: 'MENIVERSE' },
     destLine1: { vi: 'ĐIỂM ĐẾN', en: 'DESTINATION' },
     destLine2: { vi: 'ĐÃ SẴN SÀNG', en: 'IS READY' },
     destKey: { vi: 'ẤN J ĐỂ VÀO ĐẢO', en: 'PRESS J TO ENTER' },
     destKeyAlt: { vi: 'hoặc Enter / chạm màn hình', en: 'or Enter / tap the screen' },
     destReady: { vi: 'SẴN SÀNG 100%', en: 'READY 100%' },
-    destGate: { vi: 'ORBITA · CỔNG ĐÃ MỞ', en: 'ORBITA · GATE OPEN' },
+    destGate: { vi: 'MENIVERSE · CỔNG ĐÃ MỞ', en: 'MENIVERSE · GATE OPEN' },
     statFiles: { vi: 'HỒ SƠ', en: 'FILES' },
     statFields: { vi: 'LĨNH VỰC', en: 'FIELDS' },
     statScreens: { vi: 'MÀN HÌNH', en: 'SCREENS' },
@@ -448,7 +448,7 @@ function paintIdentity(p) {
     c.fillRect(px, py + ph - 90, pw, 90);
     c.restore();
     // name block
-    const words = person.name.split(' ');
+    const words = tx(person.name).split(' ');
     const last = words.pop();
     const first = words.join(' ');
     const nx = 368;
@@ -916,7 +916,7 @@ function paintEvidence(p) {
     }
 }
 // ═════════════════════════════════════════════════════════════════════════
-// Auxiliary displays (canopy navigation, K roundel, ORBITA tag): same language
+// Auxiliary displays (canopy navigation, K roundel, MENIVERSE tag): same language
 // ═════════════════════════════════════════════════════════════════════════
 // The island reported a real first paint: the three recruiter surfaces hand
 // over to one shared "destination ready" readout for a few seconds, then return
@@ -1057,19 +1057,9 @@ function paintDestination(p) {
     text(c, tx(ui.destReady), m, barY - 14, 11, ok, 800, 'left', 3);
     c.restore();
     // ── telemetry strip ────────────────────────────────────────────────────
-    const cells = [
-        [tx(ui.statFiles), String(portfolio.works.length)],
-        [tx(ui.statFields), String(portfolio.sections.length).padStart(2, '0')],
-        [tx(ui.statScreens), '03'],
-    ];
+    const cells = [];
     const stripY = h - Math.round(Math.max(40, m * 0.55));
     c.save();
-    c.strokeStyle = 'rgba(150,196,224,.16)';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(m, stripY - 34);
-    c.lineTo(w - m, stripY - 34);
-    c.stroke();
     c.restore();
     const cellW = (w - m * 2) / cells.length;
     cells.forEach(([label, value], i) => {
@@ -1169,7 +1159,7 @@ function paintTagline(p) {
     c.fillRect(0, 0, w, h);
     c.fillStyle = grad(c, 0, 0, w, h, [[0, 'rgba(255,154,60,.14)'], [1, 'rgba(143,227,255,.08)']]);
     c.fillRect(0, 0, w, h);
-    text(c, 'ORBITA', 36, 92, 56, '#eef5fa', 700, 'left', 2);
+    { const label = 'MENIVERSE'; let size = 56; const maxW = w - 72; while (size > 20 && measure(c, label, size, 700, 2) > maxW) size -= 2; text(c, label, 36, 92, size, '#eef5fa', 700, 'left', 2); }
     ['XEM.', 'NGHE.', 'CHƠI.'].forEach((t, i) => {
         c.save();
         c.shadowColor = 'rgba(255,154,60,.6)';
@@ -1248,7 +1238,7 @@ const SIZES = {
     3: [1024, 758], // right · evidence
     5: [1024, 448], // canopy · destination
     1: [256, 256], // K logo
-    6: [512, 512], // ORBITA tag
+    6: [512, 512], // MENIVERSE tag
 };
 const INTERACTIVE = new Set([0, 2, 3, 5]);
 const IDLE_BEFORE_AUTOPLAY = 11;
@@ -1643,7 +1633,7 @@ export function createExhibition(renderer) {
     const identity = panels.get(2);
     if (identity) {
       identity.innerHTML = [
-        `<h2>${esc(person.name)}</h2>`,
+        `<h2>${esc(tx(person.name))}</h2>`,
         `<p class="ex-role-line">${esc(tx(person.role))}</p>`,
         `<p>${esc(tx(person.lead))}</p>`,
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
@@ -1678,8 +1668,8 @@ export function createExhibition(renderer) {
         `<ul class="ex-channels">${social.map(channel =>
           `<li><a href="${esc(channel.url)}" rel="noopener noreferrer" target="_blank">${esc(channel.label)}</a></li>`).join('')}</ul>` +
         `<button type="button" class="ex-launch" data-launch="true"${ready ? '' : ' aria-disabled="true"'}>` +
-        `${lang() === 'vi' ? 'KHÁM PHÁ ORBITA · ẤN J ĐỂ KHỞI HÀNH' : 'EXPLORE ORBITA · PRESS J TO LAUNCH'}</button>` +
-        `<p class="ex-keys">${ready ? (lang() === 'vi' ? 'Đảo đã sẵn sàng' : 'Island ready') : (lang() === 'vi' ? 'Đang mở đảo ORBITA' : 'Preparing ORBITA island')}</p>`;
+        `${lang() === 'vi' ? 'KHÁM PHÁ MENIVERSE · ẤN J ĐỂ KHỞI HÀNH' : 'EXPLORE MENIVERSE · PRESS J TO LAUNCH'}</button>` +
+        `<p class="ex-keys">${ready ? (lang() === 'vi' ? 'Đảo đã sẵn sàng' : 'Island ready') : (lang() === 'vi' ? 'Đang mở đảo MENIVERSE' : 'Preparing MENIVERSE island')}</p>`;
     }
   }
   triad.onChange = () => {

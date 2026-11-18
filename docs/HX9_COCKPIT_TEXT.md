@@ -1,5 +1,7 @@
 # HX-9 · Toàn bộ chữ trên buồng lái
 
+> **Bản chụp cũ.** Tệp này ghi chữ trên kính của bộ copy *trước* đợt 2026-11-18 (kèm cỡ chữ thật). Bộ chữ đang chạy: [`HX9_COPY_DECK_20261118.md`](HX9_COPY_DECK_20261118.md).
+
 Sinh tự động bằng cách chặn `ctx.fillText` khi các painter thật trong `assets/immersive/src/exhibition.js` vẽ ra canvas Skia. Thứ tự dòng = thứ tự vẽ. Ngân sách ký tự và bàn sửa trực tiếp: `tools/cockpit-copy/index.html`.
 
 

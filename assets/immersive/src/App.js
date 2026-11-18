@@ -113,8 +113,8 @@ export default function App() {
   },[]);
 
   const accessibleText=gate
-    ? [selection,portfolio.person.name,portfolio.person.role.vi,portfolio.person.lead.vi,
-       'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo ORBITA.'].filter(Boolean).join('. ')
+    ? [selection,portfolio.person.name?.vi,portfolio.person.role.vi,portfolio.person.lead.vi,
+       'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo MENIVERSE.'].filter(Boolean).join('. ')
     : cockpitReady ? 'Buồng lái HX—9 đang hoàn tất trình tự khởi động.' : '';
 
   return jsxs('div',{
