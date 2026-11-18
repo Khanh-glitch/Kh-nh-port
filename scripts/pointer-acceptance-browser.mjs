@@ -114,8 +114,10 @@ try {
       const triad = [0, 2, 3]
       for (let row = 0; row < rows; row += 1)
         for (let column = 0; column < columns; column += 1) {
-          const x = Math.round((rect.width * (column + 0.5)) / columns)
-          const y = Math.round((rect.height * (row + 0.5)) / rows)
+          // Toạ độ tính theo khung nhìn của iframe, không theo gốc canvas:
+          // pick() và sự kiện chuột đều dùng clientX/clientY.
+          const x = Math.round(rect.left + (rect.width * (column + 0.5)) / columns)
+          const y = Math.round(rect.top + (rect.height * (row + 0.5)) / rows)
           const hit = pick(x, y)
           if (what.kind === 'on') {
             if (hit && hit.index === what.index) return [x, y]
