@@ -19,7 +19,9 @@ const base = process.env.ORBITA_BASE || 'http://127.0.0.1:4173'
 const out = 'pointer-evidence'
 mkdirSync(out, { recursive: true })
 
-const report = { steps: [], errors: [], requests: [], modes: [], shots: [] }
+const started = Date.now()
+const report = { steps: [], errors: [], requests: [], modes: [], shots: [], timings: [] }
+const mark = (name) => report.timings.push({ name, at: Math.round((Date.now() - started) / 1000) })
 const fail = (message) => {
   report.failure = message
   throw new Error(message)
@@ -36,10 +38,15 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 720 }, dev
 page.on('pageerror', (error) => report.errors.push(String(error)))
 
 try {
-  await page.goto(`${base}/?hx9DiagnosticSpeed=6`, { waitUntil: 'domcontentloaded', timeout: 120000 })
-  await page.waitForSelector('iframe[title*="spaceship cockpit"]', { timeout: 90000 })
+  await page.goto(`${base}/?hx9DiagnosticSpeed=6`, { waitUntil: 'domcontentloaded', timeout: 180000 })
+  mark('loaded')
+  // Máy chủ CI lạnh và 52 MB mô hình đi qua một tiến trình python duy nhất:
+  // chờ rộng tay, đừng biến sự chậm của máy thành lỗi của giao diện.
+  await page.waitForSelector('iframe[title*="spaceship cockpit"]', { timeout: 300000 })
+  mark('iframe')
   const frame = await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
-  await frame.waitForFunction(() => window.__orbitaHx9?.complete === true, null, { timeout: 420000 })
+  await frame.waitForFunction(() => window.__orbitaHx9?.complete === true, null, { timeout: 600000 })
+  mark('cinematic-complete')
 
   // Ghi lại trạng thái thật của khung tàu trước khi chạm vào bất cứ thứ gì: nếu
   // một bước sau hỏng, báo cáo vẫn nói được đang đứng ở đâu.
