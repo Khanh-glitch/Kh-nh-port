@@ -1,8 +1,11 @@
 name: Pointer acceptance — one gesture, one outcome (real browser)
 # Chạy tay: gh workflow run pointer-acceptance.yml --ref <branch>
-# Không gắn với push để không tốn phút CI ở mỗi lần sửa.
+# Hoặc tự chạy khi tin nhắn commit có chữ [acceptance]; các lần đẩy khác thì
+# không tốn phút CI.
 on:
   workflow_dispatch:
+  push:
+    branches: ['arena/**']
 concurrency:
   group: pointer-acceptance-${{ github.ref }}
   cancel-in-progress: true
@@ -10,6 +13,7 @@ permissions:
   contents: read
 jobs:
   acceptance:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', '[acceptance]')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
