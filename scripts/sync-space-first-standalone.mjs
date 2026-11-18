@@ -26,7 +26,10 @@ const sourceRoot=resolve(root,'source/src')
 // `reality/tracks` and `reality/kit` joined the reviewed set on the owner's
 // instruction: the two songs already ship as local MP4s, and the HEX screens
 // were the only place that still showed a stand-in instead of that footage.
-const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit']
+// `scene/Player` and `scene/Cinema` joined on the owner's instruction: the
+// cinema needed a sit-in-seat flow, and the camera that walks the island is the
+// only thing that can hold an eye still in a seat.
+const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){

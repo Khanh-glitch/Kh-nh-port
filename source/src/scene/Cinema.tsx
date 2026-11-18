@@ -11,6 +11,7 @@ import { DomOcclusion } from './domOcclusion'
 import { Label } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { CinemaArchitecture } from './cinema/Architecture'
+import { create } from 'zustand'
 
 const ex = EXHIBITS.cinema
 
@@ -500,9 +501,120 @@ function posterTex(title: string, a: string, b: string, sub: string) {
   }).tex
 }
 
+
+// ------------------------------------------------------------------ ngồi xem
+/**
+ * Sitting in the cinema.
+ *
+ * The seat is a place in the room, not a camera trick: the eye drops to seat
+ * height in the middle aisle, walking stops, and a screen appears in front with
+ * the six films on it. Picking one hides that screen and starts the film; when
+ * the film ends the screen comes back; Esc stands up and hands the island back.
+ *
+ * The state lives here rather than in `store.ts` because that module is frozen
+ * by the publish contract; zustand is already an import-map dependency.
+ */
+export const SEAT_LOCAL: [number, number, number] = [0, 1.2, 2.4]
+export const useSeat = create<{ seated: boolean; chooser: boolean }>(() => ({ seated: false, chooser: false }))
+export const seatWorld = () => worldPos(ex, SEAT_LOCAL[0], SEAT_LOCAL[1], SEAT_LOCAL[2])
+export const seatSit = () => {
+  useSeat.setState({ seated: true, chooser: true })
+  // The visitor chooses with the mouse: one row, one click. Releasing the lock
+  // also keeps the browser's own Esc handling from fighting the seat.
+  useStore.getState().setFree(true)
+  if (document.pointerLockElement) document.exitPointerLock()
+  toast('Ngồi xuống · chọn phim · Esc để đứng dậy', 4200)
+}
+
+const CHOOSER_PX_W = 1024
+const CHOOSER_PX_H = 660
+const CHOOSER_WORLD_W = 2.35
+const CHOOSER_WORLD_H = (CHOOSER_WORLD_W * CHOOSER_PX_H) / CHOOSER_PX_W
+const CHOOSER_ROW_TOP = 182
+const CHOOSER_ROW_H = 74
+/** Where the chooser hangs, in the room's own coordinates: three metres in
+ *  front of the seat, above knee height, clear of the projected picture. */
+const CHOOSER_LOCAL: [number, number, number] = [0, 1.72, -0.7]
+
+function chooserTexture() {
+  return canvasTex(CHOOSER_PX_W, CHOOSER_PX_H, (ctx, w, h) => {
+    ctx.fillStyle = 'rgba(6,8,16,0.92)'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(1, 1, w - 2, h - 2)
+    ctx.fillStyle = '#ff4d4d'
+    ctx.fillRect(48, 62, 5, 40)
+    ctx.font = `700 22px ${FONT}`
+    ctx.fillStyle = '#ff8080'
+    ctx.fillText('RẠP PHIM', 70, 78)
+    ctx.font = `800 54px ${FONT}`
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText('CHỌN PHIM', 68, 138)
+
+    PROJECT_FILMS.forEach((film, i) => {
+      const top = CHOOSER_ROW_TOP + i * CHOOSER_ROW_H
+      ctx.beginPath()
+      ctx.moveTo(48, top)
+      ctx.lineTo(w - 48, top)
+      ctx.strokeStyle = 'rgba(255,255,255,0.13)'
+      ctx.stroke()
+      ctx.font = `700 18px ${FONT}`
+      ctx.fillStyle = 'rgba(255,255,255,0.32)'
+      ctx.fillText(String(i + 1).padStart(2, '0'), 54, top + 40)
+      ctx.font = `600 27px ${FONT}`
+      ctx.fillStyle = '#ffffff'
+      const label = film.label.length > 40 ? film.label.slice(0, 39) + '…' : film.label
+      ctx.fillText(label, 104, top + 42)
+    })
+    ctx.beginPath()
+    ctx.moveTo(48, CHOOSER_ROW_TOP + PROJECT_FILMS.length * CHOOSER_ROW_H)
+    ctx.lineTo(w - 48, CHOOSER_ROW_TOP + PROJECT_FILMS.length * CHOOSER_ROW_H)
+    ctx.strokeStyle = 'rgba(255,255,255,0.13)'
+    ctx.stroke()
+    ctx.font = `600 17px ${FONT}`
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'
+    ctx.textAlign = 'center'
+    ctx.fillText('BẤM MỘT DÒNG ĐỂ CHIẾU · ESC ĐỂ ĐỨNG DẬY', w / 2, h - 34)
+    ctx.textAlign = 'left'
+  }).tex
+}
+
+/** The screen that only exists while the visitor is choosing. */
+function CinemaChooser({ onPick }: { onPick: (index: number) => void }) {
+  const chooser = useSeat((s) => s.chooser)
+  const tex = useMemo(() => chooserTexture(), [])
+  if (!chooser) return null
+  return (
+    <group position={CHOOSER_LOCAL}>
+      <mesh renderOrder={19}>
+        <planeGeometry args={[CHOOSER_WORLD_W, CHOOSER_WORLD_H]} />
+        <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
+      </mesh>
+      {PROJECT_FILMS.map((film, i) => {
+        const yc = CHOOSER_ROW_TOP + i * CHOOSER_ROW_H + CHOOSER_ROW_H / 2
+        return (
+          <Hit
+            key={`seat-${film.id}`}
+            id={`cinema-seat-film-${i}`}
+            label={film.label}
+            hint="Chiếu phim này"
+            maxDist={14}
+            size={[CHOOSER_WORLD_W * 0.94, (CHOOSER_ROW_H / CHOOSER_PX_H) * CHOOSER_WORLD_H * 0.96, 0.06]}
+            position={[0, (0.5 - yc / CHOOSER_PX_H) * CHOOSER_WORLD_H, 0.04]}
+            onClick={() => onPick(i)}
+          />
+        )
+      })}
+    </group>
+  )
+}
+
 export function Cinema() {
   const busRef = useRef<Bus | null>(null)
   const [projectFilm, setProjectFilm] = useState<number | null>(null)
+  const seated = useSeat((s) => s.seated)
+  const chooser = useSeat((s) => s.chooser)
   const [inside, setInside] = useState(false)
   const insideRef = useRef(false)
   const cinemaGroup = useRef<THREE.Group>(null)
@@ -515,6 +627,9 @@ export function Cinema() {
   }, [])
   const realityPhase = useReality((s) => s.phase)
   useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
+  // Opening the list stops whatever was on: the room comes back up and the
+  // choice happens in front of a dark screen, not over a running film.
+  useEffect(() => { if (chooser) setProjectFilm(null) }, [chooser])
   // Diagnostic only: do not read Cinema screen pixels to update a distant
   // room light during HEX. The full 1024x450 film keeps drawing, unchanged.
   // A/B ONLY: keep the real 1024×450 cinema pixels and exact CanvasTexture,
@@ -582,6 +697,23 @@ export function Cinema() {
   }, [])
 
   const advanceFilm = useCallback(() => setProjectFilm(i => i === null ? 0 : (i + 1) % PROJECT_FILMS.length), [])
+  const pickFilm = useCallback((index: number) => {
+    useSeat.setState({ chooser: false })
+    setProjectFilm(index)
+    st.reel = index
+    st.reelT = 0
+    st.flash = 1
+  }, [st])
+  // A seated visitor who finishes a film gets the list back; everyone else
+  // keeps the old behaviour of moving on to the next film.
+  const filmEnded = useCallback(() => {
+    if (useSeat.getState().seated) {
+      setProjectFilm(null)
+      useSeat.setState({ chooser: true })
+      return
+    }
+    advanceFilm()
+  }, [advanceFilm])
   const next = () => {
     const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
     setProjectFilm(nextFilm)
@@ -627,7 +759,9 @@ export function Cinema() {
     const doorOffset = insideRef.current && !approachingDoor ? 0 : 1.65
     if (leftDoor.current) leftDoor.current.position.x = THREE.MathUtils.damp(leftDoor.current.position.x, -0.82 - doorOffset, 3, dt)
     if (rightDoor.current) rightDoor.current.position.x = THREE.MathUtils.damp(rightDoor.current.position.x, 0.82 + doorOffset, 3, dt)
-    if (projectFilm === null && realityPhase === 'idle' && Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < 24) setProjectFilm(0)
+    // Never start a film behind the chooser, and never over an occupied seat.
+    if (projectFilm === null && realityPhase === 'idle' && !useSeat.getState().seated &&
+        Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < 24) setProjectFilm(0)
     if (!st.scoreOn && projectFilm === null && audio.started && busRef.current) {
       st.scoreOn = true
       audio.startScore(busRef.current)
@@ -729,8 +863,9 @@ export function Cinema() {
 
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
-      <LocalCinemaFilm index={projectFilm} onNext={advanceFilm} />
-      <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={advanceFilm} />
+      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} />
+      <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={filmEnded} />
+      <CinemaChooser onPick={pickFilm} />
       <PadRing radius={10.2} color={ex.color} />
       <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
@@ -753,6 +888,11 @@ export function Cinema() {
       <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={projectFilm === null ? 55 : 0} distance={13} decay={2} />
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />
 
+      {!seated && (
+        <Hit id="cinema-seat" label="NGỒI XEM" hint="Ngồi vào ghế giữa rạp" maxDist={9}
+          size={[3.2, 1.5, 2.6]} position={[SEAT_LOCAL[0], 1.05, SEAT_LOCAL[2]]}
+          onClick={seatSit} />
+      )}
       <Hit id="cinema-screen" label="Mini Cinema · Màn hình" hint="Đổi phim" panel="cinema" maxDist={40} size={[8.4, 3.8, 0.3]} position={[0, 2.95, -5.8]} onClick={next} />
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
         size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}

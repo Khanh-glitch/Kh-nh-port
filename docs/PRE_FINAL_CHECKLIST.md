@@ -56,7 +56,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 ## C. Cần em quyết
 
 - [ ] **C1. Trang danh sách (A3):** sửa cho tự chuyển nguồn, hay nhúng thư viện, hay để nguyên?
-- [x] **C2. (Đã duyệt — chưa làm.) "Ngồi xem" ở rạp phim:** em đã duyệt ý tưởng nhưng module rạp bị khoá hash nên chưa làm. Làm (phải mở khoá một module đồ hoạ) hay bỏ hẳn?
+- [x] **C2. "Ngồi xem" ở rạp phim — đã làm:** tới trước màn hình, bấm vào ghế là ngồi xuống; một bảng chọn phim hiện ra ngay trước mặt, chọn xong bảng biến mất và phim chạy; phim hết thì bảng hiện lại. Esc để đứng dậy. Hai tệp của phòng rạp (camera người xem + cảnh rạp) phải mở khoá để làm việc này, và chỉ hai tệp đó — đồ đạc, ánh sáng, màn hình giữ nguyên. **Chưa ai nhìn tận mắt:** máy này không có trình duyệt nên chỉ kiểm được kiểu dữ liệu và bản đóng gói; cần em vào thử.
 - [ ] **C3. Bỏ hẳn 5 kênh báo chí (HTV, 1thegioi, NLĐO…)** đang khoá sau cổng ảnh: giữ nguyên như hiện tại, hay bỏ khỏi hồ sơ cho gọn?
 - [ ] **C4. Còn nội dung nào muốn thêm/bớt trước khi chốt?** Sau khi chốt, mọi thay đổi chữ phải chạy lại A2 và sẽ đổi hash của `index.html`.
 
