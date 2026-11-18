@@ -381,6 +381,8 @@ const ui = {
     keysSelect: { vi: '‹ › CHỌN', en: '‹ › SELECT' },
     keysQuick: { vi: '1–6 MỞ NHANH', en: '1–6 JUMP' },
     keysAll: { vi: 'E XEM CẢ BA MÀN', en: 'E ALL DISPLAYS' },
+    keysZoom: { vi: 'RÊ CHUỘT ĐỂ GHÉ MẮT', en: 'HOVER TO LEAN IN' },
+    keysSwipe: { vi: 'VUỐT ĐỂ ĐỔI MÀN', en: 'SWIPE TO CHANGE' },
     keysBack: { vi: 'ESC TRỞ VỀ', en: 'ESC BACK' },
     pilotCaption: { vi: 'ẢNH TỪ CV', en: 'CV PHOTO' },
 };
@@ -539,11 +541,12 @@ function paintIdentity(p) {
         c.fill();
         text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 24, 19, C.amberHi, 800, 'right');
     });
-    // education
+    // education — anchored to the frame so short surfaces never clip it
+    const eduY = Math.min(722, p.h - 34);
     c.fillStyle = 'rgba(150,196,224,.2)';
-    c.fillRect(48, 716, p.w - 96, 1);
+    c.fillRect(48, eduY - 19, p.w - 96, 1);
     const edu = tx(portfolio.person.education);
-    fit(c, edu, 48, 735, p.w - 96, 14, C.dim, 600, 'left', 0.2, 10);
+    fit(c, edu, 48, eduY, p.w - 96, 14, C.dim, 600, 'left', 0.2, 10);
 }
 // ═════════════════════════════════════════════════════════════════════════
 // DISPLAY 02 · SELECTED WORKS  (centre)
@@ -741,13 +744,19 @@ function paintWorks(p) {
         c.strokeStyle = on ? C.amber : hot ? C.cyan : 'rgba(170,205,228,.28)';
         c.stroke();
     });
-    // footer
+    // footer — hint chips shrink on narrow surfaces so nothing clips
+    const footerKeys = [ui.keysSelect, ui.keysQuick, ui.keysZoom, ui.keysSwipe, ui.keysAll, ui.keysBack];
+    const tailW = measure(c, tx(ui.tail), 14, 800, 3.2);
+    const rowW = (size, padX, gap) => footerKeys.reduce((a, k) => a + measure(c, tx(k), size, 700, 1.6) + padX * 2 + gap, 0) - gap;
+    const compact = rowW(12, 14, 10) > w - 112 - tailW - 40;
+    const [fs, fpx, fgap, fh] = compact ? [10, 9, 7, 26] : [12, 14, 10, 30];
     let fx = 56;
-    for (const k of [ui.keysSelect, ui.keysQuick, ui.keysAll, ui.keysBack]) {
-        const r = chip(c, tx(k), fx, 674, 12, C.mute, { weight: 700, track: 1.6, h: 30, padX: 14, fill: 'rgba(255,255,255,.03)' });
-        fx += r.w + 10;
+    for (const k of footerKeys) {
+        const r = chip(c, tx(k), fx, 674, fs, C.mute, { weight: 700, track: 1.6, h: fh, padX: fpx, fill: 'rgba(255,255,255,.03)' });
+        fx += r.w + fgap;
     }
-    text(c, tx(ui.tail), w - 56, 695, 14, C.amber, 800, 'right', 3.2);
+    if (!compact || fx + 24 < w - 56)
+        text(c, tx(ui.tail), w - 56, 695, 14, C.amber, 800, 'right', 3.2);
 }
 // ═════════════════════════════════════════════════════════════════════════
 // DISPLAY 03 · EVIDENCE  (right)
@@ -907,61 +916,163 @@ function paintEvidence(p) {
 // appear because the parent said the island is ready.
 function paintDestination(p) {
     const { c, w, h, s, regions } = p;
-    c.drawImage(p.backdrop, 0, 0);
+    const appear = p.appear ?? 1;
+    const ease = appear * appear * (3 - 2 * appear);
     const vi = s.lang === 'vi';
-    const accent = C.amber, accentAlt = C.cyan;
-    rail(p, 'HX—9 / DESTINATION LOCK', vi ? 'ĐIỂM ĐẾN ĐÃ SẴN SÀNG' : 'DESTINATION READY', accent);
-    // faint engineering grid so the takeover reads as a flight-computer page
+    const accent = C.amber, accentAlt = C.cyan, ok = C.mint;
+    const m = Math.round(Math.max(34, Math.min(56, w * 0.035)));
+    // ── instrument background ──────────────────────────────────────────────
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#04070d');
+    sky.addColorStop(0.55, '#07121c');
+    sky.addColorStop(1, '#03070c');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+    const glow = c.createRadialGradient(w * 0.78, h * 0.44, 8, w * 0.78, h * 0.44, Math.max(w, h) * 0.62);
+    glow.addColorStop(0, alpha(accent, 0.20));
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = glow;
+    c.fillRect(0, 0, w, h);
     c.save();
-    c.strokeStyle = 'rgba(150,196,224,.10)';
+    c.strokeStyle = 'rgba(150,196,224,.07)';
     c.lineWidth = 1;
-    for (let x = 48; x < w - 48; x += 64) { c.beginPath(); c.moveTo(x, 96); c.lineTo(x, h - 96); c.stroke(); }
-    for (let y = 100; y < h - 96; y += 64) { c.beginPath(); c.moveTo(48, y); c.lineTo(w - 48, y); c.stroke(); }
+    for (let x = m; x < w - m; x += 58) { c.beginPath(); c.moveTo(x, 92); c.lineTo(x, h - 92); c.stroke(); }
+    for (let y = 96; y < h - 92; y += 58) { c.beginPath(); c.moveTo(m, y); c.lineTo(w - m, y); c.stroke(); }
     c.restore();
-    const cx = w / 2;
-    // accelerating chevrons: the destination is already within reach
-    const chevY = h * 0.40, chevSize = Math.min(74, h * 0.10);
+    // corner brackets
+    c.save();
+    c.strokeStyle = alpha(accent, 0.55);
+    c.lineWidth = 2;
+    const bl = 26;
+    for (const [cx, cy, sx, sy] of [[m, 82, 1, 1], [w - m, 82, -1, 1], [m, h - 74, 1, -1], [w - m, h - 74, -1, -1]]) {
+        c.beginPath();
+        c.moveTo(cx, cy + sy * bl); c.lineTo(cx, cy); c.lineTo(cx + sx * bl, cy);
+        c.stroke();
+    }
+    c.restore();
+    rail(p, 'HX—9 / DESTINATION LOCK', vi ? 'KHÓA ĐIỂM ĐẾN ORBITA' : 'ORBITA DESTINATION LOCKED', accent);
+    chip(c, vi ? 'ĐÃ MỞ' : 'OPEN', w - m, 34, 13, ok, { align: 'right', dot: true, fill: 'rgba(109,255,194,.10)' });
+    // ── composition: wide pages put the planet right, tall ones behind ─────
+    const tall = h / w > 0.9;
+    const planetX = tall ? w - m - Math.min(150, w * 0.26) : w - m - Math.min(190, w * 0.2);
+    const planetY = tall ? h * 0.30 : h * 0.42;
+    const planetR = tall ? Math.min(88, w * 0.19) : Math.min(104, w * 0.11);
+    c.save();
+    c.globalAlpha = 0.5 + 0.5 * (1 - ease * 0.4);
+    c.strokeStyle = alpha(accentAlt, 0.30);
+    c.lineWidth = 1.4;
+    c.setLineDash([3, 9]);
+    c.beginPath();
+    c.arc(planetX, planetY, planetR + 26, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([]);
+    const ball = c.createRadialGradient(planetX - planetR * 0.42, planetY - planetR * 0.46, planetR * 0.12, planetX, planetY, planetR);
+    ball.addColorStop(0, '#ffe7c6');
+    ball.addColorStop(0.42, '#d69557');
+    ball.addColorStop(1, '#20120c');
+    c.beginPath();
+    c.arc(planetX, planetY, planetR, 0, Math.PI * 2);
+    c.fillStyle = ball;
+    c.fill();
+    c.save();
+    c.translate(planetX, planetY);
+    c.rotate(-0.36);
+    c.strokeStyle = alpha('#ffd7a8', 0.55);
+    c.lineWidth = 6;
+    c.beginPath();
+    c.ellipse(0, 0, planetR * 1.72, planetR * 0.4, 0, Math.PI, Math.PI * 2);
+    c.stroke();
+    c.restore();
+    c.restore();
+    text(c, 'ORBITA', planetX, planetY + planetR + 40, 15, alpha(accentHiSafe(), 0.85), 800, 'center', 4);
+    // ── headline block, rising into place with the crossfade ───────────────
+    const colW = tall ? w - m * 2 : Math.min(w * 0.52, w - m * 2 - planetR * 2.4);
+    const baseY = tall ? h * 0.56 : h * 0.47;
+    c.save();
+    c.globalAlpha = 0.15 + 0.85 * ease;
+    c.translate(0, (1 - ease) * 22);
+    // accelerating chevrons
+    const chevY = baseY - (tall ? 126 : 136), chevSize = Math.min(44, h * 0.072);
     for (let i = 0; i < 4; i++) {
-        const x = cx - 250 + i * 138;
+        const x = m + i * (chevSize * 1.5);
         const hot = i === 3;
         c.save();
-        c.globalAlpha = hot ? 1 : 0.22 + i * 0.18;
+        c.globalAlpha = hot ? 1 : 0.2 + i * 0.18;
         c.strokeStyle = hot ? accentAlt : accent;
-        c.lineWidth = hot ? 9 : 6;
+        c.lineWidth = hot ? 7 : 4.5;
         c.lineJoin = 'round';
         c.lineCap = 'round';
-        if (hot) { c.shadowColor = alpha(accentAlt, 0.65); c.shadowBlur = 24; }
+        if (hot) { c.shadowColor = alpha(accentAlt, 0.7); c.shadowBlur = 20; }
         c.beginPath();
         c.moveTo(x, chevY - chevSize / 2);
-        c.lineTo(x + chevSize * 0.62, chevY);
+        c.lineTo(x + chevSize * 0.6, chevY);
         c.lineTo(x, chevY + chevSize / 2);
         c.stroke();
         c.restore();
     }
-    const title = vi ? 'ĐIỂM ĐẾN ĐÃ SẴN SÀNG' : 'DESTINATION READY';
-    const cw = w - 120;
-    fit(c, title, cx, h * 0.615, cw, 66, '#fff', 800, 'center', -1.4, 24);
-    const hint = vi ? 'hãy ấn J để tăng tốc' : 'press J to accelerate';
-    fit(c, hint, cx, h * 0.615 + 60, cw, 34, C.amberHi, 800, 'center', 0.6, 16);
-    // J keycap
-    const keyW = 62, keyH = 54, keyX = cx - keyW / 2, keyY = h * 0.615 + 88;
+    const titleSize = Math.min(tall ? 62 : 74, w * 0.085);
+    const line1 = vi ? 'ĐIỂM ĐẾN' : 'DESTINATION';
+    const line2 = vi ? 'ĐÃ SẴN SÀNG' : 'IS READY';
+    let ty = baseY;
+    fit(c, line1, m, ty, colW, titleSize, C.ink, 800, 'left', -1.6, 26);
+    ty += titleSize * 0.98;
+    fit(c, line2, m, ty, colW, titleSize, accent, 800, 'left', -1.6, 26);
+    // ── the accelerate key ─────────────────────────────────────────────────
+    const keyW = Math.round(Math.min(84, w * 0.075)), keyH = Math.round(keyW * 0.86);
+    const keyY = ty + Math.round(h * 0.05);
     c.save();
     c.shadowColor = alpha(accent, 0.55);
-    c.shadowBlur = 26;
-    rr(c, keyX, keyY, keyW, keyH, 12);
-    c.fillStyle = 'rgba(255,214,150,.16)';
+    c.shadowBlur = 30;
+    rr(c, m, keyY, keyW, keyH, 14);
+    c.fillStyle = 'rgba(255,214,150,.14)';
     c.fill();
     c.restore();
-    rr(c, keyX, keyY, keyW, keyH, 12);
+    rr(c, m, keyY, keyW, keyH, 14);
     c.strokeStyle = C.amberHi;
     c.lineWidth = 2;
     c.stroke();
-    text(c, 'J', cx, keyY + 40, 34, '#fff', 800, 'center', 0);
-    const sub = vi ? 'ORBITA ĐÃ MỞ · ENTER HOẶC CHẠM MÀN HÌNH NÀY' : 'ORBITA IS OPEN · PRESS ENTER OR TOUCH THIS SCREEN';
-    fit(c, sub, cx, keyY + keyH + 44, cw, 18, C.mute, 700, 'center', 2.6, 12);
+    text(c, 'J', m + keyW / 2, keyY + keyH * 0.73, Math.round(keyH * 0.62), '#fff', 800, 'center', 0);
+    const hintX = m + keyW + 18;
+    const hintW = colW - keyW - 18;
+    fit(c, vi ? 'ấn J để tăng tốc' : 'press J to accelerate', hintX, keyY + keyH * 0.44, hintW, Math.round(keyH * 0.42), C.amberHi, 800, 'left', 0.4, 14);
+    fit(c, vi ? 'Enter hoặc chạm màn hình này cũng vào được' : 'Enter or tapping this screen works too', hintX, keyY + keyH * 0.44 + Math.round(keyH * 0.36), hintW, 16, C.mute, 700, 'left', 0.2, 11);
+    // The destination charge is genuinely full: this bar cannot be partial,
+    // because it only exists once the island reported its own first paint.
+    const barY = keyY + keyH + Math.round(h * 0.055);
+    const barW = colW;
+    rr(c, m, barY, barW, 8, 4);
+    c.fillStyle = 'rgba(255,255,255,.07)';
+    c.fill();
+    rr(c, m, barY, barW, 8, 4);
+    c.fillStyle = grad(c, m, 0, m + barW, 0, [[0, accent], [0.55, accentAlt], [1, ok]]);
+    c.fill();
+    text(c, vi ? 'SẴN SÀNG 100%' : 'READY 100%', m, barY - 14, 11, ok, 800, 'left', 3);
+    c.restore();
+    // ── telemetry strip ────────────────────────────────────────────────────
+    const cells = vi
+        ? [['QUỸ ĐẠO', 'ỔN ĐỊNH'], ['NHIÊN LIỆU', 'ĐẦY'], ['CỬA SẬP', 'MỞ']]
+        : [['ORBIT', 'STABLE'], ['FUEL', 'FULL'], ['HATCH', 'OPEN']];
+    const stripY = h - Math.round(Math.max(40, m * 0.55));
+    c.save();
+    c.strokeStyle = 'rgba(150,196,224,.16)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(m, stripY - 34);
+    c.lineTo(w - m, stripY - 34);
+    c.stroke();
+    c.restore();
+    const cellW = (w - m * 2) / cells.length;
+    cells.forEach(([label, value], i) => {
+        const x = m + i * cellW;
+        text(c, label, x, stripY - 8, 12, C.dim, 800, 'left', 2.6);
+        const lw = measure(c, label, 12, 800, 2.6);
+        text(c, value, x + lw + 10, stripY - 8, 12, ok, 800, 'left', 2.2);
+    });
+    text(c, vi ? 'ORBITA · CỔNG ĐÃ MỞ' : 'ORBITA · GATE OPEN', w - m, stripY - 8, 12, alpha(accentHiSafe(), 0.8), 800, 'right', 3);
     if (s.embedded && s.islandReady)
         regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
 }
+function accentHiSafe() { return C.amberHi; }
 const DESTINATION_SCREENS = new Set([0, 2, 3]);
 function paintNav(p) {
     const { c, w, h, s, regions } = p;
@@ -1137,6 +1248,10 @@ const INTERACTIVE = new Set([0, 2, 3, 5]);
 const IDLE_BEFORE_AUTOPLAY = 11;
 const DESTINATION_HOLD = 8;
 const GAZE_DWELL = 170; // ms of cursor rest before the eye leans in
+const ZOOM_OUT_DELAY = 320; // ms off the glass before the eye comes back out
+const SWIPE_MIN = 54; // px of horizontal travel that counts as a swipe
+const FADE_MS = 560; // crossfade between a screen's content and the takeover
+const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - the swipe order
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
 /**
@@ -1269,12 +1384,28 @@ class TriadSurfaces {
                     return cached;
                 },
             };
+            const takeover = st.destination && DESTINATION_SCREENS.has(s.index) && st.embedded;
+            const fade = s.from && s.fadeAt ? Math.min(1, (performance.now() - s.fadeAt) / FADE_MS) : 1;
+            p.appear = fade;
             s.c.save();
             if (s.scale !== 1)
                 s.c.scale(s.scale, s.scale);
-            const takeover = st.destination && DESTINATION_SCREENS.has(s.index) && st.embedded;
             (takeover ? paintDestination : s.paint)(p);
             s.c.restore();
+            // Crossfade from whatever the glass was showing, so the takeover and
+            // the return never cut. Repainting is requested until it settles.
+            if (fade < 1) {
+                s.c.save();
+                s.c.globalAlpha = 1 - fade * fade * (3 - 2 * fade);
+                s.c.drawImage(s.from, 0, 0);
+                s.c.restore();
+                s.dirty = true;
+                s.texture.needsUpdate = true;
+            }
+            else if (s.from) {
+                s.from = null;
+                s.fadeAt = 0;
+            }
             s.texture.needsUpdate = true;
         }
     }
@@ -1291,6 +1422,22 @@ class TriadSurfaces {
                 return r;
         }
         return null;
+    }
+    // Freeze what a surface is showing right now; the next paint fades from it.
+    snapshot(index) {
+        const s = this.surfaces.get(index);
+        if (!s || !s.canvas)
+            return;
+        const copy = document.createElement('canvas');
+        copy.width = s.canvas.width;
+        copy.height = s.canvas.height;
+        const c = copy.getContext('2d');
+        if (!c)
+            return;
+        c.drawImage(s.canvas, 0, 0);
+        s.from = copy;
+        s.fadeAt = performance.now();
+        s.dirty = true;
     }
     setHover(key) {
         if (key === this.state.hover)
@@ -1369,6 +1516,7 @@ class TriadSurfaces {
         if (arriving) {
             this.state.destination = true;
             this.state.destinationAt = performance.now() / 1000 + DESTINATION_HOLD;
+            for (const index of TRIAD_ORDER) this.snapshot(index);
             this.mark(0, 2, 3);
         }
         this.mark(5);
@@ -1403,8 +1551,12 @@ class TriadSurfaces {
         const st = this.state;
         if (st.destination && performance.now() / 1000 > st.destinationAt) {
             st.destination = false;
+            for (const index of TRIAD_ORDER) this.snapshot(index);
             this.mark(0, 2, 3);
         }
+        // Keep a crossfade alive even when nothing else changes.
+        for (const s of this.surfaces.values())
+            if (s.from && s.fadeAt) { s.dirty = true; break; }
         if (st.transition < 1) {
             st.transition = Math.min(1, st.transition + dt / 0.6);
             this.mark(0, 3);
@@ -1471,7 +1623,8 @@ export function createExhibition(renderer) {
   let mode = 'dock';
   let selected = triad.state.selected;
   let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress };
-  let gazeIndex = null, gazeAt = 0, gazeSent = null;
+  let gazeIndex = null, gazeAt = 0, gazeSent = null, zoomOutAt = 0;
+  const swipe = { active: false, x: 0, y: 0, at: 0, consumed: false };
 
   const isFocused = index => mode === index || index === 5;
 
@@ -1490,7 +1643,7 @@ export function createExhibition(renderer) {
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
         `<ul>${portfolio.sections.map(section =>
           `<li><span>${esc(tx(section.label))}</span> <b>${section.work_ids.length}</b></li>`).join('')}</ul>`,
-        `<p class="ex-keys">${esc(tx(ui.keysSelect))} · ${esc(tx(ui.keysQuick))} · ${esc(tx(ui.keysAll))} · ${esc(tx(ui.keysBack))}</p>`,
+        `<p class="ex-keys">${esc(tx(ui.keysSelect))} · ${esc(tx(ui.keysQuick))} · ${esc(tx(ui.keysZoom))} · ${esc(tx(ui.keysSwipe))} · ${esc(tx(ui.keysAll))} · ${esc(tx(ui.keysBack))}</p>`,
       ].join('');
     }
     const worksPanel = panels.get(0);
@@ -1565,10 +1718,28 @@ export function createExhibition(renderer) {
     const hit = pick(pointer.x, pointer.y);
     const want = hit && (hit.index === 0 || hit.index === 2 || hit.index === 3) ? hit.index : null;
     if (want !== gazeIndex) { gazeIndex = want; gazeAt = performance.now(); }
-    if (gazeIndex === null || gazeIndex === gazeSent) return;
+    if (want === null) {
+      // Off the glass: the eye comes back out, but only once the pointer has
+      // really left every screen - brushing a frame must not yank the camera.
+      if (mode !== 'dock' && mode !== 'all' && !zoomOutAt) zoomOutAt = performance.now() + ZOOM_OUT_DELAY;
+      return;
+    }
+    zoomOutAt = 0;
+    if (gazeIndex === gazeSent) return;
     if (performance.now() - gazeAt < GAZE_DWELL) return;
     gazeSent = gazeIndex;
-    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: gazeIndex }));
+    focusScreen(gazeIndex);
+  }
+  function focusScreen(index) {
+    gazeIndex = index;
+    gazeSent = index;
+    zoomOutAt = 0;
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: index }));
+  }
+  function zoomOut() {
+    gazeSent = null;
+    zoomOutAt = 0;
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
   }
   function hover() {
     if (parked || disposed || !introCompleted || !pointer.inside) { triad.leave(); return; }
@@ -1589,12 +1760,32 @@ export function createExhibition(renderer) {
   const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; };
   const onPointerLeave = () => {
     pointer.inside = false; pointer.dirty = true;
-    gazeIndex = null; gazeSent = null;
+    gazeIndex = null; gazeSent = null; zoomOutAt = 0; swipe.active = false;
     // Leaving the cockpit surface returns the eye to the pilot pose.
-    if (introCompleted) window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
+    if (introCompleted) zoomOut();
+  };
+  // Swiping moves the eye along the triad: left is the next screen, right the
+  // previous one. A short, mostly horizontal drag only - taps still select.
+  const onPointerDown = event => {
+    if (parked || disposed || !introCompleted) return;
+    swipe.active = true; swipe.x = event.clientX; swipe.y = event.clientY;
+    swipe.at = performance.now(); swipe.consumed = false;
+  };
+  const onPointerUp = event => {
+    const wasActive = swipe.active;
+    swipe.active = false;
+    if (!wasActive || parked || disposed || !introCompleted) return;
+    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+    const elapsed = performance.now() - swipe.at;
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.5 || elapsed > 640) return;
+    swipe.consumed = true;
+    const at = TRIAD_ORDER.indexOf(mode);
+    const base = at < 0 ? (dx < 0 ? -1 : 0) : at;
+    focusScreen(TRIAD_ORDER[(base + (dx < 0 ? 1 : 2) + 3) % 3]);
   };
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
+    if (swipe.consumed) { swipe.consumed = false; return; }
     const hit = pick(event.clientX, event.clientY);
     if (hit) activate(hit);
   };
@@ -1609,7 +1800,15 @@ export function createExhibition(renderer) {
   const onCameraMode = event => { mode = event.detail ?? 'dock'; };
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerleave', onPointerLeave);
+  canvas?.addEventListener('pointerdown', onPointerDown);
+  canvas?.addEventListener('pointerup', onPointerUp);
+  canvas?.addEventListener('pointercancel', () => { swipe.active = false; });
   canvas?.addEventListener('click', onClick);
+  // Scrolling away from the glass is the mouse equivalent of letting go.
+  canvas?.addEventListener('wheel', event => {
+    if (!introCompleted || parked || disposed) return;
+    if (event.deltaY > 0) zoomOut();
+  }, { passive: true });
   window.addEventListener('keydown', onKey);
   window.addEventListener('orbita-camera-mode', onCameraMode);
 
@@ -1677,6 +1876,7 @@ export function createExhibition(renderer) {
     if (parked || !introCompleted) return;
     if (pointer.dirty) { pointer.dirty = false; hover(); }
     else if (pointer.inside && gazeIndex !== null && gazeIndex !== gazeSent) gaze();
+    if (zoomOutAt && performance.now() >= zoomOutAt) zoomOut();
   }
   function park() {
     parked = true;
@@ -1684,6 +1884,8 @@ export function createExhibition(renderer) {
     if (canvas) {
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('click', onClick);
       canvas.style.cursor = 'default';
     }
