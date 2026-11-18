@@ -62,6 +62,7 @@ jobs:
           node -e "
             const report = require('./pointer-evidence/result.json');
             const brief = { ok: report.ok, error: report.error, failure: report.failure, diagnostic: report.diagnostic,
+              coverage: report.coverage, focused: report.focusedCount,
               steps: (report.steps || []).map((s) => ({ name: s.name, mode: s.mode, request: s.request, pair: s.pair })) };
             const text = JSON.stringify(brief).slice(0, 4000);
             if (report.ok) console.log('::notice title=Pointer acceptance::' + text);
