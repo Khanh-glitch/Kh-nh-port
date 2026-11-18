@@ -1580,7 +1580,10 @@ export function createExhibition(renderer) {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(1);
   const ndc = new THREE.Vector2();
-  const pointer = { x: 0, y: 0, inside: false, dirty: false };
+  // `armed` is the difference between "the pointer is somewhere" and "the
+  // visitor moved it". Opening the displays with E must not read the resting
+  // pointer as a request to lean into whatever happens to sit under it.
+  const pointer = { x: 0, y: 0, inside: false, dirty: false, armed: false };
   let cameraRef = null;
   let introCompleted = false;
   let parked = false;
@@ -1801,7 +1804,7 @@ export function createExhibition(renderer) {
   }
 
   /* ── input ────────────────────────────────────────────────────────────── */
-  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; };
+  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true; };
   const onPointerLeave = () => {
     pointer.inside = false; pointer.dirty = true;
     pairKey = '';
@@ -1842,6 +1845,7 @@ export function createExhibition(renderer) {
     mode = event.detail ?? 'dock';
     pairKey = '';
     pointer.dirty = true;
+    pointer.armed = false;
     if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
   };
   canvas?.addEventListener('pointermove', onPointerMove);
@@ -1914,7 +1918,7 @@ export function createExhibition(renderer) {
     if (parked || !introCompleted) return;
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
-    if (pointer.dirty) { pointer.dirty = false; measure(); hover(); }
+    if (pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
   }
   function park() {
     parked = true;

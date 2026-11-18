@@ -169,6 +169,17 @@ for (const handler of ['hover', 'onPointerLeave']) {
   assert.doesNotMatch(body[1], /orbita-screen-focus-request[\s\S]*detail: 'dock'/, `${handler} tự phát về buồng lái`)
 }
 
+// Mở màn bằng E không được đọc vị trí con trỏ đang nằm yên thành một cú rê.
+const projectBody = /function project\(camera\) \{([\s\S]*?)\n  \}/.exec(exhibition)
+assert.ok(projectBody, 'exhibition.js không còn project(camera)')
+assert.match(projectBody[1], /if \(pointer\.armed\) hover\(\)/, 'project() phải chỉ hover khi con trỏ đã thực sự cử động')
+const onCameraModeBody = /const onCameraMode = event => \{([\s\S]*?)\n  \};/.exec(exhibition)
+assert.ok(onCameraModeBody, 'exhibition.js không còn onCameraMode')
+assert.match(onCameraModeBody[1], /pointer\.armed = false/, 'đổi góc nhìn phải hạ cờ hover của con trỏ')
+const onPointerMoveBody = /const onPointerMove = event => \{([\s\S]*?)\};;?/.exec(exhibition)
+assert.ok(onPointerMoveBody, 'exhibition.js không còn onPointerMove')
+assert.match(onPointerMoveBody[1], /pointer\.armed = true/, 'rê chuột phải dựng cờ hover')
+
 /* ── C. Trên đảo: con trỏ ────────────────────────────────────────────────── */
 
 const island = ['App.tsx', 'ui/Overlay.tsx', 'scene/Experience.tsx', 'scene/Player.tsx', 'scene/Cinema.tsx', 'scene/Station.tsx']
