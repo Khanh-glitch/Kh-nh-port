@@ -1696,10 +1696,17 @@ canvas {
   let chosen = 0;
   let bootFinished = false;
   let failureMessage = '';
-  // A stalled CDN request may not trigger an error; report it rather than spin forever.
-  const loadWatchdog = setTimeout(function () {
-    if (!bootFinished) fail(new Error('Quá 45 giây nhưng thư viện 3D chưa khởi động. Có thể CDN bị chặn hoặc tải quá chậm. Hãy bấm thử nguồn dự phòng, hoặc mở Console (F12) để xem request bị lỗi.'));
-  }, 45000);
+  // A stalled CDN request may not trigger an error at all. Each host gets a short
+  // budget; the last one gets a longer one because there is nothing left to try.
+  let loadWatchdog = 0;
+  let switching = false;
+  function armWatchdog() {
+    clearTimeout(loadWatchdog);
+    const budget = chosen >= sources.length - 1 ? 30000 : 12000;
+    loadWatchdog = setTimeout(function () {
+      switchSource(new Error('Nguồn ' + sources[chosen].name + ' không nạp xong thư viện 3D trong ' + Math.round(budget / 1000) + ' giây. Có thể tên miền này bị chặn.'));
+    }, budget);
+  }
   const buildImportMap = function (base) {
     const m = Object.assign({}, moduleMap);
     const u = (s) => base + '/' + s;
@@ -1721,10 +1728,27 @@ canvas {
     m['tailwind-merge'] = u('tailwind-merge@3.4.0?target=es2022');
     return { imports: m };
   };
+  // One blocked host must not strand the visitor on an error screen: move to the
+  // next source by ourselves, and only report once every source has been tried.
+  function switchSource(why) {
+    if (bootFinished || switching) return;
+    clearTimeout(loadWatchdog);
+    if (chosen >= sources.length - 1) {
+      fail(why instanceof Error ? why : new Error(String(why)));
+      return;
+    }
+    switching = true;
+    loading.classList.remove('is-error');
+    status.textContent = sources[chosen].name + ' không phản hồi';
+    detail.textContent = 'Đang tự chuyển sang ' + sources[chosen + 1].name + '…';
+    const url = new URL(location.href);
+    url.searchParams.set('orbita_source', String(chosen + 1));
+    setTimeout(function () { location.replace(url.href); }, 600);
+  }
   // A previous first-file bug labeled ANY resource error (even Tailwind CSS)
   // as "3D library failed".  Only actual module import or render failures count.
   function fail(err) {
-    if (bootFinished || loading.classList.contains('is-error')) return;
+    if (bootFinished || switching || loading.classList.contains('is-error')) return;
     const raw = (err && (err.stack || err.message)) || String(err);
     // A data: URL stack can be hundreds of thousands of characters long.
     // Resolve embedded scripts back to human-readable original source module names.
@@ -1739,7 +1763,7 @@ canvas {
     loading.classList.add('is-error');
     loading.querySelector('.orbit').style.display = 'none';
     status.textContent = 'Không thể khởi động 3D';
-    detail.textContent = 'Không nạp được mã ứng dụng. Nguồn đang thử: ' + sources[chosen].name;
+    detail.textContent = 'Đã thử cả ' + sources.length + ' nguồn thư viện nhưng đều không nạp được. Mạng của máy có thể đang chặn các tên miền này.';
     errorText.textContent = failureMessage;
     document.getElementById('orbita-retry').textContent = chosen < sources.length - 1 ? 'Thử nguồn thư viện dự phòng' : 'Thử lại từ nguồn đầu';
   }
@@ -1756,12 +1780,20 @@ canvas {
   const qp = new URLSearchParams(location.search);
   const requested = Number(qp.get('orbita_source'));
   chosen = Number.isInteger(requested) && requested >= 0 && requested < sources.length ? requested : 0;
+  armWatchdog();
   status.textContent = 'Đang kết nối thư viện 3D (' + sources[chosen].name + ')...';
   const importMap = document.createElement('script');
   importMap.type = 'importmap';
   importMap.textContent = JSON.stringify(buildImportMap(sources[chosen].prefix));
   document.head.appendChild(importMap);
   window.__orbitaFailed = fail;
+  window.__orbitaImportFailed = function (error) {
+    const text = String((error && (error.message || error)) || '');
+    // Only a host that never answered earns a fallback. A genuine code error
+    // would fail identically on the other hosts, so report it straight away.
+    if (/fetch|network|dynamically imported module|module script|load failed|failed to resolve/i.test(text)) switchSource(error);
+    else fail(error);
+  };
   window.__orbitaReady = function () {
     if (loading.classList.contains('is-error')) return;
     bootFinished = true;
@@ -1796,7 +1828,7 @@ canvas {
   });
   const boot = document.createElement('script');
   boot.type = 'module';
-  boot.textContent = 'import("orbita/main").then(() => window.__orbitaImported()).catch((error) => window.__orbitaFailed(error));';
+  boot.textContent = 'import("orbita/main").then(() => window.__orbitaImported()).catch((error) => window.__orbitaImportFailed(error));';
   document.body.appendChild(boot);
 })();
 </script>
