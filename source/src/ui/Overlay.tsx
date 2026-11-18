@@ -313,6 +313,45 @@ function Minimap() {
   )
 }
 
+// The keys were only ever printed inside the pause screen, which a first-time
+// visitor reaches by pressing a key he does not know about yet. This teaches
+// the three actions once and then gets out of the way: it disappears on the
+// first movement key, or after fourteen seconds of standing still.
+function FirstRunControls() {
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    if (!shown) return
+    const off = () => setShown(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) off()
+    }
+    const timer = window.setTimeout(off, 14000)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [shown])
+  return (
+    <div
+      className={`pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 transition-opacity duration-700 ${shown ? 'opacity-100' : 'opacity-0'}`}
+    >
+      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[12px] text-white/85 backdrop-blur-md">
+        <Kbd>W</Kbd>
+        <Kbd>A</Kbd>
+        <Kbd>S</Kbd>
+        <Kbd>D</Kbd>
+        <span>di chuyển</span>
+        <span className="text-white/25">·</span>
+        <span>nhìn vào vật để chọn</span>
+        <span className="text-white/25">·</span>
+        <Kbd>E</Kbd>
+        <span>mở hồ sơ</span>
+      </div>
+    </div>
+  )
+}
+
 function Hud() {
   const hover = useStore((s) => s.hover)
   const toast = useStore((s) => s.toast)
@@ -355,6 +394,7 @@ function Hud() {
       <div className={`absolute bottom-5 left-5 transition-opacity duration-300 ${focus ? 'opacity-0' : 'opacity-100'}`}>
         <Minimap />
       </div>
+      {active && !touch && !focus && <FirstRunControls />}
       <span className="sr-only" role="status" aria-live="polite">{toast}</span>
     </div>
   )

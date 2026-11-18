@@ -585,7 +585,25 @@ const WORLD_W = 1.55
 const WORLD_H = (WORLD_W * PANEL_H) / PANEL_W
 const DISTANCE = 2.4
 
-function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h: number) {
+/** A row that leads somewhere. The painter reports where it drew each one so
+ *  the panel can put a real 3D target over exactly that row. */
+export interface PanelRowLink {
+  index: number
+  url: string
+  host: string
+  label: string
+  /** Top and bottom of the row in canvas pixels. */
+  y0: number
+  y1: number
+}
+
+function drawPanel(
+  ctx: CanvasRenderingContext2D,
+  p: PanelContent,
+  w: number,
+  h: number,
+  rowLinks?: PanelRowLink[],
+) {
   ctx.clearRect(0, 0, w, h)
   // Glass, not a card: the fill fades out at every edge so the panel has no
   // hard rectangle against the sky. This is why the stage's veil reads as
@@ -684,6 +702,7 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
   // up on three of the four panels in the first render.
   for (let i = 0; i < p.items.length; i++) {
     const it = p.items[i]
+    const rowTop = y
     ctx.beginPath()
     ctx.moveTo(L, y)
     ctx.lineTo(R, y)
@@ -701,6 +720,18 @@ function drawPanel(ctx: CanvasRenderingContext2D, p: PanelContent, w: number, h:
     ctx.font = `400 20px ${FONT}`
     const afterDesc = wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26)
     y = Math.max(y + 88, afterDesc + 12)
+    // A row with a destination says where it goes, on the meta line, where
+    // nothing else can reach it. Without the printed host the row looked like
+    // a link and did nothing; the target under it was invisible.
+    if (it.url) {
+      const host = it.url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').split('/')[0]
+      ctx.textAlign = 'right'
+      ctx.fillStyle = 'rgba(255,255,255,0.42)'
+      ctx.font = `600 15px ${FONT}`
+      ctx.fillText(`↗ ${host}`, R, afterName + 12)
+      ctx.textAlign = 'left'
+      rowLinks?.push({ index: i, url: it.url, host, label: it.name, y0: rowTop, y1: y })
+    }
   }
   ctx.beginPath()
   ctx.moveTo(L, y)
@@ -745,10 +776,14 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
 
   const panel: PanelContent | null = id ? PANELS[id as PanelId] : null
   const url = panel?.action?.url
+  // Rows that lead somewhere, in the exact pixels the painter used for them.
+  const [rowLinks, setRowLinks] = useState<PanelRowLink[]>([])
 
   useEffect(() => {
     if (!panel) return
-    drawPanel(ctx, panel, PANEL_W, PANEL_H)
+    const rows: PanelRowLink[] = []
+    drawPanel(ctx, panel, PANEL_W, PANEL_H, rows)
+    setRowLinks(rows)
     tex.needsUpdate = true
     // Anchor the card where the visitor is standing *now* and stop following
     // them. A panel that tracks the camera never feels like an object.
@@ -789,6 +824,35 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         <planeGeometry args={[WORLD_W, WORLD_H]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
       </mesh>
+      {/* Each printed destination is a target. The rows are measured by the
+          painter, not guessed here, so a row that wraps or grows still matches
+          the thing the visitor is looking at. Rows that would collide with the
+          action button or the close strip are clipped instead of dropped. */}
+      {rowLinks.map((r) => {
+        const L = 78
+        const R = PANEL_W - 78
+        // The action button and the close strip keep their own bands; a row is
+        // only clipped where one of those actually starts.
+        const floor = url ? 985 : 1180
+        const y1 = Math.min(r.y1, floor)
+        if (y1 - r.y0 < 40) return null
+        return (
+          <Hit
+            key={`row-${panel.id}-${r.index}`}
+            id={`panel-row-${panel.id}-${r.index}`}
+            label={r.label}
+            hint={`Mở ${r.host} trong tab mới`}
+            maxDist={5}
+            size={[((R - L) / PANEL_W) * WORLD_W * 0.98, ((y1 - r.y0) / PANEL_H) * WORLD_H * 0.92, 0.05]}
+            position={[
+              (((L + R) / 2) / PANEL_W - 0.5) * WORLD_W,
+              (0.5 - ((r.y0 + y1) / 2) / PANEL_H) * WORLD_H,
+              0.06,
+            ]}
+            onClick={() => openExternal(r.url)}
+          />
+        )
+      })}
       {url && (
         <Hit
           id={`panel-action-${panel.id}`}
@@ -805,8 +869,8 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label="ĐÓNG"
         hint="Đóng bảng"
         maxDist={4}
-        size={[WORLD_W, WORLD_H * 0.12, 0.06]}
-        position={[0, -WORLD_H * 0.46, 0.02]}
+        size={[WORLD_W, WORLD_H * 0.09, 0.06]}
+        position={[0, -WORLD_H * 0.475, 0.02]}
         onClick={() => closePanel(true)}
       />
       {/* The card body swallows clicks. Without this, a click anywhere on the

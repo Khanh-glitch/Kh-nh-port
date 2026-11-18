@@ -104,7 +104,6 @@ Khu: Colossus (robot) · kicker: `GAME & CUỘC THI`
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D có bản chơi công khai trên itch.io. | https://realbae.itch.io/apex-chaos |
 | Ragnarok: The Last Island | GAME ĐANG LÀM | RPG sinh tồn pixel; hệ thống gameplay và VFX đang dựng theo từng nhóm. | https://github.com/Khanh-glitch/Soul-of-Hero |
 | Alphabet Engine | PROTOTYPE | Roguelite xếp chữ cái thành vũ khí. | https://github.com/Khanh-glitch/alphabet-engine |
-| Prompt To Play 2026 | CUỘC THI 24 GIỜ | Prototype puzzle-RPG có tìm đường và nhiều câu đố; kết quả Top 26. | — |
 
 ## APEX CHAOS
 

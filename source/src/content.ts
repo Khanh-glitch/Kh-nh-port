@@ -137,7 +137,6 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { name:'APEX CHAOS', meta:'GAME TRÌNH DUYỆT', desc:'Đấu trường 2D có bản chơi công khai trên itch.io.', url:'https://realbae.itch.io/apex-chaos' },
       { name:'Ragnarok: The Last Island', meta:'GAME ĐANG LÀM', desc:'RPG sinh tồn pixel; hệ thống gameplay và VFX đang dựng theo từng nhóm.', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
       { name:'Alphabet Engine', meta:'PROTOTYPE', desc:'Roguelite xếp chữ cái thành vũ khí.', url:'https://github.com/Khanh-glitch/alphabet-engine' },
-      { name:'Prompt To Play 2026', meta:'CUỘC THI 24 GIỜ', desc:'Prototype puzzle-RPG có tìm đường và nhiều câu đố; kết quả Top 26.' },
     ],
     accent:'#ff8a3d',
   },

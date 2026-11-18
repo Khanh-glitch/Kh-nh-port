@@ -23,7 +23,10 @@ const frozen=JSON.parse(readFileSync(frozenPath,'utf8'))
 const sourceRoot=resolve(root,'source/src')
 // Reviewed modules: the entry, the 2D overlay, the panel painter and the panel
 // copy. Everything else — every graphics/production module — stays byte-frozen.
-const rootModules=['App','ui/Overlay','scene/Experience','content']
+// `reality/tracks` and `reality/kit` joined the reviewed set on the owner's
+// instruction: the two songs already ship as local MP4s, and the HEX screens
+// were the only place that still showed a stand-in instead of that footage.
+const rootModules=['App','ui/Overlay','scene/Experience','content','reality/tracks','reality/kit']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
 for(const [key,oldHash] of Object.entries(frozen)){

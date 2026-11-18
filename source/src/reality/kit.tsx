@@ -353,9 +353,16 @@ class Reel {
       c.fillRect(x - r, y - r, r * 2, r * 2)
     }
     c.globalCompositeOperation = 'source-over'
-    c.fillStyle = 'rgba(255,255,255,0.52)'
-    c.font = '600 14px Inter, sans-serif'
-    c.fillText('DEMO REEL — chưa phải video thật', 14, H - 14)
+    // If the owner's video cannot be sampled (a slow link, a codec the browser
+    // refuses) the screens still name what is playing. Naming the song is real
+    // information; announcing that the picture is a stand-in was not.
+    const tr = TRACKS[id]
+    c.fillStyle = 'rgba(255,255,255,0.62)'
+    c.font = '600 15px Inter, sans-serif'
+    c.fillText(tr.title, 14, H - 30)
+    c.fillStyle = 'rgba(255,255,255,0.36)'
+    c.font = '500 13px Inter, sans-serif'
+    c.fillText(tr.role, 14, H - 13)
     this.tex.needsUpdate = true
   }
 }

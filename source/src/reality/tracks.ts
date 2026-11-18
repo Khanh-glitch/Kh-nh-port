@@ -40,7 +40,9 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     // driven visuals; the real file plays until it ends.
     highlight: { start: MUA_HA_CUE, dur: 66 },
     audioSrc: MUA_HA_MEDIA_SRC,
-    videoSrc: undefined,
+    // The owner's own video, served from the site. The HEX screens sample this
+    // file, so the wall shows the song instead of a procedural stand-in.
+    videoSrc: './portfolio/films/mua-ha.mp4',
     links: [
       { label: 'Nghe audio gốc trên Drive', url: MUA_HA_AUDIO_SRC },
       { label: 'Xem reel gốc', url: 'https://www.facebook.com/reel/848691413758411' },
@@ -59,7 +61,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     // local depth-tested screen; videoId retains the official YouTube option.
     highlight: { start: NGAY_MAI_CUE, dur: 72 },
     audioSrc: undefined,
-    videoSrc: undefined,
+    videoSrc: './portfolio/films/ngay-mai.mp4',
     videoId: NGAY_MAI_VIDEO_ID,
     links: [
       { label: 'Nghe trên Spotify', url: 'https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12' },
