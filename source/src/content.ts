@@ -1,5 +1,5 @@
 /**
- * Copy for the MENIVERSE island panels.
+ * Copy for the MENNIVERSE island panels.
  *
  * Rules this file follows, same as the cockpit deck:
  *   · every line carries one fact about the work — if it carries none, it goes;
@@ -34,7 +34,7 @@ export interface PanelContent {
 export const STUDIO = {
   name: 'LÊ QUỐC KHÁNH',
   person: 'LÊ QUỐC KHÁNH',
-  role: 'Sản xuất nội dung & trải nghiệm số · UX Creator',
+  role: 'Sản xuất nội dung · sự kiện · trải nghiệm số.',
   email: 'mencan308@gmail.com',
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',

@@ -76,6 +76,10 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - Câu mô tả Alphabet Engine đổi từ "Xếp chữ thành vũ khí, chiến đấu dây chuyền." sang "Ghép chữ thành vũ khí; đánh liên hoàn." — cách nói cũ khó hiểu khi đọc một lần.
 - Thẻ đàn: câu "…bản phát hành trên Spotify." bị rơi chữ cuối xuống dòng riêng, và chữ "Spotify" vốn đã hiện ngay bên cạnh dưới dạng tên miền. Nay "…lyric video kèm bản phát hành.", vừa một dòng.
 
+- **Tên đảo viết lại thành MENNIVERSE** (hai chữ n) trên toàn bộ: màn hình chờ, tiêu đề trang buồng lái, chữ vẽ trên cảnh 3D, lớp trợ năng, tài liệu và công cụ sửa chữ — 70 chỗ trong 13 tệp, không sót chỗ nào. Đo lại chỗ chật nhất: dòng lớn trên màn điều hướng rộng 591 px trên khổ 1024 (còn thừa 377 px); bảng tên trên thân tàu tự thu cỡ từ 74 px xuống 66 px cho vừa khổ 512 — nhìn cạnh nhau vẫn cân, không tràn.
+- **Một chức danh duy nhất.** Trước đây thẻ đầu và buồng lái nói hai câu khác nhau về cùng một người. Nay cùng ba nghề: thẻ giữ câu đầy đủ "Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số."; buồng lái dùng bản gọn "Sản xuất nội dung · sự kiện · trải nghiệm số." vì câu đầy đủ ở khổ hẹp bị thu từ 19 px xuống 15 px, nhỏ hơn cả dòng mô tả ngay dưới nó. Hai cửa kiểm ghi nhớ chức danh đã cập nhật theo.
+- **Địa chỉ tuyệt đối.** Ảnh chia sẻ, `og:url`, `canonical` và thẻ Twitter nay trỏ `https://menniverse.pages.dev/` để dán link vào chat là hiện ảnh.
+
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
 - [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.

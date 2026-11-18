@@ -23,7 +23,7 @@ const copySync=execFileSync(process.execPath,['scripts/export-cockpit-copy.mjs',
 assert(copySync.includes('HX9_COPY_EDITOR_IN_SYNC'),copySync);
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH');
 assert.equal(content.person.name.en,'MEN LEE');
-assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số · UX Creator');
+assert.equal(content.person.role.vi,'Sản xuất nội dung · sự kiện · trải nghiệm số.');
 assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026');
 assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026');
 assert.equal(content.works.length,19);
@@ -71,7 +71,7 @@ assert(exhibition.includes('uTriadPower'));
 assert(exhibition.includes('previous.call(this, shader, renderer)'));
 for(const key of ['ui.d1.vi','ui.d2.vi','ui.d3.vi','ui.a11yEnter'])
  assert(exhibition.includes(key),'a11y screen labels must read the copy model: '+key);
-assert(exhibition.includes('KHÁM PHÁ MENIVERSE')===false,'the launch button no longer carries its own sentence')
+assert(exhibition.includes('KHÁM PHÁ MENNIVERSE')===false,'the launch button no longer carries its own sentence')
 assert(exhibition.includes('home_order'));
 assert(exhibition.includes('portfolio.sections'));
 for(const label of ['HX—9 / 01','HX—9 / 02','HX—9 / 03'])

@@ -1,8 +1,8 @@
-# MENIVERSE · Bộ chữ trên đảo (2026-11-18)
+# MENNIVERSE · Bộ chữ trên đảo (2026-11-18)
 
 Sinh từ `source/src/content.ts` — đúng chuỗi mà bảng nổi trong đảo vẽ ra. Sinh lại: `node scripts/build-island-copy-deck.mjs`.
 
-Hồ sơ: **LÊ QUỐC KHÁNH** · Sản xuất nội dung & trải nghiệm số · UX Creator · mencan308@gmail.com · TP. Hồ Chí Minh, Việt Nam
+Hồ sơ: **LÊ QUỐC KHÁNH** · Sản xuất nội dung · sự kiện · trải nghiệm số. · mencan308@gmail.com · TP. Hồ Chí Minh, Việt Nam
 
 ## LÊ QUỐC KHÁNH
 

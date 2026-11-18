@@ -11,7 +11,7 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên hiển thị | LÊ QUỐC KHÁNH | MEN LEE | 13/24 |
-| Chức danh | Sản xuất nội dung & trải nghiệm số · UX Creator | Content & digital experience producer · UX Creator | 47/56 |
+| Chức danh | Sản xuất nội dung · sự kiện · trải nghiệm số. | Content · live events · digital experience design. | 45/56 |
 | Câu mở (2–3 dòng) | Biến ý tưởng thành trải nghiệm thật, từ bản nháp đến tay người dùng. | Turning ideas into real experiences, from first draft to the people who use them. | 68/118 |
 | Học vấn | UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 | UEH · Event & Entertainment Services Management · 2023–2026 | 53/78 |
 | Tên màn 01 | HỒ SƠ PHI CÔNG | PILOT PROFILE | 14/22 |
@@ -28,7 +28,7 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên màn 02 | TÁC PHẨM | WORK | 8/18 |
-| Nút vào đảo (chỉ trợ năng) | VÀO MENIVERSE | ENTER MENIVERSE | 13/18 |
+| Nút vào đảo (chỉ trợ năng) | VÀO MENNIVERSE | ENTER MENNIVERSE | 14/18 |
 | Trạng thái: kênh đang chạy | Kênh đang hoạt động | Active channel | 19/24 |
 | Trạng thái: bản chơi được | Chơi được ngay | Playable now | 14/24 |
 | Trạng thái: đã diễn ra | Đã diễn ra | Completed | 10/24 |
@@ -98,10 +98,10 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Takeover · mã | HX—9 / DESTINATION LOCK | HX—9 / DESTINATION LOCK | 23/24 |
-| Takeover · nhãn hành tinh | MENIVERSE | MENIVERSE | 9/10 |
+| Takeover · nhãn hành tinh | MENNIVERSE | MENNIVERSE | 10/10 |
 | Takeover · dòng 1 | ĐIỂM ĐẾN | DESTINATION | 8/12 |
 | Takeover · dòng 2 | ĐÃ SẴN SÀNG | IS READY | 11/14 |
-| Takeover · việc phím J làm | VÀO ĐẢO MENIVERSE | ENTER MENIVERSE | 17/26 |
+| Takeover · việc phím J làm | VÀO ĐẢO MENNIVERSE | ENTER MENNIVERSE | 18/26 |
 | Takeover · dòng phụ | hoặc Enter / chạm màn hình | or Enter / tap the screen | 26/32 |
 
 ## Nav rail
@@ -109,21 +109,21 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | NAV · mã | HX—9 / NAV | HX—9 / NAV | 10/14 |
-| NAV · dòng lớn | ĐIỂM ĐẾN · MENIVERSE | DESTINATION · MENIVERSE | 20/24 |
+| NAV · dòng lớn | ĐIỂM ĐẾN · MENNIVERSE | DESTINATION · MENNIVERSE | 21/24 |
 | NAV · trạng thái sẵn sàng | ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC | READY · PRESS J TO ACCELERATE | 30/34 |
-| NAV · trạng thái đang chuẩn bị | ĐANG DỰNG ĐẢO MENIVERSE | BUILDING MENIVERSE ISLAND | 23/34 |
+| NAV · trạng thái đang chuẩn bị | ĐANG DỰNG ĐẢO MENNIVERSE | BUILDING MENNIVERSE ISLAND | 24/34 |
 
 ## Đã xoá trong đợt này
 
 - Chuỗi tự khai: “do tôi tự ghi nhận”, “kết quả chương trình không phải thành tích của riêng tôi”, “(dự kiến theo CV)”, “Có mã nguồn và tài liệu kiểm thử…”
 - Nhãn `NGUỒN` trên hàng nút link → `MỞ RA XEM`
 - Dải đếm `HỒ SƠ 19 · LĨNH VỰC 06 · MÀN HÌNH 03` ở màn điểm đến
-- Tên đảo: ORBITA → MENIVERSE (tên sự kiện `ORBITA_SPACE_*` giữ nguyên)
+- Tên đảo: ORBITA → MENNIVERSE (tên sự kiện `ORBITA_SPACE_*` giữ nguyên)
 - `XEM · NGHE · CHƠI · SỬ DỤNG` ở chân màn 02 — khẩu hiệu lặp lại lưới tác phẩm ngay trên nó
 - Chip phím `1–6` và chip trợ năng `RÊ CHUỐT ĐỂ GHÉ MẮT` — thao tác tự lộ ra khi dùng, không cần nhắc
 - `SẴN SÀNG 100%` ở màn điểm đến — thanh tiến trình và dòng `ĐÃ SẴN SÀNG` đã nói đúng việc đó
-- `KHÓA ĐIỂM ĐẾN MENIVERSE` và `TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG` — trùng dòng lớn và trạng thái ngay dưới
-- Chip `ĐÃ MỞ` và dòng `MENIVERSE · CỔNG ĐÃ MỞ` ở màn điểm đến — cùng một chuyện với dòng lớn và thanh đầy
-- Ba chữ viết cứng ở lớp trợ năng (`KHÁM PHÁ MENIVERSE…`, `Đảo đã sẵn sàng`, `Đang mở đảo MENIVERSE`) — nay dùng chung ô chữ với nút và nav
+- `KHÓA ĐIỂM ĐẾN MENNIVERSE` và `TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG` — trùng dòng lớn và trạng thái ngay dưới
+- Chip `ĐÃ MỞ` và dòng `MENNIVERSE · CỔNG ĐÃ MỞ` ở màn điểm đến — cùng một chuyện với dòng lớn và thanh đầy
+- Ba chữ viết cứng ở lớp trợ năng (`KHÁM PHÁ MENNIVERSE…`, `Đảo đã sẵn sàng`, `Đang mở đảo MENNIVERSE`) — nay dùng chung ô chữ với nút và nav
 - `FLIGHT CONTROL` trên nav rail — nhãn tiếng Anh không thêm thông tin so với mã `HX—9 / NAV`
 - Ba ô đếm `stat*` còn sót trong bảng `ui` sau khi bỏ dải đếm — không còn chỗ nào vẽ

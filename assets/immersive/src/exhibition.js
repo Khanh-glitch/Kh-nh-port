@@ -1,7 +1,7 @@
 /* HX-9 · TRIAD DISPLAY SYSTEM
    The six physical GLB display surfaces are CanvasTextures painted from the
    owner's own portfolio (`redesign-cockpit-display-system`): identity, selected
-   works, evidence dossier, canopy navigation, K-roundel and the MENIVERSE tag.
+   works, evidence dossier, canopy navigation, K-roundel and the MENNIVERSE tag.
    A CRT / MFD pass is chained on top of the untouched HX-9 fabrication shader,
    so the ship build, the camera and the flight code stay exactly as shipped.
    Interaction is UV ray-casting against the real meshes: no DOM projection, no
@@ -274,7 +274,7 @@ function ensureFonts() {
       await Promise.race([
         Promise.all([
           document.fonts.load('800 40px Manrope', 'LÊ QUỐC KHÁNH ẤỞỮ'),
-          document.fonts.load('700 24px Manrope', 'Điểm đến · MENIVERSE'),
+          document.fonts.load('700 24px Manrope', 'Điểm đến · MENNIVERSE'),
           document.fonts.load('500 20px Manrope', 'Tiếng Việt 2026 — 01'),
         ]).then(() => document.fonts.ready),
         timeout,
@@ -370,15 +370,15 @@ const ui = {
     channels: { vi: 'KÊNH CÁ NHÂN', en: 'PERSONAL CHANNEL' },
     source: { vi: 'MỞ RA XEM', en: 'OPEN' },
     navRail: { vi: 'HX—9 / NAV', en: 'HX—9 / NAV' },
-    navHeadline: { vi: 'ĐIỂM ĐẾN · MENIVERSE', en: 'DESTINATION · MENIVERSE' },
+    navHeadline: { vi: 'ĐIỂM ĐẾN · MENNIVERSE', en: 'DESTINATION · MENNIVERSE' },
     navReady: { vi: 'ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC', en: 'READY · PRESS J TO ACCELERATE' },
-    navPrep: { vi: 'ĐANG DỰNG ĐẢO MENIVERSE', en: 'BUILDING MENIVERSE ISLAND' },
-    a11yEnter: { vi: 'VÀO MENIVERSE', en: 'ENTER MENIVERSE' },
+    navPrep: { vi: 'ĐANG DỰNG ĐẢO MENNIVERSE', en: 'BUILDING MENNIVERSE ISLAND' },
+    a11yEnter: { vi: 'VÀO MENNIVERSE', en: 'ENTER MENNIVERSE' },
     destRail: { vi: 'HX—9 / DESTINATION LOCK', en: 'HX—9 / DESTINATION LOCK' },
-    destPlanet: { vi: 'MENIVERSE', en: 'MENIVERSE' },
+    destPlanet: { vi: 'MENNIVERSE', en: 'MENNIVERSE' },
     destLine1: { vi: 'ĐIỂM ĐẾN', en: 'DESTINATION' },
     destLine2: { vi: 'ĐÃ SẴN SÀNG', en: 'IS READY' },
-    destKey: { vi: 'VÀO ĐẢO MENIVERSE', en: 'ENTER MENIVERSE' },
+    destKey: { vi: 'VÀO ĐẢO MENNIVERSE', en: 'ENTER MENNIVERSE' },
     destKeyAlt: { vi: 'hoặc Enter / chạm màn hình', en: 'or Enter / tap the screen' },
     works: { vi: 'HỒ SƠ', en: 'FILES' },
     featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
@@ -902,7 +902,7 @@ function paintEvidence(p) {
     }
 }
 // ═════════════════════════════════════════════════════════════════════════
-// Auxiliary displays (canopy navigation, K roundel, MENIVERSE tag): same language
+// Auxiliary displays (canopy navigation, K roundel, MENNIVERSE tag): same language
 // ═════════════════════════════════════════════════════════════════════════
 // The island reported a real first paint: the three recruiter surfaces hand
 // over to one shared "destination ready" readout for a few seconds, then return
@@ -1132,7 +1132,7 @@ function paintTagline(p) {
     c.fillRect(0, 0, w, h);
     // Hull nameplate: it tells the visitor which space they are standing in.
     // The three verbs that used to sit under it were a slogan, so they went.
-    const label = 'MENIVERSE';
+    const label = 'MENNIVERSE';
     let size = 92;
     const maxW = w - 72;
     while (size > 24 && measure(c, label, size, 700, 2) > maxW) size -= 2;
@@ -1208,7 +1208,7 @@ const SIZES = {
     3: [1024, 758], // right · evidence
     5: [1024, 448], // canopy · destination
     1: [256, 256], // K logo
-    6: [512, 512], // MENIVERSE tag
+    6: [512, 512], // MENNIVERSE tag
 };
 const INTERACTIVE = new Set([0, 2, 3, 5]);
 const IDLE_BEFORE_AUTOPLAY = 11;
