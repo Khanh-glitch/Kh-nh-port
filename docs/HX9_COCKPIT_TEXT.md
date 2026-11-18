@@ -1,60 +1,60 @@
-# HX-9 · Toàn bộ chữ hiển thị trên các màn hình
+# HX-9 · Toàn bộ chữ trên buồng lái
 
-Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`) bằng cách ghi lại mọi lệnh vẽ chữ. Thứ tự dòng = thứ tự vẽ. Sửa câu nào cứ nói số dòng / mã màn hình.
-
-
-## Màn thường (dock) · 3 màn recruiter — Tiếng Việt
+Sinh tự động bằng cách chặn `ctx.fillText` khi các painter thật trong `assets/immersive/src/exhibition.js` vẽ ra canvas Skia. Thứ tự dòng = thứ tự vẽ. Ngân sách ký tự và bàn sửa trực tiếp: `tools/cockpit-copy/index.html`.
 
 
-### DISPLAY 01 · HỒ SƠ CÁ NHÂN
+---
 
-| # | Chữ hiển thị | Cỡ |
+# Bản tiếng Việt
+
+
+## Màn 01 · HỒ SƠ (trái)
+
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / 01 | 15 |
 | 2 | HỒ SƠ PHI CÔNG | 15 |
-| 3 | HỒ SƠ ĐÃ ĐỐI CHIẾU | 12 |
-| 4 | ID-01 · ẢNH TỪ CV | 12 |
-| 5 | LÊ QUỐC | 80 |
-| 6 | KHÁNH | 80 |
-| 7 | Creative Producer · Interactive Creator | 22 |
-| 8 | Tôi tạo ra những trải nghiệm để người khác xem, nghe, | 23 |
-| 9 | chơi và sử dụng. | 23 |
-| 10 | 1 | 14 |
-| 11 | 2 | 14 |
-| 12 | 3 | 14 |
-| 13 | 4 | 14 |
-| 14 | 5 | 14 |
-| 15 | 6 | 14 |
-| 16 | 19 | 30 |
-| 17 | HỒ SƠ | 11 |
-| 18 | // | 14 |
-| 19 | LĨNH VỰC · 06 | 13 |
-| 20 | 1 | 13 |
-| 21 | Sự kiện & Sân khấu | 20 |
-| 22 | 03 | 19 |
-| 23 | 2 | 13 |
-| 24 | Nội dung & Phim | 20 |
-| 25 | 07 | 19 |
-| 26 | 3 | 13 |
-| 27 | Game & Tương tác | 20 |
-| 28 | 02 | 19 |
-| 29 | 4 | 13 |
-| 30 | Sản phẩm số | 20 |
-| 31 | 02 | 19 |
-| 32 | 5 | 13 |
-| 33 | Âm nhạc & Biểu diễn | 20 |
-| 34 | 03 | 19 |
-| 35 | 6 | 13 |
-| 36 | Nghiên cứu & Thử nghiệm | 18 |
-| 37 | 02 | 19 |
-| 38 | UEH · Quản trị dịch vụ sự kiện và giải trí · 2023–2026 (dự kiến theo CV) | 14 |
+| 3 | LÊ QUỐC | 80 |
+| 4 | KHÁNH | 80 |
+| 5 | Creative Producer · Interactive Creator | 22 |
+| 6 | Nội dung và trải nghiệm cho sân khấu, màn hình, trình | 23 |
+| 7 | duyệt — từ ý tưởng đến lúc chạy. | 23 |
+| 8 | 1 | 14 |
+| 9 | 2 | 14 |
+| 10 | 3 | 14 |
+| 11 | 4 | 14 |
+| 12 | 5 | 14 |
+| 13 | 6 | 14 |
+| 14 | 19 | 30 |
+| 15 | HỒ SƠ | 11 |
+| 16 | // | 14 |
+| 17 | LĨNH VỰC · 06 | 13 |
+| 18 | 1 | 13 |
+| 19 | Sự kiện & Sân khấu | 20 |
+| 20 | 03 | 19 |
+| 21 | 2 | 13 |
+| 22 | Nội dung & Phim | 20 |
+| 23 | 07 | 19 |
+| 24 | 3 | 13 |
+| 25 | Game & Tương tác | 20 |
+| 26 | 02 | 19 |
+| 27 | 4 | 13 |
+| 28 | Sản phẩm số | 20 |
+| 29 | 02 | 19 |
+| 30 | 5 | 13 |
+| 31 | Âm nhạc & Biểu diễn | 20 |
+| 32 | 03 | 19 |
+| 33 | 6 | 13 |
+| 34 | Nghiên cứu & Thử nghiệm | 18 |
+| 35 | 02 | 19 |
+| 36 | UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV) | 14 |
 
-### DISPLAY 02 · TÁC PHẨM TIÊU BIỂU
+## Màn 02 · TÁC PHẨM (giữa)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
-| 1 | HX—9 / DISPLAY 02 | 14 |
-| 2 | TÁC PHẨM TIÊU BIỂU | 32 |
+| 1 | HX—9 / 02 | 14 |
+| 2 | TÁC PHẨM | 32 |
 | 3 | VI | 14 |
 | 4 | EN | 14 |
 | 5 | 06 TÁC PHẨM · 19 HỒ SƠ | 14 |
@@ -66,7 +66,7 @@ Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`
 | 11 | Một Chút | 58 |
 | 12 | Yêu Thương 3 | 58 |
 | 13 | Điều phối cánh sân khấu · Theo dõi cue · Phối hợp bộ đàm | 15 |
-| 14 | Sự kiện đã diễn ra | 13 |
+| 14 | Đã diễn ra | 13 |
 | 15 | 01 | 15 |
 | 16 | Que Quá Quao | 22 |
 | 17 | 02 | 15 |
@@ -79,104 +79,125 @@ Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`
 | 24 | MathPath | 22 |
 | 25 | 06 | 15 |
 | 26 | APEX CHAOS | 22 |
-| 27 | ‹ › CHỌN | 12 |
-| 28 | 1–6 MỞ NHANH | 12 |
-| 29 | RÊ CHUỘT ĐỂ GHÉ MẮT | 12 |
-| 30 | VUỐT ĐỂ ĐỔI MÀN | 12 |
-| 31 | E XEM CẢ BA MÀN | 12 |
-| 32 | ESC TRỞ VỀ | 12 |
-| 33 | XEM · NGHE · CHƠI · SỬ DỤNG | 14 |
+| 27 | ‹ › ĐỔI TÁC PHẨM | 12 |
+| 28 | 1–6 | 12 |
+| 29 | VUỐT ĐỔI MÀN | 12 |
+| 30 | E CẢ BA MÀN | 12 |
+| 31 | ESC LÙI RA | 12 |
+| 32 | XEM · NGHE · CHƠI · SỬ DỤNG | 14 |
 
-### DISPLAY 03 · LĨNH VỰC & BẰNG CHỨNG
+## Màn 03 · MỘT VIỆC ĐÃ LÀM (phải)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / 03 | 15 |
-| 2 | HỒ SƠ BẰNG CHỨNG | 15 |
-| 3 | Sự kiện đã diễn ra | 12 |
+| 2 | MỘT VIỆC ĐÃ LÀM | 15 |
+| 3 | Đã diễn ra | 12 |
 | 4 | SỰ KIỆN & SÂN KHẤU | 15 |
 | 5 | 2026 | 14 |
 | 6 | Một Chút Yêu Thương 3 | 54 |
 | 7 | Nhà hát Bến Thành · 08.01.2026 | 22 |
 | 8 | Điều phối cánh sân khấu · Theo dõi cue · Phối hợp bộ đàm | 19 |
 | 9 | // | 14 |
-| 10 | ĐÓNG GÓP CỦA TÔI | 13 |
+| 10 | TÔI ĐÃ LÀM | 13 |
 | 11 | Theo dõi thứ tự và mức sẵn sàng của nghệ sĩ | 20 |
 | 12 | Hướng dẫn vị trí và phối hợp cue khi cần | 20 |
 | 13 | Liên lạc bộ đàm với các bộ phận sản xuất | 20 |
 | 14 | KẾT QUẢ | 13 |
-| 15 | VAI TRÒ DO CHỦ HỒ SƠ GHI NHẬN | 11 |
-| 16 | Tham gia vận hành một chương trình biểu diễn gây quỹ có thật; kết quả chương trình không được quy | 19 |
-| 17 | thành thành tích cá nhân. | 19 |
-| 18 | Báo Pháp Luật TP.HCM | 17 |
-| 19 | Báo SGGP | 17 |
-| 20 | CÙNG LĨNH VỰC | 12 |
-| 21 | Bản Giao Hưởng Xanh | 14 |
-| 22 | GET DOWNTOWN 20… | 14 |
-| 23 | KÊNH CÁ NHÂN | 12 |
+| 15 | Đêm diễn có thật đã diễn ra; kết quả chương trình không phải thành tích của riêng tôi. | 19 |
+| 16 | NGUỒN | 12 |
+| 17 | Báo Pháp Luật TP.HCM | 17 |
+| 18 | Báo SGGP | 17 |
+| 19 | CÙNG LĨNH VỰC | 12 |
+| 20 | Bản Giao Hưởng Xanh | 14 |
+| 21 | GET DOWNTOWN 20… | 14 |
+| 22 | KÊNH CÁ NHÂN | 12 |
 
-### NAV · ĐIỂM ĐẾN
+## Dải NAV (nóc)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / NAV | 15 |
 | 2 | FLIGHT CONTROL | 15 |
 | 3 | ĐIỂM ĐẾN · ORBITA | 52 |
 | 4 | ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC | 20 |
-| 5 | HX—9 · ORBITAL PORTFOLIO | 15 |
+| 5 | 19 HỒ SƠ · 06 LĨNH VỰC | 15 |
 | 6 | XEM · NGHE · CHƠI · SỬ DỤNG | 16 |
 
-## Màn thường (dock) · 3 màn recruiter — English
+## Trang takeover · ĐIỂM ĐẾN
+
+| # | Chữ | Cỡ |
+|---|---|---|
+| 1 | HX—9 / DESTINATION LOCK | 15 |
+| 2 | KHÓA ĐIỂM ĐẾN ORBITA | 15 |
+| 3 | ĐÃ MỞ | 13 |
+| 4 | ORBITA | 15 |
+| 5 | ĐIỂM ĐẾN | 74 |
+| 6 | ĐÃ SẴN SÀNG | 74 |
+| 7 | J | 45 |
+| 8 | ẤN J ĐỂ VÀO ĐẢO | 30 |
+| 9 | hoặc Enter / chạm màn hình | 16 |
+| 10 | SẴN SÀNG 100% | 11 |
+| 11 | HỒ SƠ | 12 |
+| 12 | 19 | 12 |
+| 13 | LĨNH VỰC | 12 |
+| 14 | 06 | 12 |
+| 15 | MÀN HÌNH | 12 |
+| 16 | 03 | 12 |
+| 17 | ORBITA · CỔNG ĐÃ MỞ | 12 |
+
+---
+
+# English copy
 
 
-### DISPLAY 01 · HỒ SƠ CÁ NHÂN
+## Màn 01 · HỒ SƠ (trái)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / 01 | 15 |
 | 2 | PILOT PROFILE | 15 |
-| 3 | VERIFIED PORTFOLIO | 12 |
-| 4 | ID-01 · CV PHOTO | 12 |
-| 5 | LÊ QUỐC | 80 |
-| 6 | KHÁNH | 80 |
-| 7 | Creative Producer · Interactive Creator | 22 |
-| 8 | I build experiences people can watch, hear, play and use. | 23 |
-| 9 | 1 | 14 |
-| 10 | 2 | 14 |
-| 11 | 3 | 14 |
-| 12 | 4 | 14 |
-| 13 | 5 | 14 |
-| 14 | 6 | 14 |
-| 15 | 19 | 30 |
-| 16 | FILES | 11 |
-| 17 | // | 14 |
-| 18 | DISCIPLINES · 06 | 13 |
-| 19 | 1 | 13 |
-| 20 | Live Production | 20 |
-| 21 | 03 | 19 |
-| 22 | 2 | 13 |
-| 23 | Film & Content | 20 |
-| 24 | 07 | 19 |
-| 25 | 3 | 13 |
-| 26 | Games & Interactive | 20 |
-| 27 | 02 | 19 |
-| 28 | 4 | 13 |
-| 29 | Digital Products | 20 |
-| 30 | 02 | 19 |
-| 31 | 5 | 13 |
-| 32 | Music & Performance | 20 |
-| 33 | 03 | 19 |
-| 34 | 6 | 13 |
-| 35 | Research & Experiments | 19 |
-| 36 | 02 | 19 |
-| 37 | UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV) | 14 |
+| 3 | LÊ QUỐC | 80 |
+| 4 | KHÁNH | 80 |
+| 5 | Creative Producer · Interactive Creator | 22 |
+| 6 | Content and experiences for stage, screen and browser, | 23 |
+| 7 | from first idea to launch. | 23 |
+| 8 | 1 | 14 |
+| 9 | 2 | 14 |
+| 10 | 3 | 14 |
+| 11 | 4 | 14 |
+| 12 | 5 | 14 |
+| 13 | 6 | 14 |
+| 14 | 19 | 30 |
+| 15 | FILES | 11 |
+| 16 | // | 14 |
+| 17 | DISCIPLINES · 06 | 13 |
+| 18 | 1 | 13 |
+| 19 | Live Production | 20 |
+| 20 | 03 | 19 |
+| 21 | 2 | 13 |
+| 22 | Film & Content | 20 |
+| 23 | 07 | 19 |
+| 24 | 3 | 13 |
+| 25 | Games & Interactive | 20 |
+| 26 | 02 | 19 |
+| 27 | 4 | 13 |
+| 28 | Digital Products | 20 |
+| 29 | 02 | 19 |
+| 30 | 5 | 13 |
+| 31 | Music & Performance | 20 |
+| 32 | 03 | 19 |
+| 33 | 6 | 13 |
+| 34 | Research & Experiments | 19 |
+| 35 | 02 | 19 |
+| 36 | UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV) | 14 |
 
-### DISPLAY 02 · TÁC PHẨM TIÊU BIỂU
+## Màn 02 · TÁC PHẨM (giữa)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
-| 1 | HX—9 / DISPLAY 02 | 14 |
-| 2 | SELECTED WORKS | 32 |
+| 1 | HX—9 / 02 | 14 |
+| 2 | WORK | 32 |
 | 3 | VI | 14 |
 | 4 | EN | 14 |
 | 5 | 06 FEATURED · 19 FILES | 14 |
@@ -188,7 +209,7 @@ Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`
 | 11 | Một Chút | 58 |
 | 12 | Yêu Thương 3 | 58 |
 | 13 | Stage-side coordination · Cue tracking · Radio liaison | 15 |
-| 14 | Completed event | 13 |
+| 14 | Completed | 13 |
 | 15 | 01 | 15 |
 | 16 | Que Quá Quao | 22 |
 | 17 | 02 | 15 |
@@ -201,78 +222,54 @@ Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`
 | 24 | MathPath | 22 |
 | 25 | 06 | 15 |
 | 26 | APEX CHAOS | 22 |
-| 27 | ‹ › SELECT | 12 |
-| 28 | 1–6 JUMP | 12 |
-| 29 | HOVER TO LEAN IN | 12 |
-| 30 | SWIPE TO CHANGE | 12 |
-| 31 | E ALL DISPLAYS | 12 |
-| 32 | ESC BACK | 12 |
-| 33 | WATCH · LISTEN · PLAY · USE | 14 |
+| 27 | ‹ › CHANGE WORK | 12 |
+| 28 | 1–6 | 12 |
+| 29 | SWIPE TO CHANGE | 12 |
+| 30 | E ALL THREE | 12 |
+| 31 | ESC BACK | 12 |
+| 32 | WATCH · LISTEN · PLAY · USE | 14 |
 
-### DISPLAY 03 · LĨNH VỰC & BẰNG CHỨNG
+## Màn 03 · MỘT VIỆC ĐÃ LÀM (phải)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / 03 | 15 |
-| 2 | EVIDENCE FILE | 15 |
-| 3 | Completed event | 12 |
+| 2 | ONE JOB, IN FULL | 15 |
+| 3 | Completed | 12 |
 | 4 | LIVE PRODUCTION | 15 |
 | 5 | 2026 | 14 |
 | 6 | Một Chút Yêu Thương 3 | 54 |
 | 7 | Bến Thành Theatre · 08 Jan 2026 | 22 |
 | 8 | Stage-side coordination · Cue tracking · Radio liaison | 19 |
 | 9 | // | 14 |
-| 10 | MY CONTRIBUTION | 13 |
+| 10 | WHAT I DID | 13 |
 | 11 | Tracked performer order and readiness | 20 |
 | 12 | Assisted positioning and cue transitions | 20 |
 | 13 | Coordinated with production colleagues over radio | 20 |
 | 14 | OUTCOME | 13 |
-| 15 | OWNER-REPORTED ROLE | 11 |
-| 16 | Contributed to the delivery of a real charity performance; overall show outcomes are not represented | 19 |
-| 17 | as personal results. | 19 |
-| 18 | Báo Pháp Luật TP.HCM | 17 |
-| 19 | Báo SGGP | 17 |
-| 20 | SAME DISCIPLINE | 12 |
-| 21 | Bản Giao Hưởng Xanh | 14 |
-| 22 | GET DOWNTOWN 20… | 14 |
-| 23 | CHANNELS | 12 |
+| 15 | A real benefit night happened; the show's results are not mine to claim. | 19 |
+| 16 | SOURCE | 12 |
+| 17 | Báo Pháp Luật TP.HCM | 17 |
+| 18 | Báo SGGP | 17 |
+| 19 | SAME FIELD | 12 |
+| 20 | Bản Giao Hưởng Xanh | 14 |
+| 21 | GET DOWNTOWN 20… | 14 |
+| 22 | PERSONAL CHANNEL | 12 |
 
-### NAV · ĐIỂM ĐẾN
+## Dải NAV (nóc)
 
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / NAV | 15 |
 | 2 | FLIGHT CONTROL | 15 |
 | 3 | DESTINATION · ORBITA | 52 |
 | 4 | READY · PRESS J TO ACCELERATE | 20 |
-| 5 | HX—9 · ORBITAL PORTFOLIO | 15 |
+| 5 | 19 FILES · 06 DISCIPLINES | 15 |
 | 6 | WATCH · LISTEN · PLAY · USE | 16 |
 
-## Màn thông báo "ĐIỂM ĐẾN ĐÃ SẴN SÀNG" (3 màn cùng hiện) — Tiếng Việt
+## Trang takeover · ĐIỂM ĐẾN
 
-| # | Chữ hiển thị | Cỡ |
-|---|---|---|
-| 1 | HX—9 / DESTINATION LOCK | 15 |
-| 2 | KHÓA ĐIỂM ĐẾN ORBITA | 15 |
-| 3 | ĐÃ MỞ | 13 |
-| 4 | ORBITA | 15 |
-| 5 | ĐIỂM ĐẾN | 74 |
-| 6 | ĐÃ SẴN SÀNG | 74 |
-| 7 | J | 45 |
-| 8 | ấn J để tăng tốc | 30 |
-| 9 | Enter hoặc chạm màn hình này cũng vào được | 16 |
-| 10 | SẴN SÀNG 100% | 11 |
-| 11 | QUỸ ĐẠO | 12 |
-| 12 | ỔN ĐỊNH | 12 |
-| 13 | NHIÊN LIỆU | 12 |
-| 14 | ĐẦY | 12 |
-| 15 | CỬA SẬP | 12 |
-| 16 | MỞ | 12 |
-| 17 | ORBITA · CỔNG ĐÃ MỞ | 12 |
-
-## Same screen — English
-
-| # | Chữ hiển thị | Cỡ |
+| # | Chữ | Cỡ |
 |---|---|---|
 | 1 | HX—9 / DESTINATION LOCK | 15 |
 | 2 | ORBITA DESTINATION LOCKED | 15 |
@@ -281,21 +278,29 @@ Sinh tự động từ chính các painter (`assets/immersive/src/exhibition.js`
 | 5 | DESTINATION | 74 |
 | 6 | IS READY | 74 |
 | 7 | J | 45 |
-| 8 | press J to accelerate | 30 |
-| 9 | Enter or tapping this screen works too | 16 |
+| 8 | PRESS J TO ENTER | 30 |
+| 9 | or Enter / tap the screen | 16 |
 | 10 | READY 100% | 11 |
-| 11 | ORBIT | 12 |
-| 12 | STABLE | 12 |
-| 13 | FUEL | 12 |
-| 14 | FULL | 12 |
-| 15 | HATCH | 12 |
-| 16 | OPEN | 12 |
+| 11 | FILES | 12 |
+| 12 | 19 | 12 |
+| 13 | FIELDS | 12 |
+| 14 | 06 | 12 |
+| 15 | SCREENS | 12 |
+| 16 | 03 | 12 |
 | 17 | ORBITA · GATE OPEN | 12 |
 
-## Ngoài canvas (trợ năng / trạng thái)
+---
 
-- `Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo ORBITA.` (aria-live trong `App.js`)
-- `‹ › CHỌN · 1–6 MỞ NHANH · E XEM CẢ BA MÀN · ESC TRỞ VỀ` (chân màn 01)
-- `XEM · NGHE · CHƠI · SỬ DỤNG · 19 HỒ SƠ` (chân màn 02)
-- `KHÁM PHÁ ORBITA · ẤN J ĐỂ KHỞI HÀNH` (nút trợ năng màn 03)
-- `Phi thuyền sẵn sàng · mời bạn khởi hành.` (tiến trình tải phi thuyền)
+# Ngoài canvas (trợ năng / trạng thái)
+
+- `Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo ORBITA.` — aria-live trong `App.js`
+- `KHÁM PHÁ ORBITA · ẤN J ĐỂ KHỞI HÀNH` — nút trợ năng của màn 03
+- `Phi thuyền sẵn sàng · mời bạn khởi hành.` — dòng tiến trình khi tải
+- Chân màn dạng DOM cho màn hẹp: các chip `‹ › ĐỔI TÁC PHẨM · 1–6 · RÊ CHUỘT ĐỂ GHÉ MẮT · VUỐT ĐỔI MÀN · E CẢ BA MÀN · ESC LÙI RA`
+
+# Đã xoá khỏi màn hình (đợt 2026-11-18)
+
+`SỐ LIỆU CÓ NGUỒN` · `HỒ SƠ ĐÃ ĐỐI CHIẾU` · `ID-01 · ẢNH TỪ CV` · `HỒ SƠ BẰNG CHỨNG` · `VAI TRÒ DO CHỦ HỒ SƠ GHI NHẬN` · `CƠ SỞ:` · `Bản ứng viên phát hành` · `Demo có thể chơi` · `RÊ CHUỘT ĐỂ GHÉ MẮT` (chỉ trên canvas)
+
+Mọi nhãn tự khen hoặc tự đóng dấu độ tin cậy đã bị bỏ. Giới hạn của bằng chứng
+giờ nằm trong chính câu kết quả, viết thường: “… — con số do tôi tự ghi nhận.”

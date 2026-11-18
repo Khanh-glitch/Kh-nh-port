@@ -204,3 +204,51 @@ Skia pass.
 
 All four are painted by the real painters (`exhibition.js`) through Skia at the
 texture resolution the glass actually uses.
+
+## Copy pass 2026-11-18: the screens say something
+
+The first draft of the screen copy described the website ("verified portfolio",
+"figure sourced", "ID-01 · CV photo"). Those labels spend the most expensive
+pixels in the cockpit on claims about the cockpit. The rule applied from here
+on:
+
+> A line earns its place by telling the reader one new fact about Khánh.
+> Otherwise it goes.
+
+What that changed:
+
+| Removed | Why | Replaced by |
+|---|---|---|
+| `HỒ SƠ ĐÃ ĐỐI CHIẾU` chip | a badge that announces its own credibility invites doubt | nothing — the corner is empty |
+| `ID-01 · ẢNH TỪ CV` | the photograph is already a photograph | nothing |
+| `HỒ SƠ BẰNG CHỨNG` | a claim about the document | `MỘT VIỆC ĐÃ LÀM` |
+| `VAI TRÒ DO CHỦ HỒ SƠ GHI NHẬN` + `CƠ SỞ:` chip | an audit stamp lowers the writer | the limit moves inside the sentence, in lower case |
+| `Bản ứng viên phát hành`, `Demo có thể chơi` | internal taxonomy | `Bản đang hoàn thiện`, `Chơi được ngay` |
+| `RÊ CHUỘT ĐỂ GHÉ MẮT` on the glass | teaching a hover that reveals itself | dropped from the canvas, kept in the text mirror |
+
+What replaced the opener: `Nội dung và trải nghiệm cho sân khấu, màn hình, trình
+duyệt — từ ý tưởng đến lúc chạy.` — what he makes, for which media, and the
+producer promise (it runs). Every work card now reads in one shape: name →
+format / place / year → one argument sentence → role → plain-language status.
+Every result sentence carries its own denominator: `… — con số do tôi tự ghi
+nhận.`
+
+The takeover's telemetry stopped being fictional instrument noise and started
+reporting the real collection: `HỒ SƠ 19 · LĨNH VỰC 06 · MÀN HÌNH 03`.
+
+### Editing this copy without a developer
+
+`tools/cockpit-copy/index.html` is a single self-contained page: the three
+displays, the canopy strip and the takeover, with every string editable in
+place, a character budget per field measured from the real layout, find &
+replace, undo/redo, and an export that contains only what changed.
+
+```bash
+node scripts/export-cockpit-copy.mjs            # refresh the 91 fields from source
+node scripts/apply-cockpit-copy.mjs patch.json  # write an export back, then re-gate
+```
+
+`check-hx9-recruiter-triad.mjs` runs the exporter in `--check` mode, so the
+editor can never describe strings that no longer ship.
+
+![Evidence screen](images/hx9-evidence-screen.png)

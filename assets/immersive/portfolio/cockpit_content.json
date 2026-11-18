@@ -9,15 +9,15 @@
       "en": "Creative Producer · Interactive Creator"
     },
     "lead": {
-      "vi": "Tôi tạo ra những trải nghiệm để người khác xem, nghe, chơi và sử dụng.",
-      "en": "I build experiences people can watch, hear, play and use."
+      "vi": "Nội dung và trải nghiệm cho sân khấu, màn hình, trình duyệt — từ ý tưởng đến lúc chạy.",
+      "en": "Content and experiences for stage, screen and browser, from first idea to launch."
     },
     "intro": {
       "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
       "en": "From backstage coordination and film editing to interactive games and digital products, this is a collection of work I have genuinely helped bring to life."
     },
     "education": {
-      "vi": "UEH · Quản trị dịch vụ sự kiện và giải trí · 2023–2026 (dự kiến theo CV)",
+      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 (dự kiến theo CV)",
       "en": "UEH · Event & Entertainment Services Management · 2023–2026 (expected per CV)"
     }
   },
@@ -145,12 +145,12 @@
         "en": "Content strategy · Production · Channel operations"
       },
       "tagline": {
-        "vi": "Từ ý tưởng đến kênh nội dung đang hoạt động",
-        "en": "A channel built across the entire content pipeline"
+        "vi": "Kênh nội dung ngắn · TikTok · 2026",
+        "en": "Short-form channel · TikTok · 2026"
       },
       "headline": {
-        "vi": "Một kênh nội dung được xây dựng từ đầu đến cuối.",
-        "en": "From concept to a real, running content channel."
+        "vi": "Một ý tưởng thành kênh nội dung tự vận hành được.",
+        "en": "An idea turned into a channel that runs itself."
       },
       "summary": {
         "vi": "Que Quá Quao là hành trình kết hợp chiến lược, kể chuyện và vận hành nội dung ngắn: từ kịch bản, dựng, lồng tiếng đến đăng tải và phát triển quy trình sáng tạo lặp lại.",
@@ -176,8 +176,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Một video đạt khoảng 1,1 triệu lượt xem; kênh có hơn 4.000 người theo dõi (do chủ kênh cung cấp, chưa kiểm tra độc lập).",
-          "en": "A linked video reached approximately 1.1M views and the channel passed 4K followers (owner-reported, not independently audited)."
+          "vi": "Một video khoảng 1,1 triệu lượt xem, kênh hơn 4.000 người theo dõi — con số do tôi tự ghi nhận.",
+          "en": "One video at roughly 1.1M views, the channel past 4,000 followers — figures I report myself."
         },
         "basis": "owner_reported"
       },
@@ -227,8 +227,8 @@
         "en": "Game direction · Experience design · AI-assisted building"
       },
       "tagline": {
-        "vi": "Game đấu trường có thể chơi trực tiếp",
-        "en": "A playable browser arena"
+        "vi": "Game trình duyệt · Chơi được trên itch.io",
+        "en": "Browser game · Playable on itch.io"
       },
       "headline": {
         "vi": "Một ý tưởng giao tranh trở thành trò chơi thật.",
@@ -254,8 +254,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Có bản demo HTML5 công khai trên itch.io.",
-          "en": "A publicly accessible HTML5 demo exists on itch.io."
+          "vi": "Bản HTML5 công khai trên itch.io; mở là chơi được.",
+          "en": "A public HTML5 build on itch.io; open it and play."
         },
         "basis": "public_artifact"
       },
@@ -336,8 +336,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Tham gia vận hành một chương trình biểu diễn gây quỹ có thật; kết quả chương trình không được quy thành thành tích cá nhân.",
-          "en": "Contributed to the delivery of a real charity performance; overall show outcomes are not represented as personal results."
+          "vi": "Đêm diễn có thật đã diễn ra; kết quả chương trình không phải thành tích của riêng tôi.",
+          "en": "A real benefit night happened; the show's results are not mine to claim."
         },
         "basis": "owner_role_and_external_event"
       },
@@ -395,8 +395,8 @@
         "en": "Learning product direction · AI-assisted development"
       },
       "tagline": {
-        "vi": "Học Toán như một hành trình tiến bộ",
-        "en": "Making mathematical progress visible"
+        "vi": "Sản phẩm học tập · Bản đang hoàn thiện",
+        "en": "Learning product · Work in progress"
       },
       "headline": {
         "vi": "Một lộ trình học không chỉ có đáp án.",
@@ -422,8 +422,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Có mã nguồn, hệ thống chức năng và tài liệu kiểm thử lịch sử; chưa xác nhận vận hành thương mại.",
-          "en": "Source, implemented systems and historical test reports exist; commercial deployment is not confirmed."
+          "vi": "Có mã nguồn và tài liệu kiểm thử; chưa bán ra nên chưa có kết quả người học để trích dẫn.",
+          "en": "Source code and test records exist; not sold, so there are no learner results to cite."
         },
         "basis": "source_and_historical_test"
       },
@@ -460,8 +460,8 @@
         "en": "Project lead · Voice-over · On-camera performance"
       },
       "tagline": {
-        "vi": "Phim quảng bá trong học phần",
-        "en": "Commercial-format course film"
+        "vi": "Phim quảng bá · Học phần",
+        "en": "Commercial-format film · Course project"
       },
       "headline": {
         "vi": "Khi người làm nội dung cũng đứng trước ống kính.",
@@ -487,8 +487,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Đạt kết quả cao nhất học phần và hàng nghìn lượt xem Facebook cá nhân (do chủ dự án báo cáo).",
-          "en": "Top course result and thousands of personal Facebook views (owner-reported)."
+          "vi": "Kết quả cao nhất học phần và vài nghìn lượt xem trên Facebook cá nhân — do tôi tự ghi nhận.",
+          "en": "Top result in the course and a few thousand views on a personal Facebook post — reported by me."
         },
         "basis": "owner_reported"
       },
@@ -533,8 +533,8 @@
         "en": "Vocalist with Hồ Đá Chà Gươm"
       },
       "tagline": {
-        "vi": "Bản thu đã phát hành",
-        "en": "Officially released recording"
+        "vi": "Bản phát hành · Spotify · 2026",
+        "en": "Released track · Spotify · 2026"
       },
       "headline": {
         "vi": "Một giọng hát trong tập thể âm nhạc.",
@@ -556,8 +556,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Có bản phát hành và lyric video chính thức.",
-          "en": "Official streaming release and lyric video are available."
+          "vi": "Đã phát hành trên Spotify kèm lyric video chính thức.",
+          "en": "Released on Spotify with an official lyric video."
         },
         "basis": "public_artifact"
       },
