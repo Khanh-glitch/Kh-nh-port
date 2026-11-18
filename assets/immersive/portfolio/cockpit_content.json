@@ -8,12 +8,12 @@
       "en": "MEN LEE"
     },
     "role": {
-      "vi": "Sản xuất nội dung & trải nghiệm số",
-      "en": "Content & digital experience producer"
+      "vi": "Sản xuất nội dung & trải nghiệm số · UX Creator",
+      "en": "Content & digital experience producer · UX Creator"
     },
     "lead": {
-      "vi": "Video ngắn, đêm diễn, sản phẩm học, game trình duyệt — tôi làm từ ý tưởng đến lúc chạy được.",
-      "en": "Short-form video, live shows, a learning product, a browser game — I take each from idea to something that runs."
+      "vi": "Biến ý tưởng thành trải nghiệm thật, từ bản nháp đến tay người dùng.",
+      "en": "Turning ideas into real experiences, from first draft to the people who use them."
     },
     "intro": {
       "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
@@ -179,7 +179,7 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Một video 1,1 triệu lượt xem; kênh đã vượt 4.000 người theo dõi.",
+          "vi": "Một video 1,1 triệu lượt xem; kênh vượt 4.000 người theo dõi.",
           "en": "One video at 1.1M views; the channel is past 4,000 followers."
         },
         "basis": "owner_reported"
@@ -343,8 +343,8 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Đêm diễn 08.01.2026 tôi giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
-          "en": "I held cues across the 8 Jan 2026 show; it gave out 500 grants of VND 2M and 2,000 helmets."
+          "vi": "Giữ cue toàn bộ tiết mục đêm 08.01.2026; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
+          "en": "Held every cue on 8 Jan 2026; the show gave 500 grants of VND 2M and 2,000 helmets."
         },
         "basis": "owner_role_and_external_event"
       },
@@ -433,7 +433,7 @@
       ],
       "outcome": {
         "text": {
-          "vi": "Bản đã chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
+          "vi": "Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
           "en": "A build that runs, with server-side scoring and a mastery model — not yet on sale."
         },
         "basis": "source_and_historical_test"

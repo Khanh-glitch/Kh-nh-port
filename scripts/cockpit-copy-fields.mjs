@@ -102,7 +102,7 @@ export function buildFields({ content, ui, statuses }) {
   push({ id: 'name', kind: 'name', label: 'Tên hiển thị', group: '01', max: 24, ...two(content.person.name?.vi, content.person.name?.en) });
 
   for (const [key, label, budget] of [
-    ['role', 'Chức danh', B(46)],
+    ['role', 'Chức danh', B(56)],
     ['lead', 'Câu mở (2–3 dòng)', B(118)],
     ['education', 'Học vấn', B(78)],
   ]) {

@@ -12,8 +12,8 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Ô | VI | EN | Ký tự |
 |---|---|---|---|
 | Tên hiển thị | LÊ QUỐC KHÁNH | MEN LEE | 13/24 |
-| Chức danh | Sản xuất nội dung & trải nghiệm số | Content & digital experience producer | 34/46 |
-| Câu mở (2–3 dòng) | Video ngắn, đêm diễn, sản phẩm học, game trình duyệt — tôi làm từ ý tưởng đến lúc chạy được. | Short-form video, live shows, a learning product, a browser game — I take each from idea to something that runs. | 92/118 |
+| Chức danh | Sản xuất nội dung & trải nghiệm số · UX Creator | Content & digital experience producer · UX Creator | 47/56 |
+| Câu mở (2–3 dòng) | Biến ý tưởng thành trải nghiệm thật, từ bản nháp đến tay người dùng. | Turning ideas into real experiences, from first draft to the people who use them. | 68/118 |
 | Học vấn | UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026 | UEH · Event & Entertainment Services Management · 2023–2026 | 53/78 |
 | Tên màn 01 | HỒ SƠ PHI CÔNG | PILOT PROFILE | 14/22 |
 | Nhãn lĩnh vực | LĨNH VỰC | DISCIPLINES | 8/14 |
@@ -74,11 +74,11 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Nhãn nguồn | MỞ RA XEM | OPEN | 9/8 |
 | Nhãn cùng lĩnh vực | CÙNG LĨNH VỰC | SAME FIELD | 13/18 |
 | Nhãn kênh cá nhân | KÊNH CÁ NHÂN | PERSONAL CHANNEL | 12/20 |
-| Kết quả (màn 03) | Một video 1,1 triệu lượt xem; kênh đã vượt 4.000 người theo dõi. | One video at 1.1M views; the channel is past 4,000 followers. | 64/112 |
+| Kết quả (màn 03) | Một video 1,1 triệu lượt xem; kênh vượt 4.000 người theo dõi. | One video at 1.1M views; the channel is past 4,000 followers. | 61/112 |
 | Việc đã làm 1 | Viết kịch bản và lên lịch đăng | Wrote scripts and scheduled publishing | 30/62 |
 | Việc đã làm 2 | Dựng video, lồng tiếng, xử lý âm thanh | Cut video, recorded voice-over, mixed audio | 38/62 |
 | Việc đã làm 3 | Vận hành kênh: đăng bài, trả lời bình luận | Ran the channel: publishing and replies | 42/62 |
-| Kết quả (màn 03) | Đêm diễn 08.01.2026 tôi giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm. | I held cues across the 8 Jan 2026 show; it gave out 500 grants of VND 2M and 2,000 helmets. | 108/112 |
+| Kết quả (màn 03) | Giữ cue toàn bộ tiết mục đêm 08.01.2026; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm. | Held every cue on 8 Jan 2026; the show gave 500 grants of VND 2M and 2,000 helmets. | 99/112 |
 | Việc đã làm 1 | Theo dõi nghệ sĩ sẵn sàng cho tiết mục kế tiếp | Tracked which artists were ready for the next act | 46/62 |
 | Việc đã làm 2 | Báo cue cho kỹ thuật và stage manager qua bộ đàm | Called cues to tech and stage management over radio | 48/62 |
 | Việc đã làm 3 | Giữ vị trí biểu diễn đúng như đã tập | Kept performers on their rehearsed positions | 36/62 |
@@ -87,7 +87,7 @@ Tổng: **93 ô**, tất cả song ngữ VI/EN.
 | Kết quả (màn 03) | Điểm cao nhất học phần; video được vài nghìn lượt xem trên Facebook. | Top mark in the course; a few thousand views on Facebook. | 68/112 |
 | Việc đã làm 1 | Điều phối nhóm và giữ tiến độ sản phẩm | Coordinated the team and kept the edit on schedule | 38/62 |
 | Việc đã làm 2 | Lồng tiếng và diễn trước máy quay | Recorded voice-over and performed on camera | 33/62 |
-| Kết quả (màn 03) | Bản đã chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán. | A build that runs, with server-side scoring and a mastery model — not yet on sale. | 81/112 |
+| Kết quả (màn 03) | Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán. | A build that runs, with server-side scoring and a mastery model — not yet on sale. | 78/112 |
 | Việc đã làm 1 | Thiết kế 7 chặng học và Living Board | Designed the seven stages and the Living Board | 36/62 |
 | Việc đã làm 2 | Làm cơ chế mastery và chấm điểm phía server | Built the mastery model and server-side scoring | 43/62 |
 | Việc đã làm 3 | Kiểm thử lặp lại cùng AI | Iterated and tested with AI | 24/62 |

@@ -13,7 +13,7 @@ const sheets=readFileSync('source/src/reality/Sheets.tsx','utf8')
 
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH')
 assert.equal(content.person.name.en,'MEN LEE')
-assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số')
+assert.equal(content.person.role.vi,'Sản xuất nội dung & trải nghiệm số · UX Creator')
 assert.equal(content.works.length,19)
 assert.equal(content.sections.length,6)
 assert.equal(content.home_order.length,6)
