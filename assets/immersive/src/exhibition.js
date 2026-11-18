@@ -383,9 +383,9 @@ const ui = {
     works: { vi: 'HỒ SƠ', en: 'FILES' },
     featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
     keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
-    keysAll: { vi: 'E CẢ BA MÀN', en: 'E ALL THREE' },
+    keysAll: { vi: 'E BUỒNG LÁI', en: 'E COCKPIT' },
     keysSwipe: { vi: 'RÊ VÀO MÀN ĐỂ XEM', en: 'HOVER A DISPLAY' },
-    keysBack: { vi: 'RÊ LÊN ĐỂ RA', en: 'LIFT TO LEAVE' },
+    keysBack: { vi: 'RỜI MÀN VỀ BA MÀN', en: 'LEAVE A DISPLAY' },
 };
 
 const ARROW = 'M7 17 17 7M8 7h9v9';
@@ -1753,10 +1753,14 @@ export function createExhibition(renderer) {
     pairKey = key;
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: { pair: true, a, b, t } }));
   }
-  function zoomOut() {
+  // Leaving a display lands on the three-screen view, not on the pilot seat:
+  // the seat is what E gave up, so E is what goes back to it.
+  function liftOut() {
+    const wasPair = pairKey !== '';
     pairKey = '';
     pairWanted = null;
-    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
+    if (mode === 'dock' || (mode === 'all' && !wasPair)) return;
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'all' }));
   }
   function hover() {
     if (parked || disposed || !introCompleted) { triad.leave(); return; }
@@ -1781,8 +1785,8 @@ export function createExhibition(renderer) {
     canvas.style.cursor = 'default';
     const gap = gapAt(pointer.x, pointer.y);
     if (gap) { focusPair(gap.a, gap.b, gap.t); return; }
-    // Left the glass upward: back to the pilot seat, cursor gone again.
-    if (unionRect && pointer.y < unionRect.top - ABOVE_GLASS_PX) zoomOut();
+    // Above the glass the pointer is over nothing at all: same landing.
+    if (unionRect && pointer.y < unionRect.top - ABOVE_GLASS_PX) liftOut();
   }
   function activate(hit) {
     const result = triad.click(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -1796,8 +1800,8 @@ export function createExhibition(renderer) {
   const onPointerLeave = () => {
     pointer.inside = false; pointer.dirty = true;
     pairKey = '';
-    // Leaving the cockpit surface is one of the two ways out of the displays.
-    if (introCompleted && mode !== 'dock') zoomOut();
+    // Leaving the canvas is one of the two ways out of a display.
+    if (introCompleted && mode !== 'dock') liftOut();
     if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
   };
   const onClick = event => {
@@ -1812,8 +1816,14 @@ export function createExhibition(renderer) {
       return;
     }
     if (hit) { activate(hit); return; }
-    // Tapping the empty cockpit is the touch equivalent of lifting the pointer.
-    zoomOut();
+    // Touch has no hover: a tap on the empty cockpit lifts one step, the same
+    // step the mouse takes when it leaves the glass. A second tap from the
+    // three-screen view goes back to the pilot seat, since phones have no E.
+    if (mode === 'all' && pairKey === '') {
+      window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
+      return;
+    }
+    liftOut();
   };
   const onKey = event => {
     if (parked || disposed || !introCompleted || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
