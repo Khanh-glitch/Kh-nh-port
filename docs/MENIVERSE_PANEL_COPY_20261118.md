@@ -25,20 +25,21 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 | EventFlow Pro | PROTOTYPE QUY TRÌNH | Từ brief và nhu cầu sản xuất đến BOQ, báo giá, proposal. Chạy được, chưa mở bán. | — |
 | APEX CHAOS | GAME TRÌNH DUYỆT | Đấu trường 2D mở trên trình duyệt là chơi được, không cần cài, không cần tài khoản. | https://github.com/Khanh-glitch/APEX-CHAOS |
 
-## Ảnh biểu diễn
+## Performance Gallery
 
-Khu: Phòng ảnh biểu diễn (orb) · kicker: `PHÒNG TRƯNG BÀY`
+Khu: Phòng ảnh biểu diễn (orb) · kicker: `ẢNH BIỂU DIỄN`
 
-**Phụ đề** — Chụp trong lúc biểu diễn, không dàn dựng.
+**Phụ đề** — Tám khung ảnh chụp trong lúc biểu diễn.
 
 | Số liệu | Giá trị |
 |---|---|
+| Ảnh trong phòng | **8** |
 | Kho ảnh gốc | **28** |
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Tám khung ảnh trong phòng | ẢNH TRƯNG BÀY | Đứng gần khung để xem ảnh gốc. | — |
-| Kho ảnh biểu diễn | THƯ MỤC ẢNH | Toàn bộ ảnh gốc, mở bằng Drive. | https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu |
+| Tám khung ảnh trong phòng | ẢNH TRƯNG BÀY | Chụp trong lúc biểu diễn; đứng gần khung để xem ảnh gốc. | — |
+| Kho ảnh biểu diễn | THƯ MỤC ẢNH | Toàn bộ 28 tấm, mở bằng Drive. | https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu |
 
 Nút: **XEM KHO ẢNH** → https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu
 

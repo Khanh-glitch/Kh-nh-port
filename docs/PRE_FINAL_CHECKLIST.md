@@ -27,7 +27,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
   node scripts/build-pages.mjs
   ```
   Chỉ chạy `build-pages.mjs` là không đủ: nó không nhúng lại phần chữ của đảo.
-- [ ] **A3. Trang "XEM HỒ SƠ DẠNG DANH SÁCH" vẫn chỉ có một nguồn thư viện.** Trang chính đã tự chuyển nguồn, trang này thì chưa: mạng chặn `esm.sh` là nó trắng. Hai lựa chọn, phải chọn một trước khi chốt:
+- [x] **A3. (Đã bỏ chức năng.) Trang "XEM HỒ SƠ DẠNG DANH SÁCH" vẫn chỉ có một nguồn thư viện.** Trang chính đã tự chuyển nguồn, trang này thì chưa: mạng chặn `esm.sh` là nó trắng. Hai lựa chọn, phải chọn một trước khi chốt:
   - sửa cách nạp thư viện của trang đó (chạm 8 script dựng, rủi ro cao, không có trình duyệt để kiểm ở đây), hoặc
   - nhúng thư viện vào chính trang đó (nặng hơn ~1 MB nhưng không phụ thuộc mạng), hoặc
   - chấp nhận rủi ro và ghi rõ trong hồ sơ là đường dẫn dự phòng chỉ dùng khi máy có mạng ra ngoài.
@@ -40,7 +40,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 ## B. Nên xử lý (không chặn phát hành, nhưng để lại thì biết là để lại)
 
-- [ ] **B1. Biểu tượng tab + ảnh xem trước khi chia sẻ link.** Hiện `dist-pages` không có `favicon.ico`, không có `og:image`. Dán link lên LinkedIn/Facebook sẽ ra ô trống thay vì một khung hình. Cần: một `favicon.svg` + một ảnh 1200×630 + thẻ `og:image` trong `index.html`.
+- [x] **B1. (Đã làm.) Biểu tượng tab + ảnh xem trước khi chia sẻ link.** Hiện `dist-pages` không có `favicon.ico`, không có `og:image`. Dán link lên LinkedIn/Facebook sẽ ra ô trống thay vì một khung hình. Cần: một `favicon.svg` + một ảnh 1200×630 + thẻ `og:image` trong `index.html`.
 - [ ] **B2. `_headers` mới có 2 dòng.** Chỉ `index.html` (no-cache) và `model/*.glb.gz`. Nên thêm cache dài cho `/portfolio/*` (ảnh, phim), `/assets/immersive/*`, `/reality/*`, để lần xem thứ hai không tải lại 18 MB phim.
 - [ ] **B3. Năm test đang đỏ, tất cả đều đỏ trước các thay đổi hôm nay.** Cần quyết định từng cái:
   - `tests/portfolio-media-contract.mjs` — em đã bảo để nguyên, không sửa.
@@ -56,7 +56,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 ## C. Cần em quyết
 
 - [ ] **C1. Trang danh sách (A3):** sửa cho tự chuyển nguồn, hay nhúng thư viện, hay để nguyên?
-- [ ] **C2. "Ngồi xem" ở rạp phim:** em đã duyệt ý tưởng nhưng module rạp bị khoá hash nên chưa làm. Làm (phải mở khoá một module đồ hoạ) hay bỏ hẳn?
+- [x] **C2. (Đã duyệt — chưa làm.) "Ngồi xem" ở rạp phim:** em đã duyệt ý tưởng nhưng module rạp bị khoá hash nên chưa làm. Làm (phải mở khoá một module đồ hoạ) hay bỏ hẳn?
 - [ ] **C3. Bỏ hẳn 5 kênh báo chí (HTV, 1thegioi, NLĐO…)** đang khoá sau cổng ảnh: giữ nguyên như hiện tại, hay bỏ khỏi hồ sơ cho gọn?
 - [ ] **C4. Còn nội dung nào muốn thêm/bớt trước khi chốt?** Sau khi chốt, mọi thay đổi chữ phải chạy lại A2 và sẽ đổi hash của `index.html`.
 
@@ -101,7 +101,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - [x] **F7. Kiểu chữ sau dấu chấm giữa không thống nhất.** Sân khấu viết hoa từng vế ("Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện"), phim viết thường ("Dẫn nhóm · lời bình · lên hình").
 - [x] **F8. Ba chương trình sân khấu ghi địa điểm lệch nhau.** "UEH · 09.12.2023", "Nhà hát Bến Thành · 08.01.2026", "28.04.2026" (mục thứ ba không có địa điểm).
 - [x] **F9. Hai nhãn thống kê tối nghĩa.** "Lượt xem một video" (nghe như đang nói về đúng một clip) và "Hồ sơ trong kho" ("kho" là gì).
-- [ ] **F10. Nhịp cuối thẻ không đều.** Thẻ hồ sơ còn khoảng 180 px trống dưới mục cuối; thẻ phim thì dòng ESC gần như chạm mục 06.
+- [x] **F10. (Đã làm.) Nhịp cuối thẻ không đều.** Thẻ hồ sơ còn khoảng 180 px trống dưới mục cuối; thẻ phim thì dòng ESC gần như chạm mục 06.
 - [ ] **F11. Cột mũi tên ↗ chỉ có ở dòng có link**, nên các dòng trong cùng một thẻ nhìn so le (thẻ hồ sơ: mục 01 và 03 có, mục 02 không).
 - [x] **F12. Mười hai tiêu đề thẻ đang là tiếng Anh** (Performance Gallery, Capability Cube, Product Lab, Mini Cinema, Main Stage, Colossus Game Lab…) trong khi mọi dòng khác là tiếng Việt. Nếu đây là chủ ý thì giữ; nếu không thì đây là việc lớn nhất còn lại.
 
@@ -111,4 +111,6 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - Địa điểm BẢN GIAO HƯỞNG XANH: lấy từ chính hồ sơ buồng lái — Cung Văn hóa Lao động TP.HCM, 28.04.2026.
 - Alphabet Engine đã rời thẻ robot (vẫn còn trong thẻ sản phẩm), nên “hai bệ máy” khớp với hai mục.
 - Hai dòng “Nếu Ngày Mai” gộp làm một, link Spotify nằm ngay trong dòng đó.
-- Việc còn lại của F10 là **chiều cao thẻ**: thẻ ít mục (quả cầu, đàn, beacon) còn trống khoảng 400 px dưới mục cuối. Cách sửa gọn nhất là cho thẻ cao theo nội dung — nhưng việc này đổi cả 12 tấm và đổi cả vùng bấm của từng dòng, nên cần làm riêng.
+- F10 đã làm: thẻ cao theo nội dung (cao từ 866 đến 1280 px). Thẻ quả cầu giữ nguyên 1280 px vì đang treo. Vùng bấm của từng dòng tính lại theo chiều cao thật, không theo 1280.
+- Ảnh chia sẻ `og-card.png` (1200×630) sinh bằng `node scripts/build-og-card.mjs`; biểu tượng tab là `favicon.svg`. Cả hai đang ghi đường dẫn tương đối — **phải đổi thành tuyệt đối kèm `og:url` khi biết tên miền**, nếu không Facebook không hiện ảnh.
+- Nút "XEM HỒ SƠ DẠNG DANH SÁCH" đã bỏ theo yêu cầu, kéo theo việc sửa `tests/space-first-entry-contract.mjs` để chặn nó quay lại.

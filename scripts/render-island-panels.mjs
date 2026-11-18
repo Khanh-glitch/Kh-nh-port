@@ -57,10 +57,13 @@ function block(marker) {
   }
   return source.slice(at, i + 1)
 }
-const code = ts.transpileModule(block('function wrap(') + '\n' + block('function drawPanel('), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-}).outputText
-const drawPanel = new Function('FONT', code + '\nreturn drawPanel')(FONT)
+const code = ts.transpileModule(
+  block('function wrap(') + '\n' + block('function drawPanel(') + '\n' + block('function cardHeightFor('),
+  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
+).outputText
+// cardHeightFor arrives with the painter, so this check and the live panel can
+// never disagree about how tall a card is.
+const { drawPanel, cardHeightFor } = new Function('FONT', 'PANEL_H', code + '\nreturn {drawPanel, cardHeightFor}')(FONT, PANEL_H)
 
 const contentTs = readFileSync(resolve(root, 'source/src/content.ts'), 'utf8')
 const contentJs = ts.transpileModule(contentTs, {
@@ -78,7 +81,12 @@ let broken = 0
 for (const [id, panel] of Object.entries(PANELS)) {
   const missing = REQUIRED.filter((k) => !panel[k])
   if (missing.length) { broken += 1; console.log(`BROKEN   ${id.padEnd(9)} missing ${missing.join(', ')}`) }
-  const canvas = createCanvas(PANEL_W, PANEL_H)
+  // Measure first, at full height, then draw the card at the height the app
+  // will actually give it.
+  const probe = createCanvas(PANEL_W, PANEL_H)
+  const bottom = drawPanel(probe.getContext('2d'), panel, PANEL_W, PANEL_H)
+  const height = cardHeightFor(panel.id, bottom)
+  const canvas = createCanvas(PANEL_W, height)
   const ctx = canvas.getContext('2d')
   const drawn = []
   let lowest = 0
@@ -92,13 +100,13 @@ for (const [id, panel] of Object.entries(PANELS)) {
     }
     return fillText(text, x, y)
   }
-  drawPanel(ctx, panel, PANEL_W, PANEL_H)
+  drawPanel(ctx, panel, PANEL_W, height)
   writeFileSync(resolve(out, id + '.png'), canvas.toBuffer('image/png'))
   const hintFits = drawn.includes(CLOSING_HINT)
-  const fits = lowest <= PANEL_H - 54
+  const fits = lowest <= height - 54
   if (!fits) clipped += 1
   const note = !fits ? 'CLIPPED' : hintFits ? 'ok' : 'ok · no room for the closing hint'
-  console.log(`${note.padEnd(34)} ${id.padEnd(9)} items=${String(panel.items.length).padEnd(2)} lowest=${Math.round(lowest)}px`)
+  console.log(`${note.padEnd(34)} ${id.padEnd(9)} items=${String(panel.items.length).padEnd(2)} height=${String(height).padEnd(5)} lowest=${Math.round(lowest)}px`)
 }
 if (clipped || broken) {
   console.error(`\n${clipped} card(s) clip, ${broken} card(s) incomplete. Shorten the copy or the item list.`)

@@ -751,6 +751,21 @@ function drawPanel(
     ctx.fillText('ESC để đóng · hoặc nhìn ra ngoài tấm bảng', w / 2, h - 40)
     ctx.textAlign = 'left'
   }
+  return y
+}
+
+/**
+ * How tall this card should be, in canvas pixels.
+ *
+ * A card used to be 1280 px no matter what it held, so a two-row card floated
+ * as a slab with four hundred pixels of nothing under the last rule. The
+ * painter now says where it stopped and the card ends 76 px below that. The
+ * performance gallery keeps the old height: that exhibit has its own
+ * presentation coming, and it must not move until then.
+ */
+function cardHeightFor(id: string, bottom: number) {
+  if (id === 'orb') return PANEL_H
+  return Math.max(560, Math.min(PANEL_H, Math.ceil((bottom + 76) / 2) * 2))
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number) {
@@ -783,11 +798,21 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
   const url = panel?.action?.url
   // Rows that lead somewhere, in the exact pixels the painter used for them.
   const [rowLinks, setRowLinks] = useState<PanelRowLink[]>([])
+  // The card is as tall as its content, in canvas pixels; the world size and
+  // every click target are derived from this one number.
+  const [cardH, setCardH] = useState(PANEL_H)
+  const cardWorldH = (WORLD_W * cardH) / PANEL_W
 
   useEffect(() => {
     if (!panel) return
     const rows: PanelRowLink[] = []
-    drawPanel(ctx, panel, PANEL_W, PANEL_H, rows)
+    // First pass at full height only to find where the content stops.
+    const bottom = drawPanel(ctx, panel, PANEL_W, PANEL_H, rows)
+    const height = cardHeightFor(panel.id, bottom)
+    rows.length = 0
+    if (canvas.height !== height) canvas.height = height
+    drawPanel(ctx, panel, PANEL_W, height, rows)
+    setCardH(height)
     setRowLinks(rows)
     tex.needsUpdate = true
     // Anchor the card where the visitor is standing *now* and stop following
@@ -799,7 +824,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
     dir.normalize()
     const foot = new THREE.Vector3(camera.position.x, 0, camera.position.z)
     const centre = foot.clone().addScaledVector(dir, DISTANCE)
-    anchor.current.pos.set(centre.x, camera.position.y + 0.12 - WORLD_H * 0.06, centre.z)
+    anchor.current.pos.set(centre.x, camera.position.y + 0.12 - (WORLD_W * height) / PANEL_W * 0.06, centre.z)
     anchor.current.rotY = Math.atan2(dir.x, dir.z) + Math.PI
     if (group.current) {
       group.current.position.copy(anchor.current.pos)
@@ -825,8 +850,8 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
   if (!panel) return null
   return (
     <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]} visible={false}>
-      <mesh renderOrder={18}>
-        <planeGeometry args={[WORLD_W, WORLD_H]} />
+      <mesh renderOrder={18} key={cardH}>
+        <planeGeometry args={[WORLD_W, cardWorldH]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
       </mesh>
       {/* Each printed destination is a target. The rows are measured by the
@@ -838,7 +863,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         const R = PANEL_W - 78
         // The action button and the close strip keep their own bands; a row is
         // only clipped where one of those actually starts.
-        const floor = url ? 985 : 1210
+        const floor = Math.min(url ? 985 : 1210, cardH)
         const y1 = Math.min(r.y1, floor)
         if (y1 - r.y0 < 40) return null
         return (
@@ -848,10 +873,10 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
             label={r.label}
             hint={`Mở ${r.host} trong tab mới`}
             maxDist={5}
-            size={[((R - L) / PANEL_W) * WORLD_W * 0.98, ((y1 - r.y0) / PANEL_H) * WORLD_H * 0.92, 0.05]}
+            size={[((R - L) / PANEL_W) * WORLD_W * 0.98, ((y1 - r.y0) / cardH) * cardWorldH * 0.92, 0.05]}
             position={[
               (((L + R) / 2) / PANEL_W - 0.5) * WORLD_W,
-              (0.5 - ((r.y0 + y1) / 2) / PANEL_H) * WORLD_H,
+              (0.5 - ((r.y0 + y1) / 2) / cardH) * cardWorldH,
               0.06,
             ]}
             onClick={() => openExternal(r.url)}
@@ -865,7 +890,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
           hint="Mở trong tab mới"
           maxDist={4}
           size={[WORLD_W * 0.8, 0.16, 0.06]}
-          position={[0, -WORLD_H * 0.36, 0.02]}
+          position={[0, -cardWorldH * 0.36, 0.02]}
           onClick={() => openExternal(url)}
         />
       )}
@@ -874,8 +899,8 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label="ĐÓNG"
         hint="Đóng bảng"
         maxDist={4}
-        size={[WORLD_W, WORLD_H * 0.051, 0.06]}
-        position={[0, -WORLD_H * 0.4745, 0.02]}
+        size={[WORLD_W, cardWorldH * 0.051, 0.06]}
+        position={[0, -cardWorldH * 0.4745, 0.02]}
         onClick={() => closePanel(true)}
       />
       {/* The card body swallows clicks. Without this, a click anywhere on the
@@ -886,7 +911,7 @@ export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex:
         label={panel.title}
         hint=""
         maxDist={5}
-        size={[WORLD_W, WORLD_H, 0.04]}
+        size={[WORLD_W, cardWorldH, 0.04]}
         position={[0, 0, 0.01]}
         onClick={() => undefined}
       />

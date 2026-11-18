@@ -78,16 +78,17 @@ export const PANELS: Record<PanelId, PanelContent> = {
   },
   orb: {
     id:'orb',
-    kicker:'PHÒNG TRƯNG BÀY',
-    title:'Ảnh biểu diễn',
-    subtitle:'Chụp trong lúc biểu diễn, không dàn dựng.',
+    kicker:'ẢNH BIỂU DIỄN',
+    title:'Performance Gallery',
+    subtitle:'Tám khung ảnh chụp trong lúc biểu diễn.',
     body:[],
     stats:[
+      { k:'Ảnh trong phòng', v:'8' },
       { k:'Kho ảnh gốc', v:'28' },
     ],
     items:[
-      { name:'Tám khung ảnh trong phòng', meta:'ẢNH TRƯNG BÀY', desc:'Đứng gần khung để xem ảnh gốc.' },
-      { name:'Kho ảnh biểu diễn', meta:'THƯ MỤC ẢNH', desc:'Toàn bộ ảnh gốc, mở bằng Drive.', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },
+      { name:'Tám khung ảnh trong phòng', meta:'ẢNH TRƯNG BÀY', desc:'Chụp trong lúc biểu diễn; đứng gần khung để xem ảnh gốc.' },
+      { name:'Kho ảnh biểu diễn', meta:'THƯ MỤC ẢNH', desc:'Toàn bộ 28 tấm, mở bằng Drive.', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },
     ],
     accent:'#b66bff',
     action:{ label:'XEM KHO ẢNH', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },

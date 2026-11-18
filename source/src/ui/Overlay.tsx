@@ -238,14 +238,6 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     if (islandReady) startGame()
   }
 
-  // The six-screen 2D portfolio is a complete reading of the same work. When
-  // 3D cannot open it is the answer, not a consolation prize — so it is one
-  // click, from a button that says what it does.
-  const openReading = () => {
-    const query = new URLSearchParams(window.location.search)
-    window.location.href = 'assets/immersive/index.html' + (query.get('copy') === '1' ? '?copy=1' : '')
-  }
-
   const retryShip = () => {
     failureRef.current = null
     setFailure(null)
@@ -284,13 +276,12 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         style={{ background: '#02040a', padding: '0 24px', gap: 10 }}>
         <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>Bản 3D không mở được trên máy này.</p>
         <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.55)' }}>
-          Toàn bộ hồ sơ vẫn xem được ở bản danh sách, không cần tải 3D.
+          Buồng lái chưa mở được trên máy này. Có thể vào thẳng hòn đảo, hoặc thử lại bản 3D.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 10 }}>
-          <button onClick={openReading} style={BTN_PRIMARY}>XEM HỒ SƠ DẠNG DANH SÁCH</button>
           <button onClick={requestFallback}
             disabled={fallbackRequested && !islandReady}
-            style={{ ...BTN, opacity: fallbackRequested && !islandReady ? 0.4 : 1 }}>
+            style={{ ...BTN_PRIMARY, opacity: fallbackRequested && !islandReady ? 0.4 : 1 }}>
             {!fallbackRequested ? 'THỬ VÀO ĐẢO 3D'
               : islandReady ? 'VÀO ĐẢO 3D' : 'ĐANG DỰNG ĐẢO'}
           </button>
@@ -310,7 +301,6 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         }}>
         <p>Đảo 3D chưa dựng xong.</p>
         <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 10 }}>
-          <button onClick={openReading} style={{ ...BTN, padding: '9px 16px', borderColor: '#7fdcff' }}>XEM HỒ SƠ DẠNG DANH SÁCH</button>
           <button onClick={() => window.location.reload()}
             style={{ ...BTN, padding: '9px 16px', border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.75)' }}>
             THỬ LẠI BẢN 3D
