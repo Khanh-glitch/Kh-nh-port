@@ -62,9 +62,14 @@ test('the only 100% progress gate is real island-ready AND ship first paint',()=
   // TypeScript's emitted JS may Unicode-escape Vietnamese string content.
   // Verify the user-facing copy in reviewed TSX and the retry path in HTML.
   const originalOverlay=readFileSync('source/src/ui/Overlay.tsx','utf8')
-  assert.match(originalOverlay,/THỬ TẢI LẠI PHI THUYỀN/)
-  assert.match(originalOverlay,/TẢI LẠI TRẢI NGHIỆM/)
-  assert.match(originalOverlay,/TẢI ĐẢO DỰ PHÒNG/)
+  // The recovery labels were rewritten to say what each button does rather
+  // than name internal machinery. The capabilities are the same three:
+  // retry the 3D entry, defer the island to an explicit click, and — new —
+  // leave 3D entirely for the six-screen reading.
+  assert.match(originalOverlay,/THỬ LẠI BẢN 3D/)
+  assert.match(originalOverlay,/THỬ VÀO ĐẢO 3D/)
+  assert.match(originalOverlay,/XEM HỒ SƠ DẠNG DANH SÁCH/)
+  assert.match(originalOverlay,/assets\/immersive\/index\.html/)
   assert.match(originalOverlay,/setFallbackRequested/)
   assert.match(originalOverlay,/requestAnimationFrame\(onSpaceUnavailable\)/)
   assert.match(overlay,/onSpaceUnavailable/)

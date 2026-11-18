@@ -8,7 +8,7 @@ Hồ sơ: **LÊ QUỐC KHÁNH** · Sản xuất nội dung & trải nghiệm s�
 
 Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 
-**Phụ đề** — Sản xuất nội dung & trải nghiệm số · UX Creator
+**Phụ đề** — Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số.
 
 - Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web.
 - Kênh TikTok một mình một người, đêm diễn ở Nhà hát Bến Thành, game mở trên trình duyệt, sản phẩm học Toán — đều có bản xem được ngay.
@@ -160,7 +160,7 @@ Khu: Rạp chiếu (cinema) · kicker: `PHIM & NỘI DUNG`
 | China Town | PHIM HỌC PHẦN | Dẫn nhóm · lời bình · lên hình. | — |
 | Crowd Effect Experiment | PHIM THỬ NGHIỆM | Ý tưởng · kịch bản · lồng tiếng · lên hình. | — |
 | Thanh Âm Của Hòa Bình | PHIM TÀI LIỆU | Dẫn nhóm · dựng video. | — |
-| CoravaMaris | DỰ ÁN NHÓM | Âm thanh · trình bày ý tưởng · thiết kế màn chơi. | — |
+| CoravaMaris | PHIM DỰ ÁN | Âm thanh · trình bày ý tưởng · thiết kế màn chơi. | — |
 | The Foot Betrays You | Ý TƯỞNG · PROTOTYPE AI | Ý tưởng và kịch bản của tôi; AI dựng prototype. | — |
 | Unheard · Music Discovery | Ý TƯỞNG · PROTOTYPE AI | Tôi đặt ý tưởng, AI dựng bản thử. | — |
 
@@ -201,9 +201,9 @@ Khu: Sân khấu chính (stage) · kicker: `SÂN KHẤU · HỒ SƠ CHƯƠNG TR�
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| GET DOWNTOWN 2023 | Live concert · UEH · 09.12.2023 | Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện | — |
+| GET DOWNTOWN 2023 | UEH · 09.12.2023 | Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện | — |
 | MỘT CHÚT YÊU THƯƠNG 3 | Nhà hát Bến Thành · 08.01.2026 | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | — |
-| BẢN GIAO HƯỞNG XANH | Chương trình nghệ thuật · 28.04.2026 | Điều phối cánh sân khấu · Phối hợp cue | — |
+| BẢN GIAO HƯỞNG XANH | 28.04.2026 | Điều phối cánh sân khấu · Phối hợp cue | — |
 
 ## Product Lab
 

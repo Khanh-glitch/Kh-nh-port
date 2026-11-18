@@ -720,7 +720,7 @@ function drawPanel(
     ctx.fillStyle = 'rgba(255,255,255,0.55)'
     ctx.font = `400 20px ${FONT}`
     const afterDesc = wrap(ctx, it.desc, L + 48, afterName + 40, R - L - 48, 26)
-    y = Math.max(y + 88, afterDesc + 12)
+    y = Math.max(y + 88, afterDesc + 10)
     // A row with a destination says where it goes, on the meta line, where
     // nothing else can reach it. Without the printed host the row looked like
     // a link and did nothing; the target under it was invisible.
@@ -741,8 +741,10 @@ function drawPanel(
   ctx.lineTo(R, y)
   ctx.stroke()
 
-  // footer hint — drawn only when it cannot collide with the last row
-  if (h - 54 > y + 26) {
+  // footer hint — always drawn, unless the last rule would actually sit on it.
+  // The old test reserved 80 px whether or not the card needed it, which
+  // silently dropped the only way out of the two fullest cards.
+  if (y < h - 56) {
     ctx.fillStyle = 'rgba(255,255,255,0.4)'
     ctx.font = `600 18px ${FONT}`
     ctx.textAlign = 'center'

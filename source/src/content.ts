@@ -39,12 +39,27 @@ export const STUDIO = {
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',
 }
+/** What each landmark actually holds. The island index in the HUD reads this,
+ *  so the index and the panels can never drift into two different sets of
+ *  numbers. Keys are exhibit ids from layout.ts. */
+export const ISLAND_FACTS: Record<string, string> = {
+  station: '19 hồ sơ · bản đồ đảo',
+  orb: '8 ảnh biểu diễn',
+  piano: '2 bài hát',
+  rubik: 'UEH · 2023–2026',
+  robot: '2 bệ máy game',
+  stage: '3 chương trình',
+  cinema: '6 phim',
+  products: '5 sản phẩm',
+  beacon: '3 kênh liên hệ',
+}
+
 export const PANELS: Record<PanelId, PanelContent> = {
   about: {
     id:'about',
     kicker:'HỒ SƠ',
     title:'LÊ QUỐC KHÁNH',
-    subtitle:'Sản xuất nội dung & trải nghiệm số · UX Creator',
+    subtitle:'Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số.',
     body:[
       'Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web.',
       'Kênh TikTok một mình một người, đêm diễn ở Nhà hát Bến Thành, game mở trên trình duyệt, sản phẩm học Toán — đều có bản xem được ngay.',
@@ -193,7 +208,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { name:'China Town', meta:'PHIM HỌC PHẦN', desc:'Dẫn nhóm · lời bình · lên hình.' },
       { name:'Crowd Effect Experiment', meta:'PHIM THỬ NGHIỆM', desc:'Ý tưởng · kịch bản · lồng tiếng · lên hình.' },
       { name:'Thanh Âm Của Hòa Bình', meta:'PHIM TÀI LIỆU', desc:'Dẫn nhóm · dựng video.' },
-      { name:'CoravaMaris', meta:'DỰ ÁN NHÓM', desc:'Âm thanh · trình bày ý tưởng · thiết kế màn chơi.' },
+      { name:'CoravaMaris', meta:'PHIM DỰ ÁN', desc:'Âm thanh · trình bày ý tưởng · thiết kế màn chơi.' },
       { name:'The Foot Betrays You', meta:'Ý TƯỞNG · PROTOTYPE AI', desc:'Ý tưởng và kịch bản của tôi; AI dựng prototype.' },
       { name:'Unheard · Music Discovery', meta:'Ý TƯỞNG · PROTOTYPE AI', desc:'Tôi đặt ý tưởng, AI dựng bản thử.' },
     ],
@@ -234,9 +249,9 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { k:'Vai trò', v:'Cánh sân khấu' },
     ],
     items:[
-      { name:'GET DOWNTOWN 2023', meta:'Live concert · UEH · 09.12.2023', desc:'Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện' },
+      { name:'GET DOWNTOWN 2023', meta:'UEH · 09.12.2023', desc:'Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện' },
       { name:'MỘT CHÚT YÊU THƯƠNG 3', meta:'Nhà hát Bến Thành · 08.01.2026', desc:'Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm' },
-      { name:'BẢN GIAO HƯỞNG XANH', meta:'Chương trình nghệ thuật · 28.04.2026', desc:'Điều phối cánh sân khấu · Phối hợp cue' },
+      { name:'BẢN GIAO HƯỞNG XANH', meta:'28.04.2026', desc:'Điều phối cánh sân khấu · Phối hợp cue' },
     ],
     accent:'#ff3dcb',
   },
