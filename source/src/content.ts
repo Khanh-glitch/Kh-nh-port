@@ -46,7 +46,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'LÊ QUỐC KHÁNH',
     subtitle:'Sản xuất nội dung & trải nghiệm số · UX Creator',
     body:[
-      'Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web. Mỗi khu trên đảo là một nhóm việc đã làm thật.',
+      'Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web.',
       'Kênh TikTok một mình một người, đêm diễn ở Nhà hát Bến Thành, game mở trên trình duyệt, sản phẩm học Toán — đều có bản xem được ngay.',
     ],
     stats:[
@@ -66,15 +66,13 @@ export const PANELS: Record<PanelId, PanelContent> = {
     kicker:'ẢNH BIỂU DIỄN',
     title:'Performance Gallery',
     subtitle:'Tám khung ảnh chụp trong lúc biểu diễn.',
-    body:[
-      'Đứng gần một khung để xem ảnh gốc. Kho ảnh đầy đủ 28 tấm nằm trong thư mục bên dưới.',
-    ],
+    body:[],
     stats:[
       { k:'Ảnh trong phòng', v:'8' },
       { k:'Kho ảnh gốc', v:'28' },
     ],
     items:[
-      { name:'Chân dung sân khấu NHP_0440', meta:'ẢNH TRƯNG BÀY', desc:'Một trong tám ảnh trong phòng.' },
+      { name:'Tám khung ảnh trong phòng', meta:'ẢNH TRƯNG BÀY', desc:'Chụp trong lúc biểu diễn; đứng gần khung để xem ảnh gốc.' },
       { name:'Kho ảnh biểu diễn', meta:'THƯ MỤC ẢNH', desc:'Toàn bộ 28 tấm, mở bằng Drive.', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },
     ],
     accent:'#b66bff',
@@ -87,7 +85,6 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle:'Một bài tự sáng tác, một phần giọng hát phát hành cùng Hồ Đá Chà Gươm.',
     body:[
       'Phím đàn trong phòng bấm được: đứng gần rồi chạm vào phím.',
-      'Cả hai bản đều nghe được ở bản phát hành, không phải bản dựng thử.',
     ],
     stats:[
       { k:'Bài tự sáng tác', v:'01' },
@@ -210,7 +207,6 @@ export const PANELS: Record<PanelId, PanelContent> = {
     subtitle:'Bài dự thi game jam: prototype puzzle-RPG làm trong 24 giờ.',
     body:[
       'Kết hợp tìm đường và nhiều cơ chế giải đố trong một màn chơi ngắn, làm kịp để nộp trong 24 giờ.',
-      'Khu trưng bày bốn slide: cuộc thi, nguyên mẫu, quá trình làm và tư liệu.',
     ],
     stats:[
       { k:'Thời gian', v:'24 giờ' },
@@ -270,9 +266,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     kicker:'LIÊN HỆ',
     title:'Signal Beacon',
     subtitle:'Ba kênh đang dùng để trao đổi công việc.',
-    body:[
-      'Hiệu ứng phát tín hiệu ở cột này chỉ là tương tác 3D. Muốn nhắn thật thì dùng email hoặc LinkedIn bên dưới.',
-    ],
+    body:[],
     stats:[],
     items:[
       { name:'mencan308@gmail.com', meta:'EMAIL', desc:'Kênh nhận việc và lời mời cộng tác.', url:'mailto:mencan308@gmail.com' },

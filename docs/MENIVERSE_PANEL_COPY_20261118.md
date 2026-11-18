@@ -10,7 +10,7 @@ Khu: Trạm thông tin (station) · kicker: `HỒ SƠ`
 
 **Phụ đề** — Sản xuất nội dung & trải nghiệm số · UX Creator
 
-- Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web. Mỗi khu trên đảo là một nhóm việc đã làm thật.
+- Viết kịch bản, dựng video, giữ cue ngoài cánh gà, dựng game và sản phẩm web.
 - Kênh TikTok một mình một người, đêm diễn ở Nhà hát Bến Thành, game mở trên trình duyệt, sản phẩm học Toán — đều có bản xem được ngay.
 
 | Số liệu | Giá trị |
@@ -31,8 +31,6 @@ Khu: Phòng ảnh biểu diễn (orb) · kicker: `ẢNH BIỂU DIỄN`
 
 **Phụ đề** — Tám khung ảnh chụp trong lúc biểu diễn.
 
-- Đứng gần một khung để xem ảnh gốc. Kho ảnh đầy đủ 28 tấm nằm trong thư mục bên dưới.
-
 | Số liệu | Giá trị |
 |---|---|
 | Ảnh trong phòng | **8** |
@@ -40,7 +38,7 @@ Khu: Phòng ảnh biểu diễn (orb) · kicker: `ẢNH BIỂU DIỄN`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Chân dung sân khấu NHP_0440 | ẢNH TRƯNG BÀY | Một trong tám ảnh trong phòng. | — |
+| Tám khung ảnh trong phòng | ẢNH TRƯNG BÀY | Chụp trong lúc biểu diễn; đứng gần khung để xem ảnh gốc. | — |
 | Kho ảnh biểu diễn | THƯ MỤC ẢNH | Toàn bộ 28 tấm, mở bằng Drive. | https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu |
 
 Nút: **XEM KHO ẢNH** → https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu
@@ -52,7 +50,6 @@ Khu: Đàn piano (piano) · kicker: `NHẠC & BẢN THU`
 **Phụ đề** — Một bài tự sáng tác, một phần giọng hát phát hành cùng Hồ Đá Chà Gươm.
 
 - Phím đàn trong phòng bấm được: đứng gần rồi chạm vào phím.
-- Cả hai bản đều nghe được ở bản phát hành, không phải bản dựng thử.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -175,7 +172,6 @@ Khu: Khu Prompt To Play (vng) · kicker: `VNGGAMES · 2026`
 **Phụ đề** — Bài dự thi game jam: prototype puzzle-RPG làm trong 24 giờ.
 
 - Kết hợp tìm đường và nhiều cơ chế giải đố trong một màn chơi ngắn, làm kịp để nộp trong 24 giờ.
-- Khu trưng bày bốn slide: cuộc thi, nguyên mẫu, quá trình làm và tư liệu.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -235,8 +231,6 @@ Khu: Xưởng sản phẩm (products) · kicker: `SẢN PHẨM SỐ`
 Khu: Cột tín hiệu (beacon) · kicker: `LIÊN HỆ`
 
 **Phụ đề** — Ba kênh đang dùng để trao đổi công việc.
-
-- Hiệu ứng phát tín hiệu ở cột này chỉ là tương tác 3D. Muốn nhắn thật thì dùng email hoặc LinkedIn bên dưới.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
