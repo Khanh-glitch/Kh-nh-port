@@ -42,7 +42,7 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 
 - [x] **B1. (Đã làm.) Biểu tượng tab + ảnh xem trước khi chia sẻ link.** Hiện `dist-pages` không có `favicon.ico`, không có `og:image`. Dán link lên LinkedIn/Facebook sẽ ra ô trống thay vì một khung hình. Cần: một `favicon.svg` + một ảnh 1200×630 + thẻ `og:image` trong `index.html`.
 - [ ] **B2. `_headers` mới có 2 dòng.** Chỉ `index.html` (no-cache) và `model/*.glb.gz`. Nên thêm cache dài cho `/portfolio/*` (ảnh, phim), `/assets/immersive/*`, `/reality/*`, để lần xem thứ hai không tải lại 18 MB phim.
-- [ ] **B3. Năm test đang đỏ, tất cả đều đỏ trước các thay đổi hôm nay.** Cần quyết định từng cái:
+- [x] **B3. Bốn bài kiểm đỏ đã sửa, còn một bài để đỏ theo ý em.** `hx9-fabrication`, `hx9-intro-contract`, `hx9-warp-handoff`, `mua-ha-audio` đỏ vì chúng so khớp *từng ký tự* với mã cũ (khoảng trắng trong điều kiện `jump===`, tên `portfolio.name` đã thành `portfolio.person.name`, `downloads[index]` đã thành một vòng lặp chờ-lần-lượt, và bộ giả lập âm thanh thiếu `el.load()`). Nay chúng kiểm đúng điều cần kiểm thay vì kiểm cách viết, và cả bốn đều xanh: **19/20 bài kiểm xanh**. Bài còn đỏ là `portfolio-media-contract` — em đã dặn để nguyên.
   - `tests/portfolio-media-contract.mjs` — em đã bảo để nguyên, không sửa.
   - `tests/hx9-fabrication.mjs`, `tests/hx9-intro-contract.mjs`, `tests/hx9-warp-handoff.mjs` — ba test này tìm những chuỗi cụ thể trong module buồng lái đã bị khoá hash. Chuỗi đã đổi từ trước; sửa test hay sửa module là việc của một vòng riêng.
   - `tests/mua-ha-audio.mjs` — cần `Audio` của trình duyệt, chạy bằng Node thì lỗi `el.load is not a function`. Đây là giới hạn môi trường, không phải lỗi sản phẩm.

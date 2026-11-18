@@ -18,6 +18,8 @@ let element
 class FakeAudio {
   constructor() { element = this; this.readyState = 1; this.duration = 284.6; this.currentTime = 0; this.events = new Map(); this.paused = true }
   addEventListener(name, fn) { this.events.set(name, fn) }
+  removeEventListener(name) { this.events.delete(name) }
+  load() { this.readyState = 1 }
   play() { this.paused = false; return Promise.resolve() }
   pause() { this.paused = true }
 }
