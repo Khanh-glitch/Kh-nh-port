@@ -90,12 +90,29 @@ if (oversized.length) {
   throw new Error(`Cloudflare Pages rejects assets over ${PAGES_MAX_ASSET_BYTES / 1024 / 1024} MiB. Reduce these files before deploying:\n${files}`)
 }
 
-writeFileSync(join(out, '_headers'),
-  '/index.html\n  Cache-Control: no-cache, must-revalidate\n' +
-  (compressedModels.length
-    ? '/assets/immersive/model/*.glb.gz\n  Content-Type: application/gzip\n  Cache-Control: public, max-age=3600\n'
-    : ''),
-)
+// Cloudflare Pages headers. The document is the whole site and it changes on
+// every deploy, so it always revalidates. Everything else here is media: the
+// models are 69 MiB and the films and photographs 170 MiB, and a visitor who
+// comes back twice should not pay for them twice. No wildcard over /assets —
+// the cockpit's own index.html lives in there and must stay fresh.
+const headerRules = [
+  '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n',
+  '/\n  Cache-Control: no-cache, must-revalidate\n',
+  '/index.html\n  Cache-Control: no-cache, must-revalidate\n',
+  '/assets/immersive/index.html\n  Cache-Control: no-cache, must-revalidate\n',
+  '/assets/immersive/src/*\n  Cache-Control: public, max-age=86400\n',
+  '/assets/immersive/fonts/*\n  Cache-Control: public, max-age=2592000\n',
+  '/assets/immersive/model/*.glb\n  Cache-Control: public, max-age=2592000\n',
+  compressedModels.length
+    ? '/assets/immersive/model/*.glb.gz\n  Content-Type: application/gzip\n  Cache-Control: public, max-age=2592000\n'
+    : '',
+  '/assets/immersive/portfolio/*\n  Cache-Control: public, max-age=604800\n',
+  '/portfolio/*\n  Cache-Control: public, max-age=604800\n',
+  '/reality/*\n  Cache-Control: public, max-age=604800\n',
+  '/og-card.png\n  Cache-Control: public, max-age=604800\n',
+  '/favicon.svg\n  Cache-Control: public, max-age=604800\n',
+]
+writeFileSync(join(out, '_headers'), headerRules.filter(Boolean).join('\n'))
 if (compressedModels.length)
   console.log('[ORBITA Pages] Original HX-9', (originalModelBytes / 1048576).toFixed(2), 'MiB | lossless wire',
     (transmittedModelBytes / 1048576).toFixed(2), 'MiB | sidecars', compressedModels.join(','))

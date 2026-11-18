@@ -68,6 +68,8 @@ Mọi con số dưới đây lấy từ chính bản dựng trong `dist-pages/`,
 - Dòng email trên thẻ liên hệ chỉ có một mũi tên trơ trọi ở lề phải. Nay ghi `↗ gửi thư`.
 - Ảnh chia sẻ dùng font mặc định của máy, khác hẳn font trang. Nay vẽ bằng Be Vietnam Pro, và ba nhãn dưới số liệu được nâng từ 0,50 lên 0,68.
 
+- Bộ đệm máy chủ: trước đây chỉ `index.html` và file model `.gz` có luật, còn 69 MiB model, 170 MiB phim/ảnh và 5,9 MiB mp3 không có luật nào — khách quay lại lần hai vẫn tải lại từ đầu. Nay trang chủ và trang buồng lái luôn kiểm lại (`no-cache`), model giữ 30 ngày, ảnh/phim/nhạc 7 ngày, mã nguồn buồng lái 1 ngày, và toàn site thêm `nosniff` + `Referrer-Policy`.
+
 ## D. Việc em tự kiểm trên máy thật (tôi không kiểm được)
 
 - [ ] Chrome trên máy tính: đi hết 8 điểm dừng (station, quả cầu, đàn, rubik, robot, sân khấu, rạp, sản phẩm), mở từng hồ sơ, bấm thử 3 dòng có link.
