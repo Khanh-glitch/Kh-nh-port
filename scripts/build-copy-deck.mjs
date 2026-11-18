@@ -20,8 +20,10 @@ const REMOVED = [
   'Tên đảo: ORBITA → MENIVERSE (tên sự kiện `ORBITA_SPACE_*` giữ nguyên)',
   '`XEM · NGHE · CHƠI · SỬ DỤNG` ở chân màn 02 — khẩu hiệu lặp lại lưới tác phẩm ngay trên nó',
   'Chip phím `1–6` và chip trợ năng `RÊ CHUỐT ĐỂ GHÉ MẮT` — thao tác tự lộ ra khi dùng, không cần nhắc',
-  '`SẴN SÀNG 100%` ở màn điểm đến — đã có thanh tiến trình và chip `ĐÃ MỞ` nói cùng một việc',
+  '`SẴN SÀNG 100%` ở màn điểm đến — thanh tiến trình và dòng `ĐÃ SẴN SÀNG` đã nói đúng việc đó',
   '`KHÓA ĐIỂM ĐẾN MENIVERSE` và `TUYẾN XEM · NGHE · CHƠI ĐÃ SẴN SÀNG` — trùng dòng lớn và trạng thái ngay dưới',
+  'Chip `ĐÃ MỞ` và dòng `MENIVERSE · CỔNG ĐÃ MỞ` ở màn điểm đến — cùng một chuyện với dòng lớn và thanh đầy',
+  'Ba chữ viết cứng ở lớp trợ năng (`KHÁM PHÁ MENIVERSE…`, `Đảo đã sẵn sàng`, `Đang mở đảo MENIVERSE`) — nay dùng chung ô chữ với nút và nav',
   '`FLIGHT CONTROL` trên nav rail — nhãn tiếng Anh không thêm thông tin so với mã `HX—9 / NAV`',
   'Ba ô đếm `stat*` còn sót trong bảng `ui` sau khi bỏ dải đếm — không còn chỗ nào vẽ',
 ];
