@@ -12,12 +12,12 @@
       "en": "Content · live events · digital experience design."
     },
     "lead": {
-      "vi": "Biến ý tưởng thành trải nghiệm thật, từ bản nháp đến tay người dùng.",
-      "en": "Turning ideas into real experiences, from first draft to the people who use them."
+      "vi": "Tôi làm nội dung, sự kiện và sản phẩm số. Phần lớn hồ sơ dưới đây mở được bản xem hoặc bản nghe thật.",
+      "en": "I make content, live events, and digital products. Most of the dossiers below open a real thing to watch or hear."
     },
     "intro": {
-      "vi": "Từ cánh sân khấu đến phòng dựng, từ ý tưởng nội dung đến những thế giới trò chơi và sản phẩm số: đây là tuyển tập các công việc tôi thực sự tham gia tạo nên.",
-      "en": "From backstage coordination and film editing to interactive games and digital products, this is a collection of work I have genuinely helped bring to life."
+      "vi": "Đây là những công việc tôi thật sự tham gia: đứng ở cánh gà, ngồi ở phòng dựng, dựng game và làm sản phẩm số. Mỗi hồ sơ ghi phần tôi làm và kết quả, kể cả khi kết quả là “chưa mở bán”.",
+      "en": "These are the jobs I actually did: in the wings, in the edit room, building games and digital products. Each dossier records my part and the result, including when the result is “not for sale yet”."
     },
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
@@ -40,8 +40,8 @@
         "en": "Live Production"
       },
       "intro": {
-        "vi": "Từ hậu cần tiền sự kiện đến điều phối những khoảnh khắc diễn ra trong thời gian thực.",
-        "en": "From pre-show logistics to the precise coordination of live moments."
+        "vi": "Ba chương trình tôi đứng ở cánh gà hoặc làm hậu cần, từ khâu chuẩn bị trước show đến từng cue trong đêm diễn.",
+        "en": "Three programmes where I was in the wings or on logistics, from pre-show work to the cues during the show."
       },
       "work_ids": [
         "mot-chut-yeu-thuong-3",
@@ -56,8 +56,8 @@
         "en": "Film & Content"
       },
       "intro": {
-        "vi": "Chiến lược, sản xuất, biên tập và giọng kể — nhiều định dạng, một mối quan tâm đến khán giả.",
-        "en": "Strategy, scripting, editing and voice—different formats, a consistent focus on the audience."
+        "vi": "Sáu đầu việc trong phòng dựng, trước máy quay và trên kênh: kịch bản, dựng, lồng tiếng, lên hình.",
+        "en": "Six jobs in the edit room, in front of the camera and on a channel: writing, cutting, voicing, appearing."
       },
       "work_ids": [
         "que-qua-quao",
@@ -76,8 +76,8 @@
         "en": "Games & Interactive"
       },
       "intro": {
-        "vi": "Từ bản chơi công khai đến những thử nghiệm cơ chế và thế giới đang phát triển.",
-        "en": "From a public playable build to evolving systems and experimental worlds."
+        "vi": "Một bản chơi công khai và một thế giới còn đang dựng, kèm phần thiết kế hệ thống.",
+        "en": "One public build and one world still in the making, with the systems design behind both."
       },
       "work_ids": [
         "apex-chaos",
@@ -91,8 +91,8 @@
         "en": "Digital Products"
       },
       "intro": {
-        "vi": "Những bài toán thực tế được chuyển thành luồng thao tác, phản hồi và hệ thống có thể sử dụng.",
-        "en": "Turning practical problems into workflows, feedback and usable systems."
+        "vi": "Hai sản phẩm chạy được, sinh ra từ bài toán thật của nghề sự kiện và việc học Toán.",
+        "en": "Two working products, both born from real problems in event work and maths learning."
       },
       "work_ids": [
         "mathpath",
@@ -106,8 +106,8 @@
         "en": "Music & Performance"
       },
       "intro": {
-        "vi": "Một hành trình qua giọng hát, sáng tác và khoảnh khắc trực tiếp trên sân khấu.",
-        "en": "A journey through vocals, composition and live performance."
+        "vi": "Hai bản nhạc và một tuyển tập ảnh biểu diễn trực tiếp.",
+        "en": "Two songs and a set of live performance photographs."
       },
       "work_ids": [
         "neu-ngay-mai",
@@ -122,8 +122,8 @@
         "en": "Research & Experiments"
       },
       "intro": {
-        "vi": "Đặt câu hỏi, thiết kế cách tiếp cận và thử nghiệm những hệ thống chưa có sẵn đáp án.",
-        "en": "Asking better questions, shaping methods and exploring unfamiliar systems."
+        "vi": "Một đề tài khóa luận đang làm và một lớp Toán cao cấp dạy 1:1.",
+        "en": "A thesis in progress and one advanced maths student, one to one."
       },
       "work_ids": [
         "ai-event-visual-research",
@@ -152,12 +152,12 @@
         "en": "TikTok channel · short-form · 2026"
       },
       "headline": {
-        "vi": "Một mình dựng kênh TikTok từ video đầu tiên.",
-        "en": "Built a TikTok channel single-handedly, from the first video."
+        "vi": "Một mình tôi dựng kênh TikTok này từ video đầu tiên và giữ nó ra đều.",
+        "en": "I built this TikTok channel alone, from its first video, and kept it shipping."
       },
       "summary": {
-        "vi": "Kênh TikTok do một người làm hết: chọn đề, viết kịch bản, dựng, lồng tiếng, đăng bài và giữ nhịp ra video.",
-        "en": "A TikTok channel run end to end by one person: topics, scripts, edits, voice-over, publishing and the cadence."
+        "vi": "Kênh TikTok tôi tự làm hết: chọn đề, viết kịch bản, dựng, lồng tiếng, đăng bài, giữ nhịp ra video. Không có ekip phía sau — mỗi video là một vòng làm việc của một người.",
+        "en": "A TikTok channel I run end to end: topics, scripts, edits, voice-over, publishing, and the rhythm between videos. There is no team behind it; each video is one person going around the loop."
       },
       "detail": {
         "vi": "Tôi phụ trách định hướng nội dung, viết kịch bản, biên tập video, xử lý giọng và quản lý kênh. Điều đáng giới thiệu không chỉ là một video bùng nổ, mà còn là khả năng đưa ý tưởng thành một quy trình sản xuất có thể duy trì.",
@@ -165,21 +165,21 @@
       },
       "contributions": [
         {
-          "vi": "Viết kịch bản và lên lịch đăng",
-          "en": "Wrote scripts and scheduled publishing"
+          "vi": "Viết kịch bản và lên lịch đăng video",
+          "en": "Wrote scripts and scheduled the videos"
         },
         {
-          "vi": "Dựng video, lồng tiếng, xử lý âm thanh",
-          "en": "Cut video, recorded voice-over, mixed audio"
+          "vi": "Dựng video, thu và xử lý giọng",
+          "en": "Cut the video, recorded and mixed the voice"
         },
         {
-          "vi": "Vận hành kênh: đăng bài, trả lời bình luận",
-          "en": "Ran the channel: publishing and replies"
+          "vi": "Đăng bài, trả lời bình luận, giữ nhịp ra video",
+          "en": "Published, replied, kept the cadence"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Một video 1,1 triệu lượt xem; kênh vượt 4.000 người theo dõi.",
+          "vi": "Một video đạt 1,1 triệu lượt xem; kênh đã vượt 4.000 người theo dõi.",
           "en": "One video at 1.1M views; the channel is past 4,000 followers."
         },
         "basis": "owner_reported"
@@ -227,19 +227,19 @@
       "year": null,
       "role": {
         "vi": "Định hướng · Thiết kế trải nghiệm · Xây dựng với AI",
-        "en": "Game direction · Experience design · AI-assisted building"
+        "en": "Direction · Experience design · Built with AI"
       },
       "tagline": {
-        "vi": "Game đối kháng trên trình duyệt · itch.io",
-        "en": "Browser arena brawler · itch.io"
+        "vi": "Game đấu trường trình duyệt · itch.io",
+        "en": "Browser arena game · itch.io"
       },
       "headline": {
-        "vi": "Từ ý tưởng thành game mở lên là chơi được.",
-        "en": "Took an idea all the way to a game you can just open and play."
+        "vi": "Game 2D chạy thẳng trên trình duyệt: năm đấu trường, ba cách chơi, mở là vào.",
+        "en": "A 2D game that runs in the browser: five arenas, three ways to play, open and go."
       },
       "summary": {
-        "vi": "Game đấu trường 2D trên trình duyệt: nhiều đấu sĩ, vũ khí nhặt trên sân và ba cách chơi — đấu với máy, đấu tại chỗ, sinh tồn theo đợt.",
-        "en": "A 2D browser arena: distinct fighters, weapon drops and three ways to play — versus the AI, local 1v1, and wave survival."
+        "vi": "Đấu trường 2D trên trình duyệt: nhiều đấu sĩ, vũ khí nhặt trên sân, ba cách chơi — đấu với máy, đấu tại chỗ, sinh tồn theo đợt. Tôi thiết kế đấu trường và chế độ, viết yêu cầu, kiểm thử rồi chỉnh vòng lặp chiến đấu.",
+        "en": "A 2D browser arena: several fighters, weapons picked up on the floor, and three modes — versus the machine, local versus, wave survival. I designed the arenas and modes, wrote the requirements, tested, and tuned the combat loop."
       },
       "detail": {
         "vi": "Dự án thể hiện quá trình biến một ý tưởng game thành trải nghiệm có thể thử trực tiếp. Tôi phát triển dự án bằng phương pháp AI-assisted/vibecoding, tập trung vào hướng thiết kế, vòng lặp chiến đấu và việc kiểm thử – tinh chỉnh sản phẩm.",
@@ -247,22 +247,22 @@
       },
       "contributions": [
         {
-          "vi": "Thiết kế 5 đấu trường và 3 chế độ",
+          "vi": "Thiết kế 5 đấu trường và 3 chế độ chơi",
           "en": "Designed five arenas and three modes"
         },
         {
-          "vi": "Viết yêu cầu, kiểm thử, tinh chỉnh vòng lặp chiến đấu",
-          "en": "Specified, tested and tuned the combat loop"
+          "vi": "Viết yêu cầu, kiểm thử, chỉnh vòng lặp chiến đấu",
+          "en": "Wrote requirements, tested, tuned combat"
         },
         {
-          "vi": "Duy trì repo: 3.582 commit, 13 tag",
-          "en": "Kept the repo: 3,582 commits, 13 tags"
+          "vi": "Giữ repo: 3.582 commit, 13 tag phát hành",
+          "en": "Kept the repo: 3,582 commits, 13 release tags"
         }
       ],
       "outcome": {
         "text": {
           "vi": "Bản công khai trên itch.io — mở là chơi, không cần cài, không cần tài khoản.",
-          "en": "A public build on itch.io — open it and play, no install, no account."
+          "en": "Public build on itch.io — open and play, no install, no account."
         },
         "basis": "public_artifact"
       },
@@ -309,19 +309,19 @@
       "year": 2026,
       "role": {
         "vi": "Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm",
-        "en": "Stage-side coordination · Cue tracking · Radio"
+        "en": "Stage-wing coordination · Cue tracking · Radio"
       },
       "tagline": {
         "vi": "Nhà hát Bến Thành · 08.01.2026",
-        "en": "Bến Thành Theatre · 08 Jan 2026"
+        "en": "Ben Thanh Theatre · 08.01.2026"
       },
       "headline": {
-        "vi": "Giữ cánh gà để đêm diễn chạy đúng nhịp.",
-        "en": "Kept the show running on cue from the stage wing."
+        "vi": "Tôi giữ cánh gà đêm 08.01.2026: đúng người, đúng thứ tự, đúng cue.",
+        "en": "I held the wings on 08.01.2026: the right people, in the right order, on cue."
       },
       "summary": {
-        "vi": "Đứng ở cánh gà suốt đêm diễn: theo dõi nghệ sĩ đã sẵn sàng, thứ tự ra vào, vị trí trên sân khấu và báo cue qua bộ đàm.",
-        "en": "Stage-side for the whole show: performer readiness, entry order, stage positions and cues called over radio."
+        "vi": "Đêm diễn ở Nhà hát Bến Thành: tôi đứng cánh gà suốt chương trình, theo dõi nghệ sĩ đã sẵn sàng, thứ tự ra vào, vị trí trên sân khấu và báo cue qua bộ đàm.",
+        "en": "A show night at Ben Thanh Theatre: I stood in the wings for the whole programme, tracking who was ready, the order of entrances, stage positions, and calling cues over the radio."
       },
       "detail": {
         "vi": "Công việc tập trung vào những điểm chuyển tiếp khán giả ít thấy: ai đã sẵn sàng, khi nào tiết mục tiếp theo cần chuẩn bị và thông tin nào phải truyền tới đạo diễn, stage manager hoặc kỹ thuật. Đây là đóng góp tại cánh sân khấu, không phải vai trò điều hành toàn bộ chương trình.",
@@ -330,21 +330,21 @@
       "contributions": [
         {
           "vi": "Theo dõi nghệ sĩ sẵn sàng cho tiết mục kế tiếp",
-          "en": "Tracked which artists were ready for the next act"
+          "en": "Tracked who was ready for the next act"
         },
         {
           "vi": "Báo cue cho kỹ thuật và stage manager qua bộ đàm",
-          "en": "Called cues to tech and stage management over radio"
+          "en": "Called cues to tech and the stage manager"
         },
         {
           "vi": "Giữ vị trí biểu diễn đúng như đã tập",
-          "en": "Kept performers on their rehearsed positions"
+          "en": "Kept stage positions as rehearsed"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Giữ cue toàn bộ tiết mục đêm 08.01.2026; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
-          "en": "Held every cue on 8 Jan 2026; the show gave 500 grants of VND 2M and 2,000 helmets."
+          "vi": "Giữ cue toàn bộ tiết mục; chương trình trao 500 suất × 2 triệu và 2.000 mũ bảo hiểm.",
+          "en": "Held cues for the whole programme; the event gave 500 grants of VND 2M and 2,000 helmets."
         },
         "basis": "owner_role_and_external_event"
       },
@@ -399,19 +399,19 @@
       "year": 2026,
       "role": {
         "vi": "Thiết kế lộ trình học · Phát triển có AI hỗ trợ",
-        "en": "Learning product direction · AI-assisted development"
+        "en": "Learning path design · Built with AI"
       },
       "tagline": {
-        "vi": "Sản phẩm học tập · Bản đang hoàn thiện",
-        "en": "Learning product · Work in progress"
+        "vi": "Sản phẩm học Toán · bản đang hoàn thiện",
+        "en": "Maths learning product · in progress"
       },
       "headline": {
-        "vi": "Biến việc học Toán thành trò chơi có lộ trình.",
-        "en": "Turned maths practice into a game that has a path."
+        "vi": "Sản phẩm học Toán chia chặng, chấm điểm ở phía server để kết quả không sửa được.",
+        "en": "A maths product in stages, scored on the server so a result cannot be edited."
       },
       "summary": {
-        "vi": "Sản phẩm học Toán chia thành chặng, có luyện tập và phản hồi theo từng bước; chấm điểm ở phía server để kết quả không bị sửa.",
-        "en": "A maths product split into stages with practice and step-level feedback; scoring runs on the server so results cannot be edited."
+        "vi": "Học Toán theo từng chặng, có luyện tập và phản hồi ngay sau mỗi bước; điểm chấm ở phía server. Tôi thiết kế bảy chặng và Living Board, làm cơ chế mastery và phần chấm điểm.",
+        "en": "Maths in stages, with practice and feedback after each step; scoring happens on the server. I designed the seven stages and the Living Board, and built the mastery mechanic and the scoring."
       },
       "detail": {
         "vi": "Từ Living Board bốn điểm đến đến bảy chặng Chương 1 và chương trình luyện đề K51, dự án thử nghiệm cách khiến người học biết mình đang ở đâu và bước tiếp theo là gì. Hồ sơ mã nguồn ghi nhận cơ chế mastery, chấm điểm phía server và một số vòng kiểm thử lịch sử; đây không phải tuyên bố đã có lớp học trả phí hoặc kết quả học viên được kiểm chứng.",
@@ -420,21 +420,21 @@
       "contributions": [
         {
           "vi": "Thiết kế 7 chặng học và Living Board",
-          "en": "Designed the seven stages and the Living Board"
+          "en": "Designed seven stages and the Living Board"
         },
         {
           "vi": "Làm cơ chế mastery và chấm điểm phía server",
-          "en": "Built the mastery model and server-side scoring"
+          "en": "Built the mastery mechanic and server scoring"
         },
         {
           "vi": "Kiểm thử lặp lại cùng AI",
-          "en": "Iterated and tested with AI"
+          "en": "Tested it in repeated rounds with AI"
         }
       ],
       "outcome": {
         "text": {
           "vi": "Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
-          "en": "A build that runs, with server-side scoring and a mastery model — not yet on sale."
+          "en": "A working build with server scoring and mastery — but not for sale yet."
         },
         "basis": "source_and_historical_test"
       },
@@ -468,19 +468,19 @@
       "year": null,
       "role": {
         "vi": "Trưởng nhóm · Voice-over · Diễn xuất",
-        "en": "Project lead · Voice-over · On-camera"
+        "en": "Team lead · Voice-over · On camera"
       },
       "tagline": {
-        "vi": "Phim quảng bá · Bài tập học phần",
-        "en": "Commercial-format film · Course project"
+        "vi": "Phim quảng bá · bài tập học phần",
+        "en": "Promotional film · course project"
       },
       "headline": {
-        "vi": "Làm trọn một phim quảng bá, kể cả đứng trước ống kính.",
-        "en": "Made a promo film end to end, on camera included."
+        "vi": "Phim quảng bá làm trong học phần: tôi dẫn nhóm, viết lời bình và đứng trước máy quay.",
+        "en": "A course promo film: I led the team, wrote the narration, and stood on camera."
       },
       "summary": {
-        "vi": "Phim quảng bá làm trong học phần: dẫn nhóm, viết lời bình và xuất hiện trước máy quay.",
-        "en": "A promo film made for a course: led the team, voiced the narration and appeared on camera."
+        "vi": "Phim quảng bá làm trong học phần. Tôi giữ tiến độ nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
+        "en": "A promotional film made for a course. I kept the team on schedule, wrote the narration, voiced it, and appeared on camera."
       },
       "detail": {
         "vi": "Dự án kết nối tổ chức nhóm, diễn đạt thông điệp và biểu diễn trong một sản phẩm video hoàn chỉnh. Theo thông tin tôi cung cấp, video đạt kết quả cao nhất học phần và thu hút hàng nghìn lượt xem trên Facebook cá nhân; đây không phải chiến dịch quảng cáo thương mại được khách hàng thuê.",
@@ -489,17 +489,17 @@
       "contributions": [
         {
           "vi": "Điều phối nhóm và giữ tiến độ sản phẩm",
-          "en": "Coordinated the team and kept the edit on schedule"
+          "en": "Coordinated the team and the schedule"
         },
         {
           "vi": "Lồng tiếng và diễn trước máy quay",
-          "en": "Recorded voice-over and performed on camera"
+          "en": "Voiced the narration and performed on camera"
         }
       ],
       "outcome": {
         "text": {
           "vi": "Điểm cao nhất học phần; video được vài nghìn lượt xem trên Facebook.",
-          "en": "Top mark in the course; a few thousand views on Facebook."
+          "en": "Highest mark in the course; the video reached a few thousand views on Facebook."
         },
         "basis": "owner_reported"
       },
@@ -545,15 +545,15 @@
       },
       "tagline": {
         "vi": "Đã phát hành · Spotify · 2026",
-        "en": "Released track · Spotify · 2026"
+        "en": "Released · Spotify · 2026"
       },
       "headline": {
-        "vi": "Góp giọng vào một ca khúc đã phát hành chính thức.",
-        "en": "Sang on a song that is out on streaming."
+        "vi": "Tôi hát phần giọng trong một ca khúc đã phát hành chính thức.",
+        "en": "I sang the vocal on a song that is officially out."
       },
       "summary": {
-        "vi": "Phần giọng hát trong một tác phẩm phát hành cùng Hồ Đá Chà Gươm, nghe trên Spotify và lyric video chính thức.",
-        "en": "Vocals on a release with Hồ Đá Chà Gươm, on Spotify and in the official lyric video."
+        "vi": "Phần giọng hát trong tác phẩm phát hành cùng Hồ Đá Chà Gươm. Bản chính thức có trên Spotify và kèm lyric video.",
+        "en": "The vocal part of a release made with Hồ Đá Chà Gươm. The official version is on Spotify, with a lyric video."
       },
       "detail": {
         "vi": "Đây là một tác phẩm cộng tác: phần credit cần tôn trọng đầy đủ các thành viên và ekip, không chuyển vai trò giọng hát thành tác giả ca khúc hay người thể hiện duy nhất. Tác phẩm âm nhạc nên được nghe qua nguồn chính thức, không tái phát hành file nhạc trên portfolio.",
@@ -562,13 +562,13 @@
       "contributions": [
         {
           "vi": "Thu giọng hát cho bản phát hành",
-          "en": "Recorded vocals for the release"
+          "en": "Recorded the vocal for the release"
         }
       ],
       "outcome": {
         "text": {
           "vi": "Có mặt trên Spotify và lyric video chính thức.",
-          "en": "On Spotify, with an official lyric video."
+          "en": "On Spotify and in the official lyric video."
         },
         "basis": "public_artifact"
       },
@@ -623,19 +623,19 @@
       "year": 2023,
       "role": {
         "vi": "Hậu cần · Xử lý rủi ro · Hỗ trợ tiền sự kiện",
-        "en": "Pre-event logistics · Risk handling · Production support"
+        "en": "Logistics · Risk handling · Pre-show support"
       },
       "tagline": {
         "vi": "Live concert · UEH · 09.12.2023",
-        "en": "Live concert · UEH · 09 Dec 2023"
+        "en": "Live concert · UEH · 09.12.2023"
       },
       "headline": {
-        "vi": "Trước ánh đèn là cả một quá trình chuẩn bị.",
-        "en": "The work behind the show begins before the lights go up."
+        "vi": "Live concert của UEH: tôi làm hậu cần, xử lý rủi ro và các đầu việc trước show.",
+        "en": "A UEH live concert: I worked logistics, risk, and the pre-show tasks."
       },
       "summary": {
-        "vi": "Tôi tham gia hậu cần, xử lý rủi ro và hỗ trợ những đầu việc tiền sự kiện cho GET DOWNTOWN 2023, một live concert được triển khai theo mô hình tập thể.",
-        "en": "I supported logistics, risk handling and pre-event operations for GET DOWNTOWN 2023, a collaboratively produced live concert."
+        "vi": "GET DOWNTOWN 2023 là live concert do câu lạc bộ tổ chức theo mô hình tập thể. Tôi tham gia hậu cần, xử lý rủi ro và hỗ trợ những đầu việc tiền sự kiện.",
+        "en": "GET DOWNTOWN 2023 was a club-run live concert built collectively. I worked logistics, handled risk, and supported the pre-show tasks."
       },
       "detail": {
         "vi": "Vai trò của tôi thuộc phần chuẩn bị và hỗ trợ sản xuất — những công việc làm nền cho sân khấu vận hành. Không có ảnh cá nhân tại hiện trường và chưa có hồ sơ xác minh chức danh chính thức, nên tác phẩm được trình bày bằng ngữ cảnh sự kiện và phạm vi công việc do tôi xác nhận.",
@@ -644,14 +644,13 @@
       "contributions": [
         {
           "vi": "Hỗ trợ hậu cần và các đầu việc trước show",
-          "en": "Supported pre-show logistics"
+          "en": "Supported logistics and pre-show tasks"
         },
         {
           "vi": "Phối hợp xử lý rủi ro phát sinh",
-          "en": "Supported risk-handling tasks"
+          "en": "Handled risks as they came up"
         }
       ],
-      "outcome": null,
       "links": [
         {
           "label": "UEH Youth — Tổng kết chương trình",
@@ -681,19 +680,19 @@
       "year": 2026,
       "role": {
         "vi": "Điều phối cánh sân khấu · Phối hợp cue",
-        "en": "Stage-side operations · Cue coordination"
+        "en": "Stage-wing coordination · Cue coordination"
       },
       "tagline": {
         "vi": "Chương trình nghệ thuật · 28.04.2026",
-        "en": "Civic performance programme · 28 Apr 2026"
+        "en": "Arts programme · 28.04.2026"
       },
       "headline": {
-        "vi": "Điều phối biểu diễn trong một sự kiện nhiều lớp vận hành.",
-        "en": "Stage-side coordination within a larger civic programme."
+        "vi": "Chương trình nhiều lớp vận hành: tôi điều phối cánh sân khấu và phối hợp cue.",
+        "en": "A programme with many moving layers: I coordinated the wings and the cues."
       },
       "summary": {
-        "vi": "Trong Bản Giao Hưởng Xanh, tôi hỗ trợ điều phối hoạt động biểu diễn tại cánh sân khấu, theo dõi thứ tự nghệ sĩ và phối hợp cue qua bộ đàm.",
-        "en": "At Bản Giao Hưởng Xanh, I supported performance-side operations, tracking performer order and coordinating cues through radio communication."
+        "vi": "Trong Bản Giao Hưởng Xanh, tôi điều phối hoạt động biểu diễn ở cánh sân khấu, theo dõi thứ tự nghệ sĩ và phối hợp cue qua bộ đàm.",
+        "en": "On Bản Giao Hưởng Xanh I coordinated performance movement in the wings, tracked the running order, and kept cues in step over the radio."
       },
       "detail": {
         "vi": "Chương trình nghệ thuật diễn ra trong bối cảnh lễ khai mạc Tháng Công nhân 2026. Đóng góp của tôi thuộc phần điều phối biểu diễn, không đại diện cho công tác tổ chức toàn bộ chương trình cộng đồng hay những chỉ tiêu của ban tổ chức.",
@@ -702,14 +701,13 @@
       "contributions": [
         {
           "vi": "Theo dõi lượt ra vào và chuẩn bị tiết mục",
-          "en": "Tracked entry, exit and readiness"
+          "en": "Tracked entrances and act readiness"
         },
         {
           "vi": "Hỗ trợ vị trí và phối hợp qua bộ đàm",
-          "en": "Assisted positioning and radio coordination"
+          "en": "Held positions and coordinated by radio"
         }
       ],
-      "outcome": null,
       "links": [
         {
           "label": "Báo Người Lao Động",
@@ -738,20 +736,20 @@
       "status": "active_development",
       "year": 2026,
       "role": {
-        "vi": "Định hướng sáng tạo · Thiết kế hệ thống · Phát triển có AI hỗ trợ",
-        "en": "Creative direction · Systems design · AI-assisted development"
+        "vi": "Định hướng sáng tạo · Thiết kế hệ thống · Làm cùng AI",
+        "en": "Creative direction · Systems · Built with AI"
       },
       "tagline": {
         "vi": "Thế giới sinh tồn đang phát triển",
-        "en": "An evolving survival world"
+        "en": "Survival world in development"
       },
       "headline": {
-        "vi": "Một hòn đảo nơi những lựa chọn để lại hậu quả.",
-        "en": "A survival world built around consequences."
+        "vi": "Một thế giới sinh tồn đang dựng: khám phá, chế tạo, chiến đấu, và lựa chọn để lại hậu quả.",
+        "en": "A survival world in the making: explore, craft, fight, and live with what you chose."
       },
       "summary": {
-        "vi": "Ragnarok: The Last Island đang được phát triển như một trải nghiệm sinh tồn có quy luật: khám phá, thu thập, chế tạo, chiến đấu và tiến trình dài hạn.",
-        "en": "Ragnarok: The Last Island is being developed as a systemic survival experience built around exploration, gathering, crafting, combat and long-term progression."
+        "vi": "Ragnarok: The Last Island là trải nghiệm sinh tồn có quy luật: khám phá, thu thập, chế tạo, chiến đấu và tiến trình dài hạn. Tôi định hướng vòng lặp sinh tồn, thiết kế hệ thống và điều phối các vòng thử nghiệm.",
+        "en": "Ragnarok: The Last Island is a survival experience with rules: explore, gather, craft, fight, and a long arc. I set the survival loop, designed the systems, and ran the test rounds."
       },
       "detail": {
         "vi": "Điểm hấp dẫn nằm trong mối quan hệ giữa các hệ thống và hành vi người chơi, không phải chỉ ở số lượng tính năng. Dự án hiện vẫn đang phát triển; hình ảnh hoặc bản chơi cũ không được trình bày như chất lượng và nội dung bản phát hành cuối.",
@@ -759,15 +757,21 @@
       },
       "contributions": [
         {
-          "vi": "Định hướng vòng lặp sinh tồn và các hệ thống trò chơi",
-          "en": "Directed survival loops and game systems"
+          "vi": "Định hướng vòng lặp sinh tồn và các hệ thống",
+          "en": "Set the survival loop and its systems"
         },
         {
-          "vi": "Điều phối thử nghiệm và vòng lặp xây dựng AI-assisted",
-          "en": "Coordinated iteration and AI-assisted building"
+          "vi": "Điều phối thử nghiệm và các vòng xây dựng với AI",
+          "en": "Ran test rounds and AI-assisted build cycles"
         }
       ],
-      "outcome": null,
+      "outcome": {
+        "text": {
+          "vi": "Đang phát triển, chưa phát hành; mã nguồn mở trên GitHub.",
+          "en": "In development, not released; the source is public on GitHub."
+        },
+        "basis": "owner_reported"
+      },
       "links": [
         {
           "label": "Repository phát triển",
@@ -796,20 +800,20 @@
       "status": "active_rebuild",
       "year": 2026,
       "role": {
-        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình · Phát triển có AI hỗ trợ",
-        "en": "Product direction · Workflow design · AI-assisted development"
+        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình · Làm cùng AI",
+        "en": "Product idea · Process design · Built with AI"
       },
       "tagline": {
         "vi": "Từ brief đến phạm vi và báo giá",
-        "en": "From event brief to actionable production scope"
+        "en": "From brief to scope and quote"
       },
       "headline": {
-        "vi": "Biến kinh nghiệm sản xuất sự kiện thành một công cụ.",
-        "en": "Turning event-production knowledge into a working tool."
+        "vi": "Công cụ chuyển một brief sự kiện thành nhu cầu sản xuất, BOQ và báo giá có kiểm soát.",
+        "en": "A tool that turns an event brief into production needs, a BOQ, and a controlled quote."
       },
       "summary": {
-        "vi": "EventFlow khám phá cách chuyển một brief sự kiện thành các nhu cầu sản xuất, BOQ, định giá có kiểm soát và quy trình rà soát trước khi bàn giao.",
-        "en": "EventFlow explores a structured path from an event brief to production needs, BOQ, human-reviewed pricing and delivery review."
+        "vi": "EventFlow đưa một brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước khi bàn giao. Tôi xây mô hình quy trình và phát triển bản chạy được.",
+        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing, and a review step before hand-off. I built the process model and developed a working version."
       },
       "detail": {
         "vi": "Dự án hình thành từ bài toán thật của lĩnh vực sản xuất sự kiện và từng có một browser-local workflow demo. Phiên bản mới đang được tái thiết; bản demo lịch sử là bằng chứng thiết kế quy trình, không phải bằng chứng một SaaS đã thương mại hóa.",
@@ -818,14 +822,20 @@
       "contributions": [
         {
           "vi": "Xây dựng mô hình quy trình và nhu cầu người dùng",
-          "en": "Mapped workflow and user needs"
+          "en": "Built the process model and the user needs"
         },
         {
-          "vi": "Phát triển và thử nghiệm giải pháp có AI hỗ trợ",
-          "en": "Built and tested AI-assisted product iterations"
+          "vi": "Phát triển và thử nghiệm bản giải pháp có AI hỗ trợ",
+          "en": "Developed and tested it with AI assistance"
         }
       ],
-      "outcome": null,
+      "outcome": {
+        "text": {
+          "vi": "Bản chạy được, dùng cho công việc thật — chưa mở bán.",
+          "en": "A working build used on real jobs — not for sale yet."
+        },
+        "basis": "owner_reported"
+      },
       "links": [
         {
           "label": "Repository EventFlow",
@@ -856,19 +866,19 @@
       "year": null,
       "role": {
         "vi": "Sáng tác",
-        "en": "Composition"
+        "en": "Songwriting"
       },
       "tagline": {
         "vi": "Tác phẩm sáng tác",
-        "en": "Original composition"
+        "en": "Original song"
       },
       "headline": {
-        "vi": "Một câu chuyện âm nhạc ở vai trò người viết.",
-        "en": "A musical idea from the composer's side."
+        "vi": "Ca khúc tôi viết; bản thu và video quay tại UEH.",
+        "en": "A song I wrote; recorded and filmed at UEH."
       },
       "summary": {
-        "vi": "“Mùa Hạ Thứ 18” là tác phẩm tôi giới thiệu với vai trò người sáng tác, có bản reel được chia sẻ trên Facebook.",
-        "en": "“Mùa Hạ Thứ 18” is presented as a composition work, with a Facebook Reel supplied as the original viewing source."
+        "vi": "“Mùa Hạ Thứ 18” là ca khúc tôi viết. Bản thu và video được quay tại UEH, chia sẻ dưới dạng reel.",
+        "en": "“Mùa Hạ Thứ 18” is a song I wrote. It was recorded and filmed at UEH and shared as a reel."
       },
       "detail": {
         "vi": "Khác với vai trò hát trong “Nếu ngày mai”, ở tác phẩm này phần đóng góp được xác nhận của tôi là sáng tác. Các credit thu âm và phát hành khác chưa được kiểm chứng, nên phần trình bày giữ đúng phạm vi đó.",
@@ -877,10 +887,9 @@
       "contributions": [
         {
           "vi": "Sáng tác ca khúc",
-          "en": "Composed the song"
+          "en": "Wrote the song"
         }
       ],
-      "outcome": null,
       "links": [
         {
           "label": "Reel gốc",
@@ -922,16 +931,16 @@
         "en": "Live performance · Vocals"
       },
       "tagline": {
-        "vi": "Âm nhạc trên sân khấu",
-        "en": "Performing in front of an audience"
+        "vi": "Ảnh biểu diễn trực tiếp",
+        "en": "Live performance photographs"
       },
       "headline": {
-        "vi": "Những khoảnh khắc chỉ tồn tại một lần trên sân khấu.",
-        "en": "The moments that only exist on stage."
+        "vi": "Tuyển tập ảnh từ các lần tôi hát trên sân khấu.",
+        "en": "A set of photographs from the nights I sang on stage."
       },
       "summary": {
-        "vi": "Tuyển tập ảnh biểu diễn ghi lại phần thực hành âm nhạc trực tiếp của tôi, từ những khoảnh khắc cận cảnh đến biểu diễn cùng tập thể.",
-        "en": "A curated set of real performance photographs documents my live music practice, from close-up moments to collaborative stage settings."
+        "vi": "Tuyển tập ảnh ghi lại phần biểu diễn trực tiếp của tôi, từ những khung cận cảnh đến các lần hát cùng tập thể.",
+        "en": "A photo set of my live performing, from close frames to singing with a group."
       },
       "detail": {
         "vi": "Hồ sơ gồm 28 ảnh từ một thư mục biểu diễn, trong đó NHP_0440.jpg là ứng viên ảnh mở đầu đã được tôi xác nhận nhận diện. Bộ ảnh không đồng nghĩa 28 chương trình riêng biệt; ngày diễn, tên show và bản quyền nhiếp ảnh cần xác nhận trước khi ghi chú hoặc đăng tải.",
@@ -943,7 +952,6 @@
           "en": "Performed live"
         }
       ],
-      "outcome": null,
       "links": [],
       "media": [
         {
@@ -975,27 +983,39 @@
       "status": "completed_student_experiment",
       "year": null,
       "role": {
-        "vi": "Ý tưởng · Kịch bản · Thiết kế thử nghiệm · Voice-over · Lên hình",
-        "en": "Concept · Script · Experiment design · Voice-over · On-camera"
+        "vi": "Ý tưởng · Kịch bản · Thử nghiệm · Voice-over · Lên hình",
+        "en": "Idea · Script · Experiment · Voice-over · On camera"
       },
       "tagline": {
         "vi": "Quan sát hành vi qua một thử nghiệm",
-        "en": "Exploring behaviour through an experiment"
+        "en": "Watching behaviour through one experiment"
       },
       "headline": {
-        "vi": "Biến một câu hỏi về đám đông thành câu chuyện trên màn hình.",
-        "en": "Turning a question about crowds into an on-camera experiment."
+        "vi": "Video về hành vi đám đông: tôi làm từ ý tưởng, kịch bản đến thiết kế thử nghiệm.",
+        "en": "A video on crowd behaviour: I took it from idea and script to the experiment itself."
       },
       "summary": {
-        "vi": "Tôi tham gia từ ý tưởng, kịch bản đến thiết kế thử nghiệm và thể hiện bằng giọng nói, hình ảnh trong một video về hành vi đám đông.",
-        "en": "I developed the concept, script and experiment structure, then contributed voice and on-camera presentation for a crowd-behaviour video."
+        "vi": "Một thử nghiệm về hành vi đám đông, kể bằng hình ảnh và giọng nói. Tôi tham gia từ ý tưởng, kịch bản, thiết kế thử nghiệm đến phần thể hiện.",
+        "en": "An experiment on crowd behaviour, told with pictures and voice. I was in it from the idea and the script to the experiment design and the delivery."
       },
       "detail": {
         "vi": "Điểm đáng giới thiệu là cách biến một câu hỏi xã hội thành sản phẩm có cấu trúc và thể hiện được. Kết quả thực nghiệm chưa được thẩm định độc lập, nên video được giới thiệu như một dự án sáng tạo học thuật, không phải công bố khoa học.",
         "en": "The value of the work lies in translating a behavioural question into a structured presentation. Its methodology and results have not been independently reviewed, so it is shown as an academic creative experiment rather than a scientific finding."
       },
-      "contributions": [],
-      "outcome": null,
+      "contributions": [
+        {
+          "vi": "Viết ý tưởng và kịch bản",
+          "en": "Wrote the idea and the script"
+        },
+        {
+          "vi": "Thiết kế thử nghiệm",
+          "en": "Designed the experiment"
+        },
+        {
+          "vi": "Lồng tiếng và lên hình",
+          "en": "Voiced it and appeared on camera"
+        }
+      ],
       "links": [
         {
           "label": "Video nguyên bản",
@@ -1034,26 +1054,34 @@
       "year": null,
       "role": {
         "vi": "Trưởng nhóm · Biên tập video",
-        "en": "Project lead · Video editing"
+        "en": "Team lead · Video editing"
       },
       "tagline": {
         "vi": "Dự án phim tư liệu thực địa",
-        "en": "A field-based documentary assignment"
+        "en": "Field documentary project"
       },
       "headline": {
-        "vi": "Khi tư liệu, hiện trường và nhịp dựng cùng kể chuyện.",
-        "en": "Building a documentary through fieldwork and editing."
+        "vi": "Phim tư liệu quay tại Bảo tàng Chứng tích Chiến tranh: tôi dẫn nhóm và biên tập.",
+        "en": "A documentary shot at the War Remnants Museum: I led the team and edited it."
       },
       "summary": {
-        "vi": "Dự án tư liệu tại Bảo tàng Chứng tích Chiến tranh được thực hiện với vai trò trưởng nhóm và biên tập video của tôi.",
-        "en": "A field-based documentary project at the War Remnants Museum, with my contribution in team leadership and video editing."
+        "vi": "Dự án tư liệu thực hiện tại Bảo tàng Chứng tích Chiến tranh. Tôi là trưởng nhóm và người biên tập video.",
+        "en": "A documentary project shot at the War Remnants Museum. I was the team lead and the video editor."
       },
       "detail": {
         "vi": "Tác phẩm thể hiện năng lực tổ chức một dự án nội dung và biên tập tư liệu thực địa. Đây là bài tập/dự án học thuật, không phải một bộ phim do bảo tàng đặt hàng.",
         "en": "The work reflects coordinating a content project and editing field material. It is an academic project, not a museum-commissioned film."
       },
-      "contributions": [],
-      "outcome": null,
+      "contributions": [
+        {
+          "vi": "Dẫn nhóm sản xuất",
+          "en": "Led the production team"
+        },
+        {
+          "vi": "Biên tập video",
+          "en": "Edited the film"
+        }
+      ],
       "links": [
         {
           "label": "Video nguyên bản",
@@ -1095,23 +1123,27 @@
         "en": "Video editing"
       },
       "tagline": {
-        "vi": "Biên tập phim giới thiệu concept nội thất",
-        "en": "Editing an interior-design concept film"
+        "vi": "Phim giới thiệu concept nội thất",
+        "en": "Interior concept film"
       },
       "headline": {
-        "vi": "Dựng nhịp để một ý tưởng không gian dễ hình dung hơn.",
-        "en": "Helping an interior concept come alive through editing."
+        "vi": "Phim giới thiệu concept nội thất: tôi biên tập để ý tưởng không gian dễ hình dung.",
+        "en": "An interior concept film: my edit makes the spatial idea easier to picture."
       },
       "summary": {
-        "vi": "Tôi phụ trách biên tập video giới thiệu một concept thiết kế nội thất, tập trung vào nhịp dựng và cách truyền đạt ý tưởng không gian.",
-        "en": "I edited a presentation film for an interior-design concept, focusing on pacing and communicating spatial ideas."
+        "vi": "Video giới thiệu một concept thiết kế nội thất. Tôi phụ trách biên tập, tập trung vào nhịp dựng và cách truyền đạt ý tưởng không gian.",
+        "en": "A film introducing an interior design concept. I edited it, working on pace and on making the spatial idea read."
       },
       "detail": {
         "vi": "Đây là công việc biên tập cho dự án học phần của người học thiết kế nội thất khác. Phạm vi đóng góp là video editing; không nhận mình là tác giả thiết kế nội thất hoặc đơn vị thực hiện chiến dịch thương mại.",
         "en": "This was editing work for another student's interior-design course project. My contribution was video editing, not architectural authorship or a commissioned advertising campaign."
       },
-      "contributions": [],
-      "outcome": null,
+      "contributions": [
+        {
+          "vi": "Biên tập video giới thiệu concept",
+          "en": "Edited the concept film"
+        }
+      ],
       "links": [
         {
           "label": "Video nguyên bản",
@@ -1153,22 +1185,26 @@
       },
       "tagline": {
         "vi": "Giọng kể giàu năng lượng",
-        "en": "Expressive motivational narration"
+        "en": "High-energy read"
       },
       "headline": {
-        "vi": "Nhịp kể tạo lực cho thông điệp.",
-        "en": "Giving a message momentum through voice."
+        "vi": "Mẫu voice-over truyền cảm hứng, lưu nguyên bản để nghe trực tiếp.",
+        "en": "An inspirational voice-over sample, kept as recorded so it can be heard as is."
       },
       "summary": {
-        "vi": "Một mẫu voice-over theo hướng truyền cảm hứng, được lưu dưới dạng tác phẩm nguyên bản để nghe và đánh giá trực tiếp.",
-        "en": "A motivational voice-over sample retained in its original form for direct listening."
+        "vi": "Một mẫu voice-over theo hướng truyền cảm hứng. Bản gốc mở được ngay, không qua chỉnh sửa.",
+        "en": "A voice-over sample in an inspirational register. The original opens straight from the link, unedited."
       },
       "detail": {
         "vi": "Mẫu này chứng minh phạm vi chất liệu giọng được chủ portfolio cung cấp; chưa có vòng nghe độc lập để đánh giá kỹ thuật thu âm hoặc âm sắc.",
         "en": "This source demonstrates a category of narration supplied by the owner. Sound quality and vocal performance have not yet been independently audited."
       },
-      "contributions": [],
-      "outcome": null,
+      "contributions": [
+        {
+          "vi": "Đọc voice-over",
+          "en": "Performed the voice-over"
+        }
+      ],
       "links": [
         {
           "label": "Nghe bản gốc",
@@ -1211,22 +1247,26 @@
       },
       "tagline": {
         "vi": "Giọng kể tư liệu và lịch sử",
-        "en": "Narration for history and reportage"
+        "en": "Documentary and history read"
       },
       "headline": {
-        "vi": "Một sắc thái khác của giọng kể.",
-        "en": "A different register of storytelling."
+        "vi": "Mẫu voice-over theo phong cách lịch sử và phóng sự.",
+        "en": "A voice-over sample in a documentary register."
       },
       "summary": {
-        "vi": "Mẫu voice-over theo phong cách lịch sử/phóng sự, phù hợp trình bày song song với voice-over truyền cảm hứng để thể hiện phạm vi thể loại.",
-        "en": "A historical and reportage-style voice-over sample, complementing the motivational narration work."
+        "vi": "Mẫu voice-over thứ hai, chất giọng lịch sử/phóng sự, đặt cạnh bản truyền cảm hứng để thấy phạm vi giọng đọc.",
+        "en": "A second sample, in a historical reportage register, sitting next to the inspirational one to show the range."
       },
       "detail": {
         "vi": "Giữ nguyên bản nguồn và để người nghe tự đánh giá; không tự gán nhận xét kỹ thuật về chất giọng khi chưa kiểm tra audio.",
         "en": "The original is preserved for listening. Technical judgements about vocal fidelity or sound design are reserved until the recording can be reviewed."
       },
-      "contributions": [],
-      "outcome": null,
+      "contributions": [
+        {
+          "vi": "Đọc voice-over",
+          "en": "Performed the voice-over"
+        }
+      ],
       "links": [
         {
           "label": "Nghe bản gốc",
@@ -1268,15 +1308,15 @@
       },
       "tagline": {
         "vi": "AI tạo sinh trong hình ảnh quảng bá sự kiện",
-        "en": "Generative AI in event-promotion visuals"
+        "en": "Generative AI in event promotion imagery"
       },
       "headline": {
-        "vi": "Khi người làm sự kiện và khán giả nhìn cùng một hình ảnh.",
-        "en": "How producers and audiences read the same visual."
+        "vi": "Khóa luận so sánh cách nhìn hình ảnh quảng bá sự kiện có AI tạo sinh.",
+        "en": "A thesis comparing how people read event imagery made with generative AI."
       },
       "summary": {
-        "vi": "Đề tài khóa luận đang triển khai tìm hiểu sự khác biệt trong đánh giá hình ảnh quảng bá sự kiện có AI tạo sinh giữa phía sản xuất và người tham dự tại TP.HCM.",
-        "en": "An ongoing thesis explores differences between event producers' and attendees' evaluations of generative-AI-assisted promotional visuals in Ho Chi Minh City."
+        "vi": "Đề tài khóa luận đang triển khai: so sánh cách người làm sản xuất và người tham dự đánh giá hình ảnh quảng bá sự kiện do AI tạo sinh, tại TP.HCM. Tôi xác định câu hỏi, thiết kế nghiên cứu và hướng so sánh.",
+        "en": "A thesis in progress: how producers and attendees judge event promotion imagery made with generative AI, in Ho Chi Minh City. I set the question, the research design, and the comparison."
       },
       "detail": {
         "vi": "Tài liệu nghiên cứu đề xuất phỏng vấn bán cấu trúc, kích thích bằng hình ảnh và phân tích Framework Method. Đây là bản thảo học thuật, chưa phải kết quả nghiên cứu đã xuất bản hoặc được nghiệm thu; dữ liệu người tham gia phải được giữ kín.",
@@ -1285,14 +1325,13 @@
       "contributions": [
         {
           "vi": "Xác định câu hỏi và thiết kế nghiên cứu",
-          "en": "Framed the question and study design"
+          "en": "Set the question and the research design"
         },
         {
           "vi": "Xây dựng hướng so sánh giữa nhóm sản xuất và khán giả",
-          "en": "Designed a producer–audience comparison"
+          "en": "Built the producer/attendee comparison"
         }
       ],
-      "outcome": null,
       "links": [],
       "media": [],
       "related": [
@@ -1316,19 +1355,19 @@
       "year": null,
       "role": {
         "vi": "Gia sư Toán cao cấp 1:1",
-        "en": "One-on-one Advanced Mathematics tutor"
+        "en": "One-to-one advanced maths tutor"
       },
       "tagline": {
         "vi": "Hỗ trợ học tập cá nhân hóa",
-        "en": "Individualized learning support"
+        "en": "One-to-one tutoring"
       },
       "headline": {
-        "vi": "Bắt đầu từ những lỗ hổng kiến thức căn bản.",
-        "en": "Starting where foundational understanding needs rebuilding."
+        "vi": "Gia sư Toán cao cấp 1:1, bắt đầu từ chỗ hổng kiến thức nền.",
+        "en": "One-to-one advanced maths tutoring, starting from the gaps underneath."
       },
       "summary": {
-        "vi": "Tôi hỗ trợ một người học Toán cao cấp theo hình thức 1:1, tập trung củng cố kiến thức nền và hướng tới mục tiêu môn học đã đặt ra.",
-        "en": "I tutored one Advanced Mathematics learner individually, focusing on foundational understanding and the learner's course objective."
+        "vi": "Tôi hỗ trợ một người học Toán cao cấp theo hình thức 1:1, củng cố kiến thức nền và bám mục tiêu môn học đã đặt ra.",
+        "en": "I tutored one student in advanced maths, one to one, rebuilding the foundations and keeping to the course goal we set."
       },
       "detail": {
         "vi": "Theo thông tin tôi cung cấp, người học đã đạt mục tiêu môn học. Không có số liệu hay giấy tờ xác nhận độc lập về điểm số, nên câu chuyện nằm ở cách tiếp cận hỗ trợ người học, không phải biểu đồ tỷ lệ thành công.",
@@ -1336,14 +1375,14 @@
       },
       "contributions": [
         {
-          "vi": "Hỗ trợ một học viên theo tiến độ cá nhân",
-          "en": "Supported one learner's individual progression"
+          "vi": "Hỗ trợ một học viên theo tiến độ riêng",
+          "en": "Tutored one student on their own pace"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Một người học đạt mục tiêu môn học theo ghi nhận của chủ portfolio.",
-          "en": "One learner reached their course objective, as reported by the owner."
+          "vi": "Người học đạt mục tiêu môn học đã đặt ra.",
+          "en": "The student reached the course goal we set."
         },
         "basis": "owner_reported"
       },
