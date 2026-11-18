@@ -8,8 +8,6 @@ import { audio } from '../audio'
 import type { PanelId } from '../content'
 import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
 
-let lockedOnce = false
-
 export function requestLock() {
   const el = canvasRef.el
   const s = useStore.getState()
@@ -27,10 +25,12 @@ function checkLockLater() {
     const st = useStore.getState()
     if (st.phase !== 'playing' || st.panel) return
     if (useSeat.getState().seated) return
-    if (!st.locked && !st.freeMouse) {
-      if (lockedOnce) st.setPaused(true)
-      else st.setFree(true)
-    }
+    // Phones have no pointer lock, and the free-cursor fallback is gone from
+    // the desktop entirely: a cursor that can walk but cannot aim is the state
+    // this used to fall into. If the lock did not arrive, say so on the pause
+    // screen, where one click on the whole page brings it back.
+    if (st.touch || st.freeMouse) return
+    if (!st.locked) st.setPaused(true)
   }, 700)
 }
 
@@ -152,24 +152,23 @@ export function Player() {
       const s = st.getState()
       s.setLocked(locked)
       if (locked) {
-        lockedOnce = true
         s.setPaused(false)
       } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch &&
                  !useSeat.getState().seated) s.setPaused(true)
     }
     const onLockError = () => {
       const s = st.getState()
-      // A seated visitor chooses with a cursor on purpose; losing the lock is
-      // not a reason to throw a pause screen over the film.
+      // A seated visitor aims at the film list, so a refused lock must not turn
+      // into a pause screen over the film either: the crosshair keeps working.
       if (useSeat.getState().seated) {
-        s.setFree(true)
         s.setPaused(false)
         return
       }
-      if (!lockedOnce) {
-        s.setFree(true)
+      if (s.touch) {
         s.setPaused(false)
-      } else s.setPaused(true)
+        return
+      }
+      s.setPaused(true)
     }
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement === el) look(e.movementX, e.movementY)
@@ -222,6 +221,11 @@ export function Player() {
           return
         }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
+        // Sitting in the cinema: 1-6 put a film on the screen without aiming.
+        if (useSeat.getState().seated) {
+          const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)
+          if (n) window.dispatchEvent(new CustomEvent('orbita-seat-pick', { detail: Number(n[1]) - 1 }))
+        }
         if (e.code === 'KeyI' && !s.panel) openPanel('about')
         if (e.code === 'KeyM') {
           s.setMuted(!s.muted)

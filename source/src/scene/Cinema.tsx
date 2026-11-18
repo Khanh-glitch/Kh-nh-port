@@ -555,13 +555,23 @@ export const seatSit = () => {
   player.pitch = SEAT_PITCH
   seatBlend.t = 0
   useSeat.setState({ seated: true, chooser: true })
-  // Choosing happens with a visible cursor: hand the pointer back and keep the
-  // pause screen away, or the seat would come with a locked cursor and no way
-  // to click a row.
-  st.setFree(true)
+  // The whole session keeps one pointer story from here on: aiming with the
+  // crosshair, keys 1-6 for the list. Nothing hands the cursor back, so the
+  // seat can never end with a pointer that cannot press a row.
+  st.setFree(false)
   st.setPaused(false)
-  if (document.pointerLockElement) document.exitPointerLock()
-  toast('Đã ngồi vào ghế · bấm một dòng để chiếu · Esc đứng dậy', 4600)
+  if (!document.pointerLockElement && !st.touch) {
+    const el = canvasRef.el
+    if (el) {
+      try {
+        const p = el.requestPointerLock() as unknown as Promise<void> | undefined
+        p?.catch?.(() => {})
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  toast('Đã ngồi vào ghế · bấm hoặc phím 1–6 để chiếu · Esc đứng dậy', 4600)
 }
 export const seatStand = () => {
   const st = useStore.getState()
@@ -573,10 +583,7 @@ export const seatStand = () => {
   const aisle = worldPos(ex, AISLE_LOCAL[0], AISLE_LOCAL[1], AISLE_LOCAL[2])
   player.pos.set(aisle.x, aisle.y, aisle.z)
   const el = canvasRef.el
-  if (st.touch || !el) {
-    st.setFree(true)
-    return
-  }
+  if (st.touch || !el) return
   st.setFree(false)
   try {
     const p = el.requestPointerLock() as unknown as Promise<void> | undefined
@@ -584,14 +591,12 @@ export const seatStand = () => {
   } catch {
     /* ignore */
   }
-  // A browser that refuses the lock right after Esc still lets the visitor
-  // walk with a visible cursor. Falling back to that beats a pause screen.
+  // A browser that refuses the lock right after Esc is not left with a cursor
+  // that can walk but cannot aim: it gets the pause screen, whose one click
+  // brings the lock back.
   window.setTimeout(() => {
     const s2 = useStore.getState()
-    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) {
-      s2.setFree(true)
-      s2.setPaused(false)
-    }
+    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) s2.setPaused(true)
   }, 750)
   toast('Đứng dậy · đi tiếp', 2400)
 }
@@ -653,7 +658,7 @@ function chooserTexture() {
     ctx.stroke()
     ctx.font = `600 17px ${FONT}`
     ctx.fillStyle = 'rgba(255,255,255,0.4)'
-    ctx.fillText('BẤM MỘT DÒNG ĐỂ CHIẾU', 56, h - 34)
+    ctx.fillText('BẤM HOẶC PHÍM 1–6 ĐỂ CHIẾU', 56, h - 34)
     // The way out has to be visible and clickable: a visitor who does not know
     // about Esc would otherwise sit here with a cursor and nothing to press.
     ctx.fillStyle = 'rgba(255,255,255,0.09)'
@@ -808,6 +813,17 @@ export function Cinema() {
     st.reelT = 0
     st.flash = 1
   }, [st])
+  // Number keys reach the seat without aiming: the crosshair stays where the
+  // visitor left it while his hand is on the keyboard.
+  useEffect(() => {
+    const onPick = (event: Event) => {
+      const index = (event as CustomEvent).detail
+      if (typeof index === 'number' && useSeat.getState().seated && useSeat.getState().chooser)
+        pickFilm(Math.max(0, Math.min(PROJECT_FILMS.length - 1, index)))
+    }
+    window.addEventListener('orbita-seat-pick', onPick)
+    return () => window.removeEventListener('orbita-seat-pick', onPick)
+  }, [pickFilm])
   // A seated visitor who finishes a film gets the list back; everyone else
   // keeps the old behaviour of moving on to the next film.
   const filmEnded = useCallback(() => {
@@ -821,9 +837,9 @@ export function Cinema() {
   const next = () => {
     const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
     setProjectFilm(nextFilm)
-    // Release the cursor so native video/Drive controls remain usable.
-    useStore.getState().setFree(true)
-    if (document.pointerLockElement) document.exitPointerLock()
+    // The film plays on the room's own screen, not in a DOM overlay, so there
+    // is nothing to click inside it: the pointer stays locked and the cursor
+    // stays out of the way.
     st.reel = nextFilm
     st.reelT = 0
     st.flash = 1

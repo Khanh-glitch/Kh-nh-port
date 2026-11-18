@@ -384,8 +384,8 @@ const ui = {
     featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
     keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
     keysAll: { vi: 'E CẢ BA MÀN', en: 'E ALL THREE' },
-    keysSwipe: { vi: 'VUỐT ĐỔI MÀN', en: 'SWIPE TO CHANGE' },
-    keysBack: { vi: 'ESC LÙI RA', en: 'ESC BACK' },
+    keysSwipe: { vi: 'RÊ VÀO MÀN ĐỂ XEM', en: 'HOVER A DISPLAY' },
+    keysBack: { vi: 'RÊ LÊN ĐỂ RA', en: 'LIFT TO LEAVE' },
 };
 
 const ARROW = 'M7 17 17 7M8 7h9v9';
@@ -1213,11 +1213,11 @@ const SIZES = {
 const INTERACTIVE = new Set([0, 2, 3, 5]);
 const IDLE_BEFORE_AUTOPLAY = 11;
 const DESTINATION_HOLD = 8;
-const GAZE_DWELL = 170; // ms of cursor rest before the eye leans in
-const ZOOM_OUT_DELAY = 320; // ms off the glass before the eye comes back out
-const SWIPE_MIN = 54; // px of horizontal travel that counts as a swipe
 const FADE_MS = 560; // crossfade between a screen's content and the takeover
-const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - the swipe order
+const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - left to right
+// How far above the top edge of the displays the pointer has to travel before
+// it counts as "left the screens" and the eye goes back to the pilot seat.
+const ABOVE_GLASS_PX = 8;
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
 /**
@@ -1589,8 +1589,15 @@ export function createExhibition(renderer) {
   let mode = 'dock';
   let selected = triad.state.selected;
   let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress };
-  let gazeIndex = null, gazeAt = 0, gazeSent = null, zoomOutAt = 0;
-  const swipe = { active: false, x: 0, y: 0, at: 0, consumed: false };
+  // One gesture, one job (laptop):
+  //   cockpit  - no cursor at all; E opens the three displays; Enter/J launches
+  //   displays - the cursor appears; a display under it leans the eye in;
+  //              the gap between two displays holds the eye halfway;
+  //              riding above the top edge (or leaving the canvas) goes back
+  let pairKey = '';
+  let pairWanted = null;
+  const rects = new Map();
+  let unionRect = null;
 
   const isFocused = index => mode === index || index === 5;
 
@@ -1677,43 +1684,105 @@ export function createExhibition(renderer) {
     if (index === undefined) return null;
     return { index, u: hit.uv.x, v: hit.uv.y };
   }
-  // Cursor-driven lean-in: the visitor looks at the screen the pointer rests
-  // on. A short dwell keeps a pointer that merely crosses the cockpit from
-  // yanking the camera, and a screen that is already read is never re-requested.
-  function gaze() {
-    const hit = pick(pointer.x, pointer.y);
-    const want = hit && (hit.index === 0 || hit.index === 2 || hit.index === 3) ? hit.index : null;
-    if (want !== gazeIndex) { gazeIndex = want; gazeAt = performance.now(); }
-    if (want === null) {
-      // Off the glass: the eye comes back out, but only once the pointer has
-      // really left every screen - brushing a frame must not yank the camera.
-      if (mode !== 'dock' && mode !== 'all' && !zoomOutAt) zoomOutAt = performance.now() + ZOOM_OUT_DELAY;
-      return;
+  // Where each display currently sits, in CSS pixels. The gap between two of
+  // them is a real place on the screen, and riding above them is the way out,
+  // so both need the projected quads, not just the ray-cast hit.
+  function measure() {
+    rects.clear();
+    unionRect = null;
+    if (!cameraRef || !canvas) return rects;
+    const box = canvas.getBoundingClientRect();
+    if (!box.width || !box.height) return rects;
+    const v = new THREE.Vector3();
+    const eyeSpace = new THREE.Vector3();
+    for (const [index, entry] of surfaces) {
+      const mesh = entry?.mesh;
+      if (!mesh || !SIZES[index] || index === 5) continue;
+      const g = mesh.geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, seen = 0;
+      for (const x of [b.min.x, b.max.x])
+        for (const y of [b.min.y, b.max.y]) {
+          v.set(x, y, (b.min.z + b.max.z) / 2).applyMatrix4(mesh.matrixWorld);
+          // A display partly behind the eye projects mirrored coordinates; a
+          // rect built from those would swallow the whole window.
+          eyeSpace.copy(v).applyMatrix4(cameraRef.matrixWorldInverse);
+          if (eyeSpace.z > -0.05) continue;
+          v.project(cameraRef);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y)) continue;
+          seen += 1;
+          const px = (v.x * 0.5 + 0.5) * box.width;
+          const py = (-v.y * 0.5 + 0.5) * box.height;
+          minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+          minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+        }
+      if (seen < 4) continue;
+      rects.set(index, { left: minX, right: maxX, top: minY, bottom: maxY });
+      unionRect = unionRect
+        ? { left: Math.min(unionRect.left, minX), right: Math.max(unionRect.right, maxX),
+            top: Math.min(unionRect.top, minY), bottom: Math.max(unionRect.bottom, maxY) }
+        : { left: minX, right: maxX, top: minY, bottom: maxY };
     }
-    zoomOutAt = 0;
-    if (gazeIndex === gazeSent) return;
-    if (performance.now() - gazeAt < GAZE_DWELL) return;
-    gazeSent = gazeIndex;
-    focusScreen(gazeIndex);
+    return rects;
+  }
+  // Two displays side by side: the space between their projected edges is the
+  // halfway view. Nothing else is blended, so the eye never drifts on its own.
+  function gapAt(x, y) {
+    if (!unionRect) measure();
+    if (!unionRect || y < unionRect.top || y > unionRect.bottom) return null;
+    const list = [...rects.entries()].sort((a, b) => a[1].left - b[1].left);
+    for (let i = 0; i < list.length - 1; i += 1) {
+      const a = list[i], b = list[i + 1];
+      if (x > a[1].right && x < b[1].left) {
+        const span = Math.max(1, b[1].left - a[1].right);
+        return { a: a[0], b: b[0], t: Math.min(1, Math.max(0, (x - a[1].right) / span)) };
+      }
+    }
+    return null;
   }
   function focusScreen(index) {
-    gazeIndex = index;
-    gazeSent = index;
-    zoomOutAt = 0;
+    pairKey = '';
+    pairWanted = null;
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: index }));
   }
+  function focusPair(a, b, t) {
+    const key = a + ':' + b + ':' + t.toFixed(2);
+    pairWanted = { a, b, t };
+    if (key === pairKey) return;
+    pairKey = key;
+    window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: { pair: true, a, b, t } }));
+  }
   function zoomOut() {
-    gazeSent = null;
-    zoomOutAt = 0;
+    pairKey = '';
+    pairWanted = null;
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'dock' }));
   }
   function hover() {
-    if (parked || disposed || !introCompleted || !pointer.inside) { triad.leave(); return; }
+    if (parked || disposed || !introCompleted) { triad.leave(); return; }
+    // Cockpit view: the pointer is not a tool here, so it is not shown and it
+    // does not move the eye. E is what opens the displays.
+    if (mode === 'dock') {
+      if (canvas) canvas.style.cursor = 'none';
+      triad.leave();
+      return;
+    }
+    if (!pointer.inside) return;
     const hit = pick(pointer.x, pointer.y);
-    if (!hit) { triad.leave(); canvas.style.cursor = 'default'; gaze(); return; }
-    const result = triad.pointer(hit.index, hit.u, hit.v, isFocused(hit.index));
-    canvas.style.cursor = result?.cursor ?? 'default';
-    gaze();
+    if (hit) {
+      const result = triad.pointer(hit.index, hit.u, hit.v, isFocused(hit.index));
+      canvas.style.cursor = result?.cursor ?? 'default';
+      pairKey = '';
+      pairWanted = null;
+      if ([0, 2, 3].includes(hit.index) && mode !== hit.index) focusScreen(hit.index);
+      return;
+    }
+    triad.leave();
+    canvas.style.cursor = 'default';
+    const gap = gapAt(pointer.x, pointer.y);
+    if (gap) { focusPair(gap.a, gap.b, gap.t); return; }
+    // Left the glass upward: back to the pilot seat, cursor gone again.
+    if (unionRect && pointer.y < unionRect.top - ABOVE_GLASS_PX) zoomOut();
   }
   function activate(hit) {
     const result = triad.click(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -1726,34 +1795,25 @@ export function createExhibition(renderer) {
   const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; };
   const onPointerLeave = () => {
     pointer.inside = false; pointer.dirty = true;
-    gazeIndex = null; gazeSent = null; zoomOutAt = 0; swipe.active = false;
-    // Leaving the cockpit surface returns the eye to the pilot pose.
-    if (introCompleted) zoomOut();
-  };
-  // Swiping moves the eye along the triad: left is the next screen, right the
-  // previous one. A short, mostly horizontal drag only - taps still select.
-  const onPointerDown = event => {
-    if (parked || disposed || !introCompleted) return;
-    swipe.active = true; swipe.x = event.clientX; swipe.y = event.clientY;
-    swipe.at = performance.now(); swipe.consumed = false;
-  };
-  const onPointerUp = event => {
-    const wasActive = swipe.active;
-    swipe.active = false;
-    if (!wasActive || parked || disposed || !introCompleted) return;
-    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
-    const elapsed = performance.now() - swipe.at;
-    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.5 || elapsed > 640) return;
-    swipe.consumed = true;
-    const at = TRIAD_ORDER.indexOf(mode);
-    const base = at < 0 ? (dx < 0 ? -1 : 0) : at;
-    focusScreen(TRIAD_ORDER[(base + (dx < 0 ? 1 : 2) + 3) % 3]);
+    pairKey = '';
+    // Leaving the cockpit surface is one of the two ways out of the displays.
+    if (introCompleted && mode !== 'dock') zoomOut();
+    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
   };
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
-    if (swipe.consumed) { swipe.consumed = false; return; }
     const hit = pick(event.clientX, event.clientY);
-    if (hit) activate(hit);
+    // Cockpit view: the pointer is hidden here, so a tap on a display opens the
+    // reading view (phones have no E) and any other tap is the launch prompt the
+    // canopy is already showing. Enter and J launch too.
+    if (mode === 'dock') {
+      if (hit && [0, 2, 3].includes(hit.index)) { focusScreen(hit.index); return; }
+      if (gate.ready) window.dispatchEvent(new Event('orbita-hx9-enter'));
+      return;
+    }
+    if (hit) { activate(hit); return; }
+    // Tapping the empty cockpit is the touch equivalent of lifting the pointer.
+    zoomOut();
   };
   const onKey = event => {
     if (parked || disposed || !introCompleted || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
@@ -1763,18 +1823,15 @@ export function createExhibition(renderer) {
     if (event.code === 'Enter' || event.code === 'KeyE' || event.code === 'Escape') return;
     if (triad.key(event.code)) event.preventDefault();
   };
-  const onCameraMode = event => { mode = event.detail ?? 'dock'; };
+  const onCameraMode = event => {
+    mode = event.detail ?? 'dock';
+    pairKey = '';
+    pointer.dirty = true;
+    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+  };
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerleave', onPointerLeave);
-  canvas?.addEventListener('pointerdown', onPointerDown);
-  canvas?.addEventListener('pointerup', onPointerUp);
-  canvas?.addEventListener('pointercancel', () => { swipe.active = false; });
   canvas?.addEventListener('click', onClick);
-  // Scrolling away from the glass is the mouse equivalent of letting go.
-  canvas?.addEventListener('wheel', event => {
-    if (!introCompleted || parked || disposed) return;
-    if (event.deltaY > 0) zoomOut();
-  }, { passive: true });
   window.addEventListener('keydown', onKey);
   window.addEventListener('orbita-camera-mode', onCameraMode);
 
@@ -1831,7 +1888,7 @@ export function createExhibition(renderer) {
     if (!lit && !introCompleted) return;
     // The ZIP's idle autoplay belongs to a settled dock, never to the build
     // cinematic: keep the featured work stable until the cockpit is ready.
-    const gate = introCompleted ? mode : 'paused';
+    const gate = introCompleted ? (mode === 'pair' ? 'all' : mode) : 'paused';
     if (triad.state.focused !== gate) triad.state.focused = gate;
     triad.tick(time, dt);
     triad.flush();
@@ -1840,9 +1897,9 @@ export function createExhibition(renderer) {
     if (disposed) return;
     cameraRef = camera;
     if (parked || !introCompleted) return;
-    if (pointer.dirty) { pointer.dirty = false; hover(); }
-    else if (pointer.inside && gazeIndex !== null && gazeIndex !== gazeSent) gaze();
-    if (zoomOutAt && performance.now() >= zoomOutAt) zoomOut();
+    // The projected quads only change when the camera does, so they are taken
+    // once per frame that also needs them, never per pointer event.
+    if (pointer.dirty) { pointer.dirty = false; measure(); hover(); }
   }
   function park() {
     parked = true;
@@ -1850,8 +1907,6 @@ export function createExhibition(renderer) {
     if (canvas) {
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('click', onClick);
       canvas.style.cursor = 'default';
     }
