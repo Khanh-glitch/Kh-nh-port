@@ -83,19 +83,13 @@ try {
       rects: window.__orbitaDisplayRects ?? null,
     }))
 
-  const move = (x, y) =>
-    frame.evaluate(
-      ([x, y]) => {
-        const canvas = document.querySelector('canvas')
-        canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true, pointerId: 1, isPrimary: true }))
-      },
-      [x, y],
-    )
-  const leave = () =>
-    frame.evaluate(() => {
-      const canvas = document.querySelector('canvas')
-      canvas.dispatchEvent(new PointerEvent('pointerleave', { bubbles: false, pointerId: 1, isPrimary: true }))
-    })
+  // Chuột thật đi qua đúng thẻ iframe đang phủ kín màn hình: trình duyệt tự
+  // tìm phần tử dưới con trỏ, nên đây là phép thử thẳng vào hit-test của cảnh
+  // chứ không phải một sự kiện tự chế.
+  const box = await ship.boundingBox()
+  const move = async (x, y) => {
+    await page.mouse.move(box.x + x, box.y + y, { steps: 3 })
+  }
   const key = (code) => frame.evaluate((code) => window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })), code)
   const wait = (ms = 1500) => page.waitForTimeout(ms)
   const shot = async (name) => {
@@ -118,6 +112,14 @@ try {
   // 2. E: mở ba màn.
   await key('KeyE')
   await wait(2000)
+  // measure() chỉ chạy khi có cử động hoặc khi đổi góc nhìn; hỏi lại vài lần
+  // cho tới khi ba khung xuất hiện thay vì đọc đúng một nhịp.
+  for (let i = 0; i < 20; i += 1) {
+    const seen = await state()
+    if (seen.rects?.rects && Object.keys(seen.rects.rects).length === 3) break
+    await move(550, 360)
+    await wait(400)
+  }
   const triad = await state()
   const rects = triad.rects?.rects ?? {}
   expect(triad.mode === 'all', `E phải mở ba màn, đang là ${triad.mode}`)
@@ -161,14 +163,16 @@ try {
   record('lift-out', { mode: lifted.mode, request: lastRequest })
   await shot('05-back-to-three-screens')
 
-  // 5b. Rời hẳn khung hình (pointerleave) cũng về ba màn.
+  // 5b. Vào một màn rồi rời ra lần nữa, để chắc đường thoát không chỉ đúng
+  // một lần: màn giữa → rê ra vùng trống → ba màn.
   await move(...centre(rects[0]))
-  await wait(1500)
-  await leave()
+  await wait(1600)
+  expect((await state()).mode === 0, 'vào màn giữa lần hai phải vào lại được')
+  await move(14, 700)
   await wait(2000)
-  const leftCanvas = await state()
-  expect(leftCanvas.mode === 'all', `ra khỏi khung hình phải về ba màn, đang là ${leftCanvas.mode}`)
-  record('pointer-leave', { mode: leftCanvas.mode })
+  const again = await state()
+  expect(again.mode === 'all', `rời màn lần hai vẫn phải về ba màn, đang là ${again.mode}`)
+  record('lift-out-again', { mode: again.mode })
 
   // 6. Esc: về buồng lái, con trỏ vẫn ẩn.
   await key('Escape')
