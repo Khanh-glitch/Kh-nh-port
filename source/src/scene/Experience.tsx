@@ -1398,6 +1398,13 @@ export function Experience() {
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
   const [exhibitsReady, setExhibitsReady] = useState(false)
   const [skyReady, setSkyReady] = useState(false)
+  // The campus replaces the island outright. Two exhibits kept showing through
+  // it — the performance photos around the orb and the event photos on the main
+  // stage's wings, both of them transparent plates the campus geometry could not
+  // occlude. Their whole subtree leaves the draw list while the campus is up; it
+  // comes back on retract, so nothing is unmounted or rebuilt.
+  const realityPhase = useReality((s) => s.phase)
+  const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
   const quality = useStore((s) => s.quality)
   // One panel canvas and one texture for the whole session. Allocating them per
   // open would upload a fresh 1024x1280 texture and drop the old one while the
@@ -1494,7 +1501,9 @@ export function Experience() {
           <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
-        <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
+        <group visible={!campusUp}>
+          <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
+        </group>
         <Player />
         {exhibitsReady && <RealityHost />}
         <FloatingPanel canvas={panelCanvas} tex={panelTex} />

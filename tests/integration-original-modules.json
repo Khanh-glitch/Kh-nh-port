@@ -35,7 +35,7 @@
   "orbita/reality/RealityHost": "30405d43db806c528ab6952fc5cb5a0af4a5b706dc8d2a38c67005e9af11894e",
   "orbita/reality/Sheets": "d187588dcbfbd69f190102deb7f2241daf8b8c938b32944c58a276727c67c0ae",
   "orbita/reality/foliage": "100304488c60c2be24cd5c27e691d52efa1cca8bb42055f7c7eed91854b18de3",
-  "orbita/reality/kit": "f04a750a8b332a87f6186ecbacf83c912b9d781c537baa487723047b6bfec462",
+  "orbita/reality/kit": "d94cc0e88201a4ec6c77bdb7173029cb8e4b6dea7757ae9ba2d816660a940102",
   "orbita/reality/mask": "21fe5ef1c92f3d9ad2922aa154c04242f54815409a52e2e3db10e508e2cf8758",
   "orbita/reality/music": "dea861c4ff055767275e62472e1292374b835924ba136bdd20fd129fde274395",
   "orbita/reality/pbr": "12e482e5480e9a572ca13abf1d5f914a334ff7879cc1892c5aca47a4c6b7068e",
@@ -52,5 +52,5 @@
   "orbita/vng/textures": "788abd4321395548289ad11f2db5603422cf3d125140e166ddbde0970cb2f032",
   "orbita/vng/types": "5835a145f8c83da5925be2d51a634930a8bcc9b1a5265e92ba6772f7db500c37",
   "orbita/ui/Overlay": "1da4455d724e7e20b713cf968afaceab05ee1f03fda0e8f464862286d5dfa61a",
-  "orbita/scene/Experience": "e02ba70a03f62ae9a592ec468f8f1d86560d3f321542d70a5c7f879967709fa1"
+  "orbita/scene/Experience": "75e064540b2f72da8b4b2a2e986eeb8782821dc3e56b43c7950c36ae189bf0f5"
 }

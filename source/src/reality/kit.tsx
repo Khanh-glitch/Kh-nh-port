@@ -368,36 +368,28 @@ class Reel {
 }
 export const reel = new Reel()
 
-export function MemoryFrames({ id, accent }: { id: TrackId; accent: string }) {
+export function MemoryFrames({ id }: { id: TrackId; accent?: string }) {
   const low = useStore((s) => s.quality) !== 'high'
   const groupRef = useRef<THREE.Group>(null)
   const N = low ? 6 : 8
   const mats = useMemo(() => {
-    return Array.from({ length: N }, (_, i) => {
+    return Array.from({ length: N }, () => {
+      // A screen shows the picture. These used to sample a different, smaller
+      // crop of the reel per frame, dim it towards the corners, tint it with the
+      // track accent and leave it 22–72% transparent, so the footage read as a
+      // glow effect rather than as video. One full frame, opaque, unmodified.
       const m = new THREE.ShaderMaterial({
         uniforms: {
           uTex: { value: reel.tex },
-          uT: WU.uTime,
-          uMus: WU.uMus,
-          uEnergy: WU.uEnergy,
-          uAcc: { value: new THREE.Color('#ffb44a') },
-          uOff: { value: new THREE.Vector4((i * 0.37) % 0.6, (i * 0.23) % 0.5, 0.4 + (i % 3) * 0.1, 0.4 + (i % 4) * 0.08) },
         },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
         fragmentShader: `
-          uniform sampler2D uTex; uniform float uT; uniform vec4 uMus; uniform float uEnergy; uniform vec3 uAcc; uniform vec4 uOff; varying vec2 vUv;
+          uniform sampler2D uTex; varying vec2 vUv;
           void main(){
-            vec2 uv = uOff.xy + vUv * uOff.zw + vec2(sin(uT * 0.05 + uOff.x * 9.0) * 0.02, 0.0);
-            vec3 c = texture2D(uTex, uv).rgb;
-            vec2 e = abs(vUv - 0.5) * 2.0;
-            float border = smoothstep(0.96, 1.0, max(e.x, e.y));
-            float vig = 1.0 - smoothstep(0.35, 1.05, length(e));
-            vec3 col = c * (0.75 + uEnergy * 0.55 + uMus.w * 0.25) * vig + uAcc * border * 0.9;
-            float a = (0.28 + vig * 0.42) + border * 0.4;
-            gl_FragColor = vec4(col, clamp(a, 0.0, 0.78));
+            gl_FragColor = vec4(texture2D(uTex, vUv).rgb, 1.0);
           }`,
-        transparent: true,
-        depthWrite: false,
+        transparent: false,
+        depthWrite: true,
         side: THREE.DoubleSide,
         toneMapped: false,
       })
@@ -416,17 +408,21 @@ export function MemoryFrames({ id, accent }: { id: TrackId; accent: string }) {
     [N],
   )
   useEffect(() => {
-    mats.forEach((m) => m.uniforms.uAcc.value.set(accent))
     // RealityHost owns the single authoritative track request. The old
     // duplicate reel.use() here raced it on each ignite/switch.
     mats.forEach(m => { m.uniforms.uTex.value = reel.tex })
-  }, [id, accent, mats])
+  }, [id, mats])
   useFrame((s, dt) => {
+    // The owner's footage goes on these frames too, the same texture the campus
+    // stage screen shows. The procedural reel is only the fallback for a track
+    // whose file could not be sampled, so it is not drawn underneath live video.
+    const tex = campusVideo.texture ?? reel.tex
     // Hidden idle frames do not need to upload a 640x360 texture 20 times/s.
     // The first active frame resumes the exact same procedural drawing.
-    if (useReality.getState().phase !== 'idle') reel.draw(dt, s.clock.elapsedTime, id)
+    if (!campusVideo.texture && useReality.getState().phase !== 'idle')
+      reel.draw(dt, s.clock.elapsedTime, id)
     for (const m of mats) {
-      if (m.uniforms.uTex.value !== reel.tex) m.uniforms.uTex.value = reel.tex
+      if (m.uniforms.uTex.value !== tex) m.uniforms.uTex.value = tex
     }
     const g = groupRef.current
     if (!g) return
