@@ -86,8 +86,7 @@ if(!html.includes('id="orbita-first-paint-document"')){
 const legacyBootStyle='<style id="orbita-no-legacy-loader">'+
   '#orbita-loading:not(.is-error){display:none!important}'+
   '#orbita-loading.is-error>.orbit,'+
-  '#orbita-loading.is-error>b,'+
-  '#orbita-loading.is-error>small{display:none!important}'+
+  '#orbita-loading.is-error>b{display:none!important}'+
   '</style>'
 if(!html.includes('id="orbita-no-legacy-loader"')){
   const m=html.match(/<head[^>]*>/i)
