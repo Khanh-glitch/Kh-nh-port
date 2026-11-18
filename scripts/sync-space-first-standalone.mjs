@@ -83,8 +83,9 @@ function compileFile(srcRoot,modulePath,prefix,map){
 const mainMap={...original}
 for(const path of rootModules){
   const key='orbita/'+path
-  if(added.has(key))assert.equal(original[key],undefined,'New module already shipped: '+key)
-  else assert(original[key]?.startsWith('data:text/javascript;base64,'),
+  // A module that was added in an earlier run is simply already in the map:
+  // the step stays idempotent.
+  if(!added.has(key))assert(original[key]?.startsWith('data:text/javascript;base64,'),
     'Missing source island module '+key)
   mainMap[key]=compileFile(sourceRoot,path,'orbita/',mainMap)
   frozen[key]=sha(mainMap[key])
@@ -92,7 +93,10 @@ for(const path of rootModules){
 for(const key of added)assert(mainMap[key],'Added module was not compiled: '+key)
 for(const [key,value] of Object.entries(original))
   if(!allowed.has(key))assert.equal(mainMap[key],value,'Unreviewed island changed: '+key)
-assert.deepEqual(Object.keys(mainMap),[...Object.keys(original),...addedModules.map(x=>'orbita/'+x)])
+// Second and later runs already carry the added modules inside `original`, so
+// compare the key sets rather than their positions.
+assert.deepEqual([...Object.keys(mainMap)].sort(),
+  [...new Set([...Object.keys(original),...addedModules.map(x=>'orbita/'+x)])].sort())
 html=html.slice(0,begin+script.length)+JSON.stringify(mainMap)+html.slice(end)
 const firstPaintStyle='<style id="orbita-first-paint-document">'+
   'html,body,#root{min-height:100%;background:#02040a!important}'+
