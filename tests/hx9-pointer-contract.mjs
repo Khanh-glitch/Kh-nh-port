@@ -180,6 +180,29 @@ const onPointerMoveBody = /const onPointerMove = event => \{([\s\S]*?)\};;?/.exe
 assert.ok(onPointerMoveBody, 'exhibition.js không còn onPointerMove')
 assert.match(onPointerMoveBody[1], /pointer\.armed = true/, 'rê chuột phải dựng cờ hover')
 
+// Ra khỏi màn là một cử chỉ đi LÊN, không phải lướt ngang: quét ngang qua
+// buồng lái không được phép giật mắt về ba màn giữa đường.
+const liftRule = /const LIFT_ABOVE_PX = (\d+)/.exec(exhibition)
+assert.ok(liftRule, 'exhibition.js mất ngưỡng rời màn')
+const liftPx = Number(liftRule[1])
+const hoverBody = /function hover\(\) \{([\s\S]*?)\n  \}/.exec(exhibition)
+assert.ok(hoverBody, 'exhibition.js không còn hover()')
+assert.match(hoverBody[1], /pointer\.anchorY = pointer\.y/, 'hover phải ghi lại chỗ vừa chạm màn')
+assert.match(
+  hoverBody[1],
+  new RegExp(`pointer\\.y < unionRect\\.top - LIFT_ABOVE_PX && pointer\\.anchorY - pointer\\.y >= LIFT_ABOVE_PX`),
+  'rời màn phải đòi cả hai: ở trên màn VÀ đã đi lên từ chỗ chạm màn',
+)
+assert.ok(liftPx >= 16, `ngưỡng đi lên ${liftPx}px quá nhỏ để phân biệt với lướt ngang`)
+// Bàn tay ảo: có phần tử, có CSS, và không bao giờ ăn mất cú bấm của người xem.
+assert.match(exhibition, /className = 'ex-hand'/, 'exhibition.js không còn bàn tay ảo')
+assert.match(exhibition, /handDock/, 'bàn tay ảo phải có câu cho buồng lái')
+assert.match(exhibition, /handReading/, 'bàn tay ảo phải có câu cho lúc đọc')
+assert.match(read('assets/immersive/src/cockpit.css'), /\n\.ex-hand \{/, 'cockpit.css thiếu .ex-hand')
+const handCss = /\.ex-hand \{([\s\S]*?)\}/.exec(read('assets/immersive/src/cockpit.css'))[1]
+assert.doesNotMatch(handCss, /pointer-events:auto/, 'bàn tay ảo không được chặn con trỏ')
+assert.match(handCss, /position:fixed/, 'bàn tay ảo phải nằm trên khung hình')
+
 /* ── C. Trên đảo: con trỏ ────────────────────────────────────────────────── */
 
 const island = ['App.tsx', 'ui/Overlay.tsx', 'scene/Experience.tsx', 'scene/Player.tsx', 'scene/Cinema.tsx', 'scene/Station.tsx']

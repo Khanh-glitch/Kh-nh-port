@@ -100,8 +100,9 @@ try {
   }
   // Tìm một điểm thật trên khung hình, dùng chính phép bắn tia của cảnh:
   //   findOn(index)  → điểm đang chỉ vào màn `index`
-  //   findOff()      → điểm ngoài mọi màn và ngoài khe giữa hai màn
+  //   sideEmpty()    → điểm trống NGANG HÀNG với cụm màn (lướt ngang)
   //   findGap()      → điểm nằm trong khe giữa hai màn của cụm ba màn
+  //   liftPoint()    → điểm phía TRÊN cụm màn (cử chỉ thoát)
   const scan = (what) =>
     frame.evaluate((what) => {
       const pick = window.__orbitaProbePick
@@ -131,8 +132,32 @@ try {
       return null
     }, what)
   const findOn = (index) => scan({ kind: 'on', index })
-  const findOff = () => scan({ kind: 'off' })
   const findGap = () => scan({ kind: 'gap' })
+  const unionNow = async () => (await state()).rects?.union ?? null
+  // Rời màn là đi LÊN: điểm thoát nằm trên đỉnh cụm màn ít nhất 40 px, đủ xa
+  // để cú đi lên vượt ngưỡng LIFT_ABOVE_PX của giao diện.
+  const liftPoint = async () => {
+    const union = await unionNow()
+    if (!union) return null
+    const x = Math.round((union.left + union.right) / 2)
+    const y = Math.max(2, Math.round(union.top) - 40)
+    return [x, y]
+  }
+  // Điểm trống NGANG HÀNG với cụm màn: lướt ngang vào đây không được rời màn.
+  const sideEmpty = () =>
+    frame.evaluate(() => {
+      const pick = window.__orbitaProbePick
+      const gapAt = window.__orbitaProbeGap
+      const canvas = document.querySelector('canvas')
+      if (!pick || !canvas) return null
+      const rect = canvas.getBoundingClientRect()
+      const midY = Math.round(rect.top + rect.height / 2)
+      for (const fx of [0.02, 0.98, 0.05, 0.95, 0.1, 0.9]) {
+        const x = Math.round(rect.left + rect.width * fx)
+        if (!pick(x, midY) && !gapAt(x, midY)) return [x, midY]
+      }
+      return null
+    })
   const record = (name, detail) => report.steps.push({ name, ...detail })
   // Góc nhìn được giảm chấn, nên sau mỗi cử chỉ phải chờ nó dừng ở đúng đích
   // thay vì đọc đúng một nhịp.
@@ -199,10 +224,10 @@ try {
   // 3. Rê vào từng màn: vào đúng màn đó. Mỗi lần đổi góc nhìn, khung chiếu lại
   // đổi, nên điểm ngắm được tìm lại trên khung hình đang có.
   const backToTriad = async () => {
-    const off = await findOff()
-    if (!off) fail('không tìm được chỗ nào ngoài màn để lùi về ba màn')
-    await move(...off)
-    const stage = await waitMode('all', 'lùi ra ngoài màn phải về ba màn', 6000)
+    const up = await liftPoint()
+    if (!up) fail('không đo được đỉnh cụm màn để đi lên')
+    await move(...up)
+    const stage = await waitMode('all', 'đi lên khỏi màn phải về ba màn', 6000)
     return stage
   }
 
@@ -237,18 +262,30 @@ try {
   record('gap', { pair: pairRequest, point: gapPoint })
   await shot('04-between-two-displays')
 
-  // 5. Rời màn: về BA MÀN, không rơi về ghế lái. Đây là điều chủ dự án sửa lại.
+  // 5. Lướt NGANG ra chỗ trống thì mắt phải đứng yên; đi LÊN mới về ba màn.
+  // Đây là điều chủ dự án sửa lại: quét ngang không được giật về ba màn.
   const middlePoint = (await findOn(0)) ?? (await findOn(3)) ?? (await findOn(2))
-  if (!middlePoint) fail('không tìm được điểm nào chỉ vào một màn để thử lần hai')
+  if (!middlePoint) fail('không tìm được điểm nào chỉ vào một màn để thử')
   await move(...middlePoint)
   const reentered = await waitDisplay('vào lại một màn từ khe')
   record('reenter-from-gap', { mode: reentered.mode })
-  const escape = await findOff()
-  if (!escape) fail('không tìm được chỗ nào ngoài màn để thoát')
-  await move(...escape)
-  const lifted = await waitMode('all', 'rời màn phải về ba màn', 6000)
+  const side = await sideEmpty()
+  if (side) {
+    await move(...side)
+    await wait(1800)
+    const afterSide = await state()
+    expect(
+      afterSide.mode === reentered.mode,
+      `lướt ngang ra chỗ trống không được đổi góc nhìn: ${reentered.mode} → ${afterSide.mode}`,
+    )
+    record('side-sweep-holds', { mode: afterSide.mode, point: side })
+  }
+  const up = await liftPoint()
+  if (!up) fail('không đo được đỉnh cụm màn để đi lên')
+  await move(...up)
+  const lifted = await waitMode('all', 'đi lên khỏi màn phải về ba màn', 6000)
   const lastRequest = lifted.requests.at(-1)
-  expect(lastRequest === 'all', `rời màn phải xin 'all', lần cuối xin ${JSON.stringify(lastRequest)}`)
+  expect(lastRequest === 'all', `đi lên phải xin 'all', lần cuối xin ${JSON.stringify(lastRequest)}`)
   record('lift-out', { mode: lifted.mode, request: lastRequest })
   await shot('05-back-to-three-screens')
 
@@ -257,8 +294,8 @@ try {
   if (!againOn) fail('không tìm lại được một màn để thử lần hai')
   await move(...againOn)
   await waitDisplay('vào màn lần hai phải vào lại được')
-  const againOff = await findOff()
-  if (!againOff) fail('không tìm lại được chỗ thoát lần hai')
+  const againOff = await liftPoint()
+  if (!againOff) fail('không tìm lại được chỗ đi lên lần hai')
   await move(...againOff)
   const again = await waitMode('all', 'rời màn lần hai vẫn phải về ba màn', 6000)
   record('lift-out-again', { mode: again.mode })

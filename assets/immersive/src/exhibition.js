@@ -385,7 +385,9 @@ const ui = {
     keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
     keysAll: { vi: 'E BUỒNG LÁI', en: 'E COCKPIT' },
     keysSwipe: { vi: 'RÊ VÀO MÀN ĐỂ XEM', en: 'HOVER A DISPLAY' },
-    keysBack: { vi: 'RỜI MÀN VỀ BA MÀN', en: 'LEAVE A DISPLAY' },
+    keysBack: { vi: 'ĐƯA TAY LÊN ĐỂ RA', en: 'LIFT UP TO LEAVE' },
+    handDock: { vi: 'NHẤN E · RỒI ĐƯA CHUỘT VÀO MÀN', en: 'PRESS E · THEN MOVE INTO A DISPLAY' },
+    handReading: { vi: 'RÊ CHUỘT VÀO MÀN · ĐƯA TAY LÊN ĐỂ RA', en: 'MOVE INTO A DISPLAY · LIFT UP TO LEAVE' },
 };
 
 const ARROW = 'M7 17 17 7M8 7h9v9';
@@ -1217,7 +1219,9 @@ const FADE_MS = 560; // crossfade between a screen's content and the takeover
 const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - left to right
 // How far above the top edge of the displays the pointer has to travel before
 // it counts as "left the screens" and the eye goes back to the pilot seat.
-const ABOVE_GLASS_PX = 8;
+// Leaving a display is an upward gesture, never a sideways one: sweeping across
+// the cockpit used to snap the eye back mid-sweep, which read as a stutter.
+const LIFT_ABOVE_PX = 24;
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
 /**
@@ -1574,6 +1578,35 @@ export function createExhibition(renderer) {
     host.append(panel);
     panels.set(index, panel);
   }
+  // The virtual hand: the cockpit hides the cursor, so the only way to learn the
+  // two gestures is to be shown them. It never takes a pointer event itself.
+  const hand = document.createElement('div');
+  hand.className = 'ex-hand';
+  hand.setAttribute('hidden', '');
+  hand.setAttribute('aria-hidden', 'true');
+  hand.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M8.5 13.5V6a1.5 1.5 0 0 1 3 0v6"/>' +
+    '<path d="M11.5 12V4.5a1.5 1.5 0 0 1 3 0V12"/>' +
+    '<path d="M14.5 12V6.5a1.5 1.5 0 0 1 3 0V15"/>' +
+    '<path d="M8.5 13.5 6.6 11a1.5 1.5 0 0 0-2.3 1.9l3 4.3A5.6 5.6 0 0 0 11.8 20h2.7a3 3 0 0 0 3-3"/>' +
+    '</svg><span class="ex-hand-label"></span>';
+  host.append(hand);
+  let handTimer = 0;
+  function hideHand() {
+    if (hand.dataset.show !== 'true') return;
+    hand.dataset.show = 'false';
+    clearTimeout(handTimer);
+    handTimer = window.setTimeout(() => hand.setAttribute('hidden', ''), 320);
+  }
+  function showHand(kind) {
+    if (disposed || parked || !introCompleted) return;
+    hand.querySelector('.ex-hand-label').textContent = tx(kind === 'dock' ? ui.handDock : ui.handReading);
+    hand.removeAttribute('hidden');
+    requestAnimationFrame(() => { hand.dataset.show = 'true'; });
+    clearTimeout(handTimer);
+    handTimer = window.setTimeout(hideHand, 6400);
+  }
   document.body.append(host);
 
   const reducedQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -1583,7 +1616,7 @@ export function createExhibition(renderer) {
   // `armed` is the difference between "the pointer is somewhere" and "the
   // visitor moved it". Opening the displays with E must not read the resting
   // pointer as a request to lean into whatever happens to sit under it.
-  const pointer = { x: 0, y: 0, inside: false, dirty: false, armed: false };
+  const pointer = { x: 0, y: 0, inside: false, dirty: false, armed: false, anchorY: 0 };
   let cameraRef = null;
   let introCompleted = false;
   let parked = false;
@@ -1757,6 +1790,7 @@ export function createExhibition(renderer) {
   function focusScreen(index) {
     pairKey = '';
     pairWanted = null;
+    hideHand();
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: index }));
   }
   function focusPair(a, b, t) {
@@ -1764,6 +1798,7 @@ export function createExhibition(renderer) {
     pairWanted = { a, b, t };
     if (key === pairKey) return;
     pairKey = key;
+    hideHand();
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: { pair: true, a, b, t } }));
   }
   // Leaving a display lands on the three-screen view, not on the pilot seat:
@@ -1791,6 +1826,9 @@ export function createExhibition(renderer) {
       canvas.style.cursor = result?.cursor ?? 'default';
       pairKey = '';
       pairWanted = null;
+      // Where the visitor last touched the glass: the exit is measured from here.
+      pointer.anchorY = pointer.y;
+      hideHand();
       if ([0, 2, 3].includes(hit.index) && mode !== hit.index) focusScreen(hit.index);
       return;
     }
@@ -1798,8 +1836,14 @@ export function createExhibition(renderer) {
     canvas.style.cursor = 'default';
     const gap = gapAt(pointer.x, pointer.y);
     if (gap) { focusPair(gap.a, gap.b, gap.t); return; }
-    // Above the glass the pointer is over nothing at all: same landing.
-    if (unionRect && pointer.y < unionRect.top - ABOVE_GLASS_PX) liftOut();
+    // Out of a display needs two things at once: the pointer is above the glass,
+    // and it climbed there from where it last touched a display. A sideways
+    // sweep passes the first test on a corner but never the second, so it can
+    // no longer shake the camera back and forth.
+    if (unionRect && pointer.y < unionRect.top - LIFT_ABOVE_PX && pointer.anchorY - pointer.y >= LIFT_ABOVE_PX) {
+      hideHand();
+      liftOut();
+    }
   }
   function activate(hit) {
     const result = triad.click(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -1851,7 +1895,9 @@ export function createExhibition(renderer) {
     pairKey = '';
     pointer.dirty = true;
     pointer.armed = false;
+    pointer.anchorY = pointer.y;
     if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+    showHand(mode === 'dock' ? 'dock' : 'reading');
   };
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerleave', onPointerLeave);
@@ -1891,7 +1937,9 @@ export function createExhibition(renderer) {
   }
   function update(now, introDone) {
     if (disposed || parked) return;
+    const wasComplete = introCompleted;
     introCompleted = introDone === true;
+    if (!wasComplete && introCompleted) showHand(mode === 'dock' ? 'dock' : 'reading');
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
@@ -1929,6 +1977,7 @@ export function createExhibition(renderer) {
   }
   function park() {
     parked = true;
+    hideHand();
     triad.leave();
     if (canvas) {
       canvas.removeEventListener('pointermove', onPointerMove);
