@@ -53,6 +53,20 @@ jobs:
           exit 1
       - name: Drive the cockpit ladder with a real pointer
         run: node scripts/pointer-acceptance-browser.mjs
+      - name: Say out loud what happened
+        # Log tải về bị chặn ở một số môi trường, nên kết quả được đẩy ra
+        # annotation của check run — đọc lại được bằng API.
+        if: always()
+        run: |
+          test -f pointer-evidence/result.json || { echo "::error::no result.json"; exit 0; }
+          node -e "
+            const report = require('./pointer-evidence/result.json');
+            const brief = { ok: report.ok, error: report.error, failure: report.failure, diagnostic: report.diagnostic,
+              steps: (report.steps || []).map((s) => ({ name: s.name, mode: s.mode, request: s.request, pair: s.pair })) };
+            const text = JSON.stringify(brief).slice(0, 4000);
+            if (report.ok) console.log('::notice title=Pointer acceptance::' + text);
+            else console.log('::error title=Pointer acceptance::' + text);
+          "
       - name: Keep the screenshots and the step log
         if: always()
         uses: actions/upload-artifact@v4

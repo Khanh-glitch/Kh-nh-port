@@ -41,6 +41,15 @@ try {
   const frame = await (await page.$('iframe[title*="spaceship cockpit"]')).contentFrame()
   await frame.waitForFunction(() => window.__orbitaHx9?.complete === true, null, { timeout: 420000 })
 
+  // Ghi lại trạng thái thật của khung tàu trước khi chạm vào bất cứ thứ gì: nếu
+  // một bước sau hỏng, báo cáo vẫn nói được đang đứng ở đâu.
+  report.diagnostic = await frame.evaluate(() => ({
+    hx9: window.__orbitaHx9 ? { ...window.__orbitaHx9 } : null,
+    canvas: Boolean(document.querySelector('canvas')),
+    cursor: document.querySelector('canvas')?.style.cursor ?? '',
+    panels: document.querySelectorAll('.ex-panel').length,
+    hasProbe: typeof window.__orbitaProbe,
+  }))
   await frame.evaluate(() => {
     window.__orbitaProbe = true
     window.__probe = { modes: [], requests: [] }
