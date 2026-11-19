@@ -29,9 +29,9 @@ export function panelKeyAction(code: string, state: PanelKeyState): PanelKeyActi
   if (state.typed) return 'none'
   if (code === 'Escape') return state.panel ? 'close' : 'none'
   if (code !== 'KeyE') return 'none'
-  // Sitting down, `Esc` stands the visitor up before anything else; `E` still
-  // means "dossier", so it is not gated on the seat.
+  // Sitting in the cinema, both `Esc` and `E` stand the visitor up before
+  // anything else; never open a stray dossier while seated.
   if (state.panel) return 'close'
-  if (state.paused) return 'none'
+  if (state.paused || state.seated) return 'none'
   return 'open'
 }

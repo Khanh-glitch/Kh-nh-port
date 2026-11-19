@@ -232,6 +232,7 @@ const MODE_LABELS = ['IDLE · SCRAP SENTRY', 'A1 · TARGET LOCK & CLAMP', 'A2 ·
 function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanProgressRef, scanWorldYRef, activeRef, onRequestSummon, onFocus }: ShowcaseProps) {
   const busRef = useRef<Bus | null>(null)
   const exhibitRef = useRef<THREE.Group>(null)
+  const titleRef = useRef<THREE.Group>(null)
   const showcaseRootRef = useRef<THREE.Group>(null)
   const eyeLight = useRef<THREE.PointLight>(null)
   const eyeLightAnchor = useRef<THREE.Group>(null)
@@ -485,6 +486,11 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
       plinthRef.current.visible = plinthReveal > 0.0001
       plinthRef.current.scale.set(plinthReveal, Math.max(plinthReveal, 0.0001), plinthReveal)
     }
+    if (titleRef.current) {
+      const titleReveal = THREE.MathUtils.smoothstep(prog, 0.83, 0.99)
+      titleRef.current.visible = titleReveal > 0.001
+      titleRef.current.scale.setScalar(Math.max(titleReveal, 0.001))
+    }
 
     // Laser fabrication ring tracking exact scan height
     if (scanRingRef.current) {
@@ -665,7 +671,9 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
       </mesh>
       <mesh ref={holoBeamRef} position={[0, 0.42, 0]} geometry={scanBeamGeo} material={scanBeamMat} visible={false} />
 
-      <Label title="APEX CHAOS" sub="NEWBOT · Character Showcase" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+      <group ref={titleRef} visible={false}>
+        <Label title="APEX CHAOS" sub="NEWBOT · Character Showcase" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+      </group>
 
       {/* Materialized Game Showcase Content */}
       <group ref={exhibitRef} name="apex-exhibit-content">

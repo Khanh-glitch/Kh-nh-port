@@ -9,6 +9,7 @@ export interface ProjectorSystemHandle {
   screenGroup: THREE.Group;
   setPowered: (on: boolean) => void;
   setSlide: (slideId: ProjectorSlideId) => void;
+  setPhotoTexture: (tex: THREE.Texture | null, slideId: ProjectorSlideId) => void;
   setBeamIntensity: (val: number) => void;
   setLensFocus: (val: number) => void;
   update: (elapsed: number) => void;
@@ -572,16 +573,22 @@ export function createProjectorSystem(): ProjectorSystemHandle {
     }
   });
 
+  let externalPhotoTex: THREE.Texture | null = null;
+  let ownsCurrentMap = true;
+
   const refreshSlideTexture = () => {
-    const prev = screenMat.map;
-    const nextTex = createProjectorSlideTexture(currentSlide, isPowered);
+    const prev = ownsCurrentMap ? screenMat.map : null;
+    const nextTex = isPowered && externalPhotoTex
+      ? externalPhotoTex
+      : createProjectorSlideTexture(currentSlide, isPowered);
+    ownsCurrentMap = !(isPowered && externalPhotoTex);
     screenMat.map = nextTex;
     screenMat.emissiveMap = nextTex;
     screenMat.emissiveIntensity = isPowered ? 0.95 : 0.04;
     screenMat.needsUpdate = true;
-    if (prev) prev.dispose();
+    if (prev && prev !== nextTex) prev.dispose();
 
-    const slideInfo = PROJECTOR_SLIDES[currentSlide];
+    const slideInfo = PROJECTOR_SLIDES[currentSlide] ?? PROJECTOR_SLIDES[0];
     beamUniforms.uColor.value.set(slideInfo.accentHex);
     projSpotLight.color.set(slideInfo.accentHex);
     moteMat.color.set(slideInfo.accentHex).lerp(new THREE.Color('#ffffff'), 0.45);
@@ -598,6 +605,12 @@ export function createProjectorSystem(): ProjectorSystemHandle {
   };
 
   const setSlide = (slideId: ProjectorSlideId) => {
+    currentSlide = slideId;
+    refreshSlideTexture();
+  };
+
+  const setPhotoTexture = (tex: THREE.Texture | null, slideId: ProjectorSlideId) => {
+    externalPhotoTex = tex;
     currentSlide = slideId;
     refreshSlideTexture();
   };
@@ -648,6 +661,7 @@ export function createProjectorSystem(): ProjectorSystemHandle {
     screenGroup,
     setPowered,
     setSlide,
+    setPhotoTexture,
     setBeamIntensity,
     setLensFocus,
     update,

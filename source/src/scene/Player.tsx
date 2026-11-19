@@ -56,6 +56,7 @@ export function resumeGame() {
 }
 
 export function openPanel(p: PanelId) {
+  if (useSeat.getState().seated) return
   const s = useStore.getState()
   s.openPanel(p)
   audio.uiOpen()
@@ -216,10 +217,16 @@ export function Player() {
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
-        // Esc leaves the seat before it does anything else: the key handled by
-        // the browser would only drop the pointer lock and strand the visitor.
+        // Esc or E leaves the seat before doing anything else: neither may drop
+        // pointer lock or open a stray dossier while seated in the cinema.
         if (e.code === 'Escape' && useSeat.getState().seated) {
           seatStand()
+          return
+        }
+        if (e.code === 'KeyE' && useSeat.getState().seated) {
+          e.preventDefault()
+          if (s.panel) closePanel(true)
+          else seatStand()
           return
         }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()

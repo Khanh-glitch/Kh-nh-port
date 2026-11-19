@@ -433,6 +433,7 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
   // seat can never end with a pointer that cannot press a row.
   st.setFree(false)
   st.setPaused(false)
+  if (st.panel) st.openPanel(null)
   if (!document.pointerLockElement && !st.touch) {
     const el = canvasRef.el
     if (el) {
@@ -444,7 +445,7 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
       }
     }
   }
-  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · Esc đứng dậy`, 4600)
+  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · E / Esc đứng dậy`, 4600)
 }
 export const seatStand = () => {
   const st = useStore.getState()
@@ -537,7 +538,22 @@ export function Cinema() {
     return c.getContext('2d', { willReadFrequently: true })!
   }, [])
   const st = useRef({ reel: 0, reelT: 0, flash: 0, lastDraw: 0, scoreOn: false, lastAvg: 0 }).current
-  // Which painted row the crosshair is on. Read by the screen's own click and
+  const thumbsRef = useRef<(HTMLImageElement | null)[]>(Array.from({ length: PROJECT_FILMS.length }, () => null))
+  useEffect(() => {
+    let alive = true
+    PROJECT_FILMS.forEach((_, idx) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => {
+        if (!alive) return
+        thumbsRef.current[idx] = img
+        st.lastDraw = -1
+      }
+      img.src = `./portfolio/films/thumbs/film-${idx}.jpg`
+    })
+    return () => { alive = false }
+  }, [st])
+  // Which painted card the crosshair is on. Read by the screen's own click and
   // by the painter, so what is lit is exactly what a press would choose.
   const aimRow = useRef(-1)
   const aimDir = useMemo(() => new THREE.Vector3(), [])
@@ -640,6 +656,8 @@ export function Cinema() {
         insideRef.current = inRoom
         setInside(inRoom)
         if (inRoom) {
+          const openPanelId = useStore.getState().panel
+          if (openPanelId && openPanelId !== 'cinema') useStore.getState().openPanel(null)
           // World ambient and exterior lights also penetrate walls in Three.js.
           // Save visibility once on entry and restore it on exit or unmount.
           scene.traverse(object => {
@@ -704,7 +722,7 @@ export function Cinema() {
       aimRow.current = row
       if (plan.redraw) {
         st.lastDraw = t
-        drawPickList(screenTex.ctx, { t, aimRow: row, rows: PROJECT_FILMS.map((f) => f.label) })
+        drawPickList(screenTex.ctx, { t, aimRow: row, rows: PROJECT_FILMS.map((f) => f.label), thumbs: thumbsRef.current })
         screenTex.tex.needsUpdate = true
       }
     } else if (plan.redraw) {
@@ -719,6 +737,7 @@ export function Cinema() {
           t,
           aimRow: -1,
           rows: PROJECT_FILMS.map((f) => f.label),
+          thumbs: thumbsRef.current,
           headline: 'SÁU PHIM ĐANG CHIẾU',
           footer: 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI · ESC ĐỂ RA',
         })

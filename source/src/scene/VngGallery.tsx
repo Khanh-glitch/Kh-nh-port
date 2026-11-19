@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PadRing } from './common'
@@ -11,8 +11,8 @@ import { toast } from '../store'
 import { createVngMonument } from '../vng/models/vngLogo'
 import { createProjectorSystem } from '../vng/models/projector'
 import { createStuffCollection } from '../vng/models/stuffCollection'
-import { createDeskSurfaceTexture } from '../vng/textures'
-import { PROJECTOR_SLIDES, type ProjectorSlideId } from '../vng/types'
+import { createDeskSurfaceTexture, drawPhotoOnSlideCanvas } from '../vng/textures'
+import { PROJECTOR_SLIDES, VNG_PHOTO_FILES, type ProjectorSlideId } from '../vng/types'
 
 /** Right flank of Colossus, outside Ragnarok's summon beam and its footprint.
  * The front of the studio faces southwest, toward visitors walking north
@@ -115,23 +115,78 @@ export function VngGallery() {
     return { monument, projection, collection, desk }
   }, [])
   const slide = useRef<ProjectorSlideId>(0)
-  const projectPhoto = useMemo(() => {
-    const tex = new THREE.TextureLoader().load('./portfolio/vng-prompt-to-play.jpg')
-    tex.colorSpace = THREE.SRGBColorSpace
-    return tex
+  const lastAdvanceRef = useRef(0)
+  const slideCanvas = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = 1280
+    c.height = 720
+    return c
   }, [])
-  // The owner's image belongs on the actual projector surface, not a separate
-  // floating panel. Keep the other slides and projector controls intact.
+  const slideTex = useMemo(() => {
+    const tex = new THREE.CanvasTexture(slideCanvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = 8
+    return tex
+  }, [slideCanvas])
+  const imgCache = useMemo(() => new Map<number, HTMLImageElement>(), [])
+  const inFlight = useMemo(() => new Set<number>(), [])
+
+  const drawSlideIfReady = useCallback((idx: number, img: HTMLImageElement) => {
+    if (slide.current !== idx) return
+    drawPhotoOnSlideCanvas(slideCanvas, img, idx, VNG_PHOTO_FILES.length)
+    slideTex.needsUpdate = true
+    assets.projection.setPhotoTexture(slideTex, idx)
+  }, [assets, slideCanvas, slideTex])
+
+  const loadPhoto = useCallback((idx: number, paintWhenReady: boolean) => {
+    const total = VNG_PHOTO_FILES.length
+    const norm = ((idx % total) + total) % total
+    const cached = imgCache.get(norm)
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      if (paintWhenReady) drawSlideIfReady(norm, cached)
+      return
+    }
+    if (inFlight.has(norm)) return
+    inFlight.add(norm)
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      inFlight.delete(norm)
+      if (imgCache.size >= 18) {
+        const oldest = imgCache.keys().next().value
+        if (oldest !== undefined && oldest !== slide.current) imgCache.delete(oldest)
+      }
+      imgCache.set(norm, img)
+      if (paintWhenReady || slide.current === norm) drawSlideIfReady(norm, img)
+    }
+    img.onerror = () => {
+      inFlight.delete(norm)
+    }
+    img.src = `./portfolio/vng/${VNG_PHOTO_FILES[norm]}`
+  }, [drawSlideIfReady, imgCache, inFlight])
+
+  // Slide 0 sits on photoScreen (kept for the media contract), while all
+  // 177 Drive photos render aspect-ratio-preserved onto the shared 16:9 canvas.
   const photoScreen = useMemo(() => {
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(2.78, 1.56),
-      new THREE.MeshBasicMaterial({ map: projectPhoto, toneMapped: false }))
+      new THREE.MeshBasicMaterial({ map: slideTex, toneMapped: false }))
     photo.position.set(0, 1.48, 0.04)
     return photo
-  }, [projectPhoto])
+  }, [slideTex])
   useEffect(() => {
     assets.projection.screenGroup.add(photoScreen)
-    return () => { photoScreen.removeFromParent(); photoScreen.geometry.dispose(); (photoScreen.material as THREE.Material).dispose(); projectPhoto.dispose() }
-  }, [assets, photoScreen, projectPhoto])
+    loadPhoto(0, true)
+    loadPhoto(1, false)
+    loadPhoto(2, false)
+    return () => {
+      photoScreen.removeFromParent()
+      photoScreen.geometry.dispose()
+      ;(photoScreen.material as THREE.Material).dispose()
+      slideTex.dispose()
+      imgCache.clear()
+      inFlight.clear()
+    }
+  }, [assets, imgCache, inFlight, loadPhoto, photoScreen, slideTex])
 
   // Prevent walking through the substantial tabletop while leaving the open
   // approach between Robot console, Ragnarok and the VNG booth unobstructed.
@@ -142,13 +197,30 @@ export function VngGallery() {
       disposeGroup(assets.collection.group); disposeGroup(assets.desk) }
   }, [assets])
 
-  const changeSlide = (step: number) => {
-    const count = PROJECTOR_SLIDES.length
-    slide.current = ((slide.current + step + count) % count) as ProjectorSlideId
+  const showSlide = useCallback((nextIdx: number, announce: boolean) => {
+    const count = VNG_PHOTO_FILES.length
+    const idx = ((nextIdx % count) + count) % count
+    slide.current = idx as ProjectorSlideId
     assets.projection.setPowered(true)
-    assets.projection.setSlide(slide.current)
+    const cached = imgCache.get(idx)
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      drawPhotoOnSlideCanvas(slideCanvas, cached, idx, count)
+      slideTex.needsUpdate = true
+      assets.projection.setPhotoTexture(slideTex, slide.current)
+    } else {
+      assets.projection.setPhotoTexture(null, slide.current)
+      loadPhoto(idx, true)
+    }
+    loadPhoto(idx + 1, false)
+    loadPhoto(idx + 2, false)
+    loadPhoto(idx - 1, false)
     photoScreen.visible = slide.current === 0
-    toast(`Prompt To Play · ${PROJECTOR_SLIDES[slide.current].title}`)
+    if (announce) toast(`Prompt To Play · ${PROJECTOR_SLIDES[slide.current].title}`)
+  }, [assets, imgCache, loadPhoto, photoScreen, slideCanvas, slideTex])
+
+  const changeSlide = (step: number, announce = true) => {
+    lastAdvanceRef.current = -1
+    showSlide(slide.current + step, announce)
   }
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
@@ -158,7 +230,14 @@ export function VngGallery() {
     // Only animate small studio props while the visitor is nearby; the
     // meshes remain available to the scene / UEH reality rewrite.
     const dist = Math.hypot(player.pos.x - 20, player.pos.z + 40)
-    if (dist < 35) assets.collection.update(t)
+    if (dist < 35) {
+      assets.collection.update(t)
+      if (lastAdvanceRef.current < 0) lastAdvanceRef.current = t
+      else if (t - lastAdvanceRef.current >= 4.5) {
+        lastAdvanceRef.current = t
+        showSlide(slide.current + 1, false)
+      }
+    }
   })
 
   return <group position={VNG_GALLERY_POSITION as unknown as [number, number, number]} rotation={[0, VNG_GALLERY_YAW, 0]}

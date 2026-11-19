@@ -270,15 +270,15 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
       {sxs.map((s) => (
         <mesh key={s} position={[s * 4.7, 0.2, 9.1]} geometry={G.column} material={K.titaniumLong} castShadow />
       ))}
-      {/* khung cửa + hai cánh trượt kính */}
+      {/* khung cửa + hai cánh trượt đặc tối */}
       <mesh position={[0, 0, 6.2]} geometry={G.doorFrame} material={K.bronze} />
       {([[leftDoor, -2.47], [rightDoor, 2.47]] as [React.RefObject<THREE.Group | null>, number][]).map(([ref, x], i) => (
         <group key={i} ref={ref} position={[x, 1.9, 6.2]}>
           <mesh geometry={G.leaf} material={K.titanium} />
-          <mesh geometry={G.glassPane} material={K.glass} />
+          <mesh geometry={G.glassPane} material={K.anodized} />
         </group>
       ))}
-      <mesh position={[0, 4.28, 6.2]} material={K.glass}><boxGeometry args={[3.6, 0.6, 0.03]} /></mesh>
+      <mesh position={[0, 4.28, 6.2]} material={K.anodized}><boxGeometry args={[3.6, 0.6, 0.03]} /></mesh>
 
       {/* marquee: khung đồng, bảng chữ, bóng đèn chạy */}
       <group position={[0, 4.75, 6.5]}>

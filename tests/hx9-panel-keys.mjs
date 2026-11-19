@@ -39,7 +39,7 @@ try {
   assert.equal(panelKeyAction('KeyE', st({ typed: true })), 'none', 'đang gõ chữ thì không được cướp phím E')
   assert.equal(panelKeyAction('Escape', st({ panel: 'x', typed: true })), 'none', 'đang gõ chữ trong bảng cũng không')
   assert.equal(panelKeyAction('KeyE', st({ paused: true })), 'none', 'màn tạm dừng đã có phím riêng của nó')
-  assert.equal(panelKeyAction('KeyE', st({ seated: true })), 'open', 'đang ngồi trong rạp vẫn mở được hồ sơ bằng E')
+  assert.equal(panelKeyAction('KeyE', st({ seated: true })), 'none', 'đang ngồi trong rạp bấm E để đứng dậy, không mở hồ sơ')
   assert.equal(panelKeyAction('Escape', st({ seated: true })), 'none',
     'Esc khi đang ngồi là "đứng dậy", việc đó phải do chỗ khác xử lý trước, ở đây không được cướp')
   for (const code of ['KeyQ', 'KeyI', 'Enter', 'Space', 'Digit1', 'EscapeX', '']) {
@@ -55,6 +55,8 @@ try {
   assert.match(player, /panelKeyAction\(e\.code, \{/, 'nhánh đó phải hỏi luật')
   assert.match(player, /if \(action === 'close'\) \{\s*\n\s*e\.preventDefault\(\)\s*\n\s*closePanel\(false\)\s*\n\s*return/,
     'đóng bảng phải là hành động đầu tiên, trước mọi thứ khác')
+  assert.match(player, /if \(e\.code === 'KeyE' && useSeat\.getState\(\)\.seated\) \{[\s\S]{0,120}?seatStand\(\)/,
+    'bấm E khi đang ngồi trong rạp phải đứng dậy thay vì mở nhầm bảng')
   assert.doesNotMatch(player, /if \(e\.code === 'KeyE' && !s\.panel && !s\.paused\)/,
     'điều kiện cũ (E chỉ có tác dụng khi chưa có bảng) không được quay lại')
 

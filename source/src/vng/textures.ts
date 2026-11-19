@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ProjectorSlideId } from './types';
+import { VNG_PHOTO_FILES, type ProjectorSlideId } from './types';
 
 // Official VNG Corp. SVG Paths (viewBox 0 0 144 58 after translate(-2128, -1208))
 const VNG_PATHS = [
@@ -252,46 +252,107 @@ export function createProjectorTopTexture(): THREE.CanvasTexture {
   return finalizeTexture(canvas);
 }
 
-/** Projection artwork for the VNG *personal* portfolio corner.
- * The uploaded ZIP contains VNG corporate demo slides but no evidence about
- * the portfolio owner's own work. This intentionally avoids making up claims.
- * All slide content lives here and can be replaced with verified projects.
- */
+/** Draw a photo onto a 16:9 projector slide canvas without stretching or cropping. */
+export function drawPhotoOnSlideCanvas(
+  canvas: HTMLCanvasElement,
+  img: HTMLImageElement,
+  index: number,
+  total: number,
+) {
+  const W = canvas.width;
+  const H = canvas.height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#080c16';
+  ctx.fillRect(0, 0, W, H);
+
+  const iw = img.naturalWidth || img.width || W;
+  const ih = img.naturalHeight || img.height || H;
+
+  // Ambient soft background fill so portrait frames harmonize with 16:9 matte.
+  const coverScale = Math.max(W / iw, H / ih);
+  const cw = iw * coverScale;
+  const ch = ih * coverScale;
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.drawImage(img, (W - cw) / 2, (H - ch) / 2, cw, ch);
+  ctx.restore();
+
+  const matte = ctx.createRadialGradient(W / 2, H / 2, H * 0.15, W / 2, H / 2, W * 0.65);
+  matte.addColorStop(0, 'rgba(8,12,22,0.45)');
+  matte.addColorStop(1, 'rgba(8,12,22,0.88)');
+  ctx.fillStyle = matte;
+  ctx.fillRect(0, 0, W, H);
+
+  // Foreground photo: strict aspect-ratio preservation inside clean margin.
+  const padX = 24;
+  const padY = 18;
+  const fitScale = Math.min((W - padX * 2) / iw, (H - padY * 2) / ih);
+  const dw = iw * fitScale;
+  const dh = ih * fitScale;
+  const dx = (W - dw) / 2;
+  const dy = (H - dh) / 2;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 24;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(dx, dy, dw, dh);
+
+  // Discreet counter badge in bottom-right corner.
+  const label = `${String(index + 1).padStart(3, '0')} / ${total}`;
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  const tw = ctx.measureText(label).width;
+  const bw = tw + 34;
+  const bh = 34;
+  const bx = W - bw - 22;
+  const by = H - bh - 18;
+  ctx.fillStyle = 'rgba(8,12,22,0.78)';
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 17);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(230,90,38,0.65)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#e65a26';
+  ctx.beginPath();
+  ctx.arc(bx + 15, by + bh / 2, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, bx + 25, by + bh / 2 + 1);
+  ctx.textBaseline = 'alphabetic';
+}
+
 export function createProjectorSlideTexture(slideId: ProjectorSlideId, isPoweredOn: boolean): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1280; canvas.height = 720
-  const ctx = canvas.getContext('2d')!
-  const W=1280,H=720
-  ctx.fillStyle='#080c16'; ctx.fillRect(0,0,W,H)
-  const grad=ctx.createRadialGradient(650,340,20,650,340,740)
-  grad.addColorStop(0,'rgba(230,90,38,.21)')
-  grad.addColorStop(1,'rgba(8,12,22,0)')
-  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H)
-  ctx.strokeStyle='rgba(255,255,255,.045)';ctx.lineWidth=1
-  for(let x=0;x<1280;x+=56){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-  for(let y=0;y<720;y+=56){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-  // Brand mark and structural UI preserve the user's orange titanium aesthetic.
-  drawVngMarkOnCanvas(ctx,80,65,202,'#e65a26')
-  ctx.fillStyle='#f2b18b';ctx.font='600 22px sans-serif';ctx.textAlign='right'
-  ctx.fillText('PORTFOLIO / VNG',1190,105)
-  ctx.strokeStyle='rgba(230,90,38,.62)';ctx.lineWidth=3
-  ctx.beginPath();ctx.moveTo(80,163);ctx.lineTo(1200,163);ctx.stroke()
-  if(!isPoweredOn){ctx.fillStyle='#d5d9df';ctx.textAlign='center';ctx.font='500 36px sans-serif';ctx.fillText('PROJECTOR STANDBY',640,390);return finalizeTexture(canvas)}
-  const slides=[
-    {n:'01 / 04', title:'PROMPT TO PLAY',subtitle:'VNGGames 2026 · Puzzle-RPG trong 24 giờ',tag:'GAME JAM / PORTFOLIO',foot:'LÊ QUỐC KHÁNH · BÀI DỰ THI CÁ NHÂN'},
-    {n:'02 / 04', title:'PUZZLE-RPG',subtitle:'Pathfinding · Nhiều cơ chế giải đố',tag:'GAME PROTOTYPE',foot:'NGUYÊN MẪU TRÒ CHƠI THỰC HIỆN TRONG 24 GIỜ'},
-    {n:'03 / 04', title:'GAME DESIGN',subtitle:'Ý tưởng · Gameplay · Quá trình hoàn thiện',tag:'CREATIVE PROCESS',foot:'THIẾT KẾ CƠ CHẾ · THỰC HIỆN NGUYÊN MẪU'},
-    {n:'04 / 04', title:'PROJECT RECORD',subtitle:'Top 26 · Kết quả ghi theo CV cá nhân',tag:'COMPETITION RESULT',foot:'KHÁM PHÁ THÊM CÁC GAME TẠI COLOSSUS'},
-  ]
-  const item=slides[slideId] || slides[0]
-  ctx.textAlign='left';ctx.fillStyle='#ffba90';ctx.font='700 28px sans-serif';ctx.fillText(item.tag,85,238)
-  ctx.fillStyle='#f8fafc';ctx.font='800 69px sans-serif';ctx.fillText(item.title,85,353)
-  ctx.fillStyle='#c3cad8';ctx.font='400 29px sans-serif';ctx.fillText(item.subtitle,86,427)
-  const lineGrad=ctx.createLinearGradient(90,0,1190,0);lineGrad.addColorStop(0,'#e65a26');lineGrad.addColorStop(1,'rgba(230,90,38,.04)')
-  ctx.fillStyle=lineGrad;ctx.fillRect(86,469,1110,4)
-  ctx.fillStyle='#ffba90';ctx.font='700 27px sans-serif';ctx.fillText(item.n,87,550)
-  ctx.fillStyle='#8190a6';ctx.font='500 19px sans-serif';ctx.fillText(item.foot,88,628)
-  return finalizeTexture(canvas)
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d')!;
+  const W = 1280, H = 720;
+  ctx.fillStyle = '#080c16';
+  ctx.fillRect(0, 0, W, H);
+  const grad = ctx.createRadialGradient(640, 360, 20, 640, 360, 720);
+  grad.addColorStop(0, 'rgba(230,90,38,.18)');
+  grad.addColorStop(1, 'rgba(8,12,22,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  drawVngMarkOnCanvas(ctx, 80, 65, 180, '#e65a26');
+  ctx.fillStyle = '#d5d9df';
+  ctx.textAlign = 'center';
+  ctx.font = '600 32px sans-serif';
+  if (!isPoweredOn) {
+    ctx.fillText('PROJECTOR STANDBY', 640, 380);
+  } else {
+    const total = VNG_PHOTO_FILES.length;
+    const idx = ((slideId % total) + total) % total;
+    ctx.fillText(`PROMPT TO PLAY · ${String(idx + 1).padStart(3, '0')} / ${total}`, 640, 380);
+  }
+  return finalizeTexture(canvas);
 }
 
 export function createMonitorScreenTexture(): THREE.CanvasTexture {
