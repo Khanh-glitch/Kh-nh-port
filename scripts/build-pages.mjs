@@ -115,6 +115,7 @@ const headerRules = [
     ? '/assets/immersive/model/*.glb.gz\n  Content-Type: application/gzip\n  Cache-Control: public, max-age=2592000\n'
     : '',
   '/assets/immersive/portfolio/*\n  Cache-Control: public, max-age=2592000\n',
+  '/vendor/*\n  Cache-Control: public, max-age=2592000\n',
   '/portfolio/*\n  Cache-Control: public, max-age=2592000\n',
   '/reality/*\n  Cache-Control: public, max-age=2592000\n',
   '/og-card.png\n  Cache-Control: public, max-age=604800\n',

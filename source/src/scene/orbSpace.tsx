@@ -347,6 +347,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
       photos.map((photo, index) => ({
         photo,
         offset: OFFSETS[index % OFFSETS.length],
+        frameScale: [1, 1] as [number, number],
         uniforms: {
           uTexture: { value: null as THREE.Texture | null },
           uTextureSize: { value: new THREE.Vector2(1600, 1000) },
@@ -409,6 +410,18 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
           const image = tex.image as { width?: number; height?: number } | undefined
           if (image?.width && image?.height) {
             uniforms.uTextureSize.value.set(image.width, image.height)
+            const imgAspect = image.width / image.height
+            if (imgAspect < 0.95) {
+              const targetH = 3.15
+              const targetW = Math.max(1.4, Math.min(PLANE_W, targetH * imgAspect))
+              uniforms.uPlaneSize.value.set(targetW, targetH)
+              panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
+            } else {
+              const targetW = PLANE_W
+              const targetH = Math.max(2.35, Math.min(3.15, targetW / imgAspect))
+              uniforms.uPlaneSize.value.set(targetW, targetH)
+              panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
+            }
           }
           const accent = accentFromTexture(tex)
           if (accent) {
@@ -511,6 +524,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     ndc: new THREE.Vector2(),
     smooth: new THREE.Vector2(),
     plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
+    raycaster: new THREE.Raycaster(),
     hit: new THREE.Vector3(),
     look: new THREE.Vector3(),
   })
@@ -629,6 +643,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
 
     // ── 5. Từng tấm ──────────────────────────────────────────────────────
     const activeIdx = Math.round(raw)
+    const baseScale = typeof window !== 'undefined' && window.innerWidth < 768 ? 0.68 : 1
     panels.forEach((panel, index) => {
       const mesh = meshes.current[index]
       if (!mesh) return
@@ -665,9 +680,15 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
       }
       mesh.position.y =
         panel.offset[1] + Math.sin(state.clock.elapsedTime * 0.9 + index * 1.5) * 0.045
+      mesh.scale.set(baseScale * panel.frameScale[0], baseScale * panel.frameScale[1], 1)
 
       const portal = portals.current[index]
       if (portal) {
+        portal.scale.set(
+          baseScale * Math.max(0.58, panel.frameScale[0]),
+          baseScale * panel.frameScale[1],
+          1,
+        )
         const material = portal.material as THREE.LineBasicMaterial
         material.opacity = 0.14 * (0.35 + focus * 0.65)
         material.color.lerp(index === activeIdx ? moods.current[index].accent : moods.current[index].accent, 0.1)
@@ -677,10 +698,8 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     // ── 6. Dải sáng trên mặt phẳng đang lấy nét ──────────────────────────
     trail.setColor(moods.current[activeIdx]?.accent ?? new THREE.Color(FALLBACK_ACCENT))
     r.plane.constant = -focalZ
-    const ray = new THREE.Ray()
-    ray.origin.copy(camera.position)
-    ray.direction.set(0, 0, -1).applyQuaternion(camera.quaternion)
-    if (ray.intersectPlane(r.plane, r.hit)) trail.addPoint(r.hit)
+    r.raycaster.setFromCamera(r.ndc, camera)
+    if (r.raycaster.ray.intersectPlane(r.plane, r.hit)) trail.addPoint(r.hit)
     else trail.tick()
   })
 

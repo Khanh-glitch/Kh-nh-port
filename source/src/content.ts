@@ -51,7 +51,7 @@ export const ISLAND_FACTS: Record<string, string> = {
   stage: '3 chương trình',
   cinema: '6 phim',
   products: '5 sản phẩm',
-  beacon: '3 kênh liên hệ',
+  beacon: '3 kênh · 6 mạng xã hội',
 }
 
 export const PANELS: Record<PanelId, PanelContent> = {

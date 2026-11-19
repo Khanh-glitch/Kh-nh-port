@@ -202,14 +202,15 @@ function contain(c, img, x, y, w, h) {
 /** Cheap blur: shrink then enlarge with smoothing. Cached by caller. */
 function blurred(img, w, h) {
     const tiny = document.createElement('canvas');
-    const tw = 28, th = Math.max(8, Math.round((28 * h) / w));
+    const tw = 96, th = Math.max(24, Math.round((96 * h) / w));
     tiny.width = tw;
     tiny.height = th;
     const tc = tiny.getContext('2d');
+    tc.imageSmoothingQuality = 'high';
     cover(tc, img, 0, 0, tw, th);
     const out = document.createElement('canvas');
-    out.width = Math.round(w / 3);
-    out.height = Math.round(h / 3);
+    out.width = Math.round(w / 2);
+    out.height = Math.round(h / 2);
     const oc = out.getContext('2d');
     oc.imageSmoothingQuality = 'high';
     oc.drawImage(tiny, 0, 0, out.width, out.height);
@@ -306,9 +307,9 @@ const sections = new Map(portfolio.sections.map((s) => [s.id, s]));
 const media = {
     portrait: { src: portrait, color: '#27333c' },
     'que-qua-quao': { src: queQuaQuao, color: '#e9ddd6' },
-    'mot-chut-yeu-thuong-3': { src: mcyt, color: '#463d66', focus: [0.5, 0.42] },
+    'mot-chut-yeu-thuong-3': { src: mcyt, color: '#463d66', focus: [0.5, 0.36] },
     'neu-ngay-mai': { src: neuNgayMai, color: '#465c51' },
-    'china-town': { src: chinaTown, color: '#a74b37', focus: [0.5, 0.45] },
+    'china-town': { src: chinaTown, color: '#a74b37', focus: [0.44, 0.4] },
     mathpath: { src: mathpath, color: '#24554b' },
     'apex-chaos': { src: apex, color: '#8b5e32', focus: [0.3, 0.5] },
     'live-performance': { src: livePerformance, color: '#474250', focus: [0.5, 0.35] },
@@ -618,7 +619,7 @@ function hero(p, id, a, dx) {
             c.stroke();
         }
         else {
-            cover(c, img, x, y, w, h, media[id]?.focus ?? [0.5, 0.5], 1.04);
+            cover(c, img, x, y, w, h, media[id]?.focus ?? [0.5, 0.5], 1);
         }
     }
     else {
@@ -1204,7 +1205,7 @@ void main() {`
 // to 1:1 in the dock and only moderately enlarged when the camera reads one of
 // them, so half the authored layout keeps the old texture footprint on a
 // software renderer while staying sharp on a real GPU.
-const TEXTURE_SCALE = { 0: 0.5, 2: 0.5, 3: 0.5, 5: 0.5, 1: 0.5, 6: 0.5, default: 1 };
+const TEXTURE_SCALE = { 0: 1, 2: 1, 3: 1, 5: 1, 1: 1, 6: 1, default: 1 };
 const SIZES = {
     0: [1536, 730], // centre · selected works
     2: [1024, 758], // left · identity

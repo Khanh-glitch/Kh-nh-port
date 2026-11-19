@@ -16,21 +16,21 @@ const TW = 360
 const TH = 740
 const R = 4.7
 const APPS = [
-  { name:'EventFlow Pro',sub:'Event agency workspace',color:'#ff4fd8',tag:'WORKFLOW PROTOTYPE',
-    headline:'EVENT PRODUCTION',
-    facts:['Client brief → scope','Production needs → BOQ','Quotation → PDF proposal'] },
-  { name:'MathPath',sub:'Learning platform',color:'#38d9ff',tag:'WEB PROJECT',
-    headline:'LEARNING SYSTEMS',
-    facts:['Living Board','Skill maps & practice','Progress tracking'] },
-  { name:'MENNIVERSE',sub:'Interactive 3D portfolio',color:'#5dffb0',tag:'LIVE EXPERIENCE',
-    headline:'CREATIVE WEBGL',
-    facts:['Ship-first onboarding','3D exhibition & HUD','Interactive dossiers'] },
-  { name:'Alphabet Engine',sub:'Systemic word combat',color:'#ffc23d',tag:'GAME PROTOTYPE',
-    headline:'GAME SYSTEMS',
-    facts:['Letters → words','Words → weapons','Systemic roguelite'] },
-  { name:'APEX CHAOS',sub:'Browser arena game',color:'#9a6bff',tag:'GAME PROJECT',
-    headline:'BROWSER GAME',
-    facts:['Game engine','Characters & combat','Play and source evidence'] },
+  { name:'EventFlow Pro',sub:'Không gian agency sự kiện',color:'#ff4fd8',tag:'MẪU THỬ QUY TRÌNH',
+    headline:'VẬN HÀNH SỰ KIỆN',
+    facts:['Brief khách → phạm vi','Hạng mục → bảng dự toán','Báo giá → đề xuất PDF'] },
+  { name:'MathPath',sub:'Nền tảng học Toán',color:'#38d9ff',tag:'DỰ ÁN WEB',
+    headline:'HỆ THỐNG HỌC TẬP',
+    facts:['Bảng tương tác Living Board','Bản đồ kỹ năng & luyện tập','Chấm điểm & theo dõi tiến độ'] },
+  { name:'MENNIVERSE',sub:'Hồ sơ 3D tương tác',color:'#5dffb0',tag:'TRẢI NGHIỆM TRỰC TIẾP',
+    headline:'WEBGL TƯƠNG TÁC',
+    facts:['Vào không gian buồng lái','Triển lãm 3D & HUD','Hồ sơ tương tác trực quan'] },
+  { name:'Alphabet Engine',sub:'Hệ thống chiến đấu từ vựng',color:'#ffc23d',tag:'MẪU THỬ GAME',
+    headline:'HỆ THỐNG GAME',
+    facts:['Chữ cái → ghép thành từ','Từ vựng → thành vũ khí','Cơ chế roguelite hệ thống'] },
+  { name:'APEX CHAOS',sub:'Game đấu trường trình duyệt',color:'#9a6bff',tag:'GAME ĐÃ PHÁT HÀNH',
+    headline:'GAME TRÌNH DUYỆT',
+    facts:['Hệ thống đấu trường 2D','Đa nhân vật & chiến đấu','Bản chơi & mã nguồn mở'] },
 ]
 
 // The five existing physical holographic screens display VERIFIED project
@@ -68,7 +68,7 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.fillRect(25,23,4,31)
   ctx.textAlign='left'
   ctx.font='700 12px '+FONT
-  ctx.fillText('LÊ QUỐC KHÁNH  /  PROJECT FILE',39,35)
+  ctx.fillText('LÊ QUỐC KHÁNH  /  HỒ SƠ DỰ ÁN',39,35)
   ctx.fillStyle='rgba(255,255,255,0.38)'
   ctx.fillText(String(i+1).padStart(2,'0')+'/05',305,35)
   ctx.fillStyle='rgba(255,255,255,0.68)'
@@ -115,7 +115,7 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.textAlign='left'
   ctx.fillStyle='rgba(255,255,255,0.5)'
   ctx.font='700 13px '+FONT
-  ctx.fillText('PROJECT PROFILE · KEY FEATURES',28,493)
+  ctx.fillText('HỒ SƠ DỰ ÁN · ĐIỂM CHÍNH',28,493)
   app.facts.forEach((line,k)=>{
     const y=513+k*51
     ctx.fillStyle='rgba(255,255,255,0.055)'
@@ -133,7 +133,7 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.textAlign='center'
   ctx.fillStyle='#06101c'
   ctx.font='800 12px '+FONT
-  ctx.fillText('CLICK  /  OPEN PROJECT DOSSIER',cx,707)
+  ctx.fillText('BẤM  /  MỞ HỒ SƠ DỰ ÁN',cx,707)
 }
 
 export function Products() {

@@ -7,7 +7,8 @@
 
 ## Mở nhanh
 
-- Mở `index.html` bằng Chrome hoặc Edge (kết nối mạng để tải thư viện JavaScript từ CDN).
+- Chạy qua HTTP server tĩnh (ví dụ `npx serve .` hoặc triển khai Cloudflare Pages với `node scripts/build-pages.mjs`); toàn bộ thư viện JavaScript của ORBITA và buồng lái HX-9 được đóng gói cục bộ trong `vendor/`.
+- Kiểm tra toàn bộ pipeline đồng bộ, build và kiểm thử: `node scripts/verify-all.mjs`.
 - `Low` là chế độ mặc định ở **mọi lần mở**, không phụ thuộc lựa chọn trước đó.
 - Sau khi vào scene, phím `Q` yêu cầu bật `High`. Chế độ này **chỉ bật nếu**:
   1. Scene Low đã render đủ thời gian và đạt FPS ổn định (trung bình ≥57 FPS, p95 frame time ≤26 ms, không có frame >70 ms trong cửa sổ quan sát).

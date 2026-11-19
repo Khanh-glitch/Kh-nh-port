@@ -1,7 +1,7 @@
 {
   "schema": "cockpit.content.v2",
   "created": "2026-11-16",
-  "usage": "staging-only: developer input, no auto publish",
+  "usage": "production: curated portfolio dossiers",
   "person": {
     "name": {
       "vi": "LÊ QUỐC KHÁNH",
@@ -56,8 +56,8 @@
         "en": "Film & Content"
       },
       "intro": {
-        "vi": "Sáu đầu việc trong phòng dựng, trước máy quay và trên kênh: kịch bản, dựng, lồng tiếng, lên hình.",
-        "en": "Six jobs in the edit room, in front of the camera and on a channel: writing, cutting, voicing, appearing."
+        "vi": "Bảy đầu việc trong phòng dựng, trước máy quay và trên kênh: kịch bản, dựng, lồng tiếng, lên hình.",
+        "en": "Seven jobs in the edit room, in front of the camera and on a channel: writing, cutting, voicing, appearing."
       },
       "work_ids": [
         "que-qua-quao",
@@ -281,8 +281,7 @@
         }
       ],
       "related": [
-        "ragnarok-the-last-island",
-        "alphabet-engine"
+        "ragnarok-the-last-island"
       ],
       "source_files": [
         "game-design/apex-chaos.json"
@@ -745,8 +744,7 @@
       ],
       "media": [],
       "related": [
-        "apex-chaos",
-        "alphabet-engine"
+        "apex-chaos"
       ],
       "source_files": [
         "game-design/soul-of-hero.json"

@@ -74,6 +74,12 @@ if (mapBegin < 0) throw new Error('root page has no embedded module map')
 const mapEnd = html.indexOf('</script>', mapBegin + mapTag.length)
 const moduleMap = JSON.parse(html.slice(mapBegin + mapTag.length, mapEnd))
 
+const shipHtmlPath = resolve(root, 'assets/immersive/index.html')
+const shipHtml = readFileSync(shipHtmlPath, 'utf8')
+const shipMapMatch = /<script type="importmap">([\s\S]*?)<\/script>/i.exec(shipHtml)
+if (!shipMapMatch) throw new Error('HX-9 cockpit page has no importmap')
+const shipImports = JSON.parse(shipMapMatch[1]).imports ?? {}
+
 /**
  * Every name the embedded modules import from a bare specifier, per specifier.
  * `default`, `*` and named imports are told apart because a namespace import
@@ -106,6 +112,7 @@ function requiredNames(modules) {
     }
   }
   for (const base64 of Object.values(modules)) {
+    if (typeof base64 !== 'string' || !base64.startsWith('data:text/javascript;base64,')) continue
     const source = Buffer.from(base64.split(',')[1] ?? '', 'base64').toString('utf8')
     for (const m of source.matchAll(/\bimport\s+([^;'"]*?)\s*from\s*['"]([^'"]+)['"]/g)) {
       if (!m[2].startsWith(('.', 'data:', 'http'))) clause(m[1], m[2])
@@ -120,7 +127,7 @@ function requiredNames(modules) {
   return need
 }
 
-const need = requiredNames(moduleMap)
+const need = requiredNames({ ...moduleMap, ...shipImports })
 
 // Facade sources, written to a scratch directory that is deleted afterwards.
 const scratch = resolve(root, 'source/.vendor-facade')
