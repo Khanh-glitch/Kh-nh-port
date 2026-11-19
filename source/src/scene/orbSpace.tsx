@@ -52,14 +52,14 @@ const SETTLE = 6.8
  * vào chiều sâu, rồi khẽ xoay nhẹ hướng về trục nhìn.
  */
 const OFFSETS: [number, number][] = [
-  [-1.08, 0.14],
-  [1.14, -0.14],
+  [-1.38, 0.16],
+  [1.42, -0.14],
+  [-1.48, -0.18],
+  [1.36, 0.2],
+  [-1.28, 0.18],
+  [1.34, -0.12],
   [-1.18, -0.16],
-  [1.06, 0.18],
-  [-0.96, 0.16],
-  [1.04, -0.12],
-  [-0.88, -0.14],
-  [0.92, 0.12],
+  [1.24, 0.14],
 ]
 
 const FALLBACK_ACCENT = '#b66bff'
@@ -141,37 +141,37 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
     float blob1 = smoothstep(0.82, 0.0, distance(vUv + (q - 0.5) * 0.14, blob1Center));
     float blob2 = smoothstep(0.76, 0.0, distance(vUv + (r - 0.5) * 0.14, blob2Center));
 
-    vec3 blob1Soft = mix(uBlob1Color, uBackgroundColor, 0.18);
-    vec3 blob2Soft = mix(uBlob2Color, uBackgroundColor, 0.22);
+    vec3 blob1Soft = mix(uBlob1Color, uBackgroundColor, 0.12);
+    vec3 blob2Soft = mix(uBlob2Color, uBackgroundColor, 0.16);
 
-    color = mix(color, blob1Soft, blob1 * 0.88);
-    color = mix(color, blob2Soft, blob2 * 0.80);
-    color += mix(uBlob1Color, uBlob2Color, q) * aurora * 0.28;
+    color = mix(color, blob1Soft, blob1 * 0.92);
+    color = mix(color, blob2Soft, blob2 * 0.86);
+    color += mix(uBlob1Color, uBlob2Color, q) * aurora * 0.42;
 
     // Luồng đèn sân khấu volumetric rọi từ tâm chiều sâu
     vec2 centered = vUv - vec2(0.5 + pointerShift.x * 0.4, 0.52 + pointerShift.y * 0.3);
     float angle = atan(centered.y, centered.x);
     float radius = length(centered);
-    float rays = pow(0.5 + 0.5 * sin(angle * 5.0 + animTime * 0.65 + q * 1.6), 3.0);
-    float radialFade = smoothstep(0.95, 0.08, radius) * smoothstep(0.02, 0.26, radius);
-    color += mix(uAccentColor, uSecondaryColor, 0.45) * rays * radialFade * (0.12 + uVelocityIntensity * 0.18);
+    float rays = pow(0.5 + 0.5 * sin(angle * 5.0 + animTime * 0.65 + q * 1.6), 2.6);
+    float radialFade = smoothstep(0.98, 0.06, radius) * smoothstep(0.02, 0.24, radius);
+    color += mix(uAccentColor, uSecondaryColor, 0.45) * rays * radialFade * (0.20 + uVelocityIntensity * 0.24);
 
     // Quầng tâm sau bức ảnh đang lấy nét
-    float coreHalo = exp(-radius * 4.4);
-    color += mix(uAccentColor, uSecondaryColor, 0.35) * coreHalo * (0.10 + uVelocityIntensity * 0.12);
+    float coreHalo = exp(-radius * 3.8);
+    color += mix(uAccentColor, uSecondaryColor, 0.35) * coreHalo * (0.18 + uVelocityIntensity * 0.18);
 
     // Quầng chân trời thể tích & vệt sáng anamorphic mỏng
     float horizon = smoothstep(0.42, 0.0, abs(vUv.y - 0.5));
-    float anamorphic = exp(-abs(vUv.y - 0.5) * 30.0) * smoothstep(0.75, 0.0, abs(vUv.x - 0.5));
-    color += uAccentColor * horizon * (0.06 + uVelocityIntensity * 0.11);
-    color += mix(uAccentColor, uSecondaryColor, 0.5) * anamorphic * (0.20 + uVelocityIntensity * 0.35);
+    float anamorphic = exp(-abs(vUv.y - 0.5) * 28.0) * smoothstep(0.82, 0.0, abs(vUv.x - 0.5));
+    color += uAccentColor * horizon * (0.09 + uVelocityIntensity * 0.14);
+    color += mix(uAccentColor, uSecondaryColor, 0.5) * anamorphic * (0.30 + uVelocityIntensity * 0.45);
 
     // Bay xuyên không gian thì sáng hơn
-    color += uVelocityIntensity * 0.08;
+    color += uVelocityIntensity * 0.09;
 
     // Vignette điện ảnh
-    float vig = smoothstep(1.22, 0.22, length((vUv - 0.5) * vec2(1.28, 1.0)));
-    color *= mix(0.42, 1.0, vig);
+    float vig = smoothstep(1.26, 0.24, length((vUv - 0.5) * vec2(1.24, 1.0)));
+    color *= mix(0.46, 1.0, vig);
 
     // Hạt phim
     float grain = random(vUv * vec2(1387.13, 947.91) + fract(uTime)) - 0.5;
@@ -196,6 +196,7 @@ const FLOOR_FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
 
   uniform float uFocalZ;
+  uniform float uFocalX;
   uniform float uTime;
   uniform float uGap;
   uniform float uVelocityIntensity;
@@ -208,38 +209,75 @@ const FLOOR_FRAGMENT = /* glsl */ `
 
     float dz = z - uFocalZ;
     // Chỉ hiện mượt trong tầm mắt phía trước và lân cận camera
-    float zFade = smoothstep(-34.0, -7.0, dz) * smoothstep(6.0, -0.5, dz);
-    float xFade = smoothstep(11.5, 2.2, abs(x));
+    float zFade = smoothstep(-36.0, -6.5, dz) * smoothstep(5.5, -0.4, dz);
+    float xFade = smoothstep(12.0, 1.8, abs(x));
+    float distAtten = exp(-max(0.0, -dz) * 0.048);
     float mask = zFade * xFade;
     if (mask < 0.002) discard;
 
-    // Lưới kiến trúc mảnh theo không gian 3D
-    vec2 coord = vec2(x * 0.65, z * 0.35);
-    vec2 fw = max(fwidth(coord), vec2(0.0001));
-    vec2 g = abs(fract(coord - 0.5) - 0.5) / fw;
-    float gridLine = 1.0 - min(min(g.x, g.y), 1.0);
+    // Lưới phối cảnh mượt, không moire ở góc nhìn thấp
+    float gx = pow(max(0.0, cos(x * 3.14159265 * 0.65)), 24.0);
+    float gz = pow(max(0.0, cos(z * 3.14159265 * 0.32)), 28.0);
+    float gridLine = clamp(gx + gz, 0.0, 1.0) * distAtten;
 
     // Hai dải ray sáng dẫn lối dọc hành lang
     float railDist = abs(abs(x) - 3.65);
-    float railCore = exp(-railDist * 28.0);
-    float railHalo = exp(-railDist * 3.8);
-    float railPulse = 0.78 + 0.22 * sin(z * 0.45 + uTime * 2.4);
+    float railCore = exp(-railDist * 26.0);
+    float railHalo = exp(-railDist * 3.6);
+    float railPulse = 0.78 + 0.22 * sin(z * 0.42 + uTime * 2.4);
 
-    // Quầng đèn phản chiếu ngay dưới bức ảnh đang lấy nét
-    float focalPool = exp(-(dz * dz) * 0.085 - (x * x) * 0.14);
+    // Vệt ánh sáng phản chiếu trực tiếp từ bức ảnh đang lấy nét xuống mặt sàn
+    float dxFocal = x - uFocalX;
+    float focalPool = exp(-(dz * dz) * 0.075 - (dxFocal * dxFocal) * 0.18);
+    float focalReflection = exp(-(dz * dz) * 0.022 - (dxFocal * dxFocal) * 0.36) * 0.55;
 
     // Điểm nhấn ánh sáng tại từng khoang ảnh (mỗi GAP)
-    float bayBeat = pow(max(0.0, cos((z / uGap) * 6.2831853)), 8.0) * exp(-abs(x) * 0.32);
+    float bayBeat = pow(max(0.0, cos((z / uGap) * 6.2831853)), 8.0) * exp(-abs(x) * 0.28);
 
     vec3 tone = mix(uAccentColor, uSecondaryColor, clamp(abs(x) / 6.0, 0.0, 1.0));
     vec3 color = vec3(0.0);
-    color += tone * gridLine * 0.22;
-    color += tone * (railCore * 2.35 + railHalo * 0.48) * railPulse * (1.0 + uVelocityIntensity * 0.55);
-    color += uAccentColor * focalPool * 0.85;
-    color += uSecondaryColor * bayBeat * 0.38;
+    color += tone * gridLine * 0.24;
+    color += tone * (railCore * 2.4 + railHalo * 0.52) * railPulse * (1.0 + uVelocityIntensity * 0.55);
+    color += mix(uAccentColor, uSecondaryColor, 0.28) * (focalPool * 0.95 + focalReflection * 0.7);
+    color += uSecondaryColor * bayBeat * 0.42;
 
-    float alpha = clamp((gridLine * 0.26 + railCore * 0.95 + railHalo * 0.38 + focalPool * 0.62 + bayBeat * 0.35) * mask, 0.0, 0.94);
+    float alpha = clamp((gridLine * 0.22 + railCore * 0.95 + railHalo * 0.38 + focalPool * 0.65 + bayBeat * 0.34) * mask, 0.0, 0.94);
     gl_FragColor = vec4(color * mask, alpha);
+  }
+`
+
+/* ── shader quầng sáng hào quang sau mỗi tấm ảnh ─────────────────────────── */
+
+const HALO_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const HALO_FRAGMENT = /* glsl */ `
+  varying vec2 vUv;
+
+  uniform float uTime;
+  uniform float uOpacity;
+  uniform float uActiveFocus;
+  uniform float uTouchStrength;
+  uniform vec3 uAccentColor;
+  uniform vec3 uSecondaryColor;
+
+  void main() {
+    // Khung chữ nhật mềm bao ngoài mép ảnh (vùng ảnh nằm ở [0.16..0.84])
+    vec2 d = abs(vUv - 0.5) - vec2(0.32, 0.30);
+    float boxDist = length(max(d, 0.0));
+    float innerFade = smoothstep(0.0, 0.06, boxDist);
+    float outerGlow = exp(-boxDist * 14.5) * innerFade;
+    float ambientWash = exp(-boxDist * 5.2) * 0.24;
+    float pulse = 0.92 + 0.08 * sin(uTime * 1.9);
+
+    vec3 tone = mix(uAccentColor, uSecondaryColor, clamp(vUv.x * 0.75 + vUv.y * 0.25, 0.0, 1.0));
+    float intensity = (outerGlow * 1.85 + ambientWash) * (0.28 + uActiveFocus * 1.15 + uTouchStrength * 0.55) * pulse;
+    gl_FragColor = vec4(tone * intensity * uOpacity, clamp(intensity * uOpacity, 0.0, 1.0));
   }
 `
 
@@ -495,9 +533,9 @@ function secondaryFromTexture(texture: THREE.Texture, primary: THREE.Color): THR
 /** Bốn lớp màu của nền và ánh sáng, suy ra từ hai tông màu của tấm ảnh. */
 function moodFrom(accent: THREE.Color, secondary: THREE.Color = accent) {
   return {
-    background: accent.clone().multiplyScalar(0.048),
-    blob1: accent.clone().multiplyScalar(0.42),
-    blob2: secondary.clone().multiplyScalar(0.54),
+    background: accent.clone().multiplyScalar(0.065),
+    blob1: accent.clone().multiplyScalar(0.54),
+    blob2: secondary.clone().multiplyScalar(0.66),
     accent: accent.clone(),
     secondary: secondary.clone(),
   }
@@ -560,6 +598,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
   const skyMat = useRef<THREE.ShaderMaterial>(null)
   const floorMat = useRef<THREE.ShaderMaterial>(null)
   const meshes = useRef<(THREE.Mesh | null)[]>([])
+  const halos = useRef<(THREE.Mesh | null)[]>([])
   const portals = useRef<(THREE.LineSegments | null)[]>([])
   const outerPortals = useRef<(THREE.LineSegments | null)[]>([])
 
@@ -586,6 +625,14 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
           uSecondaryColor: { value: new THREE.Color(FALLBACK_SECONDARY) },
           uHasTexture: { value: 0 },
         },
+        haloUniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: index === 0 ? 1 : 0.25 },
+          uActiveFocus: { value: index === 0 ? 1 : 0 },
+          uTouchStrength: { value: 0 },
+          uAccentColor: { value: new THREE.Color(FALLBACK_ACCENT) },
+          uSecondaryColor: { value: new THREE.Color(FALLBACK_SECONDARY) },
+        },
         fx: { touch: 0, hover: 0 } as PanelFx,
       })),
     [photos],
@@ -609,6 +656,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
   const floorUniforms = useMemo(
     () => ({
       uFocalZ: { value: 0 },
+      uFocalX: { value: 0 },
       uTime: { value: 0 },
       uGap: { value: GAP },
       uVelocityIntensity: { value: 0 },
@@ -626,14 +674,16 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     (meshes.current[index]?.material as THREE.ShaderMaterial | undefined)?.uniforms ??
     panels[index].uniforms
 
-  // ── ảnh: chỉ tải khi đã vào trong, không tải trước từ đảo ────────────────
+  // ── ảnh: ưu tiên tải trước 5 tấm đầu để vào mượt, phần còn lại tải nối tiếp ──
   const live = mode !== 'out'
   useEffect(() => {
     if (!live) return
     let alive = true
     const loader = new THREE.TextureLoader()
     const loaded: THREE.Texture[] = []
-    photos.forEach((photo, index) => {
+    const timers: number[] = []
+    const loadOne = (photo: Photo, index: number) => {
+      if (!alive) return
       const src = photo.texture ?? photo.url
       if (!src) return
       loader.load(
@@ -687,9 +737,20 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
           if (mat?.uniforms) mat.uniforms.uHasTexture.value = 0
         },
       )
+    }
+
+    photos.forEach((photo, index) => {
+      if (index < 5) {
+        loadOne(photo, index)
+      } else {
+        const delay = Math.floor((index - 5) / 4) * 90 + 40
+        const id = window.setTimeout(() => loadOne(photo, index), delay)
+        timers.push(id)
+      }
     })
     return () => {
       alive = false
+      timers.forEach((id) => window.clearTimeout(id))
       panels.forEach((panel, index) => {
         panel.uniforms.uTexture.value = null
         panel.uniforms.uHasTexture.value = 0
@@ -933,15 +994,16 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     skyU.uDepthProgress.value = progress
     skyU.uPointer.value.copy(r.smooth)
 
+    const activeIdx = Math.round(raw)
     const floorU = floorMat.current?.uniforms ?? floorUniforms
     floorU.uFocalZ.value = focalZ
+    floorU.uFocalX.value = meshes.current[activeIdx]?.position.x ?? 0
     floorU.uTime.value = state.clock.elapsedTime
     floorU.uVelocityIntensity.value = Math.min(Math.abs(r.velocity), 1)
     floorU.uAccentColor.value.copy(skyU.uAccentColor.value)
     floorU.uSecondaryColor.value.copy(skyU.uSecondaryColor.value)
 
     // ── 5. Từng tấm & hai lớp khung laser kiến trúc ─────────────────────
-    const activeIdx = Math.round(raw)
     const mobile = typeof window !== 'undefined' && window.innerWidth < 768
     const baseScale = mobile ? 0.68 : 1
     const spread = mobile ? 0.24 : 1
@@ -981,16 +1043,16 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
       }
 
       // Tấm đang lấy nét tự lướt gọn về trung tâm sân khấu; tấm chờ nghiêng nhẹ hướng vào lòng hành lang
-      const centerPull = 1 - focus * 0.42
+      const centerPull = 1 - focus * 0.65
       const targetX = panel.offset[0] * spread * centerPull
       const targetY =
-        panel.offset[1] * (1 - focus * 0.35) +
+        panel.offset[1] * (1 - focus * 0.45) +
         Math.sin(state.clock.elapsedTime * 0.85 + index * 1.45) * 0.042
       mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, targetX, 0.12)
       mesh.position.y = targetY
 
       if (panel.fx.touch < 0.5) {
-        const inwardYaw = -Math.sign(panel.offset[0]) * 0.085 * (1 - focus)
+        const inwardYaw = -Math.sign(panel.offset[0]) * 0.095 * (1 - focus)
         mesh.rotation.x = THREE.MathUtils.lerp(
           mesh.rotation.x,
           Math.cos(state.clock.elapsedTime * 0.52 + index * 1.3) * 0.018,
@@ -1003,21 +1065,42 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
         )
       }
 
-      const heroBoost = 1 + focus * 0.045
+      const heroBoost = 1 + focus * 0.05
       mesh.scale.set(
         baseScale * panel.frameScale[0] * heroBoost,
         baseScale * panel.frameScale[1] * heroBoost,
         1,
       )
 
-      // Hai khung laser đồng tâm phát sáng HDR quanh mỗi tấm
+      // Quầng sáng hào quang sau lưng tấm ảnh + hai khung laser đồng tâm
       const panelMood = moods.current[index]
+      const halo = halos.current[index]
+      if (halo) {
+        halo.position.x = mesh.position.x
+        halo.position.y = mesh.position.y
+        halo.rotation.x = mesh.rotation.x
+        halo.rotation.y = mesh.rotation.y
+        halo.scale.set(
+          baseScale * panel.frameScale[0] * heroBoost * 1.48,
+          baseScale * panel.frameScale[1] * heroBoost * 1.54,
+          1,
+        )
+        const hMat = halo.material as THREE.ShaderMaterial | undefined
+        const hu = hMat?.uniforms ?? panel.haloUniforms
+        hu.uTime.value = state.clock.elapsedTime
+        hu.uOpacity.value = u.uOpacity.value
+        hu.uActiveFocus.value = u.uActiveFocus.value
+        hu.uTouchStrength.value = u.uTouchStrength.value
+        hu.uAccentColor.value.copy(panelMood.accent)
+        hu.uSecondaryColor.value.copy(panelMood.secondary)
+      }
+
       const portal = portals.current[index]
       if (portal) {
-        portal.position.x = mesh.position.x * 0.38
-        portal.position.y = mesh.position.y * 0.38
+        portal.position.x = mesh.position.x * 0.65
+        portal.position.y = mesh.position.y * 0.65
         portal.scale.set(
-          baseScale * Math.max(0.62, panel.frameScale[0]) * (1 + focus * 0.05),
+          baseScale * Math.max(0.56, panel.frameScale[0]) * (1 + focus * 0.05),
           baseScale * panel.frameScale[1] * (1 + focus * 0.05),
           1,
         )
@@ -1135,6 +1218,29 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
       {/* 4. Bụi sương bokeh thể tích & tia sáng dọc hành lang. */}
       <Dust count={650} accent={sky.uAccentColor} spread={count * GAP} />
       <CorridorSparks secondary={sky.uSecondaryColor} spread={count * GAP} />
+
+      {/* 4.5. Quầng sáng hào quang sau từng tấm ảnh. */}
+      {panels.map((panel, index) => (
+        <mesh
+          key={`halo-${index}`}
+          ref={(node) => {
+            halos.current[index] = node
+          }}
+          position={[panel.offset[0] * spread, panel.offset[1], -index * GAP - 0.08]}
+          scale={[scale * 1.48, scale * 1.54, 1]}
+          renderOrder={-5}
+        >
+          <planeGeometry args={[PLANE_W, PLANE_H]} />
+          <shaderMaterial
+            vertexShader={HALO_VERTEX}
+            fragmentShader={HALO_FRAGMENT}
+            uniforms={panel.haloUniforms}
+            transparent
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
 
       {/* 5. Tấm ảnh monolith. */}
       {panels.map((panel, index) => (
