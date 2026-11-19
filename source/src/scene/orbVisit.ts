@@ -71,6 +71,9 @@ type OrbVisit = {
   move: (delta: number) => void
   settle: (progress: number) => void
   snap: () => void
+  /** Một nhịp chớp khi camera vừa chui vào trong — che chỗ cắt cảnh. */
+  flash: boolean
+  setFlash: (on: boolean) => void
   reset: () => void
 }
 
@@ -90,5 +93,7 @@ export const useOrbVisit = create<OrbVisit>((set, get) => ({
   move: (delta) => set((s) => ({ target: clampProgress(s.target + delta) })),
   settle: (progress) => set({ progress }),
   snap: () => set((s) => ({ target: snapProgress(s.target) })),
+  flash: false,
+  setFlash: (on) => set({ flash: on }),
   reset: () => set({ mode: 'out', progress: 0, target: 0 }),
 }))

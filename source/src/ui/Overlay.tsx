@@ -479,17 +479,10 @@ function Hud() {
   const focus = useShow((s) => s.focus)
   const visit = useOrbVisit((s) => s.mode)
   // Màn đen chỉ sống trong lúc chuyển: 0,4 s đầu khi vào, suốt lúc lùi ra.
-  const [veil, setVeil] = useState(false)
-  useEffect(() => {
-    if (visit === 'out') {
-      setVeil(false)
-      return
-    }
-    setVeil(true)
-    if (visit !== 'in') return
-    const timer = window.setTimeout(() => setVeil(false), 420)
-    return () => window.clearTimeout(timer)
-  }, [visit])
+  // Vào thì thấy mình lao vào quả cầu (không che), chỉ chớp một nhịp đúng lúc
+  // camera chui qua mặt quả cầu; ra thì tối suốt chặng lùi.
+  const flash = useOrbVisit((s) => s.flash)
+  const veil = visit === 'leaving' || flash
   const active = !panel && !paused && !focus && visit === 'out'
 
   useEffect(() => {
@@ -537,8 +530,8 @@ function Hud() {
           đang lao vào; ra thì tối dần rồi mở ra khi đã về lại đảo. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-30 bg-black transition-opacity duration-500"
-        style={{ opacity: veil ? 1 : 0 }}
+        className="pointer-events-none fixed inset-0 z-30 bg-black transition-opacity"
+        style={{ opacity: veil ? 1 : 0, transitionDuration: veil ? '90ms' : '420ms' }}
       />
       {/* Trong hành lang không có chữ: chỉ ảnh. Trên điện thoại thì một nút
           tròn để ra, vì ở đó không có phím E. */}

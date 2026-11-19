@@ -1565,7 +1565,7 @@ export function Experience() {
         </group>
         <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
-        <OrbSpace />
+        <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
         {exhibitsReady && <RealityHost />}
         <FloatingPanel canvas={panelCanvas} tex={panelTex} />
         <HexLocalVideo />

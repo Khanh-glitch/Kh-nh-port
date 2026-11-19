@@ -1,0 +1,129 @@
+import * as THREE from 'three';
+
+export class CursorTrail {
+  public group: THREE.Group;
+  private points: THREE.Vector3[] = [];
+  private mesh: THREE.Mesh | null = null;
+  private material: THREE.MeshBasicMaterial;
+
+  private readonly maxPoints = 44;
+  private readonly minDistanceSq = 0.0004;
+  private readonly radiusHead = 0.022;
+  private readonly radiusTail = 0.001;
+  private readonly radialSegments = 6;
+
+  constructor(initialColor = '#CCFF00') {
+    this.group = new THREE.Group();
+    this.material = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(initialColor),
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+
+  public setColor(hex: string) {
+    this.material.color.lerp(new THREE.Color(hex), 0.14);
+  }
+
+  public addPoint(point: THREE.Vector3) {
+    const last = this.points[this.points.length - 1];
+    if (last && point.distanceToSquared(last) < this.minDistanceSq) {
+      return;
+    }
+
+    const smoothed = last ? last.clone().lerp(point, 0.45) : point.clone();
+    this.points.push(smoothed);
+
+    while (this.points.length > this.maxPoints) {
+      this.points.shift();
+    }
+
+    this.rebuildGeometry();
+  }
+
+  public tick() {
+    if (this.points.length > 2) {
+      this.points.shift();
+      this.rebuildGeometry();
+    } else if (this.points.length <= 2 && this.mesh) {
+      this.mesh.geometry.dispose();
+      this.group.remove(this.mesh);
+      this.mesh = null;
+      this.points = [];
+    }
+  }
+
+  private rebuildGeometry() {
+    if (this.points.length < 2) return;
+
+    const curve = new THREE.CatmullRomCurve3(this.points, false, 'centripetal', 0.5);
+    const segments = Math.max(16, Math.min(72, this.points.length * 2));
+    const pathPoints = curve.getSpacedPoints(segments);
+    const ringPoints = this.radialSegments + 1;
+
+    const vertices: number[] = [];
+    const indices: number[] = [];
+
+    const up = new THREE.Vector3(0, 0, 1);
+    const tangent = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    const binormal = new THREE.Vector3();
+    const offset = new THREE.Vector3();
+    const pos = new THREE.Vector3();
+
+    for (let i = 0; i < pathPoints.length; i += 1) {
+      // i = 0 is oldest (tail), i = length - 1 is newest (head)
+      const t = i / Math.max(pathPoints.length - 1, 1);
+      const radius = this.radiusTail + (this.radiusHead - this.radiusTail) * Math.pow(t, 1.4);
+
+      curve.getTangent(t, tangent).normalize();
+      normal.crossVectors(up, tangent).normalize();
+      if (normal.lengthSq() < 0.0001) {
+        normal.set(1, 0, 0);
+      }
+      binormal.crossVectors(tangent, normal).normalize();
+
+      for (let j = 0; j <= this.radialSegments; j += 1) {
+        const angle = (j / this.radialSegments) * Math.PI * 2;
+        const cx = -Math.cos(angle) * radius;
+        const cy = Math.sin(angle) * radius;
+        offset.copy(normal).multiplyScalar(cx).addScaledVector(binormal, cy);
+        pos.copy(pathPoints[i]).add(offset);
+        vertices.push(pos.x, pos.y, pos.z);
+      }
+    }
+
+    for (let i = 0; i < pathPoints.length - 1; i += 1) {
+      for (let j = 0; j < this.radialSegments; j += 1) {
+        const base = i * ringPoints + j;
+        indices.push(base, base + ringPoints, base + 1);
+        indices.push(base + ringPoints, base + ringPoints + 1, base + 1);
+      }
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geom.setIndex(indices);
+
+    if (!this.mesh) {
+      this.mesh = new THREE.Mesh(geom, this.material);
+      this.mesh.renderOrder = 999;
+      this.group.add(this.mesh);
+    } else {
+      this.mesh.geometry.dispose();
+      this.mesh.geometry = geom;
+    }
+  }
+
+  public dispose() {
+    if (this.mesh) {
+      this.mesh.geometry.dispose();
+      this.group.remove(this.mesh);
+      this.mesh = null;
+    }
+    this.material.dispose();
+  }
+}

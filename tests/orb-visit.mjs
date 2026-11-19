@@ -76,12 +76,19 @@ assert.ok(
 // cuộn / vuốt để đi
 assert.match(space, /addEventListener\('wheel'/, 'không có cuộn để đi')
 assert.match(space, /addEventListener\('touchmove'/, 'không có vuốt để đi trên điện thoại')
-assert.match(space, /localToWorld/, 'camera không đặt theo hệ của hành lang')
+// Camera đi theo độ sâu của chính gallery (focalZ), không còn dịch theo hệ toạ
+// độ của đảo — gallery đứng ở gốc của nó.
+assert.match(space, /const focalZ = -r\.depth/, 'camera không đặt theo độ sâu của gallery')
 
 // đi vào / lùi ra đều có thời gian, không cắt cảnh
-assert.match(space, /VISIT_ENTER_SECONDS/, 'vào không có chuyển động')
-assert.match(space, /VISIT_LEAVE_SECONDS/, 'ra không có chuyển động')
+assert.match(space, /const SUCK_SECONDS/, 'vào không có cú bị hút vào quả cầu')
+assert.match(space, /const ENTER_SECONDS/, 'vào không có chuyển động')
+assert.match(space, /const LEAVE_SECONDS/, 'ra không có chuyển động')
 assert.match(space, /finishLeave\(\)/, 'hết chuyển động ra mà không trả lại cho người đi bộ')
+// Bị hút: camera lao từ chỗ đang đứng vào đúng quả cầu, đảo vẫn còn hiện.
+assert.match(space, /export function OrbSpace\(\{ entry \}/, 'không nhận vị trí quả cầu để hút vào')
+assert.match(space, /camera\.position\.lerpVectors\(r\.islandP, r\.look, ease\)/, 'không lao vào quả cầu')
+assert.match(space, /camera\.fov = r\.baseFov \+ 26 \* ease/, 'cú hút không mở ống kính')
 
 // Player nhường camera và đi qua luật phím
 assert.match(player, /useOrbVisit\.getState\(\)\.mode !== 'out'/, 'Player vẫn lái camera khi đang ở trong hành lang')
