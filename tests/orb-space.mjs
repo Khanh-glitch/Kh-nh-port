@@ -5,7 +5,10 @@
  * Chủ dự án gửi bản thiết kế không gian (SpatialStageCanvas) và nói rõ việc:
  * "đổi là đổi chỗ orb kìa, cái quả cầu có ảnh xung quanh á, giờ bỏ ảnh xung
  * quanh đi rồi bỏ vào không gian này" — giữ không gian và các chỗ đặt ảnh, còn
- * màu và ảnh thì lấy theo các file stage.
+ * màu thì lấy theo các file stage. Ảnh thì không: chủ dự án sửa lại ngay khi
+ * thấy hành lang — "ảnh thì ảnh perform của tôi diễn chứ, lấy ảnh main stage
+ * làm gì" — nên gallery dùng bộ ảnh biểu diễn của chính anh, còn `show.photos`
+ * (báo chí, khung hình video) ở lại với trang của từng show.
  *
  * Bài kiểm này giữ đúng ba điều đó ở mức đọc được bằng máy: ảnh vòng quanh đã
  * bỏ, hành lang dựng đúng hình của bản thiết kế, và màu/ảnh chảy từ `shows.ts`
@@ -13,7 +16,7 @@
  * — cái đó chỉ mở mắt ra mới biết.
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 
 const orbPath = 'source/src/scene/Orb.tsx'
 const spacePath = 'source/src/scene/orbSpace.tsx'
@@ -64,6 +67,43 @@ assert.match(space, /\.look\.colors/, 'màu nền không lấy từ look.colors 
 assert.match(space, /photoAllowed/, 'ảnh không được lọc theo MEDIA_POLICY của stage')
 assert.doesNotMatch(space, /stage-0\d\.jpg|live_performance_NHP/, 'ảnh viết cứng trong hành lang — phải lấy từ shows.ts')
 assert.match(space, /uHasTexture/, 'khung trống khi show chưa có ảnh được phép hiển thị')
+
+// ── 3b. ảnh trong hành lang là ảnh biểu diễn của chủ portfolio ────────────
+assert.match(space, /PERFORMANCE_PHOTOS/, 'gallery không lấy bộ ảnh biểu diễn của chủ portfolio')
+const panelsBody = /export function panelsFor\(\)[^{]*\{([\s\S]*?)\n\}/.exec(space)
+assert.ok(panelsBody, 'không đọc được panelsFor() trong hành lang')
+assert.doesNotMatch(
+  panelsBody[1],
+  /photos/,
+  'gallery vẫn lấy ảnh báo chí / khung hình video của show làm ảnh của gallery',
+)
+
+const perf = /export const PERFORMANCE_PHOTOS: Photo\[\] = \[([\s\S]*?)\n\]/.exec(shows)
+assert.ok(perf, 'shows.ts không có PERFORMANCE_PHOTOS')
+const shots = [
+  ...perf[1].matchAll(
+    /\{ url: '([^']+)'(?:, texture: '([^']+)')?, caption: '[^']*', credit: '[^']*', source: '([^']+)', clearance: '([^']+)' \}/g,
+  ),
+]
+assert.equal(shots.length, 8, 'bộ ảnh biểu diễn không còn đúng tám tấm')
+const onDisk = (url) => (url.startsWith('./portfolio/') ? 'source/public/' + url.slice(2) : url.slice(2))
+let derivatives = 0
+for (const [, url, texture, source, clearance] of shots) {
+  assert.equal(clearance, 'owner', `${url}: không phải ảnh do chủ portfolio cung cấp`)
+  assert.doesNotMatch(url, /ytimg|mediacdn|1cdn|youtube/, `${url}: vẫn là ảnh báo chí / sân khấu chính`)
+  assert.match(source, /^drive\.google\.com\/file\/d\//, `${url}: mất liên kết tới tệp gốc trên Drive`)
+  assert.ok(existsSync(onDisk(url)), `${url}: thiếu tệp ảnh (${onDisk(url)})`)
+  if (!texture) continue
+  derivatives += 1
+  assert.ok(existsSync(onDisk(texture)), `${texture}: thiếu bản thu nhỏ cho tấm 3D`)
+  assert.ok(
+    statSync(onDisk(texture)).size < statSync(onDisk(url)).size,
+    `${texture}: bản thu nhỏ không nhẹ hơn tệp gốc`,
+  )
+}
+// Ảnh gốc vẫn là thứ được mở ra khi bấm; tấm 3D dùng bản nhẹ hơn ở những tấm nặng.
+assert.ok(derivatives >= 5, 'không có bản thu nhỏ nào cho các tấm ảnh nặng')
+assert.match(space, /photo\.texture \?\? photo\.url/, 'tấm 3D không dùng bản thu nhỏ khi có')
 
 // Mỗi show trong shows.ts phải đủ màu để hành lang đổi theo: 4 màu + accent.
 const looks = [...shows.matchAll(/look: \{([^}]*)\}/g)].map((m) => m[1])

@@ -36,6 +36,12 @@ export interface Photo {
   placement?: 'foh'
   /** tỉ lệ khung/cao; mặc định 3:2 (ảnh báo chí) hoặc 16:9 (khung hình video) */
   aspect?: number
+  /**
+   * Bản thu nhỏ dùng làm texture trên tấm 3D (scripts/build-photo-panels.mjs).
+   * `url` vẫn là tệp gốc — bấm vào tấm nào thì mở đúng tấm đó, nguyên bản.
+   * Ảnh nào đã nhẹ sẵn thì bỏ trống, texture dùng thẳng `url`.
+   */
+  texture?: string
 }
 
 export interface Fact {
@@ -199,6 +205,29 @@ export const SHOWS: Show[] = [
     look: { bpm: 72, mode: 'columns', colors: ['#e8fbff', '#5ff2c8', '#7aa8ff', '#b79cff'], accent: '#5ff2c8', haze: 0.9, groundFog: 0.85, co2: false, confetti: false, motes: 'candles', beamWidth: 1, strobe: 0, beatScene: 3 },
     chapters: ['HỢP XƯỚNG', 'NHỊP SỐNG', 'GIAO HƯỞNG', 'XANH'],
   },
+]
+
+/**
+ * Ảnh biểu diễn của chính chủ portfolio.
+ *
+ * Tám tấm chọn từ 28 tấm trong thư mục Drive chủ dự án gửi; mỗi tấm giữ liên
+ * kết tới tệp gốc trên Drive. Đây là ảnh người này đứng trong chương trình —
+ * không phải ảnh báo chí, không phải khung hình video của sân khấu chính.
+ *
+ * Hành lang Performance Gallery lấy đúng bộ này. `photos` bên trong từng show
+ * vẫn là tư liệu của riêng show đó (báo chí, khung hình video chính thức) và
+ * không được dùng làm ảnh của gallery — đã có lần dùng nhầm, và chủ dự án nhận
+ * ra ngay: gallery phải là ảnh chính anh đứng diễn, không phải ảnh sân khấu.
+ */
+export const PERFORMANCE_PHOTOS: Photo[] = [
+  { url: './portfolio/performance/stage-04.jpg', texture: './portfolio/performance/stage-04-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1VogzHhyjCCoyr5wY05Z2hC7MpU-7BH22/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-01.jpg', texture: './portfolio/performance/stage-01-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1SQ5KdbykDwPevovWjoJuq0FU2GWA8hHk/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-02.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1c9h-JgFumRCYOWlRBc8yI75V1MaJAkGH/view', clearance: 'owner' },
+  { url: './assets/immersive/portfolio/live_performance_NHP_0440.webp', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1whRPXloNzN9SjDlkhWOtyY0cPGjzulTZ/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-06.jpg', texture: './portfolio/performance/stage-06-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1d6jRhZatajisN_NfqVtZrfe5_X3VgOdo/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-03.jpg', texture: './portfolio/performance/stage-03-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/16JFK_Fgh_ayDX9EJ5olaiiyBwnFiKNd0/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-05.jpg', texture: './portfolio/performance/stage-05-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1O-riCQ7W1b5SdaTbmGZ4wlsPLXA3bx13/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-07.jpg', texture: './portfolio/performance/stage-07-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1Z6lbR_1sywlj3p8cTQghgZP97bIbsv-6/view', clearance: 'owner' },
 ]
 
 export const photoAllowed = (p: Photo) => MEDIA_POLICY === 'review' || p.clearance !== 'press-pending'

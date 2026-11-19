@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS, openExternal } from '../layout'
 import { Hit } from './Hit'
-import { SHOWS, photoAllowed, type Photo, type Show } from '../stage/shows'
+import { PERFORMANCE_PHOTOS, SHOWS, photoAllowed, type Photo, type Show } from '../stage/shows'
 import { useShow } from '../stage/showState'
 
 /**
@@ -13,10 +13,11 @@ import { useShow } from '../stage/showState'
  * hành lang tối chạy theo trục Z, các tấm ảnh nổi xếp lệch nhau, một lớp khí
  * quyển phía sau và bụi sáng trôi. Ba thứ đổi theo yêu cầu:
  *
- *   1. Ảnh vòng quanh quả cầu đã bỏ; quả cầu đứng ở đầu hành lang, ảnh nằm
- *      trong các tấm nổi (placeholder) của hành lang.
+ *   1. Ảnh vòng quanh quả cầu đã bỏ; quả cầu đứng ở đầu hành lang, còn ảnh là
+ *      ảnh biểu diễn của chính chủ portfolio, đặt trong các tấm nổi.
  *   2. Màu lấy từ `look` của show đang chạy trong `stage/shows.ts`.
- *   3. Ảnh lấy từ `photos` của chính show đó, lọc theo MEDIA_POLICY.
+ *   3. Ảnh lấy từ `PERFORMANCE_PHOTOS` — ảnh của chủ portfolio, không phải ảnh
+ *      báo chí / khung hình video của sân khấu chính.
  *
  * Tấm ảnh là chỗ đặt ảnh: show chưa có ảnh được phép hiển thị thì khung vẫn
  * đứng đó, chỉ trống.
@@ -58,10 +59,16 @@ export function moodFor(show: Show | null): Mood {
   }
 }
 
-/** Ảnh của show đang chạy, đã lọc theo MEDIA_POLICY. */
-export function panelsFor(show: Show | null): Photo[] {
-  const source = show ?? SHOWS[0] ?? null
-  return (source?.photos ?? []).filter(photoAllowed).slice(0, MAX_PANELS)
+/**
+ * Ảnh của gallery.
+ *
+ * Là ảnh biểu diễn của chính chủ portfolio (`PERFORMANCE_PHOTOS`), đã lọc theo
+ * MEDIA_POLICY — không phải `show.photos`: đó là tư liệu báo chí và khung hình
+ * video của sân khấu chính, đúng cho trang của show, sai cho gallery này. Màu
+ * thì vẫn đổi theo show đang chạy; chỉ ảnh là cố định thuộc về chủ dự án.
+ */
+export function panelsFor(): Photo[] {
+  return PERFORMANCE_PHOTOS.filter(photoAllowed).slice(0, MAX_PANELS)
 }
 
 const PANEL_VERTEX = /* glsl */ `
@@ -212,8 +219,9 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
     if (!photo || asked.current) return
     if (state.camera.position.distanceTo(new THREE.Vector3(ex.x, 0, ex.z)) > 95) return
     asked.current = true
+    // Tấm 3D dùng bản thu nhỏ; bấm vào tấm vẫn mở tệp gốc (`photo.url`).
     new THREE.TextureLoader().load(
-      photo.url,
+      photo.texture ?? photo.url,
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace
         tex.anisotropy = 4
@@ -250,7 +258,7 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
       <Hit
         id={`orb-space-panel-${index + 1}`}
         label={`Performance Gallery · Tấm ${index + 1}/${count}`}
-        hint={photo ? 'Mở ảnh đầy đủ trong tab mới' : 'Khung đang chờ ảnh của show'}
+        hint={photo ? 'Mở ảnh đầy đủ trong tab mới' : 'Khung đang chờ ảnh'}
         maxDist={26}
         size={[PANEL_W * 1.05, PANEL_H * 1.05, 0.3]}
         onClick={() => photo && openExternal(photo.url)}
@@ -262,7 +270,7 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
 export function OrbSpace() {
   const showId = useShow((s) => s.active)
   const show = useMemo(() => SHOWS.find((s) => s.id === showId) ?? SHOWS[0] ?? null, [showId])
-  const photos = useMemo(() => panelsFor(show), [show])
+  const photos = useMemo(() => panelsFor(), [])
   const mood = useMemo(() => moodFor(show), [show])
   const accent = useMemo(() => new THREE.Color(mood.accent), [mood.accent])
   const backdrop = useRef<THREE.Mesh>(null)
