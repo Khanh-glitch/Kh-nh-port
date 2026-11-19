@@ -270,36 +270,36 @@ function accentFromTexture(texture: THREE.Texture): THREE.Color | null {
   if (!ctx) return null
   try {
     ctx.drawImage(image, 0, 0, 16, 16)
+    const { data } = ctx.getImageData(0, 0, 16, 16)
+    let r = 0
+    let g = 0
+    let b = 0
+    let weightSum = 0
+    for (let i = 0; i < data.length; i += 4) {
+      const pr = data[i]
+      const pg = data[i + 1]
+      const pb = data[i + 2]
+      const chroma = (Math.max(pr, pg, pb) - Math.min(pr, pg, pb)) / 255
+      const luma = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255
+      const w = (0.1 + chroma * 2.2) * (0.25 + luma)
+      r += pr * w
+      g += pg * w
+      b += pb * w
+      weightSum += w
+    }
+    const denom = weightSum || 1
+    const color = new THREE.Color(r / denom / 255, g / denom / 255, b / denom / 255)
+    const hsl = { h: 0, s: 0, l: 0 }
+    color.getHSL(hsl)
+    color.setHSL(
+      hsl.h,
+      Math.min(1, Math.max(0.55, hsl.s)),
+      Math.min(0.72, Math.max(0.42, hsl.l + 0.2)),
+    )
+    return color
   } catch {
     return null
   }
-  const { data } = ctx.getImageData(0, 0, 16, 16)
-  let r = 0
-  let g = 0
-  let b = 0
-  let weightSum = 0
-  for (let i = 0; i < data.length; i += 4) {
-    const pr = data[i]
-    const pg = data[i + 1]
-    const pb = data[i + 2]
-    const chroma = (Math.max(pr, pg, pb) - Math.min(pr, pg, pb)) / 255
-    const luma = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255
-    const w = (0.1 + chroma * 2.2) * (0.25 + luma)
-    r += pr * w
-    g += pg * w
-    b += pb * w
-    weightSum += w
-  }
-  const denom = weightSum || 1
-  const color = new THREE.Color(r / denom / 255, g / denom / 255, b / denom / 255)
-  const hsl = { h: 0, s: 0, l: 0 }
-  color.getHSL(hsl)
-  color.setHSL(
-    hsl.h,
-    Math.min(1, Math.max(0.55, hsl.s)),
-    Math.min(0.72, Math.max(0.42, hsl.l + 0.2)),
-  )
-  return color
 }
 
 /** Ba lớp màu của nền, suy ra từ màu nhấn của tấm — tối dần về phía sau. */
@@ -346,6 +346,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
   const count = Math.max(1, photos.length)
 
   const root = useRef<THREE.Group>(null!)
+  const skyMat = useRef<THREE.ShaderMaterial>(null)
   const meshes = useRef<(THREE.Mesh | null)[]>([])
   const portals = useRef<(THREE.LineSegments | null)[]>([])
 
@@ -391,6 +392,10 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
 
   const moods = useRef(panels.map(() => moodFrom(new THREE.Color(FALLBACK_ACCENT))))
 
+  const panelUniforms = (index: number) =>
+    (meshes.current[index]?.material as THREE.ShaderMaterial | undefined)?.uniforms ??
+    panels[index].uniforms
+
   // ── ảnh: chỉ tải khi đã vào trong, không tải trước từ đảo ────────────────
   const live = mode !== 'out'
   useEffect(() => {
@@ -411,41 +416,57 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
           tex.colorSpace = THREE.SRGBColorSpace
           tex.minFilter = THREE.LinearFilter
           tex.magFilter = THREE.LinearFilter
+          tex.needsUpdate = true
           loaded.push(tex)
-          const uniforms = panels[index].uniforms
-          uniforms.uTexture.value = tex
-          uniforms.uHasTexture.value = 1
+          const mat = meshes.current[index]?.material as THREE.ShaderMaterial | undefined
+          const targets =
+            mat?.uniforms && mat.uniforms !== panels[index].uniforms
+              ? [panels[index].uniforms, mat.uniforms]
+              : [panels[index].uniforms]
           const image = tex.image as { width?: number; height?: number } | undefined
-          if (image?.width && image?.height) {
-            uniforms.uTextureSize.value.set(image.width, image.height)
-            const imgAspect = image.width / image.height
-            if (imgAspect < 0.95) {
-              const targetH = 3.15
-              const targetW = Math.max(1.4, Math.min(PLANE_W, targetH * imgAspect))
-              uniforms.uPlaneSize.value.set(targetW, targetH)
-              panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
-            } else {
-              const targetW = PLANE_W
-              const targetH = Math.max(2.35, Math.min(3.15, targetW / imgAspect))
-              uniforms.uPlaneSize.value.set(targetW, targetH)
-              panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
-            }
-          }
           const accent = accentFromTexture(tex)
-          if (accent) {
-            uniforms.uAccentColor.value.copy(accent)
-            moods.current[index] = moodFrom(accent)
+          if (accent) moods.current[index] = moodFrom(accent)
+          for (const uniforms of targets) {
+            uniforms.uTexture.value = tex
+            uniforms.uHasTexture.value = 1
+            if (image?.width && image?.height) {
+              uniforms.uTextureSize.value.set(image.width, image.height)
+              const imgAspect = image.width / image.height
+              if (imgAspect < 0.95) {
+                const targetH = 3.15
+                const targetW = Math.max(1.4, Math.min(PLANE_W, targetH * imgAspect))
+                uniforms.uPlaneSize.value.set(targetW, targetH)
+                panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
+              } else {
+                const targetW = PLANE_W
+                const targetH = Math.max(2.35, Math.min(3.15, targetW / imgAspect))
+                uniforms.uPlaneSize.value.set(targetW, targetH)
+                panels[index].frameScale = [targetW / PLANE_W, targetH / PLANE_H]
+              }
+            }
+            if (accent) uniforms.uAccentColor.value.copy(accent)
           }
         },
         undefined,
         () => {
           // Ảnh hỏng thì khung vẫn đứng đó; không im lặng bỏ cả tấm.
           panels[index].uniforms.uHasTexture.value = 0
+          const mat = meshes.current[index]?.material as THREE.ShaderMaterial | undefined
+          if (mat?.uniforms) mat.uniforms.uHasTexture.value = 0
         },
       )
     })
     return () => {
       alive = false
+      panels.forEach((panel, index) => {
+        panel.uniforms.uTexture.value = null
+        panel.uniforms.uHasTexture.value = 0
+        const mat = meshes.current[index]?.material as THREE.ShaderMaterial | undefined
+        if (mat?.uniforms) {
+          mat.uniforms.uTexture.value = null
+          mat.uniforms.uHasTexture.value = 0
+        }
+      })
       loaded.forEach((tex) => tex.dispose())
     }
   }, [live, photos, panels])
@@ -641,13 +662,14 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     const a = moods.current[floorIdx]
     const b = moods.current[ceilIdx]
 
-    sky.uBackgroundColor.value.copy(a.background).lerp(b.background, blend)
-    sky.uBlob1Color.value.copy(a.blob1).lerp(b.blob1, blend)
-    sky.uBlob2Color.value.copy(a.blob2).lerp(b.blob2, blend)
-    sky.uAccentColor.value.copy(a.accent).lerp(b.accent, blend)
-    sky.uTime.value = state.clock.elapsedTime
-    sky.uVelocityIntensity.value = Math.min(Math.abs(r.velocity), 1)
-    sky.uPointer.value.copy(r.smooth)
+    const skyU = skyMat.current?.uniforms ?? sky
+    skyU.uBackgroundColor.value.copy(a.background).lerp(b.background, blend)
+    skyU.uBlob1Color.value.copy(a.blob1).lerp(b.blob1, blend)
+    skyU.uBlob2Color.value.copy(a.blob2).lerp(b.blob2, blend)
+    skyU.uAccentColor.value.copy(a.accent).lerp(b.accent, blend)
+    skyU.uTime.value = state.clock.elapsedTime
+    skyU.uVelocityIntensity.value = Math.min(Math.abs(r.velocity), 1)
+    skyU.uPointer.value.copy(r.smooth)
 
     // ── 5. Từng tấm ──────────────────────────────────────────────────────
     const activeIdx = Math.round(raw)
@@ -655,7 +677,16 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     panels.forEach((panel, index) => {
       const mesh = meshes.current[index]
       if (!mesh) return
-      const u = panel.uniforms
+      const mat = mesh.material as THREE.ShaderMaterial | undefined
+      const u = mat?.uniforms ?? panel.uniforms
+      if (u !== panel.uniforms) {
+        if (u.uTexture.value !== panel.uniforms.uTexture.value) {
+          u.uTexture.value = panel.uniforms.uTexture.value
+        }
+        if (u.uHasTexture.value !== panel.uniforms.uHasTexture.value) {
+          u.uHasTexture.value = panel.uniforms.uHasTexture.value
+        }
+      }
       const dist = mesh.position.z - focalZ
       let opacity = 1
       if (dist > 1.2) {
@@ -723,6 +754,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
       <mesh frustumCulled={false} renderOrder={-100}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
+          ref={skyMat}
           vertexShader={ATMOSPHERE_VERTEX}
           fragmentShader={ATMOSPHERE_FRAGMENT}
           uniforms={sky}
@@ -781,8 +813,9 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
           }}
           onClick={(event: ThreeEvent<MouseEvent>) => {
             event.stopPropagation()
-            panel.uniforms.uClickPulse.value = 0.01
-            panel.uniforms.uTouchStrength.value = 1
+            const u = panelUniforms(index)
+            u.uClickPulse.value = 0.01
+            u.uTouchStrength.value = 1
             if (panel.photo) openExternal(panel.photo.url)
           }}
         >
