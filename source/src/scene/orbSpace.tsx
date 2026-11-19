@@ -242,6 +242,18 @@ function Panel({
   useEffect(() => () => material.dispose(), [material])
   useEffect(() => () => texture?.dispose(), [texture])
 
+  // Khung ôm đúng tỉ lệ tấm ảnh: ảnh dọc thì khung cao, ảnh ngang thì khung
+  // rộng, vừa trong khung của bản thiết kế (PANEL_W × PANEL_H) — không cắt, không
+  // kéo méo. Ảnh chưa tải xong thì giữ đúng khung thiết kế.
+  const imageAspect = size[0] / size[1]
+  const boxAspect = PANEL_W / PANEL_H
+  const panelW = imageAspect >= boxAspect ? PANEL_W : PANEL_H * imageAspect
+  const panelH = imageAspect >= boxAspect ? PANEL_W / imageAspect : PANEL_H
+
+  useEffect(() => {
+    material.uniforms.uPlaneSize.value.set(panelW, panelH)
+  }, [material, panelW, panelH])
+
   useEffect(() => {
     material.uniforms.uTexture.value = texture
     material.uniforms.uHasTexture.value = texture ? 1 : 0
@@ -295,7 +307,7 @@ function Panel({
   return (
     <group position={[x, y, z]}>
       <mesh ref={glow} position={[0, 0, -0.06]}>
-        <planeGeometry args={[PANEL_W * 1.12, PANEL_H * 1.14]} />
+        <planeGeometry args={[panelW * 1.12, panelH * 1.14]} />
         <meshBasicMaterial
           color={accent}
           transparent
@@ -306,14 +318,14 @@ function Panel({
         />
       </mesh>
       <mesh ref={mesh} material={material} scale={[scale, scale, 1]}>
-        <planeGeometry args={[PANEL_W, PANEL_H, 48, 32]} />
+        <planeGeometry args={[panelW, panelH, 48, 32]} />
       </mesh>
       <Hit
         id={`orb-space-panel-${index + 1}`}
         label=""
         hint=""
         maxDist={26}
-        size={[PANEL_W * 1.05, PANEL_H * 1.05, 0.3]}
+        size={[panelW * 1.05, panelH * 1.05, 0.3]}
         onClick={() => photo && openExternal(photo.url)}
       />
     </group>

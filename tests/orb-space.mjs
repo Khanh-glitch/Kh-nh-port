@@ -121,6 +121,12 @@ for (const [i, look] of looks.entries()) {
   assert.ok(accent && accent[1].startsWith('#'), `show ${i + 1}: không có accent`)
 }
 
+// Khung ôm tỉ lệ từng tấm: ảnh dọc khung cao, ảnh ngang khung rộng, không cắt.
+assert.match(space, /const imageAspect = size\[0\] \/ size\[1\]/, 'khung không đọc tỉ lệ tấm ảnh')
+assert.match(space, /const panelW = imageAspect/, 'không tính được bề ngang khung theo ảnh')
+assert.match(space, /<planeGeometry args=\{\[panelW, panelH, 48, 32\]\} \/>/, 'tấm ảnh vẫn dùng khung cố định')
+assert.match(space, /uPlaneSize\.value\.set\(panelW, panelH\)/, 'shader vẫn cắt ảnh theo khung cũ')
+
 // Trong hành lang không có chữ nào: chỉ ảnh.
 assert.match(space, /label=""\s*\n\s*hint=""/, 'vùng bấm của tấm ảnh vẫn còn chữ')
 assert.doesNotMatch(space, /Tấm \$\{index \+ 1\}/, 'vẫn còn nhãn "Tấm n/8" trong không gian')
