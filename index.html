@@ -1808,7 +1808,10 @@ canvas {
     console.error('[ORBITA] 3D boot error:', err);
     clearTimeout(loadWatchdog);
     loading.classList.add('is-error');
-    loading.querySelector('.orbit').style.display = 'none';
+    // The error screen must appear even if this element is missing: a throw in
+    // here is exactly how a failure becomes a silent black page.
+    const orbit = loading.querySelector('.orbit');
+    if (orbit) orbit.style.display = 'none';
     status.textContent = 'Không thể khởi động 3D';
     detail.textContent = 'Đã thử cả ' + sources.length + ' nguồn thư viện nhưng đều không nạp được. Mạng của máy có thể đang chặn các tên miền này.';
     errorText.textContent = failureMessage;

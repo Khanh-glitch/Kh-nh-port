@@ -1,1 +1,1 @@
-import{a}from"./chunk-QOJC4VT2.js";import"./chunk-SL6DMCEW.js";import"./chunk-SHVHS734.js";import"./chunk-5TBO732O.js";export default a();
+import{a as e}from"./chunk-JUWGJ2LP.js";import"./chunk-O3EEYGTI.js";import"./chunk-GWL5KQKW.js";import{c as t}from"./chunk-5TBO732O.js";var o=t(e(),1),r=o.createRoot;export{r as createRoot};
