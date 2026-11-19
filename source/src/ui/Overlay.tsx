@@ -478,6 +478,18 @@ function Hud() {
   const freeMouse = useStore((s) => s.freeMouse)
   const focus = useShow((s) => s.focus)
   const visit = useOrbVisit((s) => s.mode)
+  // Màn đen chỉ sống trong lúc chuyển: 0,4 s đầu khi vào, suốt lúc lùi ra.
+  const [veil, setVeil] = useState(false)
+  useEffect(() => {
+    if (visit === 'out') {
+      setVeil(false)
+      return
+    }
+    setVeil(true)
+    if (visit !== 'in') return
+    const timer = window.setTimeout(() => setVeil(false), 420)
+    return () => window.clearTimeout(timer)
+  }, [visit])
   const active = !panel && !paused && !focus && visit === 'out'
 
   useEffect(() => {
@@ -521,6 +533,13 @@ function Hud() {
           )}
         </div>
       )}
+      {/* Màn đen ngắn che chỗ cắt cảnh: vào thì tối trước rồi mở ra khi camera
+          đang lao vào; ra thì tối dần rồi mở ra khi đã về lại đảo. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-30 bg-black transition-opacity duration-500"
+        style={{ opacity: veil ? 1 : 0 }}
+      />
       {/* Trong hành lang không có chữ: chỉ ảnh. Trên điện thoại thì một nút
           tròn để ra, vì ở đó không có phím E. */}
       {visit !== 'out' && touch && (

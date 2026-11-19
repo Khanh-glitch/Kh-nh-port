@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { EXHIBITS, openExternal } from '../layout'
-import { Hit } from './Hit'
+import { openExternal } from '../layout'
 import { PERFORMANCE_PHOTOS, photoAllowed, type Photo } from '../stage/shows'
 import { PROGRESS_PER_WHEEL, useOrbVisit } from './orbVisit'
 
@@ -27,25 +26,31 @@ import { PROGRESS_PER_WHEEL, useOrbVisit } from './orbVisit'
  * lùi ra bằng một chuyển động. Luật phím nằm ở `./orbVisit`.
  */
 
-const PANEL_W = 4.35
-const PANEL_H = 2.75
-const PANEL_GAP = 3.15
-const FIRST_PANEL = 7.6
+// Một gallery vuốt: mỗi tấm là một điểm dừng, và tấm ở điểm dừng choán khung.
+const PANEL_W = 7.2
+const PANEL_H = 4.6
+const PANEL_Y = 2.45
+const PANEL_GAP = 7.4
+const FIRST_PANEL = 6.4
 const MAX_PANELS = 8
 const DUST = 220
 
-// Đi bộ trong hành lang: mắt cao 1.72, từ sát cửa tới quá tấm cuối một nhịp.
-const VISIT_EYE = 1.72
-const VISIT_FROM = -(FIRST_PANEL - 4.6)
-const VISIT_TO = -(FIRST_PANEL + (MAX_PANELS - 1) * PANEL_GAP + 3.4)
+// Đứng cách tấm một quãng ngắn: đủ xa để thấy cả khung, đủ gần để nó choán mắt.
+const VISIT_EYE = 2.1
+const VISIT_STAND = 5.4
+// Cửa của gallery: camera bắt đầu từ đây rồi lao vào, thay vì bay xuyên từ đảo.
+const VISIT_MOUTH = 10.5
 const VISIT_ENTER_SECONDS = 1.35
 const VISIT_FOV = 14
+const VISIT_SETTLE = 6.5
+
+/** Vị trí đứng trước tấm thứ `index` (toạ độ z trong hệ của gallery). */
+const stopZ = (index: number) => -(FIRST_PANEL + index * PANEL_GAP) + VISIT_STAND
 const VISIT_LEAVE_SECONDS = 0.9
 
-// Hành lang chạy ra phía ngoài đảo (hướng từ tâm đảo qua quả cầu) để không chen
-// vào các exhibit khác trên vòng đảo.
-const ex = EXHIBITS.orb
-export const CORRIDOR_YAW = Math.atan2(-ex.x, -ex.z)
+// Gallery là **không gian riêng**: nó có gốc toạ độ của chính nó, không đặt ở
+// quả cầu, không xoay theo đảo. Trong lúc ở trong, mọi thứ khác của cảnh bị ẩn
+// đi, nên không có mảnh nào của đảo lọt vào khung.
 
 const FALLBACK_ACCENT = '#b66bff'
 
@@ -280,7 +285,7 @@ function Panel({
       }
     }
     if (!photo || asked.current) return
-    if (state.camera.position.distanceTo(new THREE.Vector3(ex.x, 0, ex.z)) > 95) return
+    // Chỉ tải ảnh khi khách đã ở trong không gian này — không tải trước từ đảo.
     asked.current = true
     // Tấm 3D dùng bản thu nhỏ; bấm vào tấm vẫn mở tệp gốc (`photo.url`).
     new THREE.TextureLoader().load(
@@ -300,9 +305,11 @@ function Panel({
   })
 
   const z = -(FIRST_PANEL + index * PANEL_GAP)
-  const x = index % 2 === 0 ? -0.78 : 0.82
-  const y = 3.05 + (index % 3 === 0 ? 0.18 : index % 3 === 1 ? -0.12 : 0.05)
-  const scale = 1 - index * 0.012
+  // Giữa khung: không lệch trái phải, không so le. Vuốt tới đâu thì tấm đó ở
+  // ngay trước mắt, chiếm gần hết khung.
+  const x = 0
+  const y = PANEL_Y
+  const scale = 1
 
   return (
     <group position={[x, y, z]}>
@@ -317,17 +324,18 @@ function Panel({
           toneMapped={false}
         />
       </mesh>
-      <mesh ref={mesh} material={material} scale={[scale, scale, 1]}>
+      <mesh
+        ref={mesh}
+        material={material}
+        scale={[scale, scale, 1]}
+        onClick={(event) => {
+          // Không có con trỏ ngắm của đảo ở đây: bấm thẳng vào tấm ảnh.
+          event.stopPropagation()
+          if (photo) openExternal(photo.url)
+        }}
+      >
         <planeGeometry args={[panelW, panelH, 48, 32]} />
       </mesh>
-      <Hit
-        id={`orb-space-panel-${index + 1}`}
-        label=""
-        hint=""
-        maxDist={26}
-        size={[panelW * 1.05, panelH * 1.05, 0.3]}
-        onClick={() => photo && openExternal(photo.url)}
-      />
     </group>
   )
 }
@@ -335,7 +343,10 @@ function Panel({
 export function OrbSpace() {
   const mode = useOrbVisit((s) => s.mode)
   const progress = useOrbVisit((s) => s.progress)
+  const target = useOrbVisit((s) => s.target)
   const move = useOrbVisit((s) => s.move)
+  const settle = useOrbVisit((s) => s.settle)
+  const snap = useOrbVisit((s) => s.snap)
   const finishLeave = useOrbVisit((s) => s.finishLeave)
   const photos = useMemo(() => panelsFor(), [])
   // Màu của không gian = màu của tấm ảnh đang ở trước mắt, không phải màu của
@@ -359,19 +370,53 @@ export function OrbSpace() {
   const root = useRef<THREE.Group>(null)
   // Cảnh này luôn là camera phối cảnh; kiểu của useThree() lại là hợp của cả hai.
   const { camera } = useThree() as { camera: THREE.PerspectiveCamera }
+  const scene = useThree((s) => s.scene)
   const rig = useRef({
     captured: false,
     fromP: new THREE.Vector3(),
     fromQ: new THREE.Quaternion(),
+    enterP: new THREE.Vector3(),
+    entry: new THREE.Quaternion(),
     fov: 0,
     t: 0,
   })
+
+  /**
+   * Không gian riêng, không phải một góc của đảo.
+   *
+   * Vào trong là mọi thứ khác của cảnh — trời, đảo, các exhibit, cả mặt nước —
+   * bị ẩn đi; nền cảnh đổi sang màu tối của gallery. Ra thì trả lại nguyên
+   * trạng, từng đối tượng một, kể cả đối tượng vốn đã ẩn từ trước.
+   */
+  useEffect(() => {
+    if (mode === 'out') return
+    const saved: { object: THREE.Object3D; visible: boolean }[] = []
+    for (const child of scene.children) {
+      if (child === root.current) continue
+      saved.push({ object: child, visible: child.visible })
+      child.visible = false
+    }
+    const previousBackground = scene.background
+    scene.background = new THREE.Color('#04040b')
+    return () => {
+      for (const entry of saved) entry.object.visible = entry.visible
+      scene.background = previousBackground
+    }
+  }, [mode, scene])
 
   // Cuộn hoặc vuốt là đi. Bàn phím vẫn đi được bằng phím mũi tên, cho ai quen
   // như thế, nhưng đường chính là con lăn / ngón tay.
   useEffect(() => {
     if (mode !== 'in') return
-    const wheel = (e: WheelEvent) => move(e.deltaY * PROGRESS_PER_WHEEL)
+    let idle = 0
+    const rest = () => {
+      window.clearTimeout(idle)
+      idle = window.setTimeout(() => snap(), 160)
+    }
+    const wheel = (e: WheelEvent) => {
+      move(e.deltaY * PROGRESS_PER_WHEEL)
+      rest()
+    }
     let lastY = 0
     const down = (e: TouchEvent) => {
       lastY = e.touches[0]?.clientY ?? 0
@@ -381,7 +426,9 @@ export function OrbSpace() {
       // Vuốt tới (ngón đi lên) là đi vào.
       move((lastY - y) * 0.0022)
       lastY = y
+      rest()
     }
+    const up = () => rest()
     const key = (e: KeyboardEvent) => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') move(0.03)
       if (e.code === 'ArrowDown' || e.code === 'KeyS') move(-0.03)
@@ -389,11 +436,14 @@ export function OrbSpace() {
     window.addEventListener('wheel', wheel, { passive: true })
     window.addEventListener('touchstart', down, { passive: true })
     window.addEventListener('touchmove', drag, { passive: true })
+    window.addEventListener('touchend', up, { passive: true })
     window.addEventListener('keydown', key)
     return () => {
       window.removeEventListener('wheel', wheel)
       window.removeEventListener('touchstart', down)
       window.removeEventListener('touchmove', drag)
+      window.removeEventListener('touchend', up)
+      window.clearTimeout(idle)
       window.removeEventListener('keydown', key)
     }
   }, [mode, move])
@@ -402,22 +452,36 @@ export function OrbSpace() {
   // đang ở trong (xem `Player.tsx`).
   useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
+    // Camera bám theo ý người xem, không nhảy: một nấc vuốt là một đoạn trượt.
+    if (mode === 'in') {
+      const next = progress + (target - progress) * Math.min(1, dt * VISIT_SETTLE)
+      if (Math.abs(next - progress) > 0.0002) settle(next)
+    }
     const group = root.current
     if (mode === 'out' || !group) return
     const r = rig.current
     group.updateWorldMatrix(true, false)
     if (!r.captured) {
       r.captured = true
+      // Giữ lại chỗ đứng trên đảo để lúc ra còn quay về đúng đó.
       r.fromP.copy(camera.position)
       r.fromQ.copy(camera.quaternion)
       r.fov = camera.fov
       r.t = 0
+      // Lúc vào thì bắt đầu từ cửa của gallery: đảo đã bị ẩn, bay xuyên từ toạ
+      // độ đảo sang chỉ là một vệt mờ qua hư không.
+      r.enterP.copy(group.localToWorld(new THREE.Vector3(0, VISIT_EYE + 0.35, VISIT_MOUTH)))
+      const mouth = new THREE.Object3D()
+      mouth.position.copy(r.enterP)
+      mouth.lookAt(group.localToWorld(new THREE.Vector3(0, PANEL_Y, VISIT_MOUTH - 6)))
+      r.entry.copy(mouth.quaternion)
     }
-    const z = VISIT_FROM + (VISIT_TO - VISIT_FROM) * progress
-    const target = group.localToWorld(new THREE.Vector3(0, VISIT_EYE, z))
-    const ahead = group.localToWorld(new THREE.Vector3(0, VISIT_EYE + 0.45, z - 7))
+    const index = progress * (MAX_PANELS - 1)
+    const z = stopZ(index)
+    const eye = group.localToWorld(new THREE.Vector3(0, VISIT_EYE, z))
+    const ahead = group.localToWorld(new THREE.Vector3(0, PANEL_Y, z - 6))
     const look = new THREE.Object3D()
-    look.position.copy(target)
+    look.position.copy(eye)
     look.lookAt(ahead)
 
     // Ống kính mở ra khi bị hút vào: vừa lao tới vừa nới rộng là cảm giác bị
@@ -426,14 +490,14 @@ export function OrbSpace() {
     if (mode === 'in' && r.t < 1) {
       r.t = Math.min(1, r.t + dt / VISIT_ENTER_SECONDS)
       const e = r.t * r.t * (3 - 2 * r.t)
-      camera.position.lerpVectors(r.fromP, target, e)
-      camera.quaternion.slerpQuaternions(r.fromQ, look.quaternion, e)
+      camera.position.lerpVectors(r.enterP, eye, e)
+      camera.quaternion.slerpQuaternions(r.entry, look.quaternion, e)
       camera.fov = THREE.MathUtils.lerp(r.fov, fovIn, e)
       camera.updateProjectionMatrix()
     } else if (mode === 'leaving') {
       r.t = Math.min(1, r.t + dt / VISIT_LEAVE_SECONDS)
       const e = r.t * r.t * (3 - 2 * r.t)
-      camera.position.lerpVectors(target, r.fromP, e)
+      camera.position.lerpVectors(eye, r.fromP, e)
       camera.quaternion.slerpQuaternions(look.quaternion, r.fromQ, e)
       camera.fov = THREE.MathUtils.lerp(fovIn, r.fov, e)
       camera.updateProjectionMatrix()
@@ -443,7 +507,7 @@ export function OrbSpace() {
         finishLeave()
       }
     } else {
-      camera.position.copy(target)
+      camera.position.copy(eye)
       camera.quaternion.copy(look.quaternion)
       if (Math.abs(camera.fov - fovIn) > 0.01) {
         camera.fov = fovIn
@@ -519,11 +583,15 @@ export function OrbSpace() {
   const endZ = -(FIRST_PANEL + MAX_PANELS * PANEL_GAP + 5)
 
   return (
-    <group ref={root} rotation={[0, CORRIDOR_YAW, 0]}>
+    <group ref={root}>
       <mesh ref={backdrop} position={[0, 5.4, endZ]} material={backdropMat}>
         <planeGeometry args={[32, 18]} />
       </mesh>
       <points ref={dustRef} geometry={dust} material={dustMat} />
+      {/* Đèn của đảo đã bị ẩn theo cảnh, nên gallery mang đèn của riêng nó. */}
+      <ambientLight intensity={0.55} color="#cfc6ff" />
+      <pointLight position={[0, 3.2, 4.5]} intensity={26} distance={26} decay={2} color="#ffffff" />
+      <pointLight position={[0, 4.6, -8]} intensity={18} distance={34} decay={2} color="#b48cff" />
       {panels.map((photo, i) => (
         <Panel key={photo?.url ?? `empty-${i}`} index={i} photo={photo} accent={accent} onColor={takeColor} />
       ))}

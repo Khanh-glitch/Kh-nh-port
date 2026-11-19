@@ -39,9 +39,20 @@ assert.match(orb, /export function Orb\(\)/)
 assert.match(orb, /<sphereGeometry args=\{\[ORB_R/, 'lõi quả cầu đã biến mất')
 assert.match(orb, /id="orb"/, 'quả cầu không còn vùng bấm')
 
-// ── 2. quả cầu đứng trong hành lang không gian ────────────────────────────
-assert.match(orb, /<OrbSpace \/>/, 'Orb.tsx không dựng không gian của gallery')
+// ── 2. gallery là không gian riêng, không phải một góc của đảo ────────────
+// "cái sai của bạn là vẫn để ảnh ở ngoài không gian đảo, nhưng yêu cầu của tôi
+// là không gian riêng". Nên nó không còn được dựng bên trong quả cầu.
+assert.doesNotMatch(orb, /<OrbSpace \/>/, 'Orb.tsx vẫn dựng gallery bên trong đảo')
+const experience = readFileSync('source/src/scene/Experience.tsx', 'utf8')
+assert.match(experience, /<OrbSpace \/>/, 'không có chỗ nào dựng gallery ở gốc cảnh')
 assert.match(space, /export function OrbSpace\(\)/)
+// Không neo vào exhibit của đảo: không còn toạ độ quả cầu, không còn xoay theo đảo.
+assert.doesNotMatch(space, /EXHIBITS/, 'gallery vẫn neo vào toạ độ của đảo')
+assert.doesNotMatch(space, /CORRIDOR_YAW/, 'gallery vẫn xoay theo hướng của đảo')
+// Vào trong là cả cảnh khác bị ẩn đi, và trả lại khi ra.
+assert.match(space, /for \(const child of scene\.children\)/, 'không ẩn cảnh của đảo khi vào gallery')
+assert.match(space, /child\.visible = false/, 'cảnh của đảo vẫn hiện trong gallery')
+assert.match(space, /entry\.object\.visible = entry\.visible/, 'không trả lại trạng thái hiện/ẩn khi ra')
 
 // Hình của bản thiết kế: tấm nổi 4.35×2.75, cách nhau 6.5 → ở đây 3.15 cho vừa
 // lối đi trên đảo; các tấm lệch nhau, có lớp khí quyển phía sau và bụi sáng.
@@ -49,17 +60,20 @@ const size = space.match(/const PANEL_W = ([\d.]+)/)
 const gap = space.match(/const PANEL_GAP = ([\d.]+)/)
 const count = space.match(/const MAX_PANELS = (\d+)/)
 assert.ok(size && gap && count, 'thiếu kích thước tấm ảnh / khoảng cách / số tấm của hành lang')
-assert.equal(Number(size[1]), 4.35, 'bề ngang tấm ảnh lệch khỏi bản thiết kế (4.35)')
-assert.equal(Number(size[2] ?? 0), 0)
-assert.match(space, /const PANEL_H = 2\.75/, 'chiều cao tấm ảnh lệch khỏi bản thiết kế (2.75)')
+// Gallery vuốt: tấm đủ lớn để choán khung khi đứng trước nó, không phải tấm
+// nhỏ treo lệch hai bên như hành lang triển lãm cũ.
+assert.ok(Number(size[1]) >= 6, `tấm ảnh chỉ rộng ${size[1]} — không choán khung`)
+assert.ok(Number(space.match(/const PANEL_H = ([\d.]+)/)[1]) >= 4, 'tấm ảnh quá thấp để choán khung')
+assert.match(space, /const x = 0/, 'tấm ảnh vẫn lệch trái/phải thay vì ở giữa khung')
 assert.equal(Number(count[1]), 8, 'số chỗ đặt ảnh trong hành lang đã đổi')
 assert.ok(space.includes('PANEL_FRAGMENT') && space.includes('BACKDROP_FRAGMENT'), 'mất shader của không gian')
 assert.ok(space.includes('PointsMaterial'), 'mất lớp bụi sáng của không gian')
 
-// Hành lang dài bao nhiêu cũng phải còn trong tầm đi bộ của đảo (DISC_R = 60).
+// Đây không còn là chỗ đi bộ trên đảo, nên giới hạn DISC_R của đảo không áp
+// dụng; chỉ cần đừng dài tới mức vượt khỏi sương/skybox của chính nó.
 const first = Number(space.match(/const FIRST_PANEL = ([\d.]+)/)[1])
 const end = first + Number(count[1]) * Number(gap[1])
-assert.ok(end < 40, `hành lang dài ${end.toFixed(1)} đơn vị — vượt khỏi đảo, khách không đi tới được`)
+assert.ok(end < 80, `gallery dài ${end.toFixed(1)} đơn vị — quá xa, sương và skybox của chính nó không phủ tới`)
 
 // ── 3. màu đọc từ chính tấm ảnh, không phải từ show ──────────────────────
 // "mỗi ảnh là từng ảnh sự kiện rồi đổi màu theo ảnh luôn" — màu nhấn đi theo
@@ -127,8 +141,9 @@ assert.match(space, /const panelW = imageAspect/, 'không tính được bề ng
 assert.match(space, /<planeGeometry args=\{\[panelW, panelH, 48, 32\]\} \/>/, 'tấm ảnh vẫn dùng khung cố định')
 assert.match(space, /uPlaneSize\.value\.set\(panelW, panelH\)/, 'shader vẫn cắt ảnh theo khung cũ')
 
-// Trong hành lang không có chữ nào: chỉ ảnh.
-assert.match(space, /label=""\s*\n\s*hint=""/, 'vùng bấm của tấm ảnh vẫn còn chữ')
+// Trong không gian không có chữ nào: chỉ ảnh, bấm thẳng vào ảnh.
+assert.doesNotMatch(space, /from '\.\/Hit'/, 'tấm ảnh vẫn dùng vùng bấm có nhãn của đảo')
 assert.doesNotMatch(space, /Tấm \$\{index \+ 1\}/, 'vẫn còn nhãn "Tấm n/8" trong không gian')
+assert.match(space, /event\.stopPropagation\(\)[\s\S]{0,80}openExternal\(photo\.url\)/, 'bấm vào ảnh không mở được tệp gốc')
 
 console.log('HX9_ORB_SPACE_PASS')

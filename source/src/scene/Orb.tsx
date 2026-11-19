@@ -8,7 +8,6 @@ import { NOISE_GLSL, beamGeometry, beamMaterial, glowTexture, rand } from '../gf
 import { Hit } from './Hit'
 import { Label } from './Label'
 import { PadRing, mats, useWorldColliders, worldPos } from './common'
-import { OrbSpace } from './orbSpace'
 import { useOrbVisit } from './orbVisit'
 
 const ex = EXHIBITS.orb
@@ -369,8 +368,6 @@ export function Orb() {
         <ringGeometry args={[0.95, 1, 128]} />
       </mesh>
 
-      {/* Không gian của gallery: hành lang chạy ra phía ngoài đảo. */}
-      <OrbSpace />
 
       {/* Quả cầu là cửa vào Performance Gallery: bấm vào hoặc bấm E khi đứng gần
           là bước vào hành lang. Trong đó cuộn/vuốt để đi, E để lùi ra. */}

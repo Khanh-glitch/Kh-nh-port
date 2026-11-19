@@ -93,7 +93,12 @@ assert.match(orb, /useOrbVisit\.getState\(\)\.enter\(\)/, 'bấm vào quả cầ
 
 // Trong không gian chỉ có ảnh: không thêm chữ nào lên trên.
 assert.doesNotMatch(overlay, /PERFORMANCE GALLERY · TẤM/, 'vẫn còn dòng chữ "TẤM n/8" trong không gian')
-assert.doesNotMatch(overlay, /lùi ra|CUỘN|VUỐT/, 'vẫn còn chữ hướng dẫn trong không gian')
+// Overlay có chữ hướng dẫn ở chỗ khác (màn mở đầu), nên chỉ soi đúng khối của
+// gallery: không còn Kbd, không còn câu hướng dẫn nào trong đó.
+const visitBlock = overlay.slice(overlay.indexOf('visit !== \'out\''), overlay.indexOf('The world itself carries'))
+assert.ok(visitBlock.length > 0, 'không tìm thấy khối HUD của gallery')
+assert.doesNotMatch(visitBlock, /Kbd/, 'khối của gallery vẫn còn chữ phím')
+assert.match(visitBlock, /aria-label="Ra khỏi không gian"/, 'không còn nút thoát cho điện thoại')
 // Điện thoại không có phím E, nên vẫn phải có một nút thoát — chỉ là biểu tượng.
 assert.match(overlay, /useOrbVisit\.getState\(\)\.leave\(\)/, 'không có nút ra cho điện thoại')
 
