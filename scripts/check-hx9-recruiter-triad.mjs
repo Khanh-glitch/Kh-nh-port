@@ -28,7 +28,7 @@ assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự k
 assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026');
 assert.equal(content.works.length,19);
 assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
-assert(islandContent.includes("v:'8'")&&islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 8/28 source');
+assert(islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 28 source');
 assert(!islandContent.includes('480+')&&!islandContent.includes('POW RGB')&&!islandContent.includes('Singularity Orb'),'legacy unverified metrics or invented exhibit branding remain in the source');
 assert.equal(content.sections.length,6);
 assert.equal(content.home_order.length,6);

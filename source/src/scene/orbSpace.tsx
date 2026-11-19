@@ -277,13 +277,21 @@ function accentFromTexture(texture: THREE.Texture): THREE.Color | null {
   let r = 0
   let g = 0
   let b = 0
+  let weightSum = 0
   for (let i = 0; i < data.length; i += 4) {
-    r += data[i]
-    g += data[i + 1]
-    b += data[i + 2]
+    const pr = data[i]
+    const pg = data[i + 1]
+    const pb = data[i + 2]
+    const chroma = (Math.max(pr, pg, pb) - Math.min(pr, pg, pb)) / 255
+    const luma = (0.299 * pr + 0.587 * pg + 0.114 * pb) / 255
+    const w = (0.1 + chroma * 2.2) * (0.25 + luma)
+    r += pr * w
+    g += pg * w
+    b += pb * w
+    weightSum += w
   }
-  const n = data.length / 4
-  const color = new THREE.Color(r / n / 255, g / n / 255, b / n / 255)
+  const denom = weightSum || 1
+  const color = new THREE.Color(r / denom / 255, g / denom / 255, b / denom / 255)
   const hsl = { h: 0, s: 0, l: 0 }
   color.getHSL(hsl)
   color.setHSL(
@@ -460,7 +468,7 @@ export function OrbSpace({ entry }: { entry: [number, number, number] }) {
     }
     const drag = (event: TouchEvent) => {
       const y = event.touches[0]?.clientY ?? 0
-      move((lastY - y) * 0.0022)
+      move((lastY - y) * 0.00065)
       lastY = y
       rest()
     }

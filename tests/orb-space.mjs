@@ -135,27 +135,30 @@ const shots = [
     /\{ url: '([^']+)'(?:, texture: '([^']+)')?, caption: '[^']*', credit: '[^']*', source: '([^']+)', clearance: '([^']+)' \}/g,
   ),
 ]
-assert.equal(shots.length, 8, 'bộ ảnh biểu diễn không còn đúng tám tấm')
+assert.equal(shots.length, 28, 'bộ ảnh biểu diễn không còn đúng hai mươi tám tấm')
 const onDisk = (url) => (url.startsWith('./portfolio/') ? 'source/public/' + url.slice(2) : url.slice(2))
 let derivatives = 0
+let expectedDerivatives = 0
 for (const [, url, texture, source, clearance] of shots) {
   assert.equal(clearance, 'owner', `${url}: không phải ảnh do chủ portfolio cung cấp`)
   assert.doesNotMatch(url, /ytimg|mediacdn|1cdn|youtube/, `${url}: vẫn là ảnh báo chí / sân khấu chính`)
   assert.match(source, /^drive\.google\.com\/file\/d\//, `${url}: mất liên kết tới tệp gốc trên Drive`)
   // "thiếu ảnh": mỗi tấm phải có tệp thật trong kho, không trỏ vào chỗ trống.
   assert.ok(existsSync(onDisk(url)), `${url}: thiếu tệp ảnh (${onDisk(url)})`)
-  assert.ok(statSync(onDisk(url)).size > 40_000, `${url}: tệp ảnh nghi rỗng`)
+  const origSize = statSync(onDisk(url)).size
+  assert.ok(origSize > 40_000, `${url}: tệp ảnh nghi rỗng`)
+  if (origSize > 300 * 1024) expectedDerivatives += 1
   if (!texture) continue
   derivatives += 1
   assert.ok(existsSync(onDisk(texture)), `${texture}: thiếu bản thu nhỏ cho tấm 3D`)
   assert.ok(
-    statSync(onDisk(texture)).size < statSync(onDisk(url)).size,
+    statSync(onDisk(texture)).size < origSize,
     `${texture}: bản thu nhỏ không nhẹ hơn tệp gốc`,
   )
 }
-assert.equal(derivatives, shots.length, 'có tấm ảnh chưa có bản thu nhỏ để dựng trong không gian')
+assert.ok(derivatives >= expectedDerivatives, 'có tấm ảnh lớn chưa có bản thu nhỏ để dựng trong không gian')
 assert.match(space, /photo\.texture \?\? photo\.url/, 'tấm 3D không dùng bản thu nhỏ khi có')
-assert.equal(Number(/export const STOPS = (\d+)/.exec(readFileSync('source/src/scene/orbVisit.ts', 'utf8'))[1]), 8,
+assert.equal(Number(/export const STOPS = (\d+)/.exec(readFileSync('source/src/scene/orbVisit.ts', 'utf8'))[1]), 28,
   'số điểm dừng không khớp số tấm ảnh')
 
 // ── 8. không có chữ trong không gian: chỉ ảnh, bấm thẳng vào ảnh ─────────

@@ -210,9 +210,9 @@ export const SHOWS: Show[] = [
 /**
  * Ảnh biểu diễn của chính chủ portfolio.
  *
- * Tám tấm chọn từ 28 tấm trong thư mục Drive chủ dự án gửi; mỗi tấm giữ liên
- * kết tới tệp gốc trên Drive. Đây là ảnh người này đứng trong chương trình —
- * không phải ảnh báo chí, không phải khung hình video của sân khấu chính.
+ * Đủ cả 28 tấm trong thư mục Drive chủ dự án gửi; mỗi tấm giữ liên kết tới
+ * tệp gốc trên Drive. Đây là ảnh người này đứng trong chương trình — không
+ * phải ảnh báo chí, không phải khung hình video của sân khấu chính.
  *
  * Hành lang Performance Gallery lấy đúng bộ này. `photos` bên trong từng show
  * vẫn là tư liệu của riêng show đó (báo chí, khung hình video chính thức) và
@@ -228,6 +228,26 @@ export const PERFORMANCE_PHOTOS: Photo[] = [
   { url: './portfolio/performance/stage-03.jpg', texture: './portfolio/performance/stage-03-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/16JFK_Fgh_ayDX9EJ5olaiiyBwnFiKNd0/view', clearance: 'owner' },
   { url: './portfolio/performance/stage-05.jpg', texture: './portfolio/performance/stage-05-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1O-riCQ7W1b5SdaTbmGZ4wlsPLXA3bx13/view', clearance: 'owner' },
   { url: './portfolio/performance/stage-07.jpg', texture: './portfolio/performance/stage-07-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1Z6lbR_1sywlj3p8cTQghgZP97bIbsv-6/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-09.jpg', texture: './portfolio/performance/stage-09-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1ZQI_3IYCqEsVal1lsv0WJcv-8kQM3j1C/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-19.jpg', texture: './portfolio/performance/stage-19-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/11iCQDVR2zINTe9fiR-mAOXmjle3WWD3F/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-12.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1568_40xr1-KbP2uPWHJ2bpb9jqdu2fZ1/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-10.jpg', texture: './portfolio/performance/stage-10-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1Y6HhK-X5lKlcNrvfg92cvP1OLTLl4HEh/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-22.jpg', texture: './portfolio/performance/stage-22-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1DctoGzswLHvj7-OWGJlxv7dRW6eCxsht/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-11.jpg', texture: './portfolio/performance/stage-11-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1ZgtC15laxkmSrZo3OhfUrRZEJs3NIF6z/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-14.jpg', texture: './portfolio/performance/stage-14-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1odPOIsAFhirhky2kJAhD5Sinr1Evktee/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-20.jpg', texture: './portfolio/performance/stage-20-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/19tpS0iEfGJjKxyheCR9-n3IOplWiqW6i/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-18.jpg', texture: './portfolio/performance/stage-18-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1h28bxY7BkgbaXn7csjQFuTZwy9Ajht8x/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-13.jpg', texture: './portfolio/performance/stage-13-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1afPjOncn-fZuccVoyIK7nms8NA31U6Fe/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-24.jpg', texture: './portfolio/performance/stage-24-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1Hpkf6iHyguT3_hM9AdVaAMSKmvDNqCQ1/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-16.jpg', texture: './portfolio/performance/stage-16-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/19m-4GvjyFMFrQzg9lV8TLeTsG3FYMNN2/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-15.jpg', texture: './portfolio/performance/stage-15-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1liAXrwATPdIuQac6zKRp6kbpaxU2gBXE/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-21.jpg', texture: './portfolio/performance/stage-21-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1SCcZbVkSf55vSzLBnrBCx9Y51ZRnTS0f/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-25.jpg', texture: './portfolio/performance/stage-25-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1KdTiWAdfvnsynnuA6ikTrtTz730ho2eq/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-17.jpg', texture: './portfolio/performance/stage-17-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1S29CcnRC-puo68vsHikOHFH3tp-o6T89/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-27.jpg', texture: './portfolio/performance/stage-27-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1iyOeakW3MLrkzKKwopVEfHKKbSXIkk9x/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-23.jpg', texture: './portfolio/performance/stage-23-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1OqDqRVjKcEvuFnPadujqefEHT2nEoCm2/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-26.jpg', texture: './portfolio/performance/stage-26-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1kek1p4XfFA8DMG02HF_SebZKWE9evnoJ/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-28.jpg', texture: './portfolio/performance/stage-28-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1uu6KyaWGZFVeH7XEkEFFXcfku6CTdrgC/view', clearance: 'owner' },
 ]
 
 export const photoAllowed = (p: Photo) => MEDIA_POLICY === 'review' || p.clearance !== 'press-pending'

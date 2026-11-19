@@ -28,7 +28,7 @@ const block = /export const PERFORMANCE_PHOTOS: Photo\[\] = \[([\s\S]*?)\n\]/.ex
 if (!block) throw new Error('shows.ts has no PERFORMANCE_PHOTOS')
 
 const urls = [...block[1].matchAll(/\{ url: '([^']+)'/g)].map((m) => m[1])
-if (urls.length !== 8) throw new Error(`expected 8 performance photographs, found ${urls.length}`)
+if (urls.length !== 28) throw new Error(`expected 28 performance photographs, found ${urls.length}`)
 
 /** './portfolio/…' is served from source/public; './assets/…' lives at the repo root. */
 const onDisk = (url) =>

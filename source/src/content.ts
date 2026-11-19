@@ -80,14 +80,14 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'orb',
     kicker:'ẢNH BIỂU DIỄN',
     title:'Performance Gallery',
-    subtitle:'Tám khung ảnh chụp trong lúc biểu diễn; đứng gần một khung để xem ảnh gốc.',
+    subtitle:'Hai mươi tám khung ảnh chụp trong lúc biểu diễn; bấm vào một khung để xem ảnh gốc.',
     body:[],
     stats:[
-      { k:'Ảnh trong phòng', v:'8' },
+      { k:'Ảnh trong phòng', v:'28' },
       { k:'Kho ảnh gốc', v:'28' },
     ],
     items:[
-      { name:'Tám khung ảnh trên tường', meta:'TRONG PHÒNG', desc:'' },
+      { name:'Hai mươi tám khung ảnh trong không gian', meta:'TRONG PHÒNG', desc:'' },
       { name:'Kho ảnh biểu diễn', meta:'DRIVE · 28 TẤM', desc:'', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },
     ],
     accent:'#b66bff',
