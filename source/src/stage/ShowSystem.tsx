@@ -7,12 +7,12 @@ import { Hit } from '../scene/Hit'
 import { player } from '../world'
 import { useStore } from '../store'
 import { glowTexture } from '../gfx'
-import { SHOWS, photoAllowed, MEDIA_POLICY, type Show, type ShowId, type Photo } from './shows'
+import { SHOWS, photoAllowed, type Show, type ShowId, type Photo } from './shows'
 import { useShow, showById, showElapsed, mediaFor, prefetchShowMedia, uploadPending, loadYouTubeAPI, type YTPlayer } from './showState'
 import { LED_H, VID_W } from './ledShow'
 
-const SANS = '"Space Grotesk", "Segoe UI", system-ui, sans-serif'
-const BODY = 'Inter, "Segoe UI", system-ui, sans-serif'
+const SANS = '"Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif'
+const BODY = '"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif'
 const damp = THREE.MathUtils.damp
 
 // ============================================================ vật liệu "ánh sáng chạm được"
@@ -356,139 +356,161 @@ export function ShowSelector({ stageGroup, onPick }: { stageGroup: React.RefObje
 
 // ============================================================ Tấm thông tin
 const INFO_W = 1024
-const INFO_H = 1560
+const INFO_H = 1340
 export const INFO_POS: [number, number, number] = [-4.05, 2.42, 10.35]
 export const INFO_ROT = 0.88
 export const INFO_SIZE: [number, number] = [1.95, 1.95 * (INFO_H / INFO_W)]
 
-function drawInfo(ctx: CanvasRenderingContext2D, s: Show, clipLine: string, status: string) {
+function drawInfo(ctx: CanvasRenderingContext2D, s: Show) {
   const W = INFO_W
   const H = INFO_H
   ctx.clearRect(0, 0, W, H)
-  // nền mờ, tan ở mép — giữ chữ đọc được mà không thành "bảng"
+  const A = s.look.accent
+
+  // Nền kính tối tan mượt ở bốn mép, thêm quầng sáng sân khấu dịu ở góc trên
   const bg = ctx.createLinearGradient(0, 0, W, 0)
-  bg.addColorStop(0, 'rgba(3,5,12,0)')
-  bg.addColorStop(0.12, 'rgba(3,5,12,0.62)')
-  bg.addColorStop(0.88, 'rgba(3,5,12,0.62)')
-  bg.addColorStop(1, 'rgba(3,5,12,0)')
+  bg.addColorStop(0, 'rgba(4,7,16,0)')
+  bg.addColorStop(0.11, 'rgba(4,7,16,0.68)')
+  bg.addColorStop(0.89, 'rgba(4,7,16,0.68)')
+  bg.addColorStop(1, 'rgba(4,7,16,0)')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
+
+  const glow = ctx.createRadialGradient(210, 190, 12, 210, 190, 560)
+  glow.addColorStop(0, A)
+  glow.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.save()
+  ctx.globalAlpha = 0.14
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, W, H)
+  ctx.restore()
+
   const vg = ctx.createLinearGradient(0, 0, 0, H)
   vg.addColorStop(0, 'rgba(0,0,0,1)')
-  vg.addColorStop(0.05, 'rgba(0,0,0,0)')
-  vg.addColorStop(0.95, 'rgba(0,0,0,0)')
+  vg.addColorStop(0.06, 'rgba(0,0,0,0)')
+  vg.addColorStop(0.94, 'rgba(0,0,0,0)')
   vg.addColorStop(1, 'rgba(0,0,0,1)')
   ctx.globalCompositeOperation = 'destination-out'
   ctx.fillStyle = vg
   ctx.fillRect(0, 0, W, H)
   ctx.globalCompositeOperation = 'source-over'
-  const A = s.look.accent
+
   const L = 112
-  const R = W - 100
+  const R = W - 104
+
+  // Đường nhấn dọc khối tiêu đề + thước mảnh trên cùng
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'
+  ctx.fillRect(L, 80, R - L, 1)
   ctx.fillStyle = A
-  ctx.fillRect(L - 34, 110, 3, 250)
+  ctx.fillRect(L, 80, 96, 2)
+  ctx.fillRect(L - 32, 108, 3, 218)
+
+  // Hàng kicker (trái) & ngày (phải) — giữ khoảng trống an toàn cho kicker dài
   ctx.textAlign = 'left'
-  ctx.font = `600 24px ${SANS}`
-  spaced(ctx, s.kicker, L, 128, 5)
-  ctx.fillStyle = '#fff'
-  ctx.font = `700 86px ${SANS}`
+  ctx.font = `600 18px ${SANS}`
+  ctx.fillStyle = A
+  spaced(ctx, s.kicker, L, 124, 2.2)
+
+  ctx.textAlign = 'right'
+  ctx.font = `600 19px ${SANS}`
+  ctx.fillStyle = 'rgba(255,255,255,0.76)'
+  ctx.fillText(s.dateLabel, R, 124)
+  ctx.textAlign = 'left'
+
+  // Tiêu đề chính hai dòng
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `700 84px ${SANS}`
   ctx.shadowColor = A
-  ctx.shadowBlur = 26
-  ctx.fillText(s.titleLines[0], L, 226)
-  ctx.fillText(s.titleLines[1], L, 318)
+  ctx.shadowBlur = 24
+  ctx.fillText(s.titleLines[0], L, 214)
+  ctx.fillText(s.titleLines[1], L, 302)
   ctx.shadowBlur = 0
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'
-  ctx.font = `600 28px ${SANS}`
-  spaced(ctx, s.dateLabel, L, 380, 4)
-  ctx.font = `400 26px ${BODY}`
-  ctx.fillStyle = 'rgba(255,255,255,0.7)'
-  let y = wrap(ctx, s.venue, L, 422, R - L, 34)
-  y = wrap(ctx, `Tổ chức: ${s.organizer}`, L, y, R - L, 34)
-  ctx.font = `italic 400 25px ${BODY}`
-  ctx.fillStyle = 'rgba(255,255,255,0.62)'
-  y = wrap(ctx, s.thesis, L, y + 18, R - L, 35)
-  // số liệu
-  y += 30
+
+  // Địa điểm & đơn vị tổ chức
+  let y = 360
+  ctx.font = `500 25px ${BODY}`
+  ctx.fillStyle = 'rgba(255,255,255,0.86)'
+  y = wrap(ctx, s.venue, L, y, R - L, 34)
+  ctx.font = `400 23px ${BODY}`
+  ctx.fillStyle = 'rgba(255,255,255,0.58)'
+  y = wrap(ctx, s.organizer, L, y + 2, R - L, 31)
+
+  // Tóm lược chương trình với thanh quote mảnh bên trái
+  const thesisTop = y + 16
+  ctx.font = `italic 400 24px ${BODY}`
+  ctx.fillStyle = 'rgba(255,255,255,0.72)'
+  const thesisEnd = wrap(ctx, s.thesis, L + 22, thesisTop + 22, R - L - 22, 34)
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'
+  ctx.fillRect(L, thesisTop + 2, 2, Math.max(24, thesisEnd - thesisTop - 20))
+  y = thesisEnd + 18
+
+  // Khối số liệu — 3 dải ngang cân đối, cột chữ căn thẳng hàng
+  const metricCol = L + 286
   for (const f of s.facts) {
+    ctx.fillStyle = 'rgba(255,255,255,0.04)'
+    ctx.fillRect(L, y, R - L, 104)
     ctx.fillStyle = A
-    ctx.font = `700 76px ${SANS}`
-    ctx.fillText(f.value, L, y + 62)
-    const vw = ctx.measureText(f.value).width
-    ctx.fillStyle = '#fff'
-    ctx.font = `500 28px ${BODY}`
-    wrap(ctx, f.label, L + vw + 22, y + 34, R - L - vw - 22, 32)
-    ctx.fillStyle = 'rgba(255,255,255,0.48)'
-    ctx.font = `400 19px ${BODY}`
-    wrap(ctx, f.scope, L + vw + 22, y + 66, R - L - vw - 22, 24)
+    ctx.fillRect(L, y + 15, 3, 74)
+
+    ctx.fillStyle = A
+    ctx.font = `700 60px ${SANS}`
+    ctx.fillText(f.value, L + 22, y + 68)
+    const valRight = L + 22 + ctx.measureText(f.value).width + 24
+    const tx = Math.max(metricCol, valRight)
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `500 26px ${BODY}`
+    wrap(ctx, f.label, tx, y + 38, R - tx - 18, 30)
+    ctx.fillStyle = 'rgba(255,255,255,0.52)'
+    ctx.font = `400 18px ${BODY}`
+    wrap(ctx, f.scope, tx, y + 67, R - tx - 18, 22)
     y += 116
   }
-  // vai trò
-  y += 18
+
+  // Đường ngăn chuyển sang phần vai trò
+  y += 16
   const g = ctx.createLinearGradient(L, 0, R, 0)
   g.addColorStop(0, A)
   g.addColorStop(1, 'rgba(255,255,255,0)')
   ctx.fillStyle = g
   ctx.fillRect(L, y, R - L, 2)
-  y += 52
+
+  y += 46
   ctx.fillStyle = A
-  ctx.font = `600 22px ${SANS}`
-  spaced(ctx, 'VAI TRÒ CỦA TÔI', L, y, 6)
-  y += 52
-  ctx.fillStyle = '#fff'
-  ctx.font = `600 38px ${SANS}`
-  y = wrap(ctx, s.roleTitle, L, y, R - L, 44)
-  y += 6
-  ctx.font = `400 25px ${BODY}`
+  ctx.font = `600 21px ${SANS}`
+  spaced(ctx, 'VAI TRÒ', L, y, 6)
+
+  y += 46
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `600 36px ${SANS}`
+  y = wrap(ctx, s.roleTitle, L, y, R - L, 42)
+  y += 8
+
+  ctx.font = `400 24px ${BODY}`
   for (const r of s.roleLines) {
     ctx.fillStyle = A
-    ctx.fillRect(L, y - 9, 14, 2)
-    ctx.fillStyle = 'rgba(255,255,255,0.86)'
-    y = wrap(ctx, r, L + 30, y, R - L - 30, 32) + 4
+    ctx.fillRect(L, y - 8, 12, 2)
+    ctx.fillStyle = 'rgba(255,255,255,0.88)'
+    y = wrap(ctx, r, L + 28, y, R - L - 28, 32) + 4
   }
-  ctx.font = `italic 400 20px ${BODY}`
-  ctx.fillStyle = 'rgba(255,255,255,0.5)'
-  y = wrap(ctx, s.roleNote, L, y + 8, R - L, 27)
-  // footage + nguồn
-  y = Math.max(y + 26, H - 210)
-  ctx.fillStyle = 'rgba(255,255,255,0.18)'
-  ctx.fillRect(L, y - 30, R - L, 1)
-  ctx.font = `600 18px ${SANS}`
-  ctx.fillStyle = A
-  spaced(ctx, `LED · ${status}`, L, y, 3)
-  ctx.font = `400 20px ${BODY}`
-  ctx.fillStyle = 'rgba(255,255,255,0.66)'
-  y = wrap(ctx, clipLine, L, y + 32, R - L, 26)
-  ctx.fillStyle = 'rgba(255,255,255,0.42)'
-  ctx.font = `400 18px ${BODY}`
-  y = wrap(ctx, `Nguồn: ${s.sources.join(' · ')}`, L, y + 6, R - L, 24)
-  if (MEDIA_POLICY === 'review') wrap(ctx, 'Ảnh báo chí hiển thị từ nguồn gốc kèm ghi công — đang chờ cấp phép tái xuất bản.', L, y, R - L, 24)
-}
 
-export const VIDEO_STATUS: Record<string, string> = {
-  off: 'CHỜ',
-  loading: 'ĐANG TẢI FOOTAGE…',
-  playing: 'ĐANG PHÁT FOOTAGE THẬT',
-  paused: 'TẠM DỪNG',
-  blocked: 'TRÌNH DUYỆT CHẶN VIDEO — TRÌNH CHIẾU ẢNH',
-  error: 'KHÔNG PHÁT ĐƯỢC VIDEO — TRÌNH CHIẾU ẢNH',
+  if (s.roleNote) {
+    ctx.font = `italic 400 19px ${BODY}`
+    ctx.fillStyle = 'rgba(255,255,255,0.48)'
+    wrap(ctx, s.roleNote, L, y + 8, R - L, 26)
+  }
 }
-export const clipLineFor = (c: { title: string; channel: string; published: string } | undefined) => (c ? `“${c.title}” — YouTube embed chính thức, kênh ${c.channel} (${c.published}).` : '')
 
 export function useInfoTexture() {
   const active = useShow((s) => s.active)
-  const clip = useShow((s) => s.clip)
-  const video = useShow((s) => s.video)
   const cv = useMemo(() => makeCanvas(INFO_W, INFO_H), [])
   useEffect(() => {
     const s = showById(active)
     if (!s) return
-    const c = s.clips[clip]
-    const status = VIDEO_STATUS[video]
-    const line = clipLineFor(c)
     let alive = true
     const draw = () => {
       if (!alive) return
-      drawInfo(cv.ctx, s, line, status)
+      drawInfo(cv.ctx, s)
       cv.tex.needsUpdate = true
     }
     draw()
@@ -496,7 +518,7 @@ export function useInfoTexture() {
     return () => {
       alive = false
     }
-  }, [active, clip, video, cv])
+  }, [active, cv])
   return cv.tex
 }
 
@@ -907,7 +929,7 @@ export function FocusViewer() {
           c.height = ih
           const x = c.getContext('2d')!
           x.setTransform(iw / INFO_W, 0, 0, ih / INFO_H, 0, 0)
-          drawInfo(x, sh, clipLineFor(sh.clips[s.clip]), VIDEO_STATUS[s.video])
+          drawInfo(x, sh)
           setLayer(ov.main, c)
           setLayer(ov.cap, hintCanvas('CLICK · ESC · HOẶC BƯỚC ĐI ĐỂ ĐÓNG', bh))
         } else if (photo && entry?.img) {
