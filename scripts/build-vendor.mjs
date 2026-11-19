@@ -166,7 +166,10 @@ const result = await esbuild.build({
   target: 'es2022',
   minify: true,
   outdir: outDir,
-  entryNames: '[name]',
+  // Content-hashed entry names. The same URL used to survive a rebuild, so a
+  // browser holding the old file kept the old export list while the page moved
+  // on — that is how a fixed React kept reporting "no export named 'jsx'".
+  entryNames: '[name]-[hash]',
   chunkNames: 'chunk-[hash]',
   write: false,
   logLevel: 'silent',
@@ -197,11 +200,18 @@ function exportsOf(file) {
   return names
 }
 
+const written = readdirSync(outDir)
+const fileFor = (name) => {
+  const hit = written.find((f) => new RegExp('^' + name + '-[A-Z0-9]+\\.js$').test(f))
+  if (!hit) throw new Error('vendor entry was not written: ' + name)
+  return hit
+}
+
 const imports = {}
 const missing = []
 for (const [specifier, name] of Object.entries(ENTRIES)) {
-  const file = resolve(outDir, name + '.js')
-  imports[specifier] = './vendor/' + name + '.js'
+  const file = resolve(outDir, fileFor(name))
+  imports[specifier] = './vendor/' + fileFor(name)
   const offered = exportsOf(file)
   const wanted = need.get(specifier)
   if (wanted) {

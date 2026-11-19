@@ -55,6 +55,7 @@ function report() {
 if (!skipBuild) {
   step('đồng bộ runtime HX—9', ['scripts/sync-hx9-runtime.mjs'], {show: false})
   step('đồng bộ bản dựng đảo', ['scripts/sync-space-first-standalone.mjs'], {show: false})
+  step('dựng bản nội dung dự phòng', ['scripts/build-fallback.mjs'], {show: false})
   step('dựng thư mục Pages', ['scripts/build-pages.mjs'], {show: false})
 }
 
