@@ -75,7 +75,9 @@ const STATUS_FIELDS = [
 const WORK_FIELDS = [
   ['title', 'Tên tác phẩm', B(26)],
   ['tagline', 'Định dạng · nơi · năm', B(44)],
-  ['headline', 'Câu lập luận', B(92)],
+  // 104 follows the owner's longest sentence (Ragnarok, 101 characters), the
+  // same number the guard test uses.
+  ['headline', 'Câu lập luận', B(104)],
   ['role', 'Vai trò', B(58)],
   ['outcome', 'Kết quả (màn 03)', B(112)],
   ['contrib.0', 'Việc đã làm 1', B(62)],

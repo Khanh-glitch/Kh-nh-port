@@ -55,6 +55,18 @@ for (const group of ['01', '02', '03', '04', '05']) {
   lines.push('');
 }
 
+// The 82 fields above model one work at a time, so the other eighteen one-line
+// tellings were missing from the deck the owner reads. Every one of them is
+// listed here, in dossier order, with its length: this is the page to check the
+// voice against his own sentences.
+const content = readSources().content;
+lines.push('## Cả 19 câu một dòng (mọi hồ sơ)', '');
+lines.push('| # | Tác phẩm | Câu VI | Câu EN | Ký tự |', '|---|---|---|---|---|');
+for (const [i, work] of content.works.entries()) {
+  lines.push(`| ${i + 1} | ${cell(work.title.vi)} | ${cell(work.headline.vi)} | ${cell(work.headline.en)} | ${work.headline.vi.length}/104 |`);
+}
+lines.push('');
+lines.push('Đây là danh sách để soi giọng, không phải ô sửa: sửa vẫn qua `cockpit_content.json` hoặc bàn sửa.', '');
 lines.push('## Đã xoá trong đợt này', '');
 for (const item of REMOVED) lines.push(`- ${item}`);
 lines.push('');

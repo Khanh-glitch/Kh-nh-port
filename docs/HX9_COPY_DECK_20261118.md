@@ -38,27 +38,27 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Trạng thái: chưa công khai | Chưa mở công khai | Not yet public | 17/24 |
 | Tên tác phẩm | Que Quá Quao | Que Quá Quao | 12/26 |
 | Định dạng · nơi · năm | Kênh TikTok · nội dung ngắn · 2026 | TikTok channel · short-form · 2026 | 34/44 |
-| Câu lập luận | Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích. | Turns ideas and knowledge into an entertainment experience worth the time. | 69/92 |
+| Câu lập luận | Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích. | Turns ideas and knowledge into an entertainment experience worth the time. | 69/104 |
 | Vai trò | Kịch bản · Dựng video · Lồng tiếng · Vận hành kênh | Scripting · Editing · Voice-over · Channel ops | 50/58 |
 | Tên tác phẩm | Một Chút Yêu Thương 3 | Một Chút Yêu Thương 3 | 21/26 |
 | Định dạng · nơi · năm | Nhà hát Bến Thành · 08.01.2026 | Ben Thanh Theatre · 08.01.2026 | 30/44 |
-| Câu lập luận | Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất. | Keeps the pace for moments that happen exactly once. | 58/92 |
+| Câu lập luận | Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất. | Keeps the pace for moments that happen exactly once. | 58/104 |
 | Vai trò | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | Stage-wing coordination · Cue tracking · Radio | 47/58 |
 | Tên tác phẩm | Nếu Ngày Mai | Nếu Ngày Mai | 12/26 |
 | Định dạng · nơi · năm | Đã phát hành · Spotify · 2026 | Released · Spotify · 2026 | 29/44 |
-| Câu lập luận | Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau. | Puts soul into the song and works across different artistic colours. | 71/92 |
+| Câu lập luận | Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau. | Puts soul into the song and works across different artistic colours. | 71/104 |
 | Vai trò | Giọng hát | Vocals | 9/58 |
 | Tên tác phẩm | China Town | China Town | 10/26 |
 | Định dạng · nơi · năm | Phim quảng bá · bài tập học phần | Promotional film · course project | 32/44 |
-| Câu lập luận | Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình. | Runs a destination promo from the first script draft through the shoot. | 66/92 |
+| Câu lập luận | Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình. | Runs a destination promo from the first script draft through the shoot. | 66/104 |
 | Vai trò | Trưởng nhóm · Voice-over · Diễn xuất | Team lead · Voice-over · On camera | 36/58 |
 | Tên tác phẩm | MathPath | MathPath | 8/26 |
 | Định dạng · nơi · năm | Sản phẩm học Toán · bản đang hoàn thiện | Maths learning product · in progress | 39/44 |
-| Câu lập luận | Biến kiến thức thành trải nghiệm học tập mang tính trò chơi. | Turns knowledge into a game-like learning experience. | 60/92 |
+| Câu lập luận | Biến kiến thức thành trải nghiệm học tập mang tính trò chơi. | Turns knowledge into a game-like learning experience. | 60/104 |
 | Vai trò | Thiết kế lộ trình học · Phát triển có AI hỗ trợ | Learning path design · Built with AI | 47/58 |
 | Tên tác phẩm | APEX CHAOS | APEX CHAOS | 10/26 |
 | Định dạng · nơi · năm | Game đấu trường trình duyệt · itch.io | Browser arena game · itch.io | 37/44 |
-| Câu lập luận | Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ. | One simple idea turned into a complete, explosive experience. | 74/92 |
+| Câu lập luận | Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ. | One simple idea turned into a complete, explosive experience. | 74/104 |
 | Vai trò | Định hướng · Thiết kế trải nghiệm · Xây dựng với AI | Direction · Experience design · Built with AI | 51/58 |
 
 ## Màn 03 · Một việc đã làm
@@ -112,6 +112,32 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | NAV · dòng lớn | ĐIỂM ĐẾN · MENNIVERSE | DESTINATION · MENNIVERSE | 21/24 |
 | NAV · trạng thái sẵn sàng | ĐÃ SẴN SÀNG · ẤN J ĐỂ TĂNG TỐC | READY · PRESS J TO ACCELERATE | 30/34 |
 | NAV · trạng thái đang chuẩn bị | ĐANG DỰNG ĐẢO MENNIVERSE | BUILDING MENNIVERSE ISLAND | 24/34 |
+
+## Cả 19 câu một dòng (mọi hồ sơ)
+
+| # | Tác phẩm | Câu VI | Câu EN | Ký tự |
+|---|---|---|---|---|
+| 1 | Que Quá Quao | Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích. | Turns ideas and knowledge into an entertainment experience worth the time. | 69/104 |
+| 2 | APEX CHAOS | Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ. | One simple idea turned into a complete, explosive experience. | 74/104 |
+| 3 | Một Chút Yêu Thương 3 | Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất. | Keeps the pace for moments that happen exactly once. | 58/104 |
+| 4 | MathPath | Biến kiến thức thành trải nghiệm học tập mang tính trò chơi. | Turns knowledge into a game-like learning experience. | 60/104 |
+| 5 | China Town | Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình. | Runs a destination promo from the first script draft through the shoot. | 66/104 |
+| 6 | Nếu Ngày Mai | Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau. | Puts soul into the song and works across different artistic colours. | 71/104 |
+| 7 | GET DOWNTOWN 2023 | Tính trước mọi thứ có thể hỏng để đêm diễn vẫn chạy. | Anticipates what can break so the night still runs. | 52/104 |
+| 8 | Bản Giao Hưởng Xanh | Điều phối cánh gà cho một chương trình nhiều lớp, từ thứ tự tới cue. | Coordinates the wing for a many-layer show, from order to cue. | 68/104 |
+| 9 | Ragnarok: The Last Island | Biến các ý tưởng độc lập thành một trải nghiệm duy nhất trong một trò chơi sinh tồn phong cách pixel. | Turns independent ideas into one experience inside a pixel survival game. | 101/104 |
+| 10 | EventFlow | Công cụ hỗ trợ Agency. | A tool built for agency work. | 22/104 |
+| 11 | Mùa Hạ Thứ 18 | Biến cảm xúc thành một bài hát hoàn chỉnh. | Turns feeling into a finished song. | 42/104 |
+| 12 | Biểu diễn trực tiếp | Chụp sân khấu từ cận cảnh, gom lại thành một tuyển tập. | Shoots the stage up close, gathered into one photo set. | 55/104 |
+| 13 | Crowd Effect Experiment | Thiết kế một thí nghiệm mới để nghiên cứu về hành vi đám đông. | Designs a new experiment to study crowd behaviour. | 62/104 |
+| 14 | War Remnants Documentary | Dẫn nhóm quay và dựng bộ phim tư liệu tại Bảo tàng Chứng tích Chiến tranh. | Leads the shoot and cuts a documentary at the War Remnants Museum. | 74/104 |
+| 15 | VEINORA Interior Film | Đưa concept nội thất vào một bộ phim dễ hình dung. | Puts an interior concept into a film that is easy to picture. | 50/104 |
+| 16 | Motivational Voice-over | Đọc một mẫu thử thành một giọng truyền cảm hứng. | Reads a sample into a motivational voice. | 48/104 |
+| 17 | Historical Voice-over | Cùng một giọng, chuyển sang chất lịch sử và phóng sự. | The same voice, moved into a historical, reportage register. | 53/104 |
+| 18 | Nghiên cứu AI & hình ảnh quảng bá sự kiện | So sánh cách người sản xuất và người tham dự đọc ảnh AI. | Compares how producers and attendees read AI imagery. | 56/104 |
+| 19 | Advanced Mathematics Tutoring | Kèm từng người từ chỗ mất gốc tới lúc tự giải được bài. | Tutors one learner from missing the basics to solving on their own. | 55/104 |
+
+Đây là danh sách để soi giọng, không phải ô sửa: sửa vẫn qua `cockpit_content.json` hoặc bàn sửa.
 
 ## Đã xoá trong đợt này
 
