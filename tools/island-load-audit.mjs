@@ -74,6 +74,24 @@ for (const name of MODEL_NAMES) {
   add(`  ${name}.glb`, raw, usingGzip ? shipped : raw, usingGzip ? 'gzip (sidecar)' : '⚠ RAW — sidecar không có')
 }
 
+// ── the 3D stack, now served from this origin ──────────────────────────────
+// This used to come from esm.sh on every cold load and was simply left out of
+// the sum. Local files are still bytes on the entry path, so they count.
+const vendorDir = path('dist-pages/vendor')
+let vendorRaw = 0
+let vendorWire = 0
+let vendorFiles = 0
+if (existsSync(vendorDir)) {
+  for (const entry of readdirSync(vendorDir, {withFileTypes: true})) {
+    if (!entry.isFile() || !entry.name.endsWith('.js')) continue
+    const file = resolve(vendorDir, entry.name)
+    vendorRaw += bytes(file)
+    vendorWire += gzipped(file).length
+    vendorFiles += 1
+  }
+}
+add(`thư viện 3D · vendor/ (${vendorFiles} tệp)`, vendorRaw, vendorWire, 'tải từ cùng máy chủ, không qua CDN')
+
 // ── what the island deliberately does not load at entry ────────────────────
 const dirBytes = (dir) => {
   let sum = 0
@@ -96,8 +114,8 @@ for (const [label, dir] of deferred) {
 }
 
 // ── the report ─────────────────────────────────────────────────────────────
-const entryWire = islandWire + (bytes(shipFile) && gzipped(shipFile).length) + modelWire
-const triadTotal = islandWire + gzipped(shipFile).length + triadWire
+const entryWire = islandWire + (bytes(shipFile) && gzipped(shipFile).length) + modelWire + vendorWire
+const triadTotal = islandWire + gzipped(shipFile).length + triadWire + vendorWire
 
 console.log('ORBITA · chi phí tải thật (cùng máy chủ, MiB)\n')
 const pad = (s, n) => String(s).padEnd(n)
@@ -107,7 +125,7 @@ for (const row of rows) {
 }
 console.log('')
 console.log(pad('TỔNG vào đảo (mọi thứ cần cho khung hình đầu)', 46) + pad(fmt(islandRaw + bytes(shipFile) + modelRaw), 9) + pad(fmt(entryWire), 10))
-console.log(pad('  trong đó: đủ để buồng lái dựng xong 3 chi tiết đầu', 46) + ''.padEnd(9) + pad(fmt(triadTotal), 10))
+console.log(pad('  trong đó: đủ để buồng lái dựng xong 3 chi tiết đầu', 46) + ''.padEnd(9) + pad(fmt(triadTotal + vendorWire), 10))
 console.log(pad('HOÃN (không nằm trên đường vào)', 46) + pad(fmt(deferredBytes), 9) + pad('0.00', 10))
 console.log('')
 const speeds = [4, 10, 25, 50]
@@ -134,6 +152,7 @@ if (problems.length) {
 }
 console.log('\nORBITA_LOAD_AUDIT_OK ' + JSON.stringify({
   entryMb: Number(fmt(entryWire)),
+  vendorMb: Number(fmt(vendorWire)),
   rawMb: Number(fmt(islandRaw + bytes(shipFile) + modelRaw)),
   wireRatio: Number((entryWire / (islandRaw + bytes(shipFile) + modelRaw)).toFixed(3)),
   deferredMb: Number(fmt(deferredBytes)),
