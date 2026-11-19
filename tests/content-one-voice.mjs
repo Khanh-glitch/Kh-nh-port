@@ -130,6 +130,40 @@ const exhibition = readFileSync('assets/immersive/src/exhibition.js', 'utf8')
 assert.ok(!/'MY PART'|\bmy part\b/i.test(exhibition), 'the cockpit labels speak in the first person')
 assert.match(exhibition, /contribution: \{ vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' \}/)
 
+// ── every line has the shape he asked for: from X, to Y ───────────────────
+// "Đưa một bài tập học phần thành phim quảng bá: dẫn nhóm, viết lời bình, diễn
+// trước máy quay." was rejected on sight: it lists the tasks and never says what
+// the thing *became*, so nothing in it shows the strength to an employer. The
+// samples he gave all have one shape — the humble input on the left, the
+// finished thing on the right. That shape is what the test now asks for.
+const ARROW_VI = /thành|từ |vào |sang |lên /i
+const ARROW_EN = /\bturns?\b|\bturned\b|\bputs?\b|\btakes?\b|\bbrings?\b|\bpushes?\b|\bled\b|\bcut\b/i
+for (const work of content.works) {
+  assert.match(work.headline.vi, ARROW_VI,
+    `${work.id}: the line must say what it became (X → Y), not what was done — ${work.headline.vi}`)
+  assert.match(work.headline.en, ARROW_EN,
+    `${work.id}: the English line must say what it became (X → Y) — ${work.headline.en}`)
+  assert.doesNotMatch(work.headline.vi, /phần việc|đảm nhận việc/i,
+    `${work.id}: headline reads like a CV form field — ${work.headline.vi}`)
+  assert.doesNotMatch(work.summary.vi, /^Phần việc/i,
+    `${work.id}: summary opens like a CV form field — ${work.summary.vi}`)
+}
+
+// The lines he rejected, by name. A shape rule cannot measure whether a sentence
+// is compelling — that is his judgement — but it can hold the exact sentences he
+// sent back, so no later edit quietly restores one of them.
+const REJECTED = [
+  'Đưa một bài tập học phần thành phim quảng bá: dẫn nhóm, viết lời bình, diễn trước máy quay.',
+  'Kênh video ngắn vận hành trọn một vòng: chọn đề, viết, dựng, lồng tiếng, đăng bài.',
+  'Giữ hậu cần và xử lý rủi ro cho một live concert của UEH.',
+  'Điều phối cánh sân khấu và phối hợp cue trong một chương trình nhiều lớp vận hành.',
+  'Ghi lại các lần hát trên sân khấu bằng một tuyển tập ảnh.',
+]
+const headlines = content.works.map((w) => w.headline.vi)
+for (const line of REJECTED) {
+  assert.ok(!headlines.includes(line), 'câu đã bị chủ dự án bác đã quay lại: ' + line)
+}
+
 // ── a line that carries no fact is filler, and filler is what he called it ──
 const FILLER = ['thật sự', 'vô cùng', 'hết mình', 'đam mê', 'tâm huyết', 'một cách', 'những điều', 'mang đến']
 for (const work of content.works) {
