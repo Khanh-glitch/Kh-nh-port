@@ -26,7 +26,9 @@ assert.deepEqual(content.works.filter((w) => 'detail' in w).map((w) => w.id), []
 assert.equal(new Set(content.works.map((w) => w.id)).size, 19, 'one dossier per work')
 assert.equal(new Set(content.works.map((w) => w.title.vi)).size, 19, 'one title per work')
 
-const BUDGET = {tagline: 44, headline: 92, role: 58}
+// The headline budget follows the owner's longest sentence, not the other way
+// round: Ragnarok is 101 characters as he wrote it.
+const BUDGET = {tagline: 44, headline: 104, role: 58}
 for (const work of content.works) {
   for (const [field, limit] of Object.entries(BUDGET)) {
     assert.ok(work[field]?.vi && work[field]?.en, `${work.id}: ${field} in both languages`)
@@ -224,6 +226,10 @@ const SAMPLES = {
   'que-qua-quao': 'Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích.',
   'mot-chut-yeu-thuong-3': 'Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất.',
   'neu-ngay-mai': 'Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau.',
+  'ragnarok-the-last-island': 'Biến các ý tưởng độc lập thành một trải nghiệm duy nhất trong một trò chơi sinh tồn phong cách pixel.',
+  'eventflow': 'Công cụ hỗ trợ Agency.',
+  'mua-ha-thu-18': 'Biến cảm xúc thành một bài hát hoàn chỉnh.',
+  'crowd-effect-experiment': 'Thiết kế một thí nghiệm mới để nghiên cứu về hành vi đám đông.',
 }
 for (const [id, line] of Object.entries(SAMPLES)) {
   const work = content.works.find((w) => w.id === id)
@@ -243,5 +249,12 @@ for (const [first, count] of openings) {
   assert.ok(count <= Math.ceil(content.works.length / 4),
     `${count} headlines open on "${first}" — that is a template, not a voice`)
 }
+
+// Same reason, second axis. His samples run from "Công cụ hỗ trợ Agency" to a
+// 101-character Ragnarok sentence; a run of near-identical lengths reads as one
+// mould. At least four lines must stay under 55 characters.
+const short = content.works.filter((w) => w.headline.vi.length < 55)
+assert.ok(short.length >= 4,
+  `only ${short.length} headlines are short — the lengths have collapsed into one band again`)
 
 console.log('HX9_CONTENT_ONE_VOICE_PASS')
