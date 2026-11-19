@@ -61,7 +61,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'LÊ QUỐC KHÁNH',
     subtitle:'Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số.',
     body:[
-      'Tôi viết và dựng nội dung, đứng ở cánh gà đêm diễn, và làm sản phẩm số chạy được.',
+      'Viết và dựng nội dung, đứng ở cánh gà đêm diễn, và làm sản phẩm số chạy được.',
       'Mười chín hồ sơ nằm trong buồng lái HX—9. Hòn đảo này là chỗ đi qua chúng bằng chân.',
     ],
     stats:[
@@ -214,7 +214,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'Sân khấu chính',
     subtitle:'Xem lại ba chương trình từ bàn FOH, đổi cảnh ngay tại chỗ.',
     body:[
-      'Mỗi hồ sơ ghi phần tôi làm và kết quả chung của chương trình.',
+      'Mỗi hồ sơ ghi phần việc và kết quả chung của chương trình.',
     ],
     stats:[
       { k:'Bàn điều khiển', v:'FOH 3D' },
@@ -247,7 +247,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'beacon',
     kicker:'LIÊN HỆ',
     title:'Kênh liên hệ',
-    subtitle:'Ba kênh tôi đang dùng để trao đổi công việc.',
+    subtitle:'Ba kênh đang dùng để trao đổi công việc.',
     body:[],
     stats:[],
     items:[

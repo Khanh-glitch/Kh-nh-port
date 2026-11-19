@@ -55,7 +55,7 @@ Khu: Đàn piano (piano) · kicker: `CÂY ĐÀN`
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|
-| Mùa Hạ Thứ 18 | SÁNG TÁC | Bản do tôi viết; thu âm và video quay tại UEH. | https://www.facebook.com/reel/848691413758411 |
+| Mùa Hạ Thứ 18 | BẢN THU · UEH | Ca khúc sáng tác; bản thu và video quay tại UEH. | https://www.facebook.com/reel/848691413758411 |
 | Nếu Ngày Mai | GIỌNG HÁT · SPOTIFY | Phần hát trong tác phẩm của Hồ Đá Chà Gươm; lyric video kèm bản phát hành. | https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12 |
 
 ## Học vấn & thực hành
@@ -178,7 +178,7 @@ Khu: Sân khấu chính (stage) · kicker: `HỒ SƠ CHƯƠNG TRÌNH`
 
 **Phụ đề** — Xem lại từ bàn FOH, đổi cảnh ngay tại chỗ.
 
-- Mỗi hồ sơ ghi phần tôi làm và kết quả chung của chương trình.
+- Mỗi hồ sơ ghi phần việc và kết quả chung của chương trình.
 
 | Số liệu | Giá trị |
 |---|---|
@@ -209,7 +209,7 @@ Khu: Xưởng sản phẩm (products) · kicker: `XƯỞNG SẢN PHẨM`
 
 Khu: Cột tín hiệu (beacon) · kicker: `LIÊN HỆ`
 
-**Phụ đề** — Kênh tôi đang dùng để trao đổi công việc.
+**Phụ đề** — Ba kênh đang dùng để trao đổi công việc.
 
 | Hạng mục | Loại | Mô tả | Link |
 |---|---|---|---|

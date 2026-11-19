@@ -12,12 +12,12 @@
       "en": "Content · live events · digital experience design."
     },
     "lead": {
-      "vi": "Tôi làm nội dung, sự kiện và sản phẩm số. Phần lớn hồ sơ dưới đây mở được bản xem hoặc bản nghe thật.",
-      "en": "I make content, live events, and digital products. Most of the dossiers below open a real thing to watch or hear."
+      "vi": "Nội dung, sự kiện và sản phẩm số. Phần lớn hồ sơ dưới đây mở được bản xem hoặc bản nghe thật.",
+      "en": "Content, live events and digital products. Most dossiers below open something real to watch or hear."
     },
     "intro": {
-      "vi": "Đây là những công việc tôi thật sự tham gia: đứng ở cánh gà, ngồi ở phòng dựng, dựng game và làm sản phẩm số. Mỗi hồ sơ ghi phần tôi làm và kết quả, kể cả khi kết quả là “chưa mở bán”.",
-      "en": "These are the jobs I actually did: in the wings, in the edit room, building games and digital products. Each dossier records my part and the result, including when the result is “not for sale yet”."
+      "vi": "Mười chín hồ sơ của những việc đã trực tiếp làm: đứng ở cánh gà, ngồi ở phòng dựng, dựng game và làm sản phẩm số. Mỗi hồ sơ ghi phần việc và kết quả, kể cả khi kết quả là “chưa mở bán”.",
+      "en": "Nineteen dossiers from work done directly: in the wings, in the edit room, building games and digital products. Each records the work and the result, including when the result is \"not for sale yet\"."
     },
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
@@ -40,8 +40,8 @@
         "en": "Live Production"
       },
       "intro": {
-        "vi": "Ba chương trình tôi đứng ở cánh gà hoặc làm hậu cần, từ khâu chuẩn bị trước show đến từng cue trong đêm diễn.",
-        "en": "Three programmes where I was in the wings or on logistics, from pre-show work to the cues during the show."
+        "vi": "Ba chương trình đứng ở cánh gà hoặc làm hậu cần, từ khâu chuẩn bị trước show đến từng cue trong đêm diễn.",
+        "en": "Three programmes run from the wings or from logistics, from pre-show work to the cues during the show."
       },
       "work_ids": [
         "mot-chut-yeu-thuong-3",
@@ -152,12 +152,12 @@
         "en": "TikTok channel · short-form · 2026"
       },
       "headline": {
-        "vi": "Một mình tôi dựng kênh TikTok này từ video đầu tiên, và giữ nhịp ra video.",
-        "en": "I built this TikTok channel alone, from its first video, and kept the cadence."
+        "vi": "Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích.",
+        "en": "Turns ideas and knowledge into an entertainment experience worth the time."
       },
       "summary": {
-        "vi": "Kênh TikTok tôi tự làm hết: chọn đề, viết kịch bản, dựng, lồng tiếng, đăng bài, giữ nhịp ra video. Không có ekip phía sau — mỗi video là một vòng làm việc của một người.",
-        "en": "A TikTok channel I run end to end: topics, scripts, edits, voice-over, publishing, and the rhythm between videos. There is no team behind it; each video is one person going around the loop."
+        "vi": "Kênh TikTok 2026, một người giữ trọn vòng: chọn đề, viết kịch bản, dựng, lồng tiếng, đăng bài, giữ nhịp ra video. Không có ê-kíp phía sau.",
+        "en": "A 2026 TikTok channel kept end to end by one person: topic, script, cut, voice-over, publishing, cadence. No team behind it."
       },
       "contributions": [
         {
@@ -230,12 +230,12 @@
         "en": "Browser arena game · itch.io"
       },
       "headline": {
-        "vi": "Game 2D chạy thẳng trên trình duyệt: năm đấu trường, ba cách chơi, mở là vào.",
-        "en": "A 2D game that runs in the browser: five arenas, three ways to play, open and go."
+        "vi": "Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ.",
+        "en": "One simple idea turned into a complete, explosive experience."
       },
       "summary": {
-        "vi": "Đấu trường 2D trên trình duyệt: nhiều đấu sĩ, vũ khí nhặt trên sân, ba cách chơi — đấu với máy, đấu tại chỗ, sinh tồn theo đợt. Tôi thiết kế đấu trường và chế độ, viết yêu cầu, kiểm thử rồi chỉnh vòng lặp chiến đấu.",
-        "en": "A 2D browser arena: several fighters, weapons picked up on the floor, and three modes — versus the machine, local versus, wave survival. I designed the arenas and modes, wrote the requirements, tested, and tuned the combat loop."
+        "vi": "Đấu trường 2D chạy thẳng trên trình duyệt: nhiều đấu sĩ, vũ khí nhặt trên sân, năm đấu trường, ba cách chơi — đấu với máy, đấu tại chỗ, sinh tồn theo đợt.",
+        "en": "A 2D arena straight in the browser: many fighters, weapons picked up on the floor, five arenas, three modes — versus machine, local versus, wave survival."
       },
       "contributions": [
         {
@@ -308,12 +308,12 @@
         "en": "Ben Thanh Theatre · 08.01.2026"
       },
       "headline": {
-        "vi": "Tôi giữ cánh gà đêm 08.01.2026: đúng người, đúng thứ tự, đúng cue.",
-        "en": "I held the wings on 08.01.2026: the right people, in the right order, on cue."
+        "vi": "Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất.",
+        "en": "Keeps the pace for moments that happen exactly once."
       },
       "summary": {
-        "vi": "Đêm diễn ở Nhà hát Bến Thành: tôi đứng cánh gà suốt chương trình, theo dõi nghệ sĩ đã sẵn sàng, thứ tự ra vào, vị trí trên sân khấu và báo cue qua bộ đàm.",
-        "en": "A show night at Ben Thanh Theatre: I stood in the wings for the whole programme, tracking who was ready, the order of entrances, stage positions, and calling cues over the radio."
+        "vi": "Đêm diễn tại Nhà hát Bến Thành, 08.01.2026. Giữ cánh gà suốt chương trình: nghệ sĩ sẵn sàng, thứ tự ra vào, vị trí trên sân khấu và cue báo qua bộ đàm.",
+        "en": "A show night at Ben Thanh Theatre, 08.01.2026. Held the wing for the whole programme: artists ready, order of entrances, stage positions, cues over radio."
       },
       "contributions": [
         {
@@ -394,12 +394,12 @@
         "en": "Maths learning product · in progress"
       },
       "headline": {
-        "vi": "Sản phẩm học Toán chia chặng, chấm điểm ở phía server để kết quả không sửa được.",
-        "en": "A maths product in stages, scored on the server so a result cannot be edited."
+        "vi": "Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.",
+        "en": "Turns knowledge into a game-like learning experience."
       },
       "summary": {
-        "vi": "Học Toán theo từng chặng, có luyện tập và phản hồi ngay sau mỗi bước; điểm chấm ở phía server. Tôi thiết kế bảy chặng và Living Board, làm cơ chế mastery và phần chấm điểm.",
-        "en": "Maths in stages, with practice and feedback after each step; scoring happens on the server. I designed the seven stages and the Living Board, and built the mastery mechanic and the scoring."
+        "vi": "Học Toán theo từng chặng, luyện tập và phản hồi ngay sau mỗi bước; điểm chấm ở phía server. Bảy chặng, Living Board, cơ chế mastery — bản chạy được nhưng chưa mở bán.",
+        "en": "Maths in stages with practice and feedback right after each step; marking lives on the server. Seven stages, the Living Board, a mastery mechanic — a working build, not for sale."
       },
       "contributions": [
         {
@@ -459,12 +459,12 @@
         "en": "Promotional film · course project"
       },
       "headline": {
-        "vi": "Phim quảng bá làm trong học phần: tôi dẫn nhóm, viết lời bình và đứng trước máy quay.",
-        "en": "A course promo film: I led the team, wrote the narration, and stood on camera."
+        "vi": "Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình.",
+        "en": "Runs a destination promo from the first script draft through the shoot."
       },
       "summary": {
-        "vi": "Phim quảng bá làm trong học phần. Tôi giữ tiến độ nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
-        "en": "A promotional film made for a course. I kept the team on schedule, wrote the narration, voiced it, and appeared on camera."
+        "vi": "Phim quảng bá sản xuất theo nhóm trong học phần. Dẫn nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
+        "en": "A promo film produced as a group inside a course. Led the team, wrote the narration, recorded the voice-over and performed on camera."
       },
       "contributions": [
         {
@@ -528,12 +528,12 @@
         "en": "Released · Spotify · 2026"
       },
       "headline": {
-        "vi": "Tôi hát phần giọng trong một ca khúc đã phát hành chính thức.",
-        "en": "I sang the vocal on a song that is officially out."
+        "vi": "Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau.",
+        "en": "Puts soul into the song and works across different artistic colours."
       },
       "summary": {
         "vi": "Phần giọng hát trong tác phẩm phát hành cùng Hồ Đá Chà Gươm. Bản chính thức có trên Spotify và kèm lyric video.",
-        "en": "The vocal part of a release made with Hồ Đá Chà Gươm. The official version is on Spotify, with a lyric video."
+        "en": "The vocal performance on a track released with Hồ Đá Chà Gươm. The official release is on Spotify with a lyric video."
       },
       "contributions": [
         {
@@ -606,12 +606,12 @@
         "en": "Live concert · UEH · 09.12.2023"
       },
       "headline": {
-        "vi": "Live concert của UEH: tôi làm hậu cần, xử lý rủi ro và các đầu việc trước show.",
-        "en": "A UEH live concert: I worked logistics, risk, and the pre-show tasks."
+        "vi": "Tính trước mọi thứ có thể hỏng để đêm diễn vẫn chạy.",
+        "en": "Anticipates what can break so the night still runs."
       },
       "summary": {
-        "vi": "GET DOWNTOWN 2023 là live concert do câu lạc bộ tổ chức theo mô hình tập thể. Tôi tham gia hậu cần, xử lý rủi ro và hỗ trợ những đầu việc tiền sự kiện.",
-        "en": "GET DOWNTOWN 2023 was a club-run live concert built collectively. I worked logistics, handled risk, and supported the pre-show tasks."
+        "vi": "GET DOWNTOWN 2023 là live concert do câu lạc bộ tổ chức theo mô hình tập thể. Trong đó: hậu cần, xử lý rủi ro và các đầu việc tiền sự kiện.",
+        "en": "GET DOWNTOWN 2023 was a live concert run by the club as a collective effort. The work inside it: logistics, risk handling and pre-event tasks."
       },
       "contributions": [
         {
@@ -659,12 +659,12 @@
         "en": "Arts programme · 28.04.2026"
       },
       "headline": {
-        "vi": "Chương trình nhiều lớp vận hành: tôi điều phối cánh sân khấu và phối hợp cue.",
-        "en": "A programme with many moving layers: I coordinated the wings and the cues."
+        "vi": "Điều phối cánh gà cho một chương trình nhiều lớp, từ thứ tự tới cue.",
+        "en": "Coordinates the wing for a many-layer show, from order to cue."
       },
       "summary": {
-        "vi": "Trong Bản Giao Hưởng Xanh, tôi điều phối hoạt động biểu diễn ở cánh sân khấu, theo dõi thứ tự nghệ sĩ và phối hợp cue qua bộ đàm.",
-        "en": "On Bản Giao Hưởng Xanh I coordinated performance movement in the wings, tracked the running order, and kept cues in step over the radio."
+        "vi": "Bản Giao Hưởng Xanh là chương trình nhiều lớp vận hành. Điều phối cánh sân khấu: hoạt động biểu diễn, thứ tự nghệ sĩ và cue qua bộ đàm.",
+        "en": "Bản Giao Hưởng Xanh is a show with several layers in operation. Coordinated the stage wing: performance activity, artist order and cues over radio."
       },
       "contributions": [
         {
@@ -712,12 +712,12 @@
         "en": "Survival world in development"
       },
       "headline": {
-        "vi": "Thế giới sinh tồn đang dựng: khám phá, chế tạo, chiến đấu; mỗi lựa chọn để lại hậu quả.",
-        "en": "A survival world in the making: explore, craft, fight — and live with what you chose."
+        "vi": "Biến các ý tưởng độc lập thành một trải nghiệm duy nhất trong một trò chơi sinh tồn phong cách pixel.",
+        "en": "Turns independent ideas into one experience inside a pixel survival game."
       },
       "summary": {
-        "vi": "Ragnarok: The Last Island là trải nghiệm sinh tồn có quy luật: khám phá, thu thập, chế tạo, chiến đấu và tiến trình dài hạn. Tôi định hướng vòng lặp sinh tồn, thiết kế hệ thống và điều phối các vòng thử nghiệm.",
-        "en": "Ragnarok: The Last Island is a survival experience with rules: explore, gather, craft, fight, and a long arc. I set the survival loop, designed the systems, and ran the test rounds."
+        "vi": "Ragnarok: The Last Island là trải nghiệm sinh tồn có quy luật: khám phá, thu thập, chế tạo, chiến đấu và tiến trình dài hạn. Phần thiết kế gồm vòng lặp sinh tồn, các hệ thống và những vòng thử nghiệm.",
+        "en": "Ragnarok: The Last Island is a survival experience with rules: explore, gather, craft, fight, long-term progression. The design work: the survival loop, its systems, the test rounds."
       },
       "contributions": [
         {
@@ -772,12 +772,12 @@
         "en": "From brief to scope and quote"
       },
       "headline": {
-        "vi": "Công cụ chuyển một brief sự kiện thành nhu cầu sản xuất, BOQ và báo giá có kiểm soát.",
-        "en": "A tool that turns an event brief into production needs, a BOQ, and a controlled quote."
+        "vi": "Công cụ hỗ trợ Agency.",
+        "en": "A tool built for agency work."
       },
       "summary": {
-        "vi": "EventFlow đưa một brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước khi bàn giao. Tôi xây mô hình quy trình và phát triển bản chạy được.",
-        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing, and a review step before hand-off. I built the process model and developed a working version."
+        "vi": "EventFlow đưa brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước bàn giao. Bản chạy được dùng cho công việc thật, chưa mở bán.",
+        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing and a review step before handover. A working build used on real jobs, not yet sold."
       },
       "contributions": [
         {
@@ -833,12 +833,12 @@
         "en": "Original song"
       },
       "headline": {
-        "vi": "Ca khúc tôi viết; bản thu và video quay tại UEH.",
-        "en": "A song I wrote; recorded and filmed at UEH."
+        "vi": "Biến cảm xúc thành một bài hát hoàn chỉnh.",
+        "en": "Turns feeling into a finished song."
       },
       "summary": {
-        "vi": "“Mùa Hạ Thứ 18” là ca khúc tôi viết. Bản thu và video được quay tại UEH, chia sẻ dưới dạng reel.",
-        "en": "“Mùa Hạ Thứ 18” is a song I wrote. It was recorded and filmed at UEH and shared as a reel."
+        "vi": "“Mùa Hạ Thứ 18” là ca khúc sáng tác. Bản thu và video được quay tại UEH, chia sẻ dưới dạng reel.",
+        "en": "'Mùa Hạ Thứ 18' is a written song; the recording and video were made at UEH and shared as a reel."
       },
       "contributions": [
         {
@@ -891,12 +891,12 @@
         "en": "Live performance photographs"
       },
       "headline": {
-        "vi": "Tuyển tập ảnh từ các lần tôi hát trên sân khấu.",
-        "en": "A set of photographs from the nights I sang on stage."
+        "vi": "Chụp sân khấu từ cận cảnh, gom lại thành một tuyển tập.",
+        "en": "Shoots the stage up close, gathered into one photo set."
       },
       "summary": {
-        "vi": "Tuyển tập ảnh ghi lại phần biểu diễn trực tiếp của tôi, từ những khung cận cảnh đến các lần hát cùng tập thể.",
-        "en": "A photo set of my live performing, from close frames to singing with a group."
+        "vi": "Tuyển tập ảnh ghi lại phần biểu diễn trực tiếp, từ những khung cận cảnh đến các lần hát cùng tập thể.",
+        "en": "A photo set recording live performance work, from close frames to numbers sung with a group."
       },
       "contributions": [
         {
@@ -943,12 +943,12 @@
         "en": "Watching behaviour through one experiment"
       },
       "headline": {
-        "vi": "Video về hành vi đám đông: tôi làm từ ý tưởng, kịch bản đến thiết kế thử nghiệm.",
-        "en": "A video on crowd behaviour: I took it from idea and script to the experiment itself."
+        "vi": "Thiết kế một thí nghiệm mới để nghiên cứu về hành vi đám đông.",
+        "en": "Designs a new experiment to study crowd behaviour."
       },
       "summary": {
-        "vi": "Một thử nghiệm về hành vi đám đông, kể bằng hình ảnh và giọng nói. Tôi tham gia từ ý tưởng, kịch bản, thiết kế thử nghiệm đến phần thể hiện.",
-        "en": "An experiment on crowd behaviour, told with pictures and voice. I was in it from the idea and the script to the experiment design and the delivery."
+        "vi": "Một thử nghiệm về hành vi đám đông, kể bằng hình ảnh và giọng nói; phần việc trải từ ý tưởng, kịch bản, thiết kế thử nghiệm đến phần thể hiện.",
+        "en": "An experiment on crowd behaviour told through image and voice; the work ran from idea and script to experiment design and performance."
       },
       "contributions": [
         {
@@ -1009,12 +1009,12 @@
         "en": "Field documentary project"
       },
       "headline": {
-        "vi": "Phim tư liệu quay tại Bảo tàng Chứng tích Chiến tranh: tôi dẫn nhóm và biên tập.",
-        "en": "A documentary shot at the War Remnants Museum: I led the team and edited it."
+        "vi": "Dẫn nhóm quay và dựng bộ phim tư liệu tại Bảo tàng Chứng tích Chiến tranh.",
+        "en": "Leads the shoot and cuts a documentary at the War Remnants Museum."
       },
       "summary": {
-        "vi": "Dự án tư liệu thực hiện tại Bảo tàng Chứng tích Chiến tranh. Tôi là trưởng nhóm và người biên tập video.",
-        "en": "A documentary project shot at the War Remnants Museum. I was the team lead and the video editor."
+        "vi": "Dự án tư liệu thực hiện tại Bảo tàng Chứng tích Chiến tranh: dẫn nhóm sản xuất và biên tập video.",
+        "en": "A documentary project made at the War Remnants Museum: team lead and video edit."
       },
       "contributions": [
         {
@@ -1071,12 +1071,12 @@
         "en": "Interior concept film"
       },
       "headline": {
-        "vi": "Phim giới thiệu concept nội thất: tôi biên tập để ý tưởng không gian dễ hình dung.",
-        "en": "An interior concept film: my edit makes the spatial idea easier to picture."
+        "vi": "Đưa concept nội thất vào một bộ phim dễ hình dung.",
+        "en": "Puts an interior concept into a film that is easy to picture."
       },
       "summary": {
-        "vi": "Video giới thiệu một concept thiết kế nội thất. Tôi phụ trách biên tập, tập trung vào nhịp dựng và cách truyền đạt ý tưởng không gian.",
-        "en": "A film introducing an interior design concept. I edited it, working on pace and on making the spatial idea read."
+        "vi": "Video giới thiệu một concept thiết kế nội thất. Phần biên tập tập trung vào nhịp dựng và cách truyền đạt ý tưởng không gian.",
+        "en": "A film introducing an interior design concept. The edit focused on cutting rhythm and on getting the spatial idea across."
       },
       "contributions": [
         {
@@ -1128,12 +1128,12 @@
         "en": "High-energy read"
       },
       "headline": {
-        "vi": "Mẫu voice-over truyền cảm hứng, lưu nguyên bản để nghe trực tiếp.",
-        "en": "An inspirational voice-over sample, kept as recorded so it can be heard as is."
+        "vi": "Đọc một mẫu thử thành một giọng truyền cảm hứng.",
+        "en": "Reads a sample into a motivational voice."
       },
       "summary": {
         "vi": "Một mẫu voice-over theo hướng truyền cảm hứng. Bản gốc mở được ngay, không qua chỉnh sửa.",
-        "en": "A voice-over sample in an inspirational register. The original opens straight from the link, unedited."
+        "en": "A voice-over sample in a motivational register. The original opens directly, with nothing processed in between."
       },
       "contributions": [
         {
@@ -1186,12 +1186,12 @@
         "en": "Documentary and history read"
       },
       "headline": {
-        "vi": "Mẫu voice-over theo phong cách lịch sử và phóng sự.",
-        "en": "A voice-over sample in a documentary register."
+        "vi": "Cùng một giọng, chuyển sang chất lịch sử và phóng sự.",
+        "en": "The same voice, moved into a historical, reportage register."
       },
       "summary": {
         "vi": "Mẫu voice-over thứ hai, chất giọng lịch sử/phóng sự, đặt cạnh bản truyền cảm hứng để thấy phạm vi giọng đọc.",
-        "en": "A second sample, in a historical reportage register, sitting next to the inspirational one to show the range."
+        "en": "A second voice-over sample, historical/reportage in tone, set beside the motivational one to show the range of delivery."
       },
       "contributions": [
         {
@@ -1243,12 +1243,12 @@
         "en": "Generative AI in event promotion imagery"
       },
       "headline": {
-        "vi": "Khóa luận so sánh cách người sản xuất và người tham dự đọc ảnh quảng bá do AI tạo ra.",
-        "en": "A thesis on how producers and attendees read promotion imagery made with generative AI."
+        "vi": "So sánh cách người sản xuất và người tham dự đọc ảnh AI.",
+        "en": "Compares how producers and attendees read AI imagery."
       },
       "summary": {
-        "vi": "Đề tài khóa luận đang triển khai: so sánh cách người làm sản xuất và người tham dự đánh giá hình ảnh quảng bá sự kiện do AI tạo sinh, tại TP.HCM. Tôi xác định câu hỏi, thiết kế nghiên cứu và hướng so sánh.",
-        "en": "A thesis in progress: how producers and attendees judge event promotion imagery made with generative AI, in Ho Chi Minh City. I set the question, the research design, and the comparison."
+        "vi": "Đề tài khóa luận đang triển khai: so sánh cách người làm sản xuất và người tham dự đánh giá hình ảnh quảng bá sự kiện do AI tạo sinh, tại TP.HCM; phần việc gồm câu hỏi nghiên cứu, thiết kế và hướng so sánh.",
+        "en": "A thesis in progress comparing how event producers and attendees judge AI-generated promotional imagery in Ho Chi Minh City; the work covers the research question, the design and the comparison."
       },
       "contributions": [
         {
@@ -1290,12 +1290,12 @@
         "en": "One-to-one tutoring"
       },
       "headline": {
-        "vi": "Gia sư Toán cao cấp 1:1, bắt đầu từ chỗ hổng kiến thức nền.",
-        "en": "One-to-one advanced maths tutoring, starting from the gaps underneath."
+        "vi": "Kèm từng người từ chỗ mất gốc tới lúc tự giải được bài.",
+        "en": "Tutors one learner from missing the basics to solving on their own."
       },
       "summary": {
-        "vi": "Tôi hỗ trợ một người học Toán cao cấp theo hình thức 1:1, củng cố kiến thức nền và bám mục tiêu môn học đã đặt ra.",
-        "en": "I tutored one student in advanced maths, one to one, rebuilding the foundations and keeping to the course goal we set."
+        "vi": "Hỗ trợ một người học Toán cao cấp theo hình thức 1:1, củng cố kiến thức nền và bám mục tiêu môn học đã đặt ra.",
+        "en": "One-to-one support for a single learner in advanced mathematics, rebuilding the foundation and holding to the course goal already set."
       },
       "contributions": [
         {
@@ -1306,7 +1306,7 @@
       "outcome": {
         "text": {
           "vi": "Người học đạt mục tiêu môn học đã đặt ra.",
-          "en": "The student reached the course goal we set."
+          "en": "The student reached the course goal already set."
         },
         "basis": "owner_reported"
       },

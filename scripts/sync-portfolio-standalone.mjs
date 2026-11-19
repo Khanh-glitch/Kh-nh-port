@@ -12,8 +12,13 @@ const tag = '<script id="orbita-embedded-map" type="application/json">'
 const html = readFileSync(htmlPath, 'utf8'), begin = html.indexOf(tag), end = html.indexOf('</script>', begin + tag.length)
 if (begin < 0 || end < 0) throw Error('Standalone module map missing')
 const map = JSON.parse(html.slice(begin + tag.length, end))
-const targets = ['content', 'layout', 'vng/types', 'vng/textures', 'vng/models/stuffCollection', 'scene/Label', 'scene/Orb', 'scene/Piano', 'scene/Rubik', 'scene/Robot', 'scene/ApexShowcase', 'scene/RagnarokShowcase', 'scene/Stage', 'reality/Sheets', 'ui/RealityHud', 'scene/Products', 'scene/Station', 'scene/FohStation', 'store', 'highGuard', 'perfLadder', 'reality/RealityHost', 'reality/Front', 'reality/foliage', 'reality/weather/SummerRain', 'reality/weather/FlamboyantWind', 'reality/kit', 'reality/music', 'reality/tracks', 'scene/Beacon', 'scene/Cinema', 'scene/domOcclusion', 'scene/Experience', 'scene/Player', 'scene/SocialDrops', 'scene/VngGallery', 'stage/ShowSystem', 'stage/showState', 'ui/Overlay']
+const targets = ['content', 'layout', 'vng/types', 'vng/textures', 'vng/models/stuffCollection', 'scene/Label', 'scene/orbVisit', 'scene/cursorTrail', 'scene/orbSpace', 'scene/Orb', 'scene/Piano', 'scene/Rubik', 'scene/Robot', 'scene/ApexShowcase', 'scene/RagnarokShowcase', 'scene/Stage', 'reality/Sheets', 'ui/RealityHud', 'scene/Products', 'scene/Station', 'scene/FohStation', 'store', 'highGuard', 'perfLadder', 'reality/RealityHost', 'reality/Front', 'reality/foliage', 'reality/weather/SummerRain', 'reality/weather/FlamboyantWind', 'reality/kit', 'reality/music', 'reality/tracks', 'scene/Beacon', 'scene/Cinema', 'scene/domOcclusion', 'scene/Experience', 'scene/Player', 'scene/SocialDrops', 'scene/VngGallery', 'stage/shows', 'stage/ShowSystem', 'stage/showState', 'ui/Overlay']
 if (!map['orbita/perfLadder']) map['orbita/perfLadder'] = 'pending'
+// A module added after the map was first frozen gets a seed entry so the
+// import rewrite below can resolve it; the loop then writes the real code.
+if (!map['orbita/scene/orbSpace']) map['orbita/scene/orbSpace'] = 'pending'
+if (!map['orbita/scene/cursorTrail']) map['orbita/scene/cursorTrail'] = 'pending'
+if (!map['orbita/scene/orbVisit']) map['orbita/scene/orbVisit'] = 'pending'
 if (!map['orbita/scene/domOcclusion']) map['orbita/scene/domOcclusion'] = 'pending'
 for (const moduleName of targets) {
   const id = 'orbita/' + moduleName

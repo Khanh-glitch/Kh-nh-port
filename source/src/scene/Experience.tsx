@@ -8,6 +8,7 @@ import { Sky } from './Sky'
 import { Phenomena, SUN_DIR } from './Phenomena'
 import { Platform } from './Platform'
 import { Player } from './Player'
+import { OrbSpace } from './orbSpace'
 import { Exhibits } from './Exhibits'
 import { player } from '../world'
 import { SPAWN, EYE } from '../layout'
@@ -1563,6 +1564,8 @@ export function Experience() {
           <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         </group>
         <Player />
+        {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
+        <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
         {exhibitsReady && <RealityHost />}
         <FloatingPanel canvas={panelCanvas} tex={panelTex} />
         <HexLocalVideo />

@@ -36,6 +36,12 @@ export interface Photo {
   placement?: 'foh'
   /** tỉ lệ khung/cao; mặc định 3:2 (ảnh báo chí) hoặc 16:9 (khung hình video) */
   aspect?: number
+  /**
+   * Bản thu nhỏ dùng làm texture trên tấm 3D (scripts/build-photo-panels.mjs).
+   * `url` vẫn là tệp gốc — bấm vào tấm nào thì mở đúng tấm đó, nguyên bản.
+   * Ảnh nào đã nhẹ sẵn thì bỏ trống, texture dùng thẳng `url`.
+   */
+  texture?: string
 }
 
 export interface Fact {
@@ -102,7 +108,7 @@ export const SHOWS: Show[] = [
     ],
     roleTitle: 'Hậu cần · Logistics · Xử lý rủi ro',
     roleLines: ['Hậu cần và logistics giai đoạn tiền sự kiện', 'Nhận diện và xử lý rủi ro trước giờ diễn', 'Hỗ trợ các đầu việc ngoài lề trước sự kiện'],
-    roleNote: 'Phạm vi do tôi tự thuật. Không đảm nhận sáng tạo, đạo diễn hay quản lý nghệ sĩ.',
+    roleNote: 'Phạm vi tự khai. Không đảm nhận sáng tạo, đạo diễn hay quản lý nghệ sĩ.',
     clips: [
       { yt: 'oG1Yj6ENUPU', title: 'THE GREATEST SHOWMAN — finale', channel: 'Clb Giai Điệu Trẻ', published: '08/02/2024', verified: 'Thẻ mở đầu UEH/GDT + nhà tài trợ EnerZ; sân khấu hội trường UEH' },
       { yt: '1k_NlkZvfGQ', title: '[FIX CAM] RIO', channel: 'Clb Giai Điệu Trẻ', published: '22/02/2024', verified: 'Cùng thẻ mở đầu; LED rừng nhiệt đới, mandala' },
@@ -140,7 +146,7 @@ export const SHOWS: Show[] = [
       'Hướng dẫn vị trí trên sân khấu cho nghệ sĩ khi cần',
       'Liên lạc bộ đàm với đạo diễn, stage manager, kỹ thuật để phối hợp cue',
     ],
-    roleNote: 'Phạm vi do tôi tự thuật. Không phải show caller hay đạo diễn chương trình.',
+    roleNote: 'Phạm vi tự khai. Không phải show caller hay đạo diễn chương trình.',
     clips: [{ yt: 'qVI16ejLXS0', title: 'Nhìn lại đêm nhạc Một Chút Yêu Thương 3', channel: 'CLB Doanh Nhân & Pháp Luật', published: '09/01/2026', verified: 'Kênh ban tổ chức; backdrop MCYT, hợp xướng, tiết mục, phần trao hỗ trợ' }],
     photos: [
       { url: 'https://htv.mediacdn.vn/155334506109014016/2026/1/9/z7411572742714fdd0c657ab99534f7e1f929700992136-17679271691261574188140.jpg', caption: 'Giọng ca nữ cùng hợp xướng trên nền LED trời mây và khói lạnh', credit: 'Ảnh: HTV', source: 'htv.vn', clearance: 'press-pending' },
@@ -185,7 +191,7 @@ export const SHOWS: Show[] = [
       'Theo dõi cue và thời điểm chuẩn bị tiết mục',
       'Liên lạc bộ đàm với đạo diễn, stage manager, kỹ thuật',
     ],
-    roleNote: 'Phạm vi do tôi tự thuật. Không suy ra đơn vị chủ quản từ hồ sơ thầu.',
+    roleNote: 'Phạm vi tự khai. Không suy ra đơn vị chủ quản từ hồ sơ thầu.',
     clips: [
       { yt: '79u-e-5xUg8', title: 'Bản Giao Hưởng Xanh 2026 — You Raise Me Up', channel: 'ALEX NGUYỄN OFFICIAL', published: '29/04/2026', verified: 'Hợp xướng áo trắng cầm nến, cây lớn trên LED, khói — khớp ảnh NLĐO' },
       { yt: '_wCx5rKuhUA', start: 1700, title: 'Livestream khai mạc & chương trình nghệ thuật (từ 28:20)', channel: 'Công đoàn TP. Hồ Chí Minh', published: '28/04/2026', verified: 'Kênh ban tổ chức; phần nghệ thuật bắt đầu sau màn chờ key visual' },
@@ -199,6 +205,29 @@ export const SHOWS: Show[] = [
     look: { bpm: 72, mode: 'columns', colors: ['#e8fbff', '#5ff2c8', '#7aa8ff', '#b79cff'], accent: '#5ff2c8', haze: 0.9, groundFog: 0.85, co2: false, confetti: false, motes: 'candles', beamWidth: 1, strobe: 0, beatScene: 3 },
     chapters: ['HỢP XƯỚNG', 'NHỊP SỐNG', 'GIAO HƯỞNG', 'XANH'],
   },
+]
+
+/**
+ * Ảnh biểu diễn của chính chủ portfolio.
+ *
+ * Tám tấm chọn từ 28 tấm trong thư mục Drive chủ dự án gửi; mỗi tấm giữ liên
+ * kết tới tệp gốc trên Drive. Đây là ảnh người này đứng trong chương trình —
+ * không phải ảnh báo chí, không phải khung hình video của sân khấu chính.
+ *
+ * Hành lang Performance Gallery lấy đúng bộ này. `photos` bên trong từng show
+ * vẫn là tư liệu của riêng show đó (báo chí, khung hình video chính thức) và
+ * không được dùng làm ảnh của gallery — đã có lần dùng nhầm, và chủ dự án nhận
+ * ra ngay: gallery phải là ảnh chính anh đứng diễn, không phải ảnh sân khấu.
+ */
+export const PERFORMANCE_PHOTOS: Photo[] = [
+  { url: './portfolio/performance/stage-04.jpg', texture: './portfolio/performance/stage-04-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1VogzHhyjCCoyr5wY05Z2hC7MpU-7BH22/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-01.jpg', texture: './portfolio/performance/stage-01-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1SQ5KdbykDwPevovWjoJuq0FU2GWA8hHk/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-02.jpg', texture: './portfolio/performance/stage-02-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1c9h-JgFumRCYOWlRBc8yI75V1MaJAkGH/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-08.jpg', texture: './portfolio/performance/stage-08-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1whRPXloNzN9SjDlkhWOtyY0cPGjzulTZ/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-06.jpg', texture: './portfolio/performance/stage-06-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1d6jRhZatajisN_NfqVtZrfe5_X3VgOdo/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-03.jpg', texture: './portfolio/performance/stage-03-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/16JFK_Fgh_ayDX9EJ5olaiiyBwnFiKNd0/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-05.jpg', texture: './portfolio/performance/stage-05-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1O-riCQ7W1b5SdaTbmGZ4wlsPLXA3bx13/view', clearance: 'owner' },
+  { url: './portfolio/performance/stage-07.jpg', texture: './portfolio/performance/stage-07-panel.jpg', caption: '', credit: 'Ảnh tư liệu do chủ portfolio cung cấp', source: 'drive.google.com/file/d/1Z6lbR_1sywlj3p8cTQghgZP97bIbsv-6/view', clearance: 'owner' },
 ]
 
 export const photoAllowed = (p: Photo) => MEDIA_POLICY === 'review' || p.clearance !== 'press-pending'

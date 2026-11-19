@@ -55,6 +55,11 @@ function report() {
 if (!skipBuild) {
   step('đồng bộ runtime HX—9', ['scripts/sync-hx9-runtime.mjs'], {show: false})
   step('đồng bộ bản dựng đảo', ['scripts/sync-space-first-standalone.mjs'], {show: false})
+  // Nhúng lại mô-đun của đảo trước khi dựng Pages: sửa source rồi quên bước
+  // này là bản deploy chạy mã cũ (đã xảy ra với chính bộ ảnh biểu diễn).
+  step('nhúng mô-đun đảo vào trang', ['scripts/sync-portfolio-standalone.mjs'], {show: false})
+  step('dựng bản thu nhỏ ảnh biểu diễn', ['scripts/build-photo-panels.mjs'], {show: false})
+  step('dựng bản nội dung dự phòng', ['scripts/build-fallback.mjs'], {show: false})
   step('dựng thư mục Pages', ['scripts/build-pages.mjs'], {show: false})
 }
 

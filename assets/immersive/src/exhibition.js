@@ -364,7 +364,7 @@ const ui = {
     d2: { vi: 'TÁC PHẨM', en: 'WORK' },
     d3: { vi: 'MỘT VIỆC ĐÃ LÀM', en: 'ONE JOB, IN FULL' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
-    contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'MY PART' },
+    contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' },
     overview: { vi: 'TỔNG QUAN', en: 'OVERVIEW' },
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
     related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME FIELD' },

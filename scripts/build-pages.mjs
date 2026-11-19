@@ -27,6 +27,14 @@ writeFileSync(join(out, 'index.html'), html)
 if (existsSync(join(root, 'assets'))) {
   cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true })
 }
+// The 3D stack ships with the page: without this the importmap points at files
+// that are not deployed and the island falls back to the CDN.
+if (existsSync(join(root, 'vendor'))) {
+  // Replace, never merge: entry names carry a content hash, so a stale copy
+  // would only sit there unused and count against the Pages asset budget.
+  rmSync(join(out, 'vendor'), { recursive: true, force: true })
+  cpSync(join(root, 'vendor'), join(out, 'vendor'), { recursive: true })
+}
 if (existsSync(join(root, 'source', 'public'))) {
   cpSync(join(root, 'source', 'public'), out, {
     recursive: true,

@@ -5,6 +5,7 @@ import { player, input } from '../world'
 import { audio } from '../audio'
 import { closePanel, resumeGame, startGame } from '../scene/Player'
 import { LoadReport } from './LoadReport'
+import { useOrbVisit } from '../scene/orbVisit'
 import { useShow } from '../stage/showState'
 import { ISLAND_FACTS } from '../content'
 
@@ -476,7 +477,13 @@ function Hud() {
   // nothing. It comes back the moment the pointer is locked again.
   const freeMouse = useStore((s) => s.freeMouse)
   const focus = useShow((s) => s.focus)
-  const active = !panel && !paused && !focus
+  const visit = useOrbVisit((s) => s.mode)
+  // Màn đen chỉ sống trong lúc chuyển: 0,4 s đầu khi vào, suốt lúc lùi ra.
+  // Vào thì thấy mình lao vào quả cầu (không che), chỉ chớp một nhịp đúng lúc
+  // camera chui qua mặt quả cầu; ra thì tối suốt chặng lùi.
+  const flash = useOrbVisit((s) => s.flash)
+  const veil = visit === 'leaving' || flash
+  const active = !panel && !paused && !focus && visit === 'out'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -500,7 +507,7 @@ function Hud() {
         </div>
       )}
       {/* prompt */}
-      {active && hover && (
+      {active && hover && !!hover.label && (
         <div className="absolute left-1/2 top-[58%] flex -translate-x-1/2 flex-col items-center gap-2 animate-[fadeUp_0.25s_ease-out_both]">
           <div className="rounded-full border border-white/15 bg-black/45 px-5 py-1.5 text-[11px] font-semibold tracking-[0.35em] text-white backdrop-blur-md">{hover.label.toUpperCase()}</div>
           {!touch && (
@@ -518,6 +525,25 @@ function Hud() {
             </div>
           )}
         </div>
+      )}
+      {/* Màn đen ngắn che chỗ cắt cảnh: vào thì tối trước rồi mở ra khi camera
+          đang lao vào; ra thì tối dần rồi mở ra khi đã về lại đảo. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-30 bg-black transition-opacity"
+        style={{ opacity: veil ? 1 : 0, transitionDuration: veil ? '90ms' : '420ms' }}
+      />
+      {/* Trong hành lang không có chữ: chỉ ảnh. Trên điện thoại thì một nút
+          tròn để ra, vì ở đó không có phím E. */}
+      {visit !== 'out' && touch && (
+        <button
+          type="button"
+          aria-label="Ra khỏi không gian"
+          onClick={() => useOrbVisit.getState().leave()}
+          className="pointer-events-auto absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/40 text-lg text-white/80 backdrop-blur-md"
+        >
+          ✕
+        </button>
       )}
       {/* The world itself carries the owner identity; no fixed corner branding. */}
       {/* Navigation stays in the scene; no persistent keyboard HUD. */}

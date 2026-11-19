@@ -16,4 +16,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  // The island is looked at through the preview proxy, whose host is random per
+  // session; without this Vite answers 403 and the preview stays black.
+  server: { host: "0.0.0.0", port: 8210, allowedHosts: true },
 });
