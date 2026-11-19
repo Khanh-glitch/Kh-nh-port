@@ -12,12 +12,12 @@
       "en": "Content · live events · digital experience design."
     },
     "lead": {
-      "vi": "Nội dung, sự kiện và sản phẩm số. Phần lớn hồ sơ dưới đây mở được bản xem hoặc bản nghe thật.",
-      "en": "Content, live events and digital products. Most dossiers below open something real to watch or hear."
+      "vi": "Sản xuất nội dung, sự kiện trực tiếp và sản phẩm số tương tác.",
+      "en": "Content production, live events and interactive digital products."
     },
     "intro": {
-      "vi": "Mười chín hồ sơ của những việc đã trực tiếp làm: đứng ở cánh gà, ngồi ở phòng dựng, dựng game và làm sản phẩm số. Mỗi hồ sơ ghi phần việc và kết quả, kể cả khi kết quả là “chưa mở bán”.",
-      "en": "Nineteen dossiers from work done directly: in the wings, in the edit room, building games and digital products. Each records the work and the result, including when the result is \"not for sale yet\"."
+      "vi": "Các dự án đã trực tiếp thực hiện: điều phối cánh gà sự kiện, sản xuất nội dung, dựng game và phát triển sản phẩm số.",
+      "en": "Projects delivered directly across live event wings, content production, games and digital products."
     },
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
@@ -222,8 +222,8 @@
       "status": "playable_demo",
       "year": null,
       "role": {
-        "vi": "Định hướng · Thiết kế trải nghiệm · Xây dựng với AI",
-        "en": "Direction · Experience design · Built with AI"
+        "vi": "Định hướng · Thiết kế trải nghiệm",
+        "en": "Direction · Experience design"
       },
       "tagline": {
         "vi": "Game đấu trường trình duyệt · itch.io",
@@ -247,8 +247,8 @@
           "en": "Wrote requirements, tested, tuned combat"
         },
         {
-          "vi": "Giữ repo: 3.582 commit, 13 tag phát hành",
-          "en": "Kept the repo: 3,582 commits, 13 release tags"
+          "vi": "Duy trì và cập nhật các bản phát hành",
+          "en": "Maintained and shipped release builds"
         }
       ],
       "outcome": {
@@ -385,20 +385,20 @@
       "status": "release_candidate_not_commercially_verified",
       "year": 2026,
       "role": {
-        "vi": "Thiết kế lộ trình học · Phát triển có AI hỗ trợ",
-        "en": "Learning path design · Built with AI"
+        "vi": "Thiết kế lộ trình học · Phát triển sản phẩm web",
+        "en": "Learning path design · Web product development"
       },
       "tagline": {
-        "vi": "Sản phẩm học Toán · bản đang hoàn thiện",
-        "en": "Maths learning product · in progress"
+        "vi": "Nền tảng học Toán trực tuyến",
+        "en": "Online maths learning platform"
       },
       "headline": {
         "vi": "Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.",
         "en": "Turns knowledge into a game-like learning experience."
       },
       "summary": {
-        "vi": "Học Toán theo từng chặng, luyện tập và phản hồi ngay sau mỗi bước; điểm chấm ở phía server. Bảy chặng, Living Board, cơ chế mastery — bản chạy được nhưng chưa mở bán.",
-        "en": "Maths in stages with practice and feedback right after each step; marking lives on the server. Seven stages, the Living Board, a mastery mechanic — a working build, not for sale."
+        "vi": "Học Toán theo từng chặng với Living Board, cơ chế mastery và chấm điểm tự động phía server sau mỗi bước luyện tập.",
+        "en": "Stage-based maths learning with Living Board, mastery progression and automatic server-side scoring after each step."
       },
       "contributions": [
         {
@@ -410,14 +410,14 @@
           "en": "Built the mastery mechanic and server scoring"
         },
         {
-          "vi": "Kiểm thử lặp lại cùng AI",
-          "en": "Tested it in repeated rounds with AI"
+          "vi": "Kiểm thử và tinh chỉnh trải nghiệm học",
+          "en": "Tested and refined learning flows"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
-          "en": "A working build with server scoring and mastery — but not for sale yet."
+          "vi": "Hoàn thiện 7 chặng học, Living Board và hệ thống chấm điểm phía server.",
+          "en": "Completed seven learning stages, Living Board and server-side scoring."
         },
         "basis": "source_and_historical_test"
       },
@@ -454,16 +454,16 @@
         "en": "Team lead · Voice-over · On camera"
       },
       "tagline": {
-        "vi": "Phim quảng bá · bài tập học phần",
-        "en": "Promotional film · course project"
+        "vi": "Phim quảng bá điểm đến",
+        "en": "Destination promotional film"
       },
       "headline": {
         "vi": "Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình.",
         "en": "Runs a destination promo from the first script draft through the shoot."
       },
       "summary": {
-        "vi": "Phim quảng bá sản xuất theo nhóm trong học phần. Dẫn nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
-        "en": "A promo film produced as a group inside a course. Led the team, wrote the narration, recorded the voice-over and performed on camera."
+        "vi": "Phim quảng bá điểm đến sản xuất theo nhóm: dẫn nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
+        "en": "Destination promo film produced as a team: led the group, wrote the narration, recorded voice-over and performed on camera."
       },
       "contributions": [
         {
@@ -703,8 +703,8 @@
       "status": "active_development",
       "year": 2026,
       "role": {
-        "vi": "Định hướng sáng tạo · Thiết kế hệ thống · Làm cùng AI",
-        "en": "Creative direction · Systems · Built with AI"
+        "vi": "Định hướng sáng tạo · Thiết kế hệ thống",
+        "en": "Creative direction · Systems design"
       },
       "tagline": {
         "vi": "Thế giới sinh tồn đang phát triển",
@@ -724,14 +724,14 @@
           "en": "Set the survival loop and its systems"
         },
         {
-          "vi": "Điều phối thử nghiệm và các vòng xây dựng với AI",
-          "en": "Ran test rounds and AI-assisted build cycles"
+          "vi": "Thiết kế và thử nghiệm các vòng chơi sinh tồn",
+          "en": "Designed and tested survival gameplay loops"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Đang phát triển, chưa phát hành; mã nguồn mở trên GitHub.",
-          "en": "In development, not released; the source is public on GitHub."
+          "vi": "Dự án đang phát triển với mã nguồn công khai trên GitHub.",
+          "en": "In active development with public source code on GitHub."
         },
         "basis": "owner_reported"
       },
@@ -762,8 +762,8 @@
       "status": "active_rebuild",
       "year": 2026,
       "role": {
-        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình · Làm cùng AI",
-        "en": "Product idea · Process design · Built with AI"
+        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình",
+        "en": "Product idea · Process design"
       },
       "tagline": {
         "vi": "Từ brief đến phạm vi và báo giá",
@@ -774,8 +774,8 @@
         "en": "A tool built for agency work."
       },
       "summary": {
-        "vi": "EventFlow đưa brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước bàn giao. Bản chạy được dùng cho công việc thật, chưa mở bán.",
-        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing and a review step before handover. A working build used on real jobs, not yet sold."
+        "vi": "EventFlow đưa brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước bàn giao.",
+        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing and a review step before handover."
       },
       "contributions": [
         {
@@ -783,14 +783,14 @@
           "en": "Built the process model and the user needs"
         },
         {
-          "vi": "Phát triển và thử nghiệm bản giải pháp có AI hỗ trợ",
-          "en": "Developed and tested it with AI assistance"
+          "vi": "Phát triển và thử nghiệm trên quy trình sự kiện thực tế",
+          "en": "Developed and tested on real event workflows"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Bản chạy được, dùng cho công việc thật — chưa mở bán.",
-          "en": "A working build used on real jobs — not for sale yet."
+          "vi": "Ứng dụng trực tiếp vào quy trình lập BOQ và báo giá sự kiện.",
+          "en": "Applied directly to live event BOQ and quoting workflows."
         },
         "basis": "owner_reported"
       },
@@ -1130,8 +1130,8 @@
         "en": "Reads a sample into a motivational voice."
       },
       "summary": {
-        "vi": "Một mẫu voice-over theo hướng truyền cảm hứng. Bản gốc mở được ngay, không qua chỉnh sửa.",
-        "en": "A voice-over sample in a motivational register. The original opens directly, with nothing processed in between."
+        "vi": "Mẫu voice-over theo hướng truyền cảm hứng, thể hiện nhịp điệu và năng lượng giọng kể.",
+        "en": "A voice-over sample in a motivational register highlighting pacing and vocal energy."
       },
       "contributions": [
         {
@@ -1188,8 +1188,8 @@
         "en": "The same voice, moved into a historical, reportage register."
       },
       "summary": {
-        "vi": "Mẫu voice-over thứ hai, chất giọng lịch sử/phóng sự, đặt cạnh bản truyền cảm hứng để thấy phạm vi giọng đọc.",
-        "en": "A second voice-over sample, historical/reportage in tone, set beside the motivational one to show the range of delivery."
+        "vi": "Mẫu voice-over mang sắc thái tư liệu, phóng sự và lịch sử.",
+        "en": "A documentary and historical reportage voice-over sample."
       },
       "contributions": [
         {

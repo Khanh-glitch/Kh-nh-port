@@ -24,7 +24,7 @@ const APPS = [
     facts:['Bảng tương tác Living Board','Bản đồ kỹ năng & luyện tập','Chấm điểm & theo dõi tiến độ'] },
   { name:'MENNIVERSE',sub:'Hồ sơ 3D tương tác',color:'#5dffb0',tag:'TRẢI NGHIỆM TRỰC TIẾP',
     headline:'WEBGL TƯƠNG TÁC',
-    facts:['Vào không gian buồng lái','Triển lãm 3D & HUD','Hồ sơ tương tác trực quan'] },
+    facts:['Không gian HX—9','Triển lãm 3D & HUD','Tương tác thời gian thực'] },
   { name:'Alphabet Engine',sub:'Hệ thống chiến đấu từ vựng',color:'#ffc23d',tag:'MẪU THỬ GAME',
     headline:'HỆ THỐNG GAME',
     facts:['Chữ cái → ghép thành từ','Từ vựng → thành vũ khí','Cơ chế roguelite hệ thống'] },

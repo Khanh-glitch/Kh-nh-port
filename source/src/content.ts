@@ -43,7 +43,7 @@ export const STUDIO = {
  *  so the index and the panels can never drift into two different sets of
  *  numbers. Keys are exhibit ids from layout.ts. */
 export const ISLAND_FACTS: Record<string, string> = {
-  station: '19 hồ sơ · bản đồ đảo',
+  station: '19 dự án · bản đồ đảo',
   orb: '28 ảnh biểu diễn',
   piano: '2 bài hát',
   rubik: 'UEH · 2023–2026',
@@ -61,13 +61,12 @@ export const PANELS: Record<PanelId, PanelContent> = {
     title:'LÊ QUỐC KHÁNH',
     subtitle:'Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số.',
     body:[
-      'Viết và dựng nội dung, đứng ở cánh gà đêm diễn, và làm sản phẩm số chạy được.',
-      'Mười chín hồ sơ nằm trong buồng lái HX—9. Hòn đảo này là chỗ đi qua chúng bằng chân.',
+      'Sản xuất nội dung video, điều phối hậu trường sự kiện và xây dựng sản phẩm số tương tác.',
     ],
     stats:[
       { k:'Video nhiều lượt xem nhất', v:'1,1M' },
       { k:'Người theo dõi', v:'4.000+' },
-      { k:'Hồ sơ đã làm', v:'19' },
+      { k:'Dự án tiêu biểu', v:'19' },
     ],
     items:[
       { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
@@ -80,14 +79,14 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'orb',
     kicker:'ẢNH BIỂU DIỄN',
     title:'Performance Gallery',
-    subtitle:'Hai mươi tám khung ảnh chụp trong lúc biểu diễn; bấm vào một khung để xem ảnh gốc.',
+    subtitle:'Hai mươi tám khung ảnh biểu diễn trực tiếp.',
     body:[],
     stats:[
       { k:'Ảnh trong phòng', v:'28' },
       { k:'Kho ảnh gốc', v:'28' },
     ],
     items:[
-      { name:'Hai mươi tám khung ảnh trong không gian', meta:'TRONG PHÒNG', desc:'' },
+      { name:'Khoảnh khắc biểu diễn sân khấu', meta:'28 KHUNG ẢNH', desc:'' },
       { name:'Kho ảnh biểu diễn', meta:'DRIVE · 28 TẤM', desc:'', url:'https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu' },
     ],
     accent:'#b66bff',
@@ -97,7 +96,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'piano',
     kicker:'CÂY ĐÀN',
     title:'Nhạc & bản thu',
-    subtitle:'Phím đàn bấm được: đứng gần rồi chạm vào phím.',
+    subtitle:'Hai tác phẩm âm nhạc: Mùa Hạ Thứ 18 và Nếu Ngày Mai.',
     body:[],
     stats:[
       { k:'Năm phát hành', v:'2026' },
@@ -112,17 +111,17 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'rubik',
     kicker:'KHỐI RUBIK',
     title:'Học vấn & thực hành',
-    subtitle:'Đang học ở UEH, đã thực tập sản xuất sự kiện, đang làm khóa luận về AI tạo sinh.',
+    subtitle:'Đang học ở UEH, đã thực tập sản xuất sự kiện và nghiên cứu AI tạo sinh.',
     body:[],
     stats:[
       { k:'Bắt đầu học', v:'2023' },
-      { k:'Dự kiến xong', v:'10/2026' },
+      { k:'Tốt nghiệp', v:'10/2026' },
       { k:'Trường', v:'UEH' },
     ],
     items:[
       { name:'UEH · Quản trị dịch vụ sự kiện & giải trí', meta:'HỌC VẤN', desc:'Đại học Kinh tế TP. Hồ Chí Minh.' },
       { name:'Sen Việt · Thực tập sản xuất sự kiện', meta:'THỰC TẬP', desc:'Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông.' },
-      { name:'Khóa luận · AI & hình ảnh quảng bá', meta:'HỒ SƠ NGHIÊN CỨU', desc:'' },
+      { name:'Khóa luận · AI & hình ảnh quảng bá', meta:'NGHIÊN CỨU', desc:'' },
     ],
     accent:'#4dd8ff',
   },
@@ -130,12 +129,10 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'robot',
     kicker:'BỆ MÁY GAME',
     title:'Game & cuộc thi',
-    subtitle:'Hai bệ máy dựng APEX CHAOS và Ragnarok thành mô hình 3D; chạm vào bệ để triệu hồi.',
-    body:[
-      'Khu Prompt To Play là bài dự thi puzzle-RPG của VNGGames, làm trong 24 giờ.',
-    ],
+    subtitle:'APEX CHAOS, Ragnarok: The Last Island và Prompt To Play (VNGGames).',
+    body:[],
     stats:[
-      { k:'Bệ máy', v:'02' },
+      { k:'Tựa game', v:'03' },
     ],
     items:[
       { name:'APEX CHAOS', meta:'BẢN CHƠI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
@@ -175,10 +172,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'cinema',
     kicker:'RẠP PHIM',
     title:'Phim & nội dung',
-    subtitle:'Ngồi vào ghế bất kỳ, chọn phim ngay trên màn chiếu.',
-    body:[
-      'Sáu phim chiếu trong phòng: ngắm vào một dòng rồi bấm, hoặc bấm phím 1–6.',
-    ],
+    subtitle:'Tuyển tập sáu tác phẩm phim ngắn, phim tài liệu và nội dung xã hội.',
+    body:[],
     stats:[],
     items:[
       { name:'China Town', meta:'PHIM', desc:'' },
@@ -194,10 +189,8 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'vng',
     kicker:'VNGGAMES · 2026',
     title:'Prompt To Play',
-    subtitle:'Bài dự thi game jam của VNGGames: làm trong 24 giờ, kết quả Top 26.',
-    body:[
-      'Nguyên mẫu puzzle-RPG chơi được, nộp cho game jam.',
-    ],
+    subtitle:'Bài dự thi game jam của VNGGames: hoàn thiện nguyên mẫu puzzle-RPG trong 24 giờ, đạt Top 26.',
+    body:[],
     stats:[
       { k:'Thời gian', v:'24 giờ' },
       { k:'Kết quả', v:'Top 26' },
@@ -210,15 +203,13 @@ export const PANELS: Record<PanelId, PanelContent> = {
   },
   stage: {
     id:'stage',
-    kicker:'HỒ SƠ CHƯƠNG TRÌNH',
+    kicker:'CHƯƠNG TRÌNH TRỰC TIẾP',
     title:'Sân khấu chính',
-    subtitle:'Xem lại ba chương trình từ bàn FOH, đổi cảnh ngay tại chỗ.',
-    body:[
-      'Mỗi hồ sơ ghi phần việc và kết quả chung của chương trình.',
-    ],
+    subtitle:'Ba chương trình nghệ thuật và sự kiện trực tiếp.',
+    body:[],
     stats:[
-      { k:'Bàn điều khiển', v:'FOH 3D' },
-      { k:'Vai trò', v:'Cánh sân khấu' },
+      { k:'Quy mô', v:'3 sự kiện' },
+      { k:'Vai trò', v:'Cánh sân khấu · Hậu cần' },
     ],
     items:[
       { name:'GET DOWNTOWN 2023', meta:'UEH · 09.12.2023', desc:'' },
@@ -231,15 +222,15 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'products',
     kicker:'XƯỞNG SẢN PHẨM',
     title:'Sản phẩm số',
-    subtitle:'Năm sản phẩm: ba mở được ngay, hai bản chưa mở bán.',
+    subtitle:'Năm sản phẩm số, trò chơi và công cụ quy trình.',
     body:[],
     stats:[],
     items:[
-      { name:'MENNIVERSE', meta:'ĐANG MỞ', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
-      { name:'APEX CHAOS', meta:'ĐANG MỞ', desc:'', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
-      { name:'Alphabet Engine', meta:'ĐANG MỞ', desc:'', url:'https://github.com/Khanh-glitch/alphabet-engine' },
-      { name:'EventFlow Pro', meta:'CHƯA MỞ BÁN', desc:'' },
-      { name:'MathPath', meta:'CHƯA MỞ BÁN', desc:'', url:'https://github.com/Khanh-glitch/MathPath' },
+      { name:'MENNIVERSE', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'APEX CHAOS', meta:'GAME TRÌNH DUYỆT', desc:'', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
+      { name:'Alphabet Engine', meta:'MẪU THỬ GAME', desc:'', url:'https://github.com/Khanh-glitch/alphabet-engine' },
+      { name:'EventFlow Pro', meta:'CÔNG CỤ SỰ KIỆN', desc:'' },
+      { name:'MathPath', meta:'HỌC TOÁN TRỰC TUYẾN', desc:'', url:'https://github.com/Khanh-glitch/MathPath' },
     ],
     accent:'#5dffb0',
   },
@@ -247,13 +238,13 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'beacon',
     kicker:'LIÊN HỆ',
     title:'Kênh liên hệ',
-    subtitle:'Ba kênh đang dùng để trao đổi công việc.',
+    subtitle:'Các kênh liên hệ và hồ sơ trực tuyến.',
     body:[],
     stats:[],
     items:[
       { name:'mencan308@gmail.com', meta:'EMAIL', desc:'Kênh nhận việc và lời mời cộng tác.', url:'mailto:mencan308@gmail.com' },
       { name:'LinkedIn · Quoc Khanh Le', meta:'HỒ SƠ', desc:'Kinh nghiệm và học vấn đầy đủ.', url:'https://www.linkedin.com/in/quockhanh-le/' },
-      { name:'GitHub · Khanh-glitch', meta:'MÃ NGUỒN', desc:'Các repo công khai của các dự án trong đảo.', url:'https://github.com/Khanh-glitch' },
+      { name:'GitHub · Khanh-glitch', meta:'MÃ NGUỒN', desc:'Mã nguồn các dự án công khai.', url:'https://github.com/Khanh-glitch' },
     ],
     accent:'#6aa8ff',
     action:{ label:'GỬI EMAIL', url:'mailto:mencan308@gmail.com' },

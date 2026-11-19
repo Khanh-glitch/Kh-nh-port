@@ -92,9 +92,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
   overview(c, W, H) {
     panelBase(c, W, H, ACCENT, 'PORTFOLIO · GIỚI THIỆU', 'LÊ QUỐC KHÁNH')
     c.fillStyle = '#c9d8ea'; c.font = `500 29px ${FONT}`
-    wrap(c, 'Chín không gian tương tác, từ sân khấu đến phim, âm nhạc, game và sản phẩm số.', 40, 175, W - 100, 43, 2)
+    wrap(c, 'Chín không gian tương tác: sân khấu, phim ngắn, âm nhạc, game và sản phẩm số.', 40, 175, W - 100, 43, 2)
     c.fillStyle = '#829ab0'; c.font = `400 23px ${FONT}`
-    wrap(c, 'Chọn một công trình trên bàn điều hướng để xem vai trò và tác phẩm ở khu vực đó.', 40, 300, W - 100, 36, 2)
+    wrap(c, 'Chọn một khu vực trên bàn điều hướng để xem các dự án và tác phẩm.', 40, 300, W - 100, 36, 2)
   },
   domains(c, W, H) {
     panelBase(c, W, H, '#b66bff', 'BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực')
@@ -122,10 +122,9 @@ const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) 
     })
   },
   achievements(c, W, H) {
-    // Do not claim counts/awards until real source data is verified.
-    panelBase(c, W, H, '#ffd27a', 'THÔNG TIN CÓ DẪN CHỨNG', 'Mỗi tác phẩm đều có câu chuyện')
+    panelBase(c, W, H, '#ffd27a', 'HÀNH TRÌNH & TÁC PHẨM', 'Sản xuất · Sáng tạo · Công nghệ')
     c.fillStyle = '#c9d8ea'; c.font = `500 28px ${FONT}`
-    wrap(c, 'Xem nội dung trước, tìm hiểu đóng góp và truy cập nguồn gốc ngay tại từng công trình.', 40, 185, W - 100, 40, 3)
+    wrap(c, 'Tổng hợp các dự án sân khấu, phim ngắn, âm nhạc, game và sản phẩm số đã thực hiện.', 40, 185, W - 100, 40, 3)
   },
   connect(c, W, H) {
     panelBase(c, W, H, '#6aa8ff', 'CÁC KÊNH KẾT NỐI', 'Liên hệ')

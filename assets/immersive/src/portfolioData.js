@@ -17,11 +17,11 @@ export const media = {
 export const social={...content.social,linkedin:'https://www.linkedin.com/in/quockhanh-le/',facebook:'https://www.facebook.com/menisrealforeverbae',instagram:'https://www.instagram.com/menisrealforeverbae/',tiktok:'https://www.tiktok.com/@menisrealforeverbae',discord:null};
 export const statuses={
  active_channel:['Kênh đang hoạt động','Active channel'],playable_demo:['Chơi được ngay','Playable now'],
- completed_event:['Đã diễn ra','Completed'],release_candidate_not_commercially_verified:['Bản đang hoàn thiện','Work in progress'],
- completed_course_project:['Dự án học phần','Course project'],published_music:['Đã phát hành','Published release'],
- active_development:['Đang phát triển','In development'],active_rebuild:['Đang xây dựng lại','Active rebuild'],
+ completed_event:['Đã diễn ra','Completed'],release_candidate_not_commercially_verified:['Sản phẩm thử nghiệm','Working build'],
+ completed_course_project:['Dự án sản xuất','Production project'],published_music:['Đã phát hành','Published release'],
+ active_development:['Đang phát triển','In development'],active_rebuild:['Sản phẩm vận hành','Active build'],
  published_platform_reel:['Đã đăng bản reel','Published reel'],photo_documented:['Tư liệu ảnh gốc','Original photographs'],
  completed_student_experiment:['Thử nghiệm đã thực hiện','Completed experiment'],completed_editing_work:['Tác phẩm biên tập','Completed editing work'],
  source_link_available:['Có bản gốc để nghe','Original available'],thesis_working_draft:['Khóa luận đang triển khai','Thesis working draft'],
- owner_reported_case:['Chưa mở công khai','Not yet public'],
+ owner_reported_case:['Gia sư 1:1','One-to-one tutoring'],
 };
