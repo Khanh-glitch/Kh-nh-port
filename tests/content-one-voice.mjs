@@ -88,8 +88,66 @@ const bodies = [...panels.matchAll(/body:\[\s*'([^']+)'/g)].map((m) => m[1])
 for (const line of bodies) {
   assert.ok(!/^(Những|Một hành trình|Hãy)/.test(line), 'island body line opens like a slogan: ' + line)
 }
-const person = content.person
-assert.match(person.lead.vi, /tôi/i, 'the lead is written by the person, not about him')
-assert.match(person.intro.vi, /tôi/i, 'the intro is written in the first person')
+// ── the copy talks about the work, never about "I" ─────────────────────────
+// The owner read the dossiers and said it plainly: a heap of "tôi", each one
+// saying nothing. The register he asked for is the one his own overview uses —
+// "Đưa mọi ý tưởng từ nháp thành trải nghiệm thật nơi người dùng": the work is
+// the subject, and the line says what it turns into what. So the first person
+// is now banned across every shipped string, not required in two of them.
+const FIRST_PERSON_VI = /(^|[^\p{L}])tôi([^\p{L}]|$)|chúng tôi|của tôi/iu
+const FIRST_PERSON_EN = /(^|[^\w-])I([^\w-]|$)|\bmy\b|\bwe\b|\bour\b|\bI'/
+const shipped = []
+const collect = (where, pair) => {
+  for (const [lang, text] of Object.entries(pair ?? {})) {
+    if (typeof text === 'string') shipped.push({where: `${where}.${lang}`, lang, text})
+  }
+}
+collect('person.lead', content.person.lead)
+collect('person.intro', content.person.intro)
+collect('person.role', content.person.role)
+for (const section of content.sections) collect('section ' + section.id, section.intro)
+for (const work of content.works) {
+  for (const field of ['title', 'tagline', 'headline', 'summary', 'role']) collect(`${work.id}.${field}`, work[field])
+  for (const [i, item] of work.contributions.entries()) collect(`${work.id}.contrib.${i}`, item)
+  if (work.outcome) collect(`${work.id}.outcome`, work.outcome.text)
+}
+assert.ok(shipped.length >= 120, 'the sweep must look at the whole dossier, not a sample')
+const speaking = shipped.filter(({lang, text}) => lang === 'en' ? FIRST_PERSON_EN.test(text) : FIRST_PERSON_VI.test(text))
+assert.deepEqual(speaking.map((s) => s.where + ': ' + s.text), [],
+  'a dossier line speaks in the first person again — the work is the subject')
+
+// The island's own copy follows the same rule: one product, one voice.
+for (const file of ['source/src/content.ts', 'source/src/stage/shows.ts', 'assets/immersive/src/exhibition.js']) {
+  const source = readFileSync(file, 'utf8')
+  const lines = source.split('\n').map((line, i) => ({line, at: i + 1})).filter(({line}) => FIRST_PERSON_VI.test(line))
+  assert.deepEqual(lines.map((l) => `${file}:${l.at} ${l.text ?? l.line.trim()}`), [],
+    'first person crept back into the island copy')
+}
+
+// The cockpit's own labels follow the rule too: "PHẦN ĐÃ LÀM" was paired with
+// "MY PART", which put the first person back on every dossier.
+const exhibition = readFileSync('assets/immersive/src/exhibition.js', 'utf8')
+assert.ok(!/'MY PART'|\bmy part\b/i.test(exhibition), 'the cockpit labels speak in the first person')
+assert.match(exhibition, /contribution: \{ vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' \}/)
+
+// ── a line that carries no fact is filler, and filler is what he called it ──
+const FILLER = ['thật sự', 'vô cùng', 'hết mình', 'đam mê', 'tâm huyết', 'một cách', 'những điều', 'mang đến']
+for (const work of content.works) {
+  const line = work.headline.vi.toLowerCase()
+  for (const word of FILLER) {
+    assert.ok(!line.includes(word), `${work.id}: headline is filler (${word}) — ${work.headline.vi}`)
+  }
+  // The one-line telling opens on a verb or a noun, never on a pronoun and
+  // never on "Những"/"Một hành trình"-style throat-clearing.
+  assert.ok(!/^(tôi|chúng tôi|những|một hành trình|hãy)\b/i.test(work.headline.vi),
+    `${work.id}: headline opens like a slogan — ${work.headline.vi}`)
+  assert.ok(/^[A-ZÀ-Ỹ]/.test(work.headline.vi), `${work.id}: headline starts lower-case`)
+}
+// The samples the owner wrote are the contract: the two that name a work are
+// in the file verbatim, so a later edit cannot quietly soften them.
+const apex = content.works.find((w) => w.id === 'apex-chaos')
+const math = content.works.find((w) => w.id === 'mathpath')
+assert.equal(apex.headline.vi, 'Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ.')
+assert.equal(math.headline.vi, 'Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.')
 
 console.log('HX9_CONTENT_ONE_VOICE_PASS')

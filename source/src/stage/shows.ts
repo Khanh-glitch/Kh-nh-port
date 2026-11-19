@@ -102,7 +102,7 @@ export const SHOWS: Show[] = [
     ],
     roleTitle: 'Hậu cần · Logistics · Xử lý rủi ro',
     roleLines: ['Hậu cần và logistics giai đoạn tiền sự kiện', 'Nhận diện và xử lý rủi ro trước giờ diễn', 'Hỗ trợ các đầu việc ngoài lề trước sự kiện'],
-    roleNote: 'Phạm vi do tôi tự thuật. Không đảm nhận sáng tạo, đạo diễn hay quản lý nghệ sĩ.',
+    roleNote: 'Phạm vi tự khai. Không đảm nhận sáng tạo, đạo diễn hay quản lý nghệ sĩ.',
     clips: [
       { yt: 'oG1Yj6ENUPU', title: 'THE GREATEST SHOWMAN — finale', channel: 'Clb Giai Điệu Trẻ', published: '08/02/2024', verified: 'Thẻ mở đầu UEH/GDT + nhà tài trợ EnerZ; sân khấu hội trường UEH' },
       { yt: '1k_NlkZvfGQ', title: '[FIX CAM] RIO', channel: 'Clb Giai Điệu Trẻ', published: '22/02/2024', verified: 'Cùng thẻ mở đầu; LED rừng nhiệt đới, mandala' },
@@ -140,7 +140,7 @@ export const SHOWS: Show[] = [
       'Hướng dẫn vị trí trên sân khấu cho nghệ sĩ khi cần',
       'Liên lạc bộ đàm với đạo diễn, stage manager, kỹ thuật để phối hợp cue',
     ],
-    roleNote: 'Phạm vi do tôi tự thuật. Không phải show caller hay đạo diễn chương trình.',
+    roleNote: 'Phạm vi tự khai. Không phải show caller hay đạo diễn chương trình.',
     clips: [{ yt: 'qVI16ejLXS0', title: 'Nhìn lại đêm nhạc Một Chút Yêu Thương 3', channel: 'CLB Doanh Nhân & Pháp Luật', published: '09/01/2026', verified: 'Kênh ban tổ chức; backdrop MCYT, hợp xướng, tiết mục, phần trao hỗ trợ' }],
     photos: [
       { url: 'https://htv.mediacdn.vn/155334506109014016/2026/1/9/z7411572742714fdd0c657ab99534f7e1f929700992136-17679271691261574188140.jpg', caption: 'Giọng ca nữ cùng hợp xướng trên nền LED trời mây và khói lạnh', credit: 'Ảnh: HTV', source: 'htv.vn', clearance: 'press-pending' },
@@ -185,7 +185,7 @@ export const SHOWS: Show[] = [
       'Theo dõi cue và thời điểm chuẩn bị tiết mục',
       'Liên lạc bộ đàm với đạo diễn, stage manager, kỹ thuật',
     ],
-    roleNote: 'Phạm vi do tôi tự thuật. Không suy ra đơn vị chủ quản từ hồ sơ thầu.',
+    roleNote: 'Phạm vi tự khai. Không suy ra đơn vị chủ quản từ hồ sơ thầu.',
     clips: [
       { yt: '79u-e-5xUg8', title: 'Bản Giao Hưởng Xanh 2026 — You Raise Me Up', channel: 'ALEX NGUYỄN OFFICIAL', published: '29/04/2026', verified: 'Hợp xướng áo trắng cầm nến, cây lớn trên LED, khói — khớp ảnh NLĐO' },
       { yt: '_wCx5rKuhUA', start: 1700, title: 'Livestream khai mạc & chương trình nghệ thuật (từ 28:20)', channel: 'Công đoàn TP. Hồ Chí Minh', published: '28/04/2026', verified: 'Kênh ban tổ chức; phần nghệ thuật bắt đầu sau màn chờ key visual' },
