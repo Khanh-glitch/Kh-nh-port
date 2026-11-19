@@ -108,7 +108,7 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.fillStyle=app.color
   ctx.font='800 14px '+FONT
   ctx.textAlign='center'
-  ctx.fillText(app.headline,cx,335)
+  ctx.fillText(app.headline,0,5)
   ctx.restore()
   ctx.fillStyle='rgba(255,255,255,0.18)'
   ctx.fillRect(27,467,W-54,1)

@@ -570,7 +570,7 @@ function Hud() {
 }
 
 function PanelView() {
-  // The panel is 3D now: see `scene/FloatingPanel.tsx`. It floats in world space
+  // The panel is 3D now: see `FloatingPanel` in `scene/Experience.tsx`. It floats in world space
   // next to the exhibit that was clicked, rotates with the visitor, and leaves
   // the scene fully visible — the same behaviour as the Main Stage's info veil,
   // which was the one surface that never covered the screen.
@@ -683,7 +683,16 @@ function TouchControls() {
   const panel = useStore((s) => s.panel)
   const knob = useRef<HTMLDivElement>(null)
   const origin = useRef<{ x: number; y: number; id: number } | null>(null)
-  if (!touch || phase !== 'playing' || panel) return null
+  const active = touch && phase === 'playing' && !panel
+  useEffect(() => {
+    if (active) return
+    origin.current = null
+    input.moveX = 0
+    input.moveY = 0
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' }))
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }))
+  }, [active])
+  if (!active) return null
   const set = (dx: number, dy: number) => {
     const max = 48
     const l = Math.hypot(dx, dy)
@@ -724,6 +733,8 @@ function TouchControls() {
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-sm font-bold text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('KeyE', true)}
           onPointerUp={() => key('KeyE', false)}
+          onPointerCancel={() => key('KeyE', false)}
+          onPointerLeave={() => key('KeyE', false)}
         >
           MỞ
         </button>
@@ -732,6 +743,8 @@ function TouchControls() {
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-lg text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('Space', true)}
           onPointerUp={() => key('Space', false)}
+          onPointerCancel={() => key('Space', false)}
+          onPointerLeave={() => key('Space', false)}
         >
           ⤒
         </button>

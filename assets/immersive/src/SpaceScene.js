@@ -1079,7 +1079,7 @@ export default function SpaceScene() {
             cancelled = true;
             parked = true;
             off();
-            window.removeEventListener('ORBITA_SPACE_RELEASE', release);
+            window.removeEventListener('ORBITA_SPACE_RELEASE', onRelease);
             window.removeEventListener('ORBITA_SPACE_PARK',park);
             window.removeEventListener('message',retireMessage);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
@@ -1113,7 +1113,8 @@ export default function SpaceScene() {
             };
             if (deferred) setTimeout(drain,0); else drain();
         };
-        window.addEventListener('ORBITA_SPACE_RELEASE', release);
+        const onRelease = () => release(true);
+        window.addEventListener('ORBITA_SPACE_RELEASE', onRelease);
         return () => release(false);
     }, []);
     return _jsx("div", { ref: hostRef, className: "space-host", "aria-hidden": "true" });
