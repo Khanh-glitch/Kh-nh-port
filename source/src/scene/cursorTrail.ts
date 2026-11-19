@@ -18,19 +18,19 @@ export class CursorTrail {
 
   private readonly maxPoints = 44
   private readonly minDistanceSq = 0.00035
-  private readonly radiusHead = 0.026
-  private readonly radiusTail = 0.0012
+  private readonly radiusHead = 0.0095
+  private readonly radiusTail = 0.0008
   private readonly radialSegments = 6
   private readonly targetColor = new THREE.Color(0xb66bff)
 
   constructor(initialColor = '#b66bff') {
     this.group = new THREE.Group()
-    this.targetColor.set(initialColor).multiplyScalar(2.4)
+    this.targetColor.set(initialColor).multiplyScalar(0.95)
     this.material = new THREE.MeshBasicMaterial({
       color: this.targetColor.clone(),
       vertexColors: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.62,
       toneMapped: false,
       depthWrite: false,
       depthTest: false,
@@ -39,17 +39,18 @@ export class CursorTrail {
   }
 
   public setColor(color: THREE.Color) {
-    this.targetColor.copy(color).multiplyScalar(2.4)
+    this.targetColor.copy(color).multiplyScalar(0.95)
     this.material.color.lerp(this.targetColor, 0.14)
   }
 
-  public addPoint(point: THREE.Vector3) {
+  public addPoint(point: THREE.Vector3): boolean {
     const last = this.points[this.points.length - 1]
-    if (last && point.distanceToSquared(last) < this.minDistanceSq) return
+    if (last && point.distanceToSquared(last) < this.minDistanceSq) return false
     const smoothed = last ? last.clone().lerp(point, 0.45) : point.clone()
     this.points.push(smoothed)
     while (this.points.length > this.maxPoints) this.points.shift()
     this.rebuildGeometry()
+    return true
   }
 
   public tick() {
