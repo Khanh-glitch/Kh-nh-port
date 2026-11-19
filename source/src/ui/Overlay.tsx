@@ -478,9 +478,7 @@ function Hud() {
   const freeMouse = useStore((s) => s.freeMouse)
   const focus = useShow((s) => s.focus)
   const visit = useOrbVisit((s) => s.mode)
-  const visitProgress = useOrbVisit((s) => s.progress)
   const active = !panel && !paused && !focus && visit === 'out'
-  const tam = Math.min(8, 1 + Math.floor(visitProgress * 8))
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -504,7 +502,7 @@ function Hud() {
         </div>
       )}
       {/* prompt */}
-      {active && hover && (
+      {active && hover && !!hover.label && (
         <div className="absolute left-1/2 top-[58%] flex -translate-x-1/2 flex-col items-center gap-2 animate-[fadeUp_0.25s_ease-out_both]">
           <div className="rounded-full border border-white/15 bg-black/45 px-5 py-1.5 text-[11px] font-semibold tracking-[0.35em] text-white backdrop-blur-md">{hover.label.toUpperCase()}</div>
           {!touch && (
@@ -523,26 +521,17 @@ function Hud() {
           )}
         </div>
       )}
-      {/* Trong hành lang: đang ở tấm thứ mấy, và hai việc duy nhất làm được. */}
-      {visit !== 'out' && (
-        <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2">
-          <div className="rounded-full border border-white/15 bg-black/45 px-5 py-1.5 text-[11px] font-semibold tracking-[0.35em] text-white backdrop-blur-md">
-            PERFORMANCE GALLERY · TẤM {tam}/8
-          </div>
-          <div className="flex items-center gap-4 text-[12px] text-white/85 drop-shadow">
-            <span className="flex items-center gap-1.5"><Kbd>{touch ? 'VUỐT' : 'CUỘN'}</Kbd> đi vào</span>
-            <span className="flex items-center gap-1.5"><Kbd>E</Kbd> lùi ra</span>
-          </div>
-          {touch && (
-            <button
-              type="button"
-              onClick={() => useOrbVisit.getState().leave()}
-              className="pointer-events-auto rounded-full border border-white/25 bg-black/50 px-5 py-2 text-[11px] font-semibold tracking-[0.3em] text-white backdrop-blur-md"
-            >
-              RA
-            </button>
-          )}
-        </div>
+      {/* Trong hành lang không có chữ: chỉ ảnh. Trên điện thoại thì một nút
+          tròn để ra, vì ở đó không có phím E. */}
+      {visit !== 'out' && touch && (
+        <button
+          type="button"
+          aria-label="Ra khỏi không gian"
+          onClick={() => useOrbVisit.getState().leave()}
+          className="pointer-events-auto absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/40 text-lg text-white/80 backdrop-blur-md"
+        >
+          ✕
+        </button>
       )}
       {/* The world itself carries the owner identity; no fixed corner branding. */}
       {/* Navigation stays in the scene; no persistent keyboard HUD. */}

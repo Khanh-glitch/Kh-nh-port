@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS, openExternal } from '../layout'
 import { Hit } from './Hit'
-import { PERFORMANCE_PHOTOS, SHOWS, photoAllowed, type Photo, type Show } from '../stage/shows'
-import { useShow } from '../stage/showState'
+import { PERFORMANCE_PHOTOS, photoAllowed, type Photo } from '../stage/shows'
 import { PROGRESS_PER_WHEEL, useOrbVisit } from './orbVisit'
 
 /**
@@ -39,7 +38,8 @@ const DUST = 220
 const VISIT_EYE = 1.72
 const VISIT_FROM = -(FIRST_PANEL - 4.6)
 const VISIT_TO = -(FIRST_PANEL + (MAX_PANELS - 1) * PANEL_GAP + 3.4)
-const VISIT_ENTER_SECONDS = 1.15
+const VISIT_ENTER_SECONDS = 1.35
+const VISIT_FOV = 14
 const VISIT_LEAVE_SECONDS = 0.9
 
 // Hành lang chạy ra phía ngoài đảo (hướng từ tâm đảo qua quả cầu) để không chen
@@ -47,37 +47,60 @@ const VISIT_LEAVE_SECONDS = 0.9
 const ex = EXHIBITS.orb
 export const CORRIDOR_YAW = Math.atan2(-ex.x, -ex.z)
 
-const MOOD_FALLBACK = { background: '#06060d', blob1: '#2a1b52', blob2: '#101a3a', accent: '#b66bff' }
+const FALLBACK_ACCENT = '#b66bff'
+
+/**
+ * Màu của một tấm ảnh.
+ *
+ * Chủ dự án: "mỗi ảnh là từng ảnh sự kiện rồi đổi màu theo ảnh luôn". Nên màu
+ * nhấn của cả hành lang đọc từ chính tấm ảnh đang ở trước mắt: vẽ ảnh xuống một
+ * bản 16×16, lấy trung bình, rồi giữ nguyên sắc độ nhưng kéo đủ sáng để làm
+ * màu phát sáng. Ảnh sân khấu thường tối; lấy trung bình trần sẽ ra màu bùn.
+ */
+function accentFromTexture(texture: THREE.Texture): THREE.Color | null {
+  const image = texture.image as CanvasImageSource | undefined
+  if (!image || typeof document === 'undefined') return null
+  const canvas = document.createElement('canvas')
+  canvas.width = 16
+  canvas.height = 16
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  try {
+    ctx.drawImage(image, 0, 0, 16, 16)
+  } catch {
+    return null
+  }
+  const { data } = ctx.getImageData(0, 0, 16, 16)
+  let r = 0
+  let g = 0
+  let b = 0
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i]
+    g += data[i + 1]
+    b += data[i + 2]
+  }
+  const n = data.length / 4
+  const color = new THREE.Color(r / n / 255, g / n / 255, b / n / 255)
+  const hsl = { h: 0, s: 0, l: 0 }
+  color.getHSL(hsl)
+  color.setHSL(
+    hsl.h,
+    Math.min(1, Math.max(0.55, hsl.s)),
+    Math.min(0.72, Math.max(0.42, hsl.l + 0.2)),
+  )
+  return color
+}
 
 // một vector dùng lại: vòng lặp khung hình không được cấp phát mỗi nhịp
 const tmpV = new THREE.Vector3()
-
-export interface Mood {
-  background: string
-  blob1: string
-  blob2: string
-  accent: string
-}
-
-/** Màu của không gian = `look` của show đang chạy. */
-export function moodFor(show: Show | null): Mood {
-  if (!show) return MOOD_FALLBACK
-  const colors = show.look.colors
-  return {
-    background: MOOD_FALLBACK.background,
-    blob1: colors[0] ?? MOOD_FALLBACK.blob1,
-    blob2: colors[1] ?? MOOD_FALLBACK.blob2,
-    accent: show.look.accent || colors[0] || MOOD_FALLBACK.accent,
-  }
-}
 
 /**
  * Ảnh của gallery.
  *
  * Là ảnh biểu diễn của chính chủ portfolio (`PERFORMANCE_PHOTOS`), đã lọc theo
- * MEDIA_POLICY — không phải `show.photos`: đó là tư liệu báo chí và khung hình
- * video của sân khấu chính, đúng cho trang của show, sai cho gallery này. Màu
- * thì vẫn đổi theo show đang chạy; chỉ ảnh là cố định thuộc về chủ dự án.
+ * MEDIA_POLICY — không phải `photos` của show: đó là tư liệu báo chí và khung
+ * hình video của sân khấu chính, đúng cho trang của show, sai cho gallery này.
+ * Màu thì đọc từ chính tấm ảnh đang ở trước mắt (`accentFromTexture`).
  */
 export function panelsFor(): Photo[] {
   return PERFORMANCE_PHOTOS.filter(photoAllowed).slice(0, MAX_PANELS)
@@ -170,7 +193,17 @@ const BACKDROP_FRAGMENT = /* glsl */ `
   }
 `
 
-function Panel({ index, photo, accent, count }: { index: number; photo: Photo | null; accent: THREE.Color; count: number }) {
+function Panel({
+  index,
+  photo,
+  accent,
+  onColor,
+}: {
+  index: number
+  photo: Photo | null
+  accent: THREE.Color
+  onColor: (index: number, color: THREE.Color) => void
+}) {
   const mesh = useRef<THREE.Mesh>(null)
   const glow = useRef<THREE.Mesh>(null)
   const [texture, setTexture] = useState<THREE.Texture | null>(null)
@@ -227,9 +260,11 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
       const u = material.uniforms
       u.uFocus.value += (focus - u.uFocus.value) * Math.min(1, dt * 3)
       m.rotation.y = Math.sin(t * 0.35 + index) * 0.02
+      u.uAccent.value.copy(accent)
       if (glow.current) {
         const gm = glow.current.material as THREE.MeshBasicMaterial
         gm.opacity = 0.04 + u.uFocus.value * 0.16
+        gm.color.copy(accent)
       }
     }
     if (!photo || asked.current) return
@@ -243,6 +278,8 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
         tex.anisotropy = 4
         const img = tex.image as { width?: number; height?: number } | undefined
         if (img?.width && img?.height) setSize([img.width, img.height])
+        const shot = accentFromTexture(tex)
+        if (shot) onColor(index, shot)
         setTexture(tex)
       },
       undefined,
@@ -273,8 +310,8 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
       </mesh>
       <Hit
         id={`orb-space-panel-${index + 1}`}
-        label={`Performance Gallery · Tấm ${index + 1}/${count}`}
-        hint={photo ? 'Mở ảnh đầy đủ trong tab mới' : 'Khung đang chờ ảnh'}
+        label=""
+        hint=""
         maxDist={26}
         size={[PANEL_W * 1.05, PANEL_H * 1.05, 0.3]}
         onClick={() => photo && openExternal(photo.url)}
@@ -288,19 +325,33 @@ export function OrbSpace() {
   const progress = useOrbVisit((s) => s.progress)
   const move = useOrbVisit((s) => s.move)
   const finishLeave = useOrbVisit((s) => s.finishLeave)
-  const showId = useShow((s) => s.active)
-  const show = useMemo(() => SHOWS.find((s) => s.id === showId) ?? SHOWS[0] ?? null, [showId])
   const photos = useMemo(() => panelsFor(), [])
-  const mood = useMemo(() => moodFor(show), [show])
-  const accent = useMemo(() => new THREE.Color(mood.accent), [mood.accent])
+  // Màu của không gian = màu của tấm ảnh đang ở trước mắt, không phải màu của
+  // show. Tám tấm, tám sắc; đi tới đâu hành lang đổi tới đó.
+  const accent = useMemo(() => new THREE.Color(FALLBACK_ACCENT), [])
+  const [shots, setShots] = useState<(THREE.Color | null)[]>(() =>
+    Array.from({ length: MAX_PANELS }, () => null),
+  )
+  const takeColor = useCallback((index: number, color: THREE.Color) => {
+    setShots((prev) => {
+      if (prev[index] === color) return prev
+      const next = prev.slice()
+      next[index] = color
+      return next
+    })
+  }, [])
+  const activeIndex = Math.min(MAX_PANELS - 1, Math.round(progress * (MAX_PANELS - 1)))
+  const activeShot = shots[activeIndex] ?? null
   const backdrop = useRef<THREE.Mesh>(null)
   const dustRef = useRef<THREE.Points>(null)
   const root = useRef<THREE.Group>(null)
-  const { camera } = useThree()
+  // Cảnh này luôn là camera phối cảnh; kiểu của useThree() lại là hợp của cả hai.
+  const { camera } = useThree() as { camera: THREE.PerspectiveCamera }
   const rig = useRef({
     captured: false,
     fromP: new THREE.Vector3(),
     fromQ: new THREE.Quaternion(),
+    fov: 0,
     t: 0,
   })
 
@@ -347,6 +398,7 @@ export function OrbSpace() {
       r.captured = true
       r.fromP.copy(camera.position)
       r.fromQ.copy(camera.quaternion)
+      r.fov = camera.fov
       r.t = 0
     }
     const z = VISIT_FROM + (VISIT_TO - VISIT_FROM) * progress
@@ -356,20 +408,35 @@ export function OrbSpace() {
     look.position.copy(target)
     look.lookAt(ahead)
 
+    // Ống kính mở ra khi bị hút vào: vừa lao tới vừa nới rộng là cảm giác bị
+    // kéo vào trong, không phải một cú cắt cảnh.
+    const fovIn = r.fov + VISIT_FOV;
     if (mode === 'in' && r.t < 1) {
       r.t = Math.min(1, r.t + dt / VISIT_ENTER_SECONDS)
       const e = r.t * r.t * (3 - 2 * r.t)
       camera.position.lerpVectors(r.fromP, target, e)
       camera.quaternion.slerpQuaternions(r.fromQ, look.quaternion, e)
+      camera.fov = THREE.MathUtils.lerp(r.fov, fovIn, e)
+      camera.updateProjectionMatrix()
     } else if (mode === 'leaving') {
       r.t = Math.min(1, r.t + dt / VISIT_LEAVE_SECONDS)
       const e = r.t * r.t * (3 - 2 * r.t)
       camera.position.lerpVectors(target, r.fromP, e)
       camera.quaternion.slerpQuaternions(look.quaternion, r.fromQ, e)
-      if (r.t >= 1) finishLeave()
+      camera.fov = THREE.MathUtils.lerp(fovIn, r.fov, e)
+      camera.updateProjectionMatrix()
+      if (r.t >= 1) {
+        camera.fov = r.fov
+        camera.updateProjectionMatrix()
+        finishLeave()
+      }
     } else {
       camera.position.copy(target)
       camera.quaternion.copy(look.quaternion)
+      if (Math.abs(camera.fov - fovIn) > 0.01) {
+        camera.fov = fovIn
+        camera.updateProjectionMatrix()
+      }
     }
     void state
   })
@@ -378,10 +445,10 @@ export function OrbSpace() {
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
-          uBackground: { value: new THREE.Color(mood.background) },
-          uBlob1: { value: new THREE.Color(mood.blob1) },
-          uBlob2: { value: new THREE.Color(mood.blob2) },
-          uAccent: { value: new THREE.Color(mood.accent) },
+          uBackground: { value: new THREE.Color('#06060d') },
+          uBlob1: { value: accent.clone().multiplyScalar(0.45) },
+          uBlob2: { value: accent.clone().multiplyScalar(0.18) },
+          uAccent: { value: accent.clone() },
           uTime: { value: 0 },
         },
         vertexShader: BACKDROP_VERTEX,
@@ -418,16 +485,18 @@ export function OrbSpace() {
     [accent],
   )
 
-  useFrame((state) => {
+  useFrame((state, dtRaw) => {
     const t = state.clock.elapsedTime
+    const dt = Math.min(dtRaw, 0.05)
+    // Chuyển sắc chậm giữa hai tấm: mắt kịp thấy màu đi theo ảnh, không giật.
+    if (activeShot) accent.lerp(activeShot, Math.min(1, dt * 1.6))
     const u = backdropMat.uniforms
     u.uTime.value = t
-    u.uBackground.value.set(mood.background)
-    u.uBlob1.value.set(mood.blob1)
-    u.uBlob2.value.set(mood.blob2)
-    u.uAccent.value.set(mood.accent)
+    u.uBlob1.value.copy(accent).multiplyScalar(0.45)
+    u.uBlob2.value.copy(accent).multiplyScalar(0.18)
+    u.uAccent.value.copy(accent)
     if (backdrop.current) backdrop.current.lookAt(state.camera.position.x, backdrop.current.position.y, state.camera.position.z)
-    dustMat.color.set(mood.accent)
+    dustMat.color.copy(accent)
     if (dustRef.current) dustRef.current.rotation.z = t * 0.02
   })
 
@@ -444,7 +513,7 @@ export function OrbSpace() {
       </mesh>
       <points ref={dustRef} geometry={dust} material={dustMat} />
       {panels.map((photo, i) => (
-        <Panel key={photo?.url ?? `empty-${i}`} index={i} photo={photo} accent={accent} count={panels.length} />
+        <Panel key={photo?.url ?? `empty-${i}`} index={i} photo={photo} accent={accent} onColor={takeColor} />
       ))}
     </group>
   )

@@ -91,9 +91,10 @@ assert.match(player, /orbKeyAction\(/, 'Player tự quyết định phím thay v
 assert.doesNotMatch(orb, /id="orb"[^>]*panel="orb"/, 'quả cầu vẫn mở hồ sơ thay vì mở cửa')
 assert.match(orb, /useOrbVisit\.getState\(\)\.enter\(\)/, 'bấm vào quả cầu không vào không gian')
 
-// HUD nói được đang ở đâu và làm gì
-assert.match(overlay, /PERFORMANCE GALLERY · TẤM/, 'trong hành lang không hiện đang ở tấm nào')
-assert.match(overlay, /lùi ra/, 'trong hành lang không nói cách ra')
+// Trong không gian chỉ có ảnh: không thêm chữ nào lên trên.
+assert.doesNotMatch(overlay, /PERFORMANCE GALLERY · TẤM/, 'vẫn còn dòng chữ "TẤM n/8" trong không gian')
+assert.doesNotMatch(overlay, /lùi ra|CUỘN|VUỐT/, 'vẫn còn chữ hướng dẫn trong không gian')
+// Điện thoại không có phím E, nên vẫn phải có một nút thoát — chỉ là biểu tượng.
 assert.match(overlay, /useOrbVisit\.getState\(\)\.leave\(\)/, 'không có nút ra cho điện thoại')
 
 console.log('HX9_ORB_VISIT_PASS')

@@ -61,9 +61,14 @@ const first = Number(space.match(/const FIRST_PANEL = ([\d.]+)/)[1])
 const end = first + Number(count[1]) * Number(gap[1])
 assert.ok(end < 40, `hành lang dài ${end.toFixed(1)} đơn vị — vượt khỏi đảo, khách không đi tới được`)
 
-// ── 3. màu và ảnh lấy theo file stage ─────────────────────────────────────
-assert.match(space, /\.look\.accent/, 'màu nhấn không lấy từ look của show')
-assert.match(space, /\.look\.colors/, 'màu nền không lấy từ look.colors của show')
+// ── 3. màu đọc từ chính tấm ảnh, không phải từ show ──────────────────────
+// "mỗi ảnh là từng ảnh sự kiện rồi đổi màu theo ảnh luôn" — màu nhấn đi theo
+// tấm ảnh đang ở trước mắt, nên không còn đọc look của show nữa.
+assert.match(space, /accentFromTexture/, 'màu nhấn không đọc từ ảnh')
+assert.match(space, /getImageData/, 'không lấy được màu từ ảnh (không vẽ ảnh ra canvas)')
+assert.match(space, /accent\.lerp\(activeShot/, 'màu không chuyển theo tấm ảnh đang xem')
+assert.doesNotMatch(space, /\.look\.(accent|colors)/, 'màu vẫn lấy từ look của show')
+assert.doesNotMatch(space, /useShow\(/, 'hành lang vẫn nghe show đang chạy')
 assert.match(space, /photoAllowed/, 'ảnh không được lọc theo MEDIA_POLICY của stage')
 assert.doesNotMatch(space, /stage-0\d\.jpg|live_performance_NHP/, 'ảnh viết cứng trong hành lang — phải lấy từ shows.ts')
 assert.match(space, /uHasTexture/, 'khung trống khi show chưa có ảnh được phép hiển thị')
@@ -116,7 +121,8 @@ for (const [i, look] of looks.entries()) {
   assert.ok(accent && accent[1].startsWith('#'), `show ${i + 1}: không có accent`)
 }
 
-// Hành lang đọc được show đang chạy, không phải show đầu tiên cố định.
-assert.match(space, /useShow\(/, 'hành lang không nghe show đang chạy')
+// Trong hành lang không có chữ nào: chỉ ảnh.
+assert.match(space, /label=""\s*\n\s*hint=""/, 'vùng bấm của tấm ảnh vẫn còn chữ')
+assert.doesNotMatch(space, /Tấm \$\{index \+ 1\}/, 'vẫn còn nhãn "Tấm n/8" trong không gian')
 
 console.log('HX9_ORB_SPACE_PASS')
