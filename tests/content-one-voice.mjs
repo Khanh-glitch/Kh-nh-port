@@ -130,30 +130,57 @@ const exhibition = readFileSync('assets/immersive/src/exhibition.js', 'utf8')
 assert.ok(!/'MY PART'|\bmy part\b/i.test(exhibition), 'the cockpit labels speak in the first person')
 assert.match(exhibition, /contribution: \{ vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' \}/)
 
-// ── every line has the shape he asked for: from X, to Y ───────────────────
-// "Đưa một bài tập học phần thành phim quảng bá: dẫn nhóm, viết lời bình, diễn
-// trước máy quay." was rejected on sight: it lists the tasks and never says what
-// the thing *became*, so nothing in it shows the strength to an employer. The
-// samples he gave all have one shape — the humble input on the left, the
-// finished thing on the right. That shape is what the test now asks for.
-const ARROW_VI = /thành|từ |vào |sang |lên /i
-const ARROW_EN = /\bturns?\b|\bturned\b|\bputs?\b|\btakes?\b|\bbrings?\b|\bpushes?\b|\bled\b|\bcut\b/i
+// ── the line says what the work IS, not where it came from ────────────────
+// Two lines came back from the owner. The first listed the tasks
+// ("… thành phim quảng bá: dẫn nhóm, viết lời bình, diễn trước máy quay"), the
+// second led with the schoolwork and put the grade in the sentence
+// ("Bài tập học phần thành phim quảng bá điểm cao nhất môn: …"). His answer to
+// the second: "Bài tập học phần này kia nghe ngố quá, đây vẫn là cách tư duy
+// sai, đồng thời để kết quả vào ko phải ý tôi muốn".
+//
+// So three things are now wrong by rule: a number in the line (a result he did
+// not ask to show there), the schoolwork it started as, and the metric that
+// proved it. The line describes the work itself, the way his own samples do.
+const ORIGIN_LABEL = /bài tập|học phần|đồ án|bài thi|môn học|nháp/i
+const RESULT_WORDS = /triệu|lượt xem|người theo dõi|điểm cao nhất|top grade|\bviews\b|followers/i
 for (const work of content.works) {
-  assert.match(work.headline.vi, ARROW_VI,
-    `${work.id}: the line must say what it became (X → Y), not what was done — ${work.headline.vi}`)
-  assert.match(work.headline.en, ARROW_EN,
-    `${work.id}: the English line must say what it became (X → Y) — ${work.headline.en}`)
+  assert.doesNotMatch(work.headline.vi, /\d/,
+    `${work.id}: a number in the one-line telling — ${work.headline.vi}`)
+  assert.doesNotMatch(work.headline.vi, ORIGIN_LABEL,
+    `${work.id}: the line defines the work by the schoolwork it started as — ${work.headline.vi}`)
+  assert.doesNotMatch(work.headline.vi + ' ' + work.headline.en, RESULT_WORDS,
+    `${work.id}: a result is sitting in the line — ${work.headline.vi}`)
   assert.doesNotMatch(work.headline.vi, /phần việc|đảm nhận việc/i,
     `${work.id}: headline reads like a CV form field — ${work.headline.vi}`)
   assert.doesNotMatch(work.summary.vi, /^Phần việc/i,
     `${work.id}: summary opens like a CV form field — ${work.summary.vi}`)
 }
 
+// A result belongs in `outcome`, which states its basis — not in the hook. So
+// the numbers that were taken out of the lines must still be findable in the
+// dossier: removing a result from the copy means moving it, never dropping it.
+const RESULTS_STAY = {
+  'que-qua-quao': ['1,1 triệu lượt xem', '4.000 người theo dõi'],
+  'china-town': ['Điểm cao nhất học phần'],
+}
+for (const [id, phrases] of Object.entries(RESULTS_STAY)) {
+  const work = content.works.find((w) => w.id === id)
+  assert.ok(work?.outcome, id + ': its outcome is gone')
+  for (const phrase of phrases) {
+    assert.ok(JSON.stringify(work.outcome).includes(phrase),
+      `${id}: "${phrase}" left the dossier — a result is moved into outcome, never deleted`)
+  }
+}
+
 // The lines he rejected, by name. A shape rule cannot measure whether a sentence
 // is compelling — that is his judgement — but it can hold the exact sentences he
 // sent back, so no later edit quietly restores one of them.
 const REJECTED = [
+  // v1: the task list, no result
   'Đưa một bài tập học phần thành phim quảng bá: dẫn nhóm, viết lời bình, diễn trước máy quay.',
+  // v2: schoolwork in front, grade inside — rejected for the thinking, not the grammar
+  'Bài tập học phần thành phim quảng bá điểm cao nhất môn: dẫn nhóm, lời bình, diễn xuất.',
+  'Một người biến mỗi chủ đề thành video ngắn trọn vòng; có video 1,1 triệu lượt xem.',
   'Kênh video ngắn vận hành trọn một vòng: chọn đề, viết, dựng, lồng tiếng, đăng bài.',
   'Giữ hậu cần và xử lý rủi ro cho một live concert của UEH.',
   'Điều phối cánh sân khấu và phối hợp cue trong một chương trình nhiều lớp vận hành.',

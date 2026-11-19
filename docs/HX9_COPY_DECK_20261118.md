@@ -38,19 +38,19 @@ Tổng: **82 ô**, tất cả song ngữ VI/EN.
 | Trạng thái: chưa công khai | Chưa mở công khai | Not yet public | 17/24 |
 | Tên tác phẩm | Que Quá Quao | Que Quá Quao | 12/26 |
 | Định dạng · nơi · năm | Kênh TikTok · nội dung ngắn · 2026 | TikTok channel · short-form · 2026 | 34/44 |
-| Câu lập luận | Một người biến mỗi chủ đề thành video ngắn trọn vòng; có video 1,1 triệu lượt xem. | One person turns each topic into a short video, end to end; one passed 1.1M views. | 82/92 |
+| Câu lập luận | Nội dung ngắn được viết, dựng và kể bằng một giọng, một người giữ trọn vòng. | Short-form content written, cut and told in one voice, held end to end by one person. | 76/92 |
 | Vai trò | Kịch bản · Dựng video · Lồng tiếng · Vận hành kênh | Scripting · Editing · Voice-over · Channel ops | 50/58 |
 | Tên tác phẩm | Một Chút Yêu Thương 3 | Một Chút Yêu Thương 3 | 21/26 |
 | Định dạng · nơi · năm | Nhà hát Bến Thành · 08.01.2026 | Ben Thanh Theatre · 08.01.2026 | 30/44 |
-| Câu lập luận | Đưa một đêm diễn nhiều tiết mục thành một mạch đúng nhịp, đúng cue. | Turns a night of many acts into one line of cues: right people, right order. | 67/92 |
+| Câu lập luận | Một đêm diễn nhiều tiết mục chạy đúng nhịp: đúng người, đúng thứ tự, đúng cue. | A night of many acts held to one rhythm: right people, right order, right cue. | 78/92 |
 | Vai trò | Điều phối cánh sân khấu · Theo dõi cue · Bộ đàm | Stage-wing coordination · Cue tracking · Radio | 47/58 |
 | Tên tác phẩm | Nếu Ngày Mai | Nếu Ngày Mai | 12/26 |
 | Định dạng · nơi · năm | Đã phát hành · Spotify · 2026 | Released · Spotify · 2026 | 29/44 |
-| Câu lập luận | Đưa giọng hát thành một phần của bản phát hành chính thức trên Spotify. | Puts a vocal into an official release on Spotify. | 71/92 |
+| Câu lập luận | Một giọng hát trong ca khúc phát hành chính thức cùng Hồ Đá Chà Gươm. | A vocal inside a commercially released song with Hồ Đá Chà Gươm. | 69/92 |
 | Vai trò | Giọng hát | Vocals | 9/58 |
 | Tên tác phẩm | China Town | China Town | 10/26 |
 | Định dạng · nơi · năm | Phim quảng bá · bài tập học phần | Promotional film · course project | 32/44 |
-| Câu lập luận | Bài tập học phần thành phim quảng bá điểm cao nhất môn: dẫn nhóm, lời bình, diễn xuất. | A course assignment turned into a promo film: led the team, voiced, acted, top grade. | 86/92 |
+| Câu lập luận | Một phim quảng bá kể bằng lời bình, hình ảnh và một vai diễn trước máy quay. | A promo film told through narration, image and a role on camera. | 76/92 |
 | Vai trò | Trưởng nhóm · Voice-over · Diễn xuất | Team lead · Voice-over · On camera | 36/58 |
 | Tên tác phẩm | MathPath | MathPath | 8/26 |
 | Định dạng · nơi · năm | Sản phẩm học Toán · bản đang hoàn thiện | Maths learning product · in progress | 39/44 |
