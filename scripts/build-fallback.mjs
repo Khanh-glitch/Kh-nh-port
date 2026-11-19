@@ -80,8 +80,12 @@ const section = `<!-- orbita-fallback:begin -->
 <!-- orbita-fallback:end -->`
 
 const style = `<style id="orbita-fallback-style">
-#orbita-fallback{position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#15102a,#02040a 60%);color:#efeaff;font:500 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:opacity .5s,visibility .5s}
-body.orbita-ready #orbita-fallback{opacity:0;visibility:hidden;pointer-events:none}
+#orbita-fallback{display:none;position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#15102a,#02040a 60%);color:#efeaff;font:500 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Never on the way in: the island is the first thing a visitor should meet.
+   The content appears only when the island has failed, or when there is no
+   JavaScript at all (the noscript rule further down). */
+body.orbita-boot-failed #orbita-fallback{display:block}
+body.orbita-ready #orbita-fallback{display:none}
 #orbita-fallback .of-wrap{max-width:1040px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(18px,4vw,40px) 96px}
 #orbita-fallback header{border-bottom:1px solid #ffffff1f;padding-bottom:22px;margin-bottom:26px}
 #orbita-fallback .of-kicker{margin:0 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9d93c4}
@@ -110,7 +114,9 @@ body.orbita-ready #orbita-fallback{opacity:0;visibility:hidden;pointer-events:no
 #orbita-fallback-note button{border:1px solid #a285ceaa;background:#6e4bab47;padding:6px 12px;color:#fff;border-radius:7px;cursor:pointer;font:600 11.5px 'Be Vietnam Pro',system-ui,sans-serif;margin-top:8px}
 </style>`
 
-const note = `<div id="orbita-fallback-note" hidden>
+const note = `<!-- orbita-fallback-note:begin -->
+<noscript><style>#orbita-fallback{display:block!important}</style></noscript>
+<div id="orbita-fallback-note" hidden>
   <span>Không dựng được không gian 3D. Nội dung ở trên vẫn đầy đủ.</span>
   <details>
     <summary>Chi tiết kỹ thuật</summary>
@@ -118,7 +124,8 @@ const note = `<div id="orbita-fallback-note" hidden>
     <button id="orbita-fallback-copy" type="button">Sao chép lỗi</button>
     <button id="orbita-fallback-retry" type="button">Thử lại</button>
   </details>
-</div>`
+</div>
+<!-- orbita-fallback-note:end -->`
 
 const htmlPath = resolve(root, 'index.html')
 let html = readFileSync(htmlPath, 'utf8')
@@ -158,7 +165,20 @@ if (html.indexOf(sectionBegin) < 0) {
   html = html.replace('</body>', note + '\n</body>')
 } else {
   replaceBlock(sectionBegin, sectionEnd, section)
-  if (!html.includes('id="orbita-fallback-note"')) html = html.replace('</body>', note + '\n</body>')
+
+const noteBegin = '<!-- orbita-fallback-note:begin -->'
+const noteEnd = '<!-- orbita-fallback-note:end -->'
+if (html.includes(noteBegin)) {
+  replaceBlock(noteBegin, noteEnd, note)
+} else if (html.includes('id="orbita-fallback-note"')) {
+  // A page built before the note had markers: cut the old block once.
+  const at = html.indexOf('<div id="orbita-fallback-note"')
+  const close = html.indexOf('</div>\n</body>', at)
+  if (close < 0) throw new Error('cannot find the end of the old failure note')
+  html = html.slice(0, at) + note + html.slice(close + '</div>'.length)
+} else {
+  html = html.replace('</body>', note + '\n</body>')
+}
 }
 
 writeFileSync(htmlPath, html)

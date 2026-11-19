@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="vi"><head><style id="orbita-fallback-style">
-#orbita-fallback{position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#15102a,#02040a 60%);color:#efeaff;font:500 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:opacity .5s,visibility .5s}
-body.orbita-ready #orbita-fallback{opacity:0;visibility:hidden;pointer-events:none}
+#orbita-fallback{display:none;position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#15102a,#02040a 60%);color:#efeaff;font:500 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Never on the way in: the island is the first thing a visitor should meet.
+   The content appears only when the island has failed, or when there is no
+   JavaScript at all (the noscript rule further down). */
+body.orbita-boot-failed #orbita-fallback{display:block}
+body.orbita-ready #orbita-fallback{display:none}
 #orbita-fallback .of-wrap{max-width:1040px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(18px,4vw,40px) 96px}
 #orbita-fallback header{border-bottom:1px solid #ffffff1f;padding-bottom:22px;margin-bottom:26px}
 #orbita-fallback .of-kicker{margin:0 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9d93c4}
@@ -1878,6 +1882,13 @@ canvas {
       fail(why instanceof Error ? why : new Error(String(why)));
       return;
     }
+    // The 3D stack ships beside the page. A failure with the local files means
+    // this deploy is broken, not that some foreign host is slow — hopping to a
+    // CDN would only buy the visitor another half-minute of nothing.
+    if (vendorMap && chosen === 0) {
+      fail(why instanceof Error ? why : new Error(String(why)));
+      return;
+    }
     switching = true;
     loading.classList.remove('is-error');
     status.textContent = sources[chosen].name + ' không phản hồi';
@@ -1905,6 +1916,9 @@ canvas {
     // stays there; a failure never becomes their whole view. A small bar says
     // the 3D did not start, with the technical string folded away inside it for
     // whoever is debugging.
+    // The content lives in the page from the first byte but is not on the
+    // loading path: it appears exactly here, when the island has failed.
+    document.body.classList.add('orbita-boot-failed');
     const note = document.getElementById('orbita-fallback-note');
     const pre = document.getElementById('orbita-fallback-error');
     if (pre) pre.textContent = failureMessage;
@@ -1994,6 +2008,8 @@ canvas {
   document.body.appendChild(boot);
 })();
 </script>
+<!-- orbita-fallback-note:begin -->
+<noscript><style>#orbita-fallback{display:block!important}</style></noscript>
 <div id="orbita-fallback-note" hidden>
   <span>Không dựng được không gian 3D. Nội dung ở trên vẫn đầy đủ.</span>
   <details>
@@ -2003,4 +2019,5 @@ canvas {
     <button id="orbita-fallback-retry" type="button">Thử lại</button>
   </details>
 </div>
+<!-- orbita-fallback-note:end -->
 </body></html>

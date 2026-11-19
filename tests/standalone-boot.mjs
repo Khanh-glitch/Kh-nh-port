@@ -46,8 +46,10 @@ assert.match(loader, /buildImportMap/, 'the extracted script is not the loader')
 
 const moduleMapRaw = /<script id="orbita-embedded-map" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1]
 assert.ok(moduleMapRaw, 'no embedded module map')
+const vendorRaw = /<script id="orbita-vendor-map" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1]
 
-const created = []
+// reset per boot: the sandbox is built twice below (normal path, broken path)
+let created = []
 const element = (id = '') => {
   const classes = new Set()
   const el = {
@@ -79,9 +81,12 @@ const element = (id = '') => {
   return el
 }
 
+const boot = () => {
+created = []
+const reloads = []
+const timers = []
 const byId = new Map()
 byId.set('orbita-embedded-map', Object.assign(element('orbita-embedded-map'), { textContent: moduleMapRaw }))
-const vendorRaw = /<script id="orbita-vendor-map" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1]
 if (vendorRaw) byId.set('orbita-vendor-map', Object.assign(element('orbita-vendor-map'), { textContent: vendorRaw }))
 for (const id of [
   'orbita-status', 'orbita-detail', 'orbita-loading', 'orbita-error', 'orbita-errbox',
@@ -100,12 +105,14 @@ const body = element('body')
 const sandbox = {
   // The failure path logs loudly on purpose; the test drives it deliberately.
   console: { log: console.log, warn: () => {}, error: () => {} },
-  setTimeout: () => 0,
+  // Queued, not dropped: the loader's fallback hop lives in a setTimeout, and a
+  // stub that swallowed it would make the "does not hop to a CDN" test vacuous.
+  setTimeout: (fn) => timers.push(fn),
   clearTimeout: () => {},
   setInterval: () => 0,
   clearInterval: () => {},
   requestAnimationFrame: () => 0,
-  location: { href: 'http://localhost/', replace() {}, reload() {}, search: '' },
+  location: { href: 'http://localhost/', replace: (u) => reloads.push(u), reload: () => reloads.push('reload'), search: '' },
   performance: { now: () => 0 },
   URL,
   URLSearchParams,
@@ -139,7 +146,13 @@ try {
 } catch (error) {
   thrown = error
 }
-assert.equal(thrown, null, 'the loader throws before it can boot the page: ' + (thrown && thrown.message))
+const flush = () => { const queued = timers.splice(0); for (const fn of queued) fn() }
+return { sandbox, byId, created, body, reloads, timers, flush, thrown }
+}
+
+const first = boot()
+assert.equal(first.thrown, null, 'the loader throws before it can boot the page: ' + (first.thrown && first.thrown.message))
+const { sandbox, byId, body, reloads } = first
 
 // It has to have injected an importmap that carries both halves of the graph.
 const maps = created.filter((el) => el.type === 'importmap')
@@ -152,9 +165,22 @@ if (vendorRaw) {
   assert.match(resolved.three, /^\.\/vendor\//, 'three still resolves off-origin although vendor/ exists')
 }
 
-// ── a failed boot keeps the portfolio ──────────────────────────────────────
+// ── nothing of the fallback is on the loading path ─────────────────────────
+assert.match(
+  html,
+  /#orbita-fallback\{display:none;/,
+  'the fallback is shown by default — a normal load would flash the CV',
+)
+assert.match(
+  html,
+  /body\.orbita-boot-failed #orbita-fallback\{display:block\}/,
+  'nothing would ever reveal the fallback after a failed boot',
+)
 assert.equal(byId.get('orbita-fallback-note').hidden, true, 'the failure note is visible before anything failed')
+
+// ── a failed boot keeps the portfolio ──────────────────────────────────────
 sandbox.window.__orbitaFailed(new Error('boom while importing'))
+assert.equal(body.hasClass('orbita-boot-failed'), true, 'a failed boot never revealed the content')
 const note = byId.get('orbita-fallback-note')
 assert.equal(note.hidden, false, 'a failed 3D boot never told the reader anything')
 assert.match(byId.get('orbita-fallback-error').textContent, /boom while importing/, 'the failure note has no detail')
@@ -168,5 +194,16 @@ assert.equal(
 sandbox.window.__orbitaReady()
 assert.equal(body.hasClass('orbita-ready'), true, 'a finished boot never hid the fallback content')
 assert.equal(note.hidden, true, 'a finished boot left the failure note on screen')
+
+// ── a broken local deploy does not reload into a foreign CDN ───────────────
+// Live, this used to mean four sources × 12–30 s of dark screen before the
+// reader saw anything at all.
+const second = boot()
+assert.equal(second.thrown, null, 'the loader throws on a second boot')
+second.sandbox.window.__orbitaImportFailed(new Error('Failed to fetch dynamically imported module: ./vendor/react-x.js'))
+second.flush()
+assert.equal(second.reloads.length, 0, 'a local vendor failure still hops to a CDN: ' + second.reloads.join(', '))
+assert.equal(second.body.hasClass('orbita-boot-failed'), true, 'a local vendor failure shows nothing at all')
+assert.equal(second.byId.get('orbita-fallback-note').hidden, false, 'a local vendor failure never reached the reader')
 
 console.log('HX9_STANDALONE_BOOT_PASS')
