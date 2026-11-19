@@ -44,7 +44,7 @@ export const STUDIO = {
  *  numbers. Keys are exhibit ids from layout.ts. */
 export const ISLAND_FACTS: Record<string, string> = {
   station: '19 hồ sơ · bản đồ đảo',
-  orb: '8 ảnh biểu diễn',
+  orb: '28 ảnh biểu diễn',
   piano: '2 bài hát',
   rubik: 'UEH · 2023–2026',
   robot: '2 bệ máy game',
@@ -70,7 +70,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { k:'Hồ sơ đã làm', v:'19' },
     ],
     items:[
-      { name:'MENNIVERSE · hồ sơ 3D', meta:'TRANG NÀY', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
       { name:'APEX CHAOS', meta:'BẢN CHƠI CÔNG KHAI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
       { name:'EventFlow', meta:'SẢN PHẨM ĐANG DÙNG', desc:'', url:'https://github.com/Khanh-glitch/eventflow-pro' },
     ],

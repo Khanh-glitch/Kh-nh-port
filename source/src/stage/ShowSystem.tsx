@@ -493,12 +493,6 @@ function drawInfo(ctx: CanvasRenderingContext2D, s: Show) {
     ctx.fillStyle = 'rgba(255,255,255,0.88)'
     y = wrap(ctx, r, L + 28, y, R - L - 28, 32) + 4
   }
-
-  if (s.roleNote) {
-    ctx.font = `italic 400 19px ${BODY}`
-    ctx.fillStyle = 'rgba(255,255,255,0.48)'
-    wrap(ctx, s.roleNote, L, y + 8, R - L, 26)
-  }
 }
 
 export function useInfoTexture() {
@@ -634,7 +628,7 @@ function captionCanvas(p: Photo, accent: string) {
     wrap(c, p.caption, 24, 52, 990, 40)
     c.fillStyle = 'rgba(255,255,255,0.55)'
     c.font = `400 24px ${BODY}`
-    c.fillText(`${p.credit}${p.clearance === 'press-pending' ? ' · chờ cấp phép' : ''}`, 24, 134)
+    c.fillText(p.credit, 24, 134)
     cv.tex.needsUpdate = true
   }
   draw()
@@ -801,7 +795,7 @@ function captionPanelCanvas(p: Photo, accent: string, width: number, bh: number,
   y += Math.round(fs * 0.25)
   x.fillStyle = 'rgba(255,255,255,0.66)'
   x.font = `400 ${Math.round(fs * 0.8)}px ${BODY}`
-  x.fillText(`${p.credit}${p.clearance === 'press-pending' ? ' · chờ cấp phép' : ''}`, pad, y)
+  x.fillText(p.credit, pad, y)
   y += Math.round(fs * 1.5)
   x.fillStyle = 'rgba(255,255,255,0.45)'
   x.font = `600 ${Math.round(fs * 0.62)}px ${SANS}`
