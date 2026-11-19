@@ -5,6 +5,7 @@ import { player, input } from '../world'
 import { audio } from '../audio'
 import { closePanel, resumeGame, startGame } from '../scene/Player'
 import { LoadReport } from './LoadReport'
+import { useOrbVisit } from '../scene/orbVisit'
 import { useShow } from '../stage/showState'
 import { ISLAND_FACTS } from '../content'
 
@@ -476,7 +477,10 @@ function Hud() {
   // nothing. It comes back the moment the pointer is locked again.
   const freeMouse = useStore((s) => s.freeMouse)
   const focus = useShow((s) => s.focus)
-  const active = !panel && !paused && !focus
+  const visit = useOrbVisit((s) => s.mode)
+  const visitProgress = useOrbVisit((s) => s.progress)
+  const active = !panel && !paused && !focus && visit === 'out'
+  const tam = Math.min(8, 1 + Math.floor(visitProgress * 8))
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -516,6 +520,27 @@ function Hud() {
                 </span>
               )}
             </div>
+          )}
+        </div>
+      )}
+      {/* Trong hành lang: đang ở tấm thứ mấy, và hai việc duy nhất làm được. */}
+      {visit !== 'out' && (
+        <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2">
+          <div className="rounded-full border border-white/15 bg-black/45 px-5 py-1.5 text-[11px] font-semibold tracking-[0.35em] text-white backdrop-blur-md">
+            PERFORMANCE GALLERY · TẤM {tam}/8
+          </div>
+          <div className="flex items-center gap-4 text-[12px] text-white/85 drop-shadow">
+            <span className="flex items-center gap-1.5"><Kbd>{touch ? 'VUỐT' : 'CUỘN'}</Kbd> đi vào</span>
+            <span className="flex items-center gap-1.5"><Kbd>E</Kbd> lùi ra</span>
+          </div>
+          {touch && (
+            <button
+              type="button"
+              onClick={() => useOrbVisit.getState().leave()}
+              className="pointer-events-auto rounded-full border border-white/25 bg-black/50 px-5 py-2 text-[11px] font-semibold tracking-[0.3em] text-white backdrop-blur-md"
+            >
+              RA
+            </button>
           )}
         </div>
       )}

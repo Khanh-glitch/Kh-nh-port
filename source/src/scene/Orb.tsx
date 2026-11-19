@@ -9,6 +9,7 @@ import { Hit } from './Hit'
 import { Label } from './Label'
 import { PadRing, mats, useWorldColliders, worldPos } from './common'
 import { OrbSpace } from './orbSpace'
+import { useOrbVisit } from './orbVisit'
 
 const ex = EXHIBITS.orb
 const ORB_Y = 6.8
@@ -371,8 +372,10 @@ export function Orb() {
       {/* Không gian của gallery: hành lang chạy ra phía ngoài đảo. */}
       <OrbSpace />
 
-      <Hit id="orb" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={trigger} />
-      <Hit id="orb-base" label="Performance Gallery · Singularity Orb" hint="Kích hoạt năng lượng" panel="orb" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={trigger} />
+      {/* Quả cầu là cửa vào Performance Gallery: bấm vào hoặc bấm E khi đứng gần
+          là bước vào hành lang. Trong đó cuộn/vuốt để đi, E để lùi ra. */}
+      <Hit id="orb" label="Performance Gallery · Singularity Orb" hint="Vào không gian" maxDist={60} shape="sphere" size={[4.2, 0, 0]} position={[0, ORB_Y, 0]} onClick={() => { trigger(); useOrbVisit.getState().enter() }} />
+      <Hit id="orb-base" label="Performance Gallery · Singularity Orb" hint="Vào không gian" maxDist={40} shape="cylinder" size={[3.4, 2, 0]} position={[0, 1, 0]} onClick={() => { trigger(); useOrbVisit.getState().enter() }} />
     </group>
   )
 }

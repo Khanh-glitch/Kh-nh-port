@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS, openExternal } from '../layout'
 import { Hit } from './Hit'
 import { PERFORMANCE_PHOTOS, SHOWS, photoAllowed, type Photo, type Show } from '../stage/shows'
 import { useShow } from '../stage/showState'
+import { PROGRESS_PER_WHEEL, useOrbVisit } from './orbVisit'
 
 /**
  * Không gian của Performance Gallery.
@@ -21,6 +22,10 @@ import { useShow } from '../stage/showState'
  *
  * Tấm ảnh là chỗ đặt ảnh: show chưa có ảnh được phép hiển thị thì khung vẫn
  * đứng đó, chỉ trống.
+ *
+ * Hành lang không nhìn thấy từ ngoài: nó chỉ được dựng khi khách đã bấm `E` ở
+ * quả cầu, và khi ở trong thì cuộn/vuốt là đi dọc hành lang, `E` lần nữa là
+ * lùi ra bằng một chuyển động. Luật phím nằm ở `./orbVisit`.
  */
 
 const PANEL_W = 4.35
@@ -29,6 +34,13 @@ const PANEL_GAP = 3.15
 const FIRST_PANEL = 7.6
 const MAX_PANELS = 8
 const DUST = 220
+
+// Đi bộ trong hành lang: mắt cao 1.72, từ sát cửa tới quá tấm cuối một nhịp.
+const VISIT_EYE = 1.72
+const VISIT_FROM = -(FIRST_PANEL - 4.6)
+const VISIT_TO = -(FIRST_PANEL + (MAX_PANELS - 1) * PANEL_GAP + 3.4)
+const VISIT_ENTER_SECONDS = 1.15
+const VISIT_LEAVE_SECONDS = 0.9
 
 // Hành lang chạy ra phía ngoài đảo (hướng từ tâm đảo qua quả cầu) để không chen
 // vào các exhibit khác trên vòng đảo.
@@ -193,6 +205,10 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
     material.uniforms.uAccent.value.copy(accent)
   }, [material, accent])
 
+  // Vào ra nhiều lần thì mỗi lần dựng lại tấm ảnh; không dọn là rò rỉ GPU.
+  useEffect(() => () => material.dispose(), [material])
+  useEffect(() => () => texture?.dispose(), [texture])
+
   useEffect(() => {
     material.uniforms.uTexture.value = texture
     material.uniforms.uHasTexture.value = texture ? 1 : 0
@@ -268,6 +284,10 @@ function Panel({ index, photo, accent, count }: { index: number; photo: Photo | 
 }
 
 export function OrbSpace() {
+  const mode = useOrbVisit((s) => s.mode)
+  const progress = useOrbVisit((s) => s.progress)
+  const move = useOrbVisit((s) => s.move)
+  const finishLeave = useOrbVisit((s) => s.finishLeave)
   const showId = useShow((s) => s.active)
   const show = useMemo(() => SHOWS.find((s) => s.id === showId) ?? SHOWS[0] ?? null, [showId])
   const photos = useMemo(() => panelsFor(), [])
@@ -275,6 +295,84 @@ export function OrbSpace() {
   const accent = useMemo(() => new THREE.Color(mood.accent), [mood.accent])
   const backdrop = useRef<THREE.Mesh>(null)
   const dustRef = useRef<THREE.Points>(null)
+  const root = useRef<THREE.Group>(null)
+  const { camera } = useThree()
+  const rig = useRef({
+    captured: false,
+    fromP: new THREE.Vector3(),
+    fromQ: new THREE.Quaternion(),
+    t: 0,
+  })
+
+  // Cuộn hoặc vuốt là đi. Bàn phím vẫn đi được bằng phím mũi tên, cho ai quen
+  // như thế, nhưng đường chính là con lăn / ngón tay.
+  useEffect(() => {
+    if (mode !== 'in') return
+    const wheel = (e: WheelEvent) => move(e.deltaY * PROGRESS_PER_WHEEL)
+    let lastY = 0
+    const down = (e: TouchEvent) => {
+      lastY = e.touches[0]?.clientY ?? 0
+    }
+    const drag = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY ?? lastY
+      // Vuốt tới (ngón đi lên) là đi vào.
+      move((lastY - y) * 0.0022)
+      lastY = y
+    }
+    const key = (e: KeyboardEvent) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') move(0.03)
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') move(-0.03)
+    }
+    window.addEventListener('wheel', wheel, { passive: true })
+    window.addEventListener('touchstart', down, { passive: true })
+    window.addEventListener('touchmove', drag, { passive: true })
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('wheel', wheel)
+      window.removeEventListener('touchstart', down)
+      window.removeEventListener('touchmove', drag)
+      window.removeEventListener('keydown', key)
+    }
+  }, [mode, move])
+
+  // Camera do hành lang lái, không phải Player: Player đứng ngoài hoàn toàn khi
+  // đang ở trong (xem `Player.tsx`).
+  useFrame((state, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.05)
+    const group = root.current
+    if (mode === 'out' || !group) return
+    const r = rig.current
+    group.updateWorldMatrix(true, false)
+    if (!r.captured) {
+      r.captured = true
+      r.fromP.copy(camera.position)
+      r.fromQ.copy(camera.quaternion)
+      r.t = 0
+    }
+    const z = VISIT_FROM + (VISIT_TO - VISIT_FROM) * progress
+    const target = group.localToWorld(new THREE.Vector3(0, VISIT_EYE, z))
+    const ahead = group.localToWorld(new THREE.Vector3(0, VISIT_EYE + 0.45, z - 7))
+    const look = new THREE.Object3D()
+    look.position.copy(target)
+    look.lookAt(ahead)
+
+    if (mode === 'in' && r.t < 1) {
+      r.t = Math.min(1, r.t + dt / VISIT_ENTER_SECONDS)
+      const e = r.t * r.t * (3 - 2 * r.t)
+      camera.position.lerpVectors(r.fromP, target, e)
+      camera.quaternion.slerpQuaternions(r.fromQ, look.quaternion, e)
+    } else if (mode === 'leaving') {
+      r.t = Math.min(1, r.t + dt / VISIT_LEAVE_SECONDS)
+      const e = r.t * r.t * (3 - 2 * r.t)
+      camera.position.lerpVectors(target, r.fromP, e)
+      camera.quaternion.slerpQuaternions(look.quaternion, r.fromQ, e)
+      if (r.t >= 1) finishLeave()
+    } else {
+      camera.position.copy(target)
+      camera.quaternion.copy(look.quaternion)
+    }
+    void state
+  })
 
   const backdropMat = useMemo(
     () =>
@@ -333,11 +431,14 @@ export function OrbSpace() {
     if (dustRef.current) dustRef.current.rotation.z = t * 0.02
   })
 
+  // Không có cửa sổ nhìn từ ngoài: đứng trên đảo thì hành lang không tồn tại.
+  if (mode === 'out') return null
+
   const panels: (Photo | null)[] = Array.from({ length: MAX_PANELS }, (_, i) => photos[i] ?? null)
   const endZ = -(FIRST_PANEL + MAX_PANELS * PANEL_GAP + 5)
 
   return (
-    <group rotation={[0, CORRIDOR_YAW, 0]}>
+    <group ref={root} rotation={[0, CORRIDOR_YAW, 0]}>
       <mesh ref={backdrop} position={[0, 5.4, endZ]} material={backdropMat}>
         <planeGeometry args={[32, 18]} />
       </mesh>

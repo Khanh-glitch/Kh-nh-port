@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { orbKeyAction, useOrbVisit } from './orbVisit'
 import * as THREE from 'three'
 import { useStore } from '../store'
 import { passesInteractiveFilter, player, input, getTargets, getInteractive, canvasRef, resolveCollisions, type Interactive } from '../world'
-import { DISC_R, EYE, EXHIBIT_LIST } from '../layout'
+import { DISC_R, EYE, EXHIBIT_LIST, EXHIBITS } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
 import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
@@ -227,6 +228,26 @@ export function Player() {
           const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)
           if (n) window.dispatchEvent(new CustomEvent('orbita-seat-pick', { detail: Number(n[1]) - 1 }))
         }
+        // Quả cầu là cửa: đứng gần rồi bấm E là vào hành lang, E lần nữa là ra.
+        const visit = useOrbVisit.getState()
+        const typing = e.target as HTMLElement | null
+        const inField = !!typing && (typing.isContentEditable || !!typing.closest?.('input,textarea,select'))
+        const orbAction = orbKeyAction(e.code, {
+          near: Math.hypot(EXHIBITS.orb.x - player.pos.x, EXHIBITS.orb.z - player.pos.z) < 15,
+          mode: visit.mode,
+          panel: s.panel,
+          typed: inField,
+        })
+        if (orbAction === 'enter') {
+          e.preventDefault()
+          visit.enter()
+          return
+        }
+        if (orbAction === 'leave') {
+          e.preventDefault()
+          visit.leave()
+          return
+        }
         if (e.code === 'KeyI' && !s.panel) openPanel('about')
         if (e.code === 'KeyM') {
           s.setMuted(!s.muted)
@@ -301,6 +322,13 @@ export function Player() {
     const dt = Math.min(dtRaw, 0.05)
     const s = useStore.getState()
     const t = state.clock.elapsedTime
+
+    // Đang ở trong hành lang thì camera thuộc về hành lang: người đi bộ trên đảo
+    // đứng yên, không chen vào chuyển động vào/ra.
+    if (useOrbVisit.getState().mode !== 'out') {
+      audio.update(camera)
+      return
+    }
 
     if (s.phase === 'intro') {
       landing.active = true
