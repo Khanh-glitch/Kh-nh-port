@@ -50,7 +50,10 @@ for (const work of content.works) {
   }
   // A headline that carries no fact is a slogan. These are the words that were
   // doing that job before the rewrite; none of them may come back.
-  for (const word of ['hành trình', 'khoảnh khắc', 'tỏa sáng', 'đánh thức', 'chạm đến trái tim', 'khẳng định']) {
+  // "khoảnh khắc" came off this list the day he used it in his own sample:
+  // "Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất". The words below
+  // are ones he never used.
+  for (const word of ['hành trình', 'tỏa sáng', 'đánh thức', 'chạm đến trái tim', 'khẳng định']) {
     assert.ok(!work.headline.vi.toLowerCase().includes(word), `${work.id}: headline is a slogan (${word})`)
   }
   assert.ok(work.headline.vi.trim().endsWith('.'), `${work.id}: headline is one sentence`)
@@ -180,6 +183,11 @@ const REJECTED = [
   'Đưa một bài tập học phần thành phim quảng bá: dẫn nhóm, viết lời bình, diễn trước máy quay.',
   // v2: schoolwork in front, grade inside — rejected for the thinking, not the grammar
   'Bài tập học phần thành phim quảng bá điểm cao nhất môn: dẫn nhóm, lời bình, diễn xuất.',
+  // v3: the artifact described from outside — "mă viết kiểu gì v trời"
+  'Một phim quảng bá kể bằng lời bình, hình ảnh và một vai diễn trước máy quay.',
+  'Nội dung ngắn được viết, dựng và kể bằng một giọng, một người giữ trọn vòng.',
+  'Một đêm diễn nhiều tiết mục chạy đúng nhịp: đúng người, đúng thứ tự, đúng cue.',
+  'A promo film told through narration, image and a role on camera.',
   'Một người biến mỗi chủ đề thành video ngắn trọn vòng; có video 1,1 triệu lượt xem.',
   'Kênh video ngắn vận hành trọn một vòng: chọn đề, viết, dựng, lồng tiếng, đăng bài.',
   'Giữ hậu cần và xử lý rủi ro cho một live concert của UEH.',
@@ -204,11 +212,36 @@ for (const work of content.works) {
     `${work.id}: headline opens like a slogan — ${work.headline.vi}`)
   assert.ok(/^[A-ZÀ-Ỹ]/.test(work.headline.vi), `${work.id}: headline starts lower-case`)
 }
-// The samples the owner wrote are the contract: the two that name a work are
-// in the file verbatim, so a later edit cannot quietly soften them.
-const apex = content.works.find((w) => w.id === 'apex-chaos')
-const math = content.works.find((w) => w.id === 'mathpath')
-assert.equal(apex.headline.vi, 'Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ.')
-assert.equal(math.headline.vi, 'Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.')
+// The samples the owner wrote are the contract: the six that name a work are in
+// the file verbatim, so a later edit cannot quietly soften them. They also teach
+// the register — "Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi
+// hình" is a maker saying what he does, not a description of an artifact. Every
+// other line in the file is written to sit beside them.
+const SAMPLES = {
+  'apex-chaos': 'Một ý tưởng đơn giản hình thành nên một trải nghiệm hoàn chỉnh và bùng nổ.',
+  'mathpath': 'Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.',
+  'china-town': 'Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình.',
+  'que-qua-quao': 'Biến ý tưởng và kiến thức thành một trải nghiệm giải trí đầy hữu ích.',
+  'mot-chut-yeu-thuong-3': 'Giữ nhịp cho mọi khoảnh khắc chỉ diễn ra một lần duy nhất.',
+  'neu-ngay-mai': 'Đưa linh hồn vào bài hát và hợp tác nhiều màu sắc nghệ thuật khác nhau.',
+}
+for (const [id, line] of Object.entries(SAMPLES)) {
+  const work = content.works.find((w) => w.id === id)
+  const expected = line.endsWith('.') ? line : line + '.'
+  assert.equal(work?.headline.vi, expected, `${id}: the owner's own line was rewritten`)
+}
+
+// One template copied nineteen times is what he called "mă viết kiểu gì v trời".
+// The openings must stay mixed: no single first word may lead more than a
+// quarter of the dossiers.
+const openings = new Map()
+for (const work of content.works) {
+  const first = work.headline.vi.split(/\s+/)[0]
+  openings.set(first, (openings.get(first) ?? 0) + 1)
+}
+for (const [first, count] of openings) {
+  assert.ok(count <= Math.ceil(content.works.length / 4),
+    `${count} headlines open on "${first}" — that is a template, not a voice`)
+}
 
 console.log('HX9_CONTENT_ONE_VOICE_PASS')
