@@ -69,7 +69,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
       { k:'Dự án tiêu biểu', v:'19' },
     ],
     items:[
-      { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'' },
       { name:'APEX CHAOS', meta:'BẢN CHƠI CÔNG KHAI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
       { name:'EventFlow', meta:'SẢN PHẨM ĐANG DÙNG', desc:'', url:'https://github.com/Khanh-glitch/eventflow-pro' },
     ],
@@ -226,7 +226,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     body:[],
     stats:[],
     items:[
-      { name:'MENNIVERSE', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
+      { name:'MENNIVERSE', meta:'HỒ SƠ 3D', desc:'' },
       { name:'APEX CHAOS', meta:'CHƠI TRỰC TIẾP · ITCH.IO', desc:'', url:'https://realbae.itch.io/apex-chaos' },
       { name:'Ragnarok: The Last Island', meta:'CHƠI TRỰC TIẾP TRÊN WEB', desc:'', url:'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
       { name:'EventFlow Pro', meta:'CÔNG CỤ SỰ KIỆN', desc:'' },
