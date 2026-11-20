@@ -33,7 +33,7 @@ html=html.replace(pattern,(_,json)=>{
   // file so it can be tested in Node, and the cockpit loads it like any other.
   map.imports['ship/exitRules']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exitRules.js',root)).toString('base64')
   const content=JSON.parse(readFileSync(new URL('assets/immersive/portfolio/cockpit_content.json',root),'utf8'))
-  if(content.works.length!==19 || content.sections.length!==6)throw Error('Incomplete cockpit content')
+  if(content.works.length!==21 || content.sections.length!==6)throw Error('Incomplete cockpit content')
   map.imports['ship/content']='data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(content)+';').toString('base64')
   return '<script type="importmap">'+JSON.stringify(map)+'</script>'
 })

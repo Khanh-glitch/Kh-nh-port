@@ -69,7 +69,9 @@ const STATUS_FIELDS = [
   ['release_candidate_not_commercially_verified', 'Trạng thái: bản đang hoàn thiện', B(24)],
   ['completed_course_project', 'Trạng thái: dự án học phần', B(24)],
   ['published_music', 'Trạng thái: đã phát hành', B(24)],
-  ['owner_reported_case', 'Trạng thái: chưa công khai', B(24)],
+  ['owner_reported_case', 'Trạng thái: gia sư 1:1', B(24)],
+  ['completed_internship', 'Trạng thái: thực tập sản xuất', B(24)],
+  ['contest_entry', 'Trạng thái: cuộc thi game jam', B(24)],
 ];
 
 const WORK_FIELDS = [
@@ -95,6 +97,8 @@ export function buildFields({ content, ui, statuses }) {
   for (const [key, label, budget] of [
     ['role', 'Chức danh', B(56)],
     ['lead', 'Câu mở (2–3 dòng)', B(118)],
+    ['location', 'Địa điểm', B(40)],
+    ['phone', 'Số điện thoại', B(24)],
     ['education', 'Học vấn', B(78)],
   ]) {
     push({ id: 'person.' + key, kind: 'person', key, label, group: '01', max: budget.max, hint: budget.hint, ...two(content.person[key]?.vi, content.person[key]?.en) });

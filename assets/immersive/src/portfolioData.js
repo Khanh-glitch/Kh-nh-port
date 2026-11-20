@@ -24,4 +24,6 @@ export const statuses={
  completed_student_experiment:['Thử nghiệm đã thực hiện','Completed experiment'],completed_editing_work:['Tác phẩm biên tập','Completed editing work'],
  source_link_available:['Có bản gốc để nghe','Original available'],thesis_working_draft:['Khóa luận đang triển khai','Thesis working draft'],
  owner_reported_case:['Gia sư 1:1','One-to-one tutoring'],
+ completed_internship:['Thực tập sản xuất','Production internship'],
+ contest_entry:['Top 26 · Game jam 24h','Top 26 · 24h Game Jam'],
 };

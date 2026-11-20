@@ -19,6 +19,14 @@
       "vi": "Các dự án đã trực tiếp thực hiện: điều phối cánh gà sự kiện, sản xuất nội dung, dựng game và phát triển sản phẩm số.",
       "en": "Projects delivered directly across live event wings, content production, games and digital products."
     },
+    "location": {
+      "vi": "TP. Hồ Chí Minh",
+      "en": "Ho Chi Minh City"
+    },
+    "phone": {
+      "vi": "+84 328 494 207",
+      "en": "+84 328 494 207"
+    },
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
       "en": "UEH · Event & Entertainment Services Management · 2023–2026"
@@ -40,13 +48,14 @@
         "en": "Live Production"
       },
       "intro": {
-        "vi": "Ba chương trình đứng ở cánh gà hoặc làm hậu cần, từ khâu chuẩn bị trước show đến từng cue trong đêm diễn.",
-        "en": "Three programmes run from the wings or from logistics, from pre-show work to the cues during the show."
+        "vi": "Bốn đầu việc sự kiện và sân khấu, từ lập kế hoạch thực tập tới điều phối cánh gà và hậu cần.",
+        "en": "Four live event and stage roles, from production internship planning to wing coordination and logistics."
       },
       "work_ids": [
         "mot-chut-yeu-thuong-3",
         "ban-giao-huong-xanh",
-        "get-downtown-2023"
+        "get-downtown-2023",
+        "sen-viet-internship"
       ]
     },
     {
@@ -76,11 +85,12 @@
         "en": "Games & Interactive"
       },
       "intro": {
-        "vi": "Một bản chơi công khai và một thế giới còn đang dựng, kèm phần thiết kế hệ thống.",
-        "en": "One public build and one world still in the making, with the systems design behind both."
+        "vi": "Một bản chơi công khai, bài dự thi game jam 24 giờ và một thế giới sinh tồn đang dựng.",
+        "en": "One public arena build, a 24-hour game jam entry and a survival world in development."
       },
       "work_ids": [
         "apex-chaos",
+        "prompt-to-play-vnggames",
         "ragnarok-the-last-island"
       ]
     },
@@ -1316,6 +1326,122 @@
       ],
       "source_files": [
         "learning-research/learning-and-academic-research.json"
+      ]
+    },
+    {
+      "id": "sen-viet-internship",
+      "title": {
+        "vi": "Thực tập Sen Việt",
+        "en": "Sen Viet Internship"
+      },
+      "section": "live-production",
+      "tier": "selected",
+      "kind": "internship",
+      "status": "completed_internship",
+      "year": null,
+      "role": {
+        "vi": "Thực tập sản xuất sự kiện",
+        "en": "Event Production Intern"
+      },
+      "tagline": {
+        "vi": "Lập kế hoạch · Hiện trường · Truyền thông",
+        "en": "Planning · On-site ops · Communications"
+      },
+      "headline": {
+        "vi": "Lập kế hoạch, chạy hiện trường và phối hợp đội sản xuất cùng truyền thông sự kiện.",
+        "en": "Planned schedules, ran on-site operations and coordinated production and communications."
+      },
+      "summary": {
+        "vi": "Thực tập sản xuất sự kiện tại Sen Việt: tham gia lập kế hoạch, trực tiếp chạy hiện trường và phối hợp nhịp nhàng giữa nhóm sản xuất với truyền thông.",
+        "en": "Event production internship at Sen Viet: supported planning, ran on-site execution and coordinated between production and communications teams."
+      },
+      "contributions": [
+        {
+          "vi": "Lập kế hoạch và chuẩn bị đầu việc tiền sự kiện",
+          "en": "Assisted pre-event planning and checklists"
+        },
+        {
+          "vi": "Trực tiếp điều phối và chạy hiện trường sự kiện",
+          "en": "Executed on-site event operations"
+        },
+        {
+          "vi": "Phối hợp giữa nhóm sản xuất và bộ phận truyền thông",
+          "en": "Coordinated between production and communications teams"
+        }
+      ],
+      "links": [],
+      "media": [],
+      "related": [
+        "mot-chut-yeu-thuong-3",
+        "ban-giao-huong-xanh",
+        "get-downtown-2023"
+      ],
+      "source_files": [
+        "source/src/content.ts"
+      ]
+    },
+    {
+      "id": "prompt-to-play-vnggames",
+      "title": {
+        "vi": "Prompt To Play · VNGGames",
+        "en": "Prompt To Play · VNGGames"
+      },
+      "section": "games-interactive",
+      "tier": "selected",
+      "kind": "game-jam",
+      "status": "contest_entry",
+      "year": 2026,
+      "role": {
+        "vi": "Âm thanh · Trình bày ý tưởng · Thiết kế màn chơi",
+        "en": "Audio · Pitch presentation · Level design"
+      },
+      "tagline": {
+        "vi": "Cuộc thi game jam VNGGames · 2026",
+        "en": "VNGGames game jam contest · 2026"
+      },
+      "headline": {
+        "vi": "Hoàn thiện nguyên mẫu puzzle-RPG từ ý tưởng đến bản chơi được trong một ngày.",
+        "en": "Built a playable puzzle-RPG prototype from first concept to pitch in twenty-four hours."
+      },
+      "summary": {
+        "vi": "Bài dự thi Prompt To Play của VNGGames (dự án nhóm CoravaMaris): thiết kế màn chơi, xử lý âm thanh và trình bày nguyên mẫu puzzle-RPG hoàn chỉnh trong 24 giờ.",
+        "en": "VNGGames Prompt To Play entry (CoravaMaris team project): designed levels, handled audio and pitched a playable puzzle-RPG prototype built in 24 hours."
+      },
+      "contributions": [
+        {
+          "vi": "Thiết kế màn chơi và nhịp giải đố puzzle-RPG",
+          "en": "Designed puzzle-RPG levels and pacing"
+        },
+        {
+          "vi": "Phụ trách âm thanh cho nguyên mẫu dự thi",
+          "en": "Produced audio for the contest prototype"
+        },
+        {
+          "vi": "Xây dựng slide và trực tiếp trình bày ý tưởng",
+          "en": "Built the deck and delivered the pitch"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Hoàn thành nguyên mẫu chơi được trong 24 giờ, đạt Top 26 cuộc thi.",
+          "en": "Shipped a playable prototype in 24 hours, placing in the Top 26."
+        },
+        "basis": "owner_reported"
+      },
+      "links": [
+        {
+          "label": "Tư liệu dự thi",
+          "url": "https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy",
+          "kind": "original"
+        }
+      ],
+      "media": [],
+      "related": [
+        "apex-chaos",
+        "ragnarok-the-last-island"
+      ],
+      "source_files": [
+        "source/src/content.ts"
       ]
     }
   ],

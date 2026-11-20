@@ -338,6 +338,8 @@ const statuses = {
     source_link_available: ['Có bản gốc để nghe', 'Original available'],
     thesis_working_draft: ['Khóa luận đang triển khai', 'Thesis working draft'],
     owner_reported_case: ['Gia sư 1:1', 'One-to-one tutoring'],
+    completed_internship: ['Thực tập sản xuất', 'Production internship'],
+    contest_entry: ['Top 26 · Game jam 24h', 'Top 26 · 24h Game Jam'],
 };
 const sectionColors = {
     'live-production': '#b9a4f3',
@@ -445,7 +447,8 @@ function paintIdentity(p) {
     const last = words.pop();
     const first = words.join(' ');
     const nx = 368;
-    const size = fit(c, first, nx, 184, 600, 80, C.ink, 800, 'left', -1.5);
+    const size = fit(c, first, nx, 166, 600, 76, C.ink, 800, 'left', -1.5);
+    const lastY = 166 + size * 0.94;
     c.save();
     c.shadowColor = 'rgba(255,154,60,.45)';
     c.shadowBlur = 24;
@@ -453,17 +456,44 @@ function paintIdentity(p) {
     c.letterSpacing = '-1.5px';
     c.fillStyle = grad(c, nx, 0, nx + 360, 0, [[0, C.amber], [1, C.amberHi]]);
     c.textAlign = 'left';
-    c.fillText(last, nx, 184 + size * 0.94);
+    c.fillText(last, nx, lastY);
     c.restore();
     c.fillStyle = C.amber;
-    c.fillRect(nx, 184 + size * 0.94 + 22, 74, 3.5);
-    fit(c, tx(person.role), nx, 184 + size * 0.94 + 58, 610, 22, C.cyan, 700, 'left', 0.2);
-    wrap(c, tx(person.lead), nx, 184 + size * 0.94 + 100, 616, 23, 32, '#c9d8e3', 500, 3);
+    c.fillRect(nx, lastY + 16, 74, 3.5);
+    fit(c, tx(person.role), nx, lastY + 48, 610, 22, C.cyan, 700, 'left', 0.2);
+    const leadY = lastY + 84;
+    const leadLines = wrap(c, tx(person.lead), nx, leadY, 616, 21, 28, '#c9d8e3', 500, 3);
+    // location & phone pills
+    const pillY = leadY + Math.max(1, leadLines) * 28 + 8;
+    const drawInfoPill = (path, label, px0, col, fill) => {
+        if (!label) return 0;
+        const tw = measure(c, label, 13, 700, 0.4);
+        const pw0 = tw + 42, ph0 = 28;
+        rr(c, px0, pillY, pw0, ph0, 14);
+        c.fillStyle = fill;
+        c.fill();
+        c.strokeStyle = alpha(col, 0.45);
+        c.lineWidth = 1.2;
+        c.stroke();
+        icon(c, path, px0 + 18, pillY + ph0 / 2, 13, col, 1.8);
+        text(c, label, px0 + 31, pillY + 18.5, 13, '#e6f1f8', 700, 'left', 0.4);
+        return pw0;
+    };
+    const locTxt = tx(person.location);
+    const phoneTxt = tx(person.phone);
+    let ix = nx;
+    if (locTxt) {
+        const w0 = drawInfoPill('M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', locTxt, ix, C.cyan, 'rgba(143,227,255,.08)');
+        ix += w0 + 10;
+    }
+    if (phoneTxt) {
+        drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, C.amberHi, 'rgba(255,154,60,.08)');
+    }
     // discipline radar
     const secs = portfolio.sections;
     const max = Math.max(...secs.map((x) => x.work_ids.length));
     const activeSection = works.get(s.selected)?.section;
-    const cx = 214, cy = 582, R = 88;
+    const cx = 214, cy = 572, R = 82;
     const ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / secs.length;
     c.save();
     c.strokeStyle = 'rgba(150,196,224,.14)';
@@ -498,56 +528,56 @@ function paintIdentity(p) {
         c.shadowBlur = on ? 16 : 6;
         c.fill();
         c.shadowBlur = 0;
-        const bx = cx + Math.cos(ang(i)) * (R + 28), by = cy + Math.sin(ang(i)) * (R + 28);
+        const bx = cx + Math.cos(ang(i)) * (R + 26), by = cy + Math.sin(ang(i)) * (R + 26);
         c.beginPath();
-        c.arc(bx, by, 13, 0, Math.PI * 2);
+        c.arc(bx, by, 12.5, 0, Math.PI * 2);
         c.fillStyle = on ? col : alpha(col.length === 7 ? col : '#ffffff', 0.14);
         c.fill();
         c.strokeStyle = col;
         c.lineWidth = 1.5;
         c.stroke();
-        text(c, String(i + 1), bx, by + 5, 14, on ? '#06101a' : col, 800, 'center');
+        text(c, String(i + 1), bx, by + 5, 13.5, on ? '#06101a' : col, 800, 'center');
     });
     c.restore();
     text(c, String(secs.reduce((n, x) => n + x.work_ids.length, 0)), cx, cy + 9, 30, C.ink, 800, 'center');
     text(c, tx(ui.works), cx, cy + 27, 10.5, C.mute, 700, 'center', 2);
     // discipline list (click = filter)
     const lx = 438, lw = 546;
-    text(c, '//', lx, 466, 14, C.amber, 800);
-    text(c, tx(ui.discipline) + ' · ' + String(secs.length).padStart(2, '0'), lx + 26, 466, 13, C.mute, 800, 'left', 3);
+    text(c, '//', lx, 462, 14, C.amber, 800);
+    text(c, tx(ui.discipline) + ' · ' + String(secs.length).padStart(2, '0'), lx + 26, 462, 13, C.mute, 800, 'left', 3);
     secs.forEach((sec, i) => {
-        const y = 484 + i * 38, hot = p.hot('disc:' + sec.id), on = sec.id === activeSection || s.discipline === sec.id;
+        const y = 480 + i * 37, hot = p.hot('disc:' + sec.id), on = sec.id === activeSection || s.discipline === sec.id;
         const col = sectionColor(sec.id);
-        regions.push({ x: lx, y, w: lw, h: 34, id: 'disc:' + sec.id, kind: 'discipline', data: sec.id, cursor: 'pointer' });
+        regions.push({ x: lx, y, w: lw, h: 33, id: 'disc:' + sec.id, kind: 'discipline', data: sec.id, cursor: 'pointer' });
         if (hot || on) {
-            rr(c, lx, y, lw, 34, 9);
+            rr(c, lx, y, lw, 33, 9);
             c.fillStyle = hot ? 'rgba(143,227,255,.12)' : 'rgba(255,154,60,.10)';
             c.fill();
             c.fillStyle = col;
-            c.fillRect(lx, y + 6, 3.5, 24);
+            c.fillRect(lx, y + 6, 3.5, 22);
         }
         c.beginPath();
-        c.arc(lx + 28, y + 18, 12, 0, Math.PI * 2);
+        c.arc(lx + 28, y + 17, 12, 0, Math.PI * 2);
         c.fillStyle = alpha(col, 0.16);
         c.fill();
         c.strokeStyle = col;
         c.lineWidth = 1.4;
         c.stroke();
-        text(c, String(i + 1), lx + 28, y + 23, 13, col, 800, 'center');
-        fit(c, tx(sec.label), lx + 54, y + 24, 230, 20, on ? C.ink : '#dfeaf2', 700);
+        text(c, String(i + 1), lx + 28, y + 22, 13, col, 800, 'center');
+        fit(c, tx(sec.label), lx + 54, y + 23, 230, 20, on ? C.ink : '#dfeaf2', 700);
         const bx = lx + 300, bw = 180;
-        rr(c, bx, y + 14, bw, 8, 4);
+        rr(c, bx, y + 13, bw, 8, 4);
         c.fillStyle = 'rgba(255,255,255,.07)';
         c.fill();
-        rr(c, bx, y + 14, Math.max(8, (bw * sec.work_ids.length) / max), 8, 4);
+        rr(c, bx, y + 13, Math.max(8, (bw * sec.work_ids.length) / max), 8, 4);
         c.fillStyle = grad(c, bx, 0, bx + bw, 0, [[0, col], [1, mix(col, '#ffffff', 0.35)]]);
         c.fill();
-        text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 24, 19, C.amberHi, 800, 'right');
+        text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 23, 19, C.amberHi, 800, 'right');
     });
     // education — anchored to the frame so short surfaces never clip it
-    const eduY = Math.min(722, p.h - 34);
+    const eduY = Math.min(728, p.h - 30);
     c.fillStyle = 'rgba(150,196,224,.2)';
-    c.fillRect(48, eduY - 19, p.w - 96, 1);
+    c.fillRect(48, eduY - 20, p.w - 96, 1);
     const edu = tx(portfolio.person.education);
     fit(c, edu, 48, eduY, p.w - 96, 14, C.dim, 600, 'left', 0.2, 10);
 }
@@ -820,26 +850,28 @@ function dossier(p, id, a, dy) {
     }
     // links (real destinations)
     const links = wk.links ?? [];
-    let lx = 48;
-    text(c, tx(ui.source), 48, Math.min(cur + 32, 580), 11.5, C.dim, 800, 'left', 2.4);
-    const ly = Math.min(cur + 46, 596);
-    links.slice(0, 3).forEach((l, i) => {
-        const label = truncate(c, l.label, 250, 17, 800);
-        const bw = measure(c, label, 17, 800, 0.3) + 66;
-        if (lx + bw > w - 48)
-            return;
-        const hot = p.hot('lnk:' + i);
-        regions.push({ x: lx, y: ly + dy, w: bw, h: 46, id: 'lnk:' + i, kind: 'link', data: l.url, cursor: 'pointer' });
-        rr(c, lx, ly, bw, 46, 12);
-        c.fillStyle = hot ? C.amber : 'rgba(255,154,60,.1)';
-        c.fill();
-        c.strokeStyle = C.amber;
-        c.lineWidth = 1.8;
-        c.stroke();
-        text(c, label, lx + 20, ly + 29, 17, hot ? '#1b0f03' : C.amberHi, 800, 'left', 0.3);
-        arrow(c, lx + bw - 28, ly + 23, 17, hot ? '#1b0f03' : C.amber);
-        lx += bw + 12;
-    });
+    if (links.length) {
+        let lx = 48;
+        text(c, tx(ui.source), 48, Math.min(cur + 32, 580), 11.5, C.dim, 800, 'left', 2.4);
+        const ly = Math.min(cur + 46, 596);
+        links.slice(0, 3).forEach((l, i) => {
+            const label = truncate(c, l.label, 250, 17, 800);
+            const bw = measure(c, label, 17, 800, 0.3) + 66;
+            if (lx + bw > w - 48)
+                return;
+            const hot = p.hot('lnk:' + i);
+            regions.push({ x: lx, y: ly + dy, w: bw, h: 46, id: 'lnk:' + i, kind: 'link', data: l.url, cursor: 'pointer' });
+            rr(c, lx, ly, bw, 46, 12);
+            c.fillStyle = hot ? C.amber : 'rgba(255,154,60,.1)';
+            c.fill();
+            c.strokeStyle = C.amber;
+            c.lineWidth = 1.8;
+            c.stroke();
+            text(c, label, lx + 20, ly + 29, 17, hot ? '#1b0f03' : C.amberHi, 800, 'left', 0.3);
+            arrow(c, lx + bw - 28, ly + 23, 17, hot ? '#1b0f03' : C.amber);
+            lx += bw + 12;
+        });
+    }
     // same-discipline chips (archive navigation)
     const sec = sections.get(wk.section);
     const ry = 658;
@@ -1649,6 +1681,7 @@ export function createExhibition(renderer) {
         `<h2>${esc(tx(person.name))}</h2>`,
         `<p class="ex-role-line">${esc(tx(person.role))}</p>`,
         `<p>${esc(tx(person.lead))}</p>`,
+        `<p class="ex-education">${esc(tx(person.location))} · ${esc(tx(person.phone))}</p>`,
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
         `<ul>${portfolio.sections.map(section =>
           `<li><span>${esc(tx(section.label))}</span> <b>${section.work_ids.length}</b></li>`).join('')}</ul>`,
