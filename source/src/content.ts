@@ -34,7 +34,7 @@ export interface PanelContent {
 export const STUDIO = {
   name: 'LÊ QUỐC KHÁNH',
   person: 'LÊ QUỐC KHÁNH',
-  role: 'Sản xuất nội dung · sự kiện · trải nghiệm số.',
+  role: 'Creative Producer - UX Creator',
   email: 'mencan308@gmail.com',
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',
@@ -59,9 +59,9 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'about',
     kicker:'HỒ SƠ',
     title:'LÊ QUỐC KHÁNH',
-    subtitle:'Sản xuất nội dung · tổ chức sự kiện · thiết kế trải nghiệm số.',
+    subtitle:'Creative Producer - UX Creator',
     body:[
-      'Sản xuất nội dung video, điều phối hậu trường sự kiện và xây dựng sản phẩm số tương tác.',
+      'Mang ý tưởng từ nháp đến với trải nghiệm thực tế.',
     ],
     stats:[
       { k:'Video nhiều lượt xem nhất', v:'1,1M' },

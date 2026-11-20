@@ -363,15 +363,47 @@ const iconPaths = {
     tiktok: 'M14 3v12a5 5 0 1 1-5-5M14 3c0 4 3 6 7 6',
     github: 'M9 21v-4c-4 1-6-1-6-4M15 21v-4c4-1 5-3 5-6 0-2-1-3-2-4l.1-4-4 2a10 10 0 0 0-4 0L6 3v4c-1 1-2 2-2 4 0 3 2 5 5 6',
 };
+const workProofs = {
+    'mot-chut-yeu-thuong-3': {
+        badge: { vi: '500 SUẤT HỌC BỔNG · 2.000 MŨ BẢO HIỂM', en: '500 GRANTS · 2,000 HELMETS' },
+        tag: { vi: '500 HỌC BỔNG', en: '500 GRANTS' },
+        tier: 'impact',
+    },
+    'que-qua-quao': {
+        badge: { vi: '1,1M VIEWS · 4.000+ FOLLOWERS', en: '1.1M VIEWS · 4,000+ FOLLOWERS' },
+        tag: { vi: '1,1M VIEWS', en: '1.1M VIEWS' },
+        tier: 'impact',
+    },
+    'prompt-to-play-vnggames': {
+        badge: { vi: 'TOP 26 · VNGGAMES 24H GAME JAM', en: 'TOP 26 · VNGGAMES 24H GAME JAM' },
+        tag: { vi: 'TOP 26', en: 'TOP 26' },
+        tier: 'award',
+    },
+    mathpath: {
+        badge: { vi: '7 CHẶNG HỌC · LIVING BOARD', en: '7 STAGES · LIVING BOARD' },
+        tag: { vi: '7 CHẶNG HỌC', en: '7 STAGES' },
+        tier: 'product',
+    },
+    'apex-chaos': {
+        badge: { vi: 'CHƠI NGAY TRÊN ITCH.IO · 5 ĐẤU TRƯỜNG', en: 'PLAYABLE ON ITCH.IO · 5 ARENAS' },
+        tag: { vi: 'ITCH.IO', en: 'ITCH.IO' },
+        tier: 'live',
+    },
+    'neu-ngay-mai': {
+        badge: { vi: 'PHÁT HÀNH SPOTIFY · LYRIC VIDEO', en: 'ON SPOTIFY · LYRIC VIDEO' },
+        tag: { vi: 'SPOTIFY', en: 'SPOTIFY' },
+        tier: 'release',
+    },
+};
 const ui = {
     d1: { vi: 'HỒ SƠ PHI CÔNG', en: 'PILOT PROFILE' },
     d2: { vi: 'DỰ ÁN', en: 'PROJECTS' },
-    d3: { vi: 'MỘT VIỆC ĐÃ LÀM', en: 'ONE JOB, IN FULL' },
+    d3: { vi: 'VAI TRÒ & KẾT QUẢ', en: 'ROLE & OUTCOME' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
     contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' },
     overview: { vi: 'TỔNG QUAN', en: 'OVERVIEW' },
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
-    related: { vi: 'CÙNG LĨNH VỰC', en: 'SAME FIELD' },
+    related: { vi: 'DỰ ÁN KHÁC', en: 'OTHER PROJECTS' },
     channels: { vi: 'KÊNH CÁ NHÂN', en: 'PERSONAL CHANNEL' },
     source: { vi: 'MỞ RA XEM', en: 'OPEN' },
     navRail: { vi: 'HX—9 / NAV', en: 'HX—9 / NAV' },
@@ -448,8 +480,8 @@ function paintIdentity(p) {
     const last = words.pop();
     const first = words.join(' ');
     const nx = 368;
-    const size = fit(c, first, nx, 158, 600, 74, C.ink, 800, 'left', -1.5);
-    const lastY = 158 + size * 0.94;
+    const size = fit(c, first, nx, 146, 600, 74, C.ink, 800, 'left', -1.5);
+    const lastY = 146 + size * 0.94;
     c.save();
     c.shadowColor = 'rgba(255,154,60,.45)';
     c.shadowBlur = 24;
@@ -460,39 +492,52 @@ function paintIdentity(p) {
     c.fillText(last, nx, lastY);
     c.restore();
     c.fillStyle = C.amber;
-    c.fillRect(nx, lastY + 14, 74, 3.5);
-    fit(c, tx(person.role), nx, lastY + 44, 610, 22, C.cyan, 700, 'left', 0.2);
-    const leadY = lastY + 78;
-    const leadLines = wrap(c, tx(person.lead), nx, leadY, 616, 20.5, 27, '#c9d8e3', 500, 3);
-    // location, phone & current internship pills
-    const pillY = leadY + Math.max(1, leadLines) * 27 + 8;
-    const drawInfoPill = (path, label, px0, py0, col, fill, ph0 = 27) => {
+    c.fillRect(nx, lastY + 12, 74, 3.5);
+    fit(c, tx(person.role), nx, lastY + 42, 610, 23.5, C.cyan, 800, 'left', 0.2);
+    const leadY = lastY + 72;
+    const leadLines = wrap(c, tx(person.lead), nx, leadY, 616, 19.5, 25, '#dce8f2', 500, 2);
+    // primary experience card (Sen Viet internship) above secondary contact pills
+    const expTxt = tx(person.experience);
+    const expY = leadY + Math.max(1, leadLines) * 25 + 10;
+    let pillY = expY;
+    if (expTxt) {
+        const expW = w - 48 - nx;
+        const expH = 38;
+        rr(c, nx, expY, expW, expH, 10);
+        c.fillStyle = 'rgba(109,255,194,.09)';
+        c.fill();
+        c.strokeStyle = 'rgba(109,255,194,.42)';
+        c.lineWidth = 1.3;
+        c.stroke();
+        c.fillStyle = C.mint;
+        c.fillRect(nx, expY + 8, 3.5, expH - 16);
+        icon(c, 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M2 7h20v13H2z', nx + 22, expY + expH / 2, 16, C.mint, 1.9);
+        fit(c, expTxt, nx + 40, expY + 25, expW - 56, 15.5, '#eef8f4', 800, 'left', 0.2, 12);
+        pillY = expY + expH + 8;
+    }
+    const drawInfoPill = (path, label, px0, py0, col, fill, ph0 = 26) => {
         if (!label) return 0;
-        const tw = measure(c, label, 13, 700, 0.3);
-        const pw0 = Math.min(w - 48 - px0, tw + 42);
+        const tw = measure(c, label, 12.5, 600, 0.2);
+        const pw0 = Math.min(w - 48 - px0, tw + 38);
         rr(c, px0, py0, pw0, ph0, ph0 / 2);
         c.fillStyle = fill;
         c.fill();
-        c.strokeStyle = alpha(col, 0.45);
-        c.lineWidth = 1.2;
+        c.strokeStyle = alpha(col, 0.32);
+        c.lineWidth = 1.1;
         c.stroke();
-        icon(c, path, px0 + 18, py0 + ph0 / 2, 13, col, 1.8);
-        fit(c, label, px0 + 31, py0 + 18, pw0 - 44, 13, '#e6f1f8', 700, 'left', 0.3, 10.5);
+        icon(c, path, px0 + 16, py0 + ph0 / 2, 12, col, 1.7);
+        fit(c, label, px0 + 28, py0 + 17, pw0 - 40, 12.5, '#b8ccda', 600, 'left', 0.2, 10.5);
         return pw0;
     };
     const locTxt = tx(person.location);
     const phoneTxt = tx(person.phone);
-    const expTxt = tx(person.experience);
     let ix = nx;
     if (locTxt) {
-        const w0 = drawInfoPill('M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', locTxt, ix, pillY, C.cyan, 'rgba(143,227,255,.08)');
+        const w0 = drawInfoPill('M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', locTxt, ix, pillY, C.cyan, 'rgba(255,255,255,.04)');
         ix += w0 + 10;
     }
     if (phoneTxt) {
-        drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, pillY, C.amberHi, 'rgba(255,154,60,.08)');
-    }
-    if (expTxt) {
-        drawInfoPill('M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M2 7h20v13H2z', expTxt, nx, pillY + 34, C.mint, 'rgba(109,255,194,.08)', 28);
+        drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, pillY, C.amberHi, 'rgba(255,255,255,.04)');
     }
     // discipline radar
     const secs = portfolio.sections;
@@ -675,28 +720,41 @@ function hero(p, id, a, dx) {
     c.shadowBlur = 14;
     c.fill();
     c.shadowBlur = 0;
-    text(c, tx(sections.get(wk.section)?.label).toUpperCase(), tx0 + 20, y + 56, 16, accent, 800, 'left', 3);
+    text(c, tx(sections.get(wk.section)?.label).toUpperCase(), tx0 + 20, y + 56, 15.5, accent, 800, 'left', 3);
+    if (wk.tagline)
+        fit(c, tx(wk.tagline), tx0 + 20, y + 80, maxW - 20, 14, '#9ab2c4', 500, 'left', 0.2, 11);
     const idx = portfolio.home_order.indexOf(id);
     if (idx >= 0) {
         text(c, String(idx + 1).padStart(2, '0'), x + w - 46, y + 60, 34, 'rgba(255,255,255,.92)', 800, 'right', -1);
         text(c, `/ ${String(portfolio.home_order.length).padStart(2, '0')}`, x + w - 46, y + 82, 13, C.mute, 700, 'right', 2);
     }
-    const chipsY = y + h - 70;
+    const proof = workProofs[id];
+    const chipsY = y + h - 54;
     const headY = chipsY - 62;
-    const tagY = headY - 54;
+    const proofY = headY - 56;
     if (wk.headline)
-        wrap(c, tx(wk.headline), tx0, headY, maxW, 21, 29, '#cfdde8', 500, 2);
-    if (wk.tagline)
-        fit(c, tx(wk.tagline), tx0, tagY, maxW, 26, C.amberHi, 700);
-    titleBlock(c, tx(wk.title), tx0, tagY - 46, maxW + (square ? 0 : 120));
+        wrap(c, tx(wk.headline), tx0, headY, maxW, 20, 26, '#e2eef6', 500, 2);
+    if (proof) {
+        const pCol = proof.tier === 'award' || proof.tier === 'impact' ? C.amberHi : C.mint;
+        const pFill = proof.tier === 'award' || proof.tier === 'impact' ? 'rgba(255,154,60,.18)' : 'rgba(109,255,194,.14)';
+        const pLabel = tx(proof.badge);
+        let pSize = 13.5;
+        while (pSize > 10.5 && measure(c, pLabel, pSize, 800, 0.7) + 46 > maxW)
+            pSize -= 0.5;
+        chip(c, pLabel, tx0, proofY, pSize, pCol, { fill: pFill, dot: true, h: 34, padX: 14, track: 0.7, weight: 800 });
+        titleBlock(c, tx(wk.title), tx0, proofY - 22, maxW + (square ? 0 : 120));
+    }
+    else {
+        titleBlock(c, tx(wk.title), tx0, headY - 34, maxW + (square ? 0 : 120));
+    }
     let cx = tx0;
-    const role = truncate(c, tx(wk.role), square ? 392 : 560, 15, 700);
-    const r1 = chip(c, role, cx, chipsY, 15, C.cyan, { fill: 'rgba(8,20,32,.75)', weight: 700, track: 0.4, padX: 14, h: 34 });
+    const role = truncate(c, tx(wk.role), square ? 392 : 520, 14, 700);
+    const r1 = chip(c, role, cx, chipsY, 14, C.cyan, { fill: 'rgba(8,20,32,.78)', weight: 700, track: 0.3, padX: 14, h: 32 });
     cx += r1.w + 10;
-    if (!square) {
+    if (!square && wk.status !== 'contest_entry') {
         const st = statuses[wk.status]?.[s.lang === 'vi' ? 0 : 1];
         if (st)
-            chip(c, st, cx, chipsY, 13, C.mint, { fill: 'rgba(8,24,22,.75)', dot: true, h: 34, track: 0.6, weight: 700 });
+            chip(c, st, cx, chipsY, 12.5, C.mute, { fill: 'rgba(8,20,32,.72)', dot: true, h: 32, track: 0.5, weight: 700 });
     }
     c.restore();
 }
@@ -772,6 +830,11 @@ function paintWorks(p) {
         c.fillStyle = accent;
         c.fillRect(x, y + th - 4, tw * (on ? 1 : 0.28), 4);
         text(c, String(i + 1).padStart(2, '0'), x + 16, y + 30, 15, on ? C.amberHi : 'rgba(255,255,255,.8)', 800, 'left', 1.5);
+        const cardProof = workProofs[id];
+        if (cardProof) {
+            const pCol = cardProof.tier === 'award' || cardProof.tier === 'impact' ? C.amberHi : C.mint;
+            chip(c, tx(cardProof.tag), x + tw - 12, y + 12, 10.5, pCol, { align: 'right', h: 22, padX: 9, track: 0.6, weight: 800, fill: 'rgba(4,12,20,.82)' });
+        }
         const label = tx(wk.title);
         const sz = fit(c, label, x + 16, y + th - 24, tw - 56, 22, '#fff', 800, 'left', -0.3, 13);
         void sz;
@@ -805,22 +868,32 @@ function dossier(p, id, a, dy) {
     c.save();
     c.globalAlpha = a;
     c.translate(0, dy);
-    // section · year
-    icon(c, iconPaths[wk.section], 64, 106, 28, accent, 1.8);
-    text(c, tx(sections.get(wk.section)?.label).toUpperCase(), 90, 112, 15, accent, 800, 'left', 3);
-    if (wk.year)
-        chip(c, String(wk.year), w - 48, 92, 14, C.cyan, { align: 'right', h: 28, track: 1.4 });
-    fit(c, tx(wk.title), 48, 178, w - 96, 54, '#fff', 800, 'left', -1, 28);
+    // section + status · year
+    icon(c, iconPaths[wk.section], 64, 102, 26, accent, 1.8);
+    text(c, tx(sections.get(wk.section)?.label).toUpperCase(), 90, 108, 15, accent, 800, 'left', 3);
+    const st = statuses[wk.status]?.[s.lang === 'vi' ? 0 : 1];
+    const metaChip = wk.year && st ? `${wk.year} · ${st}` : wk.year ? String(wk.year) : st;
+    if (metaChip)
+        chip(c, metaChip, w - 48, 88, 12.5, C.cyan, { align: 'right', dot: !!st, h: 28, padX: 12, track: 0.7, fill: 'rgba(143,227,255,.07)', weight: 700 });
+    fit(c, tx(wk.title), 48, 164, w - 96, 48, '#fff', 800, 'left', -1, 26);
     if (wk.tagline)
-        fit(c, tx(wk.tagline), 48, 214, w - 96, 22, '#9ddcff', 600);
-    fit(c, tx(wk.role), 48, 246, w - 96, 19, C.amberHi, 700);
+        fit(c, tx(wk.tagline), 48, 196, w - 96, 15, '#8fa9bc', 500, 'left', 0.2, 12);
     c.fillStyle = 'rgba(150,196,224,.2)';
-    c.fillRect(48, 266, w - 96, 1);
-    let cur = 300;
+    c.fillRect(48, 212, w - 96, 1);
+    // role + detailed contributions
+    text(c, '//', 48, 240, 14, C.amber, 800);
+    text(c, tx(wk.contributions?.length ? ui.contribution : ui.overview), 74, 240, 13, C.mute, 800, 'left', 3);
+    rr(c, 48, 254, w - 96, 36, 9);
+    c.fillStyle = 'rgba(143,227,255,.09)';
+    c.fill();
+    c.strokeStyle = 'rgba(143,227,255,.34)';
+    c.lineWidth = 1.2;
+    c.stroke();
+    c.fillStyle = C.cyan;
+    c.fillRect(48, 261, 3.5, 22);
+    fit(c, tx(wk.role), 64, 278, w - 128, 17, C.cyan, 800, 'left', 0.2, 12.5);
+    let cur = 318;
     const hasContrib = !!wk.contributions?.length;
-    text(c, '//', 48, cur, 14, C.amber, 800);
-    text(c, tx(hasContrib ? ui.contribution : ui.overview), 74, cur, 13, C.mute, 800, 'left', 3);
-    cur += 36;
     if (hasContrib) {
         for (const item of wk.contributions.slice(0, 4)) {
             c.save();
@@ -829,64 +902,77 @@ function dossier(p, id, a, dy) {
             c.fillStyle = C.amber;
             c.fillRect(-4, -4, 8, 8);
             c.restore();
-            const n = wrap(c, tx(item), 78, cur, w - 126, 20, 27, '#d6e3ec', 500, 2);
-            cur += n * 27 + 11;
+            const n = wrap(c, tx(item), 78, cur, w - 126, 19, 25, '#e2edf5', 500, 2);
+            cur += n * 25 + 8;
+        }
+        if (wk.contributions.length === 1 && wk.summary) {
+            cur += 4;
+            const n = wrap(c, tx(wk.summary), 48, cur, w - 96, 17.5, 24, '#b8ccd9', 500, 2);
+            cur += n * 24 + 6;
         }
     }
     else {
-        const n = wrap(c, tx(wk.summary), 48, cur, w - 96, 20, 28, '#d6e3ec', 500, 4);
-        cur += n * 28 + 8;
+        const n = wrap(c, tx(wk.summary), 48, cur, w - 96, 19, 26, '#e2edf5', 500, 4);
+        cur += n * 26 + 8;
     }
-    cur += 4;
+    // detailed outcome
     if (wk.outcome) {
-        const hh = 108;
-        const y0 = Math.min(cur, 470);
+        const hh = 118;
+        const y0 = Math.min(Math.max(cur + 6, 388), 444);
         rr(c, 48, y0, w - 96, hh, 14);
-        c.fillStyle = 'rgba(255,154,60,.08)';
+        c.fillStyle = 'rgba(255,154,60,.10)';
         c.fill();
-        c.strokeStyle = 'rgba(255,154,60,.38)';
-        c.lineWidth = 1.4;
+        c.strokeStyle = 'rgba(255,154,60,.45)';
+        c.lineWidth = 1.5;
         c.stroke();
         c.fillStyle = C.amber;
-        c.fillRect(48, y0 + 14, 4, hh - 28);
-        text(c, tx(ui.outcome), 72, y0 + 30, 12.5, C.amber, 800, 'left', 3);
-        wrap(c, tx(wk.outcome.text), 72, y0 + 58, w - 144, 18.5, 25, '#e3edf4', 500, 2);
+        c.fillRect(48, y0 + 14, 4.5, hh - 28);
+        text(c, tx(ui.outcome), 72, y0 + 28, 13, C.amber, 800, 'left', 3);
+        const proof = workProofs[id];
+        if (proof) {
+            const pCol = proof.tier === 'award' || proof.tier === 'impact' ? C.amberHi : C.mint;
+            chip(c, tx(proof.tag), w - 66, y0 + 12, 11, pCol, { align: 'right', h: 24, padX: 10, track: 0.7, weight: 800, fill: 'rgba(6,14,22,.78)' });
+        }
+        wrap(c, tx(wk.outcome.text), 72, y0 + 58, w - 144, 19, 25.5, '#f0f7fc', 600, 3);
         cur = y0 + hh;
     }
     // links (real destinations)
     const links = wk.links ?? [];
     if (links.length) {
         let lx = 48;
-        text(c, tx(ui.source), 48, Math.min(cur + 32, 580), 11.5, C.dim, 800, 'left', 2.4);
-        const ly = Math.min(cur + 46, 596);
+        text(c, tx(ui.source), 48, Math.min(cur + 24, 582), 11.5, C.dim, 800, 'left', 2.4);
+        const ly = Math.min(cur + 36, 594);
         links.slice(0, 3).forEach((l, i) => {
-            const label = truncate(c, l.label, 250, 17, 800);
-            const bw = measure(c, label, 17, 800, 0.3) + 66;
+            const label = truncate(c, l.label, 250, 16.5, 800);
+            const bw = measure(c, label, 16.5, 800, 0.3) + 64;
             if (lx + bw > w - 48)
                 return;
             const hot = p.hot('lnk:' + i);
-            regions.push({ x: lx, y: ly + dy, w: bw, h: 46, id: 'lnk:' + i, kind: 'link', data: l.url, cursor: 'pointer' });
-            rr(c, lx, ly, bw, 46, 12);
-            c.fillStyle = hot ? C.amber : 'rgba(255,154,60,.1)';
+            regions.push({ x: lx, y: ly + dy, w: bw, h: 44, id: 'lnk:' + i, kind: 'link', data: l.url, cursor: 'pointer' });
+            rr(c, lx, ly, bw, 44, 12);
+            c.fillStyle = hot ? C.amber : 'rgba(255,154,60,.11)';
             c.fill();
             c.strokeStyle = C.amber;
             c.lineWidth = 1.8;
             c.stroke();
-            text(c, label, lx + 20, ly + 29, 17, hot ? '#1b0f03' : C.amberHi, 800, 'left', 0.3);
-            arrow(c, lx + bw - 28, ly + 23, 17, hot ? '#1b0f03' : C.amber);
+            text(c, label, lx + 20, ly + 28, 16.5, hot ? '#1b0f03' : C.amberHi, 800, 'left', 0.3);
+            arrow(c, lx + bw - 27, ly + 22, 17, hot ? '#1b0f03' : C.amber);
             lx += bw + 12;
         });
     }
-    // same-discipline chips (archive navigation)
-    const sec = sections.get(wk.section);
-    const ry = 658;
+    // featured-project quick switchers (same discipline first, then remaining main projects)
+    const secIds = new Set(sections.get(wk.section)?.work_ids ?? []);
+    const featuredOthers = portfolio.home_order.filter((wid) => wid !== id);
+    const orderedOthers = [
+        ...featuredOthers.filter((wid) => secIds.has(wid)),
+        ...featuredOthers.filter((wid) => !secIds.has(wid)),
+    ];
+    const ry = 656;
     let rx = 48;
     text(c, tx(ui.related), rx, ry + 20, 11.5, C.dim, 800, 'left', 2.4);
     rx += measure(c, tx(ui.related), 11.5, 800, 2.4) + 18;
-    for (const wid of sec?.work_ids ?? []) {
-        if (wid === id)
-            continue;
-        const t = truncate(c, tx(works.get(wid)?.title), 150, 14, 700);
+    for (const wid of orderedOthers) {
+        const t = truncate(c, tx(works.get(wid)?.title), 160, 14, 700);
         const cw = measure(c, t, 14, 700, 0.2) + 24;
         if (rx + cw > w - 48)
             break;
@@ -907,10 +993,6 @@ function paintEvidence(p) {
     const { c, w, s, tx, regions } = p;
     c.drawImage(p.backdrop, 0, 0);
     rail(p, 'HX—9 / 03', tx(ui.d3), C.amber);
-    const wk = works.get(s.selected);
-    const st = statuses[wk.status]?.[s.lang === 'vi' ? 0 : 1];
-    if (st)
-        chip(c, st, w - 48, 34, 11.5, C.mint, { align: 'right', dot: true, h: 26, fill: 'rgba(109,255,194,.07)', weight: 800 });
     const e = ease(s.transition);
     if (s.transition < 1) {
         dossier(p, s.prev, (1 - e) * 0.9, 0);
@@ -1715,8 +1797,8 @@ export function createExhibition(renderer) {
       evidence.innerHTML = `<h2>${esc(tx(ui.d3))}</h2>` +
         `<p class="ex-evidence-title">${esc(tx(work?.title))}</p>` +
         (state ? `<p class="ex-evidence-state">${esc(state)}</p>` : '') +
-        `<p>${esc(tx(work?.headline ?? work?.summary))}</p>` +
         `<p class="ex-contribution">${esc(tx(ui.contribution))}: ${esc(tx(work?.role))}</p>` +
+        (work?.outcome?.text ? `<p>${esc(tx(ui.outcome))}: ${esc(tx(work.outcome.text))}</p>` : '') +
         `<ul class="ex-channels">${social.map(channel =>
           `<li><a href="${esc(channel.url)}" rel="noopener noreferrer" target="_blank">${esc(channel.label)}</a></li>`).join('')}</ul>` +
         `<button type="button" class="ex-launch" data-launch="true"${ready ? '' : ' aria-disabled="true"'}>` +
