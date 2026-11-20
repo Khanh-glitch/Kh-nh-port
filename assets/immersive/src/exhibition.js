@@ -314,7 +314,7 @@ const media = {
     mathpath: { src: mathpath, color: '#24554b' },
     'apex-chaos': { src: apex, color: '#8b5e32', focus: [0.3, 0.5] },
     'live-performance': { src: livePerformance, color: '#474250', focus: [0.5, 0.35] },
-    'prompt-to-play-vnggames': { src: promptToPlay, color: '#1b6d8f', focus: [0.65, 0.5] },
+    'prompt-to-play-vnggames': { src: promptToPlay, color: '#c87339', focus: [0.52, 0.36] },
 };
 // Owner-supplied personal profiles. The Que Quá Quao account stays on that project only.
 const social = [
@@ -340,7 +340,6 @@ const statuses = {
     source_link_available: ['Có bản gốc để nghe', 'Original available'],
     thesis_working_draft: ['Khóa luận đang triển khai', 'Thesis working draft'],
     owner_reported_case: ['Gia sư 1:1', 'One-to-one tutoring'],
-    completed_internship: ['Thực tập sản xuất', 'Production internship'],
     contest_entry: ['Top 26 · Game jam 24h', 'Top 26 · 24h Game Jam'],
 };
 const sectionColors = {
@@ -366,7 +365,7 @@ const iconPaths = {
 };
 const ui = {
     d1: { vi: 'HỒ SƠ PHI CÔNG', en: 'PILOT PROFILE' },
-    d2: { vi: 'TÁC PHẨM', en: 'WORK' },
+    d2: { vi: 'DỰ ÁN', en: 'PROJECTS' },
     d3: { vi: 'MỘT VIỆC ĐÃ LÀM', en: 'ONE JOB, IN FULL' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
     contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' },
@@ -386,9 +385,9 @@ const ui = {
     destLine2: { vi: 'ĐÃ SẴN SÀNG', en: 'IS READY' },
     destKey: { vi: 'VÀO ĐẢO MENNIVERSE', en: 'ENTER MENNIVERSE' },
     destKeyAlt: { vi: 'hoặc Enter / chạm màn hình', en: 'or Enter / tap the screen' },
-    works: { vi: 'HỒ SƠ', en: 'FILES' },
-    featured: { vi: 'TÁC PHẨM', en: 'FEATURED' },
-    keysSelect: { vi: '‹ › ĐỔI TÁC PHẨM', en: '‹ › CHANGE WORK' },
+    works: { vi: 'DỰ ÁN', en: 'PROJECTS' },
+    featured: { vi: 'DỰ ÁN TIÊU BIỂU', en: 'SELECTED PROJECTS' },
+    keysSelect: { vi: '‹ › ĐỔI DỰ ÁN', en: '‹ › CHANGE PROJECT' },
     keysAll: { vi: 'E BUỒNG LÁI', en: 'E COCKPIT' },
     keysSwipe: { vi: 'RÊ VÀO MÀN ĐỂ XEM', en: 'HOVER A DISPLAY' },
     keysBack: { vi: 'ĐƯA TAY LÊN ĐỂ RA', en: 'LIFT UP TO LEAVE' },
@@ -449,8 +448,8 @@ function paintIdentity(p) {
     const last = words.pop();
     const first = words.join(' ');
     const nx = 368;
-    const size = fit(c, first, nx, 166, 600, 76, C.ink, 800, 'left', -1.5);
-    const lastY = 166 + size * 0.94;
+    const size = fit(c, first, nx, 158, 600, 74, C.ink, 800, 'left', -1.5);
+    const lastY = 158 + size * 0.94;
     c.save();
     c.shadowColor = 'rgba(255,154,60,.45)';
     c.shadowBlur = 24;
@@ -461,41 +460,45 @@ function paintIdentity(p) {
     c.fillText(last, nx, lastY);
     c.restore();
     c.fillStyle = C.amber;
-    c.fillRect(nx, lastY + 16, 74, 3.5);
-    fit(c, tx(person.role), nx, lastY + 48, 610, 22, C.cyan, 700, 'left', 0.2);
-    const leadY = lastY + 84;
-    const leadLines = wrap(c, tx(person.lead), nx, leadY, 616, 21, 28, '#c9d8e3', 500, 3);
-    // location & phone pills
-    const pillY = leadY + Math.max(1, leadLines) * 28 + 8;
-    const drawInfoPill = (path, label, px0, col, fill) => {
+    c.fillRect(nx, lastY + 14, 74, 3.5);
+    fit(c, tx(person.role), nx, lastY + 44, 610, 22, C.cyan, 700, 'left', 0.2);
+    const leadY = lastY + 78;
+    const leadLines = wrap(c, tx(person.lead), nx, leadY, 616, 20.5, 27, '#c9d8e3', 500, 3);
+    // location, phone & current internship pills
+    const pillY = leadY + Math.max(1, leadLines) * 27 + 8;
+    const drawInfoPill = (path, label, px0, py0, col, fill, ph0 = 27) => {
         if (!label) return 0;
-        const tw = measure(c, label, 13, 700, 0.4);
-        const pw0 = tw + 42, ph0 = 28;
-        rr(c, px0, pillY, pw0, ph0, 14);
+        const tw = measure(c, label, 13, 700, 0.3);
+        const pw0 = Math.min(w - 48 - px0, tw + 42);
+        rr(c, px0, py0, pw0, ph0, ph0 / 2);
         c.fillStyle = fill;
         c.fill();
         c.strokeStyle = alpha(col, 0.45);
         c.lineWidth = 1.2;
         c.stroke();
-        icon(c, path, px0 + 18, pillY + ph0 / 2, 13, col, 1.8);
-        text(c, label, px0 + 31, pillY + 18.5, 13, '#e6f1f8', 700, 'left', 0.4);
+        icon(c, path, px0 + 18, py0 + ph0 / 2, 13, col, 1.8);
+        fit(c, label, px0 + 31, py0 + 18, pw0 - 44, 13, '#e6f1f8', 700, 'left', 0.3, 10.5);
         return pw0;
     };
     const locTxt = tx(person.location);
     const phoneTxt = tx(person.phone);
+    const expTxt = tx(person.experience);
     let ix = nx;
     if (locTxt) {
-        const w0 = drawInfoPill('M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', locTxt, ix, C.cyan, 'rgba(143,227,255,.08)');
+        const w0 = drawInfoPill('M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10ZM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', locTxt, ix, pillY, C.cyan, 'rgba(143,227,255,.08)');
         ix += w0 + 10;
     }
     if (phoneTxt) {
-        drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, C.amberHi, 'rgba(255,154,60,.08)');
+        drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, pillY, C.amberHi, 'rgba(255,154,60,.08)');
+    }
+    if (expTxt) {
+        drawInfoPill('M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M2 7h20v13H2z', expTxt, nx, pillY + 34, C.mint, 'rgba(109,255,194,.08)', 28);
     }
     // discipline radar
     const secs = portfolio.sections;
     const max = Math.max(...secs.map((x) => x.work_ids.length));
     const activeSection = works.get(s.selected)?.section;
-    const cx = 214, cy = 572, R = 82;
+    const cx = 214, cy = 576, R = 80;
     const ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / secs.length;
     c.save();
     c.strokeStyle = 'rgba(150,196,224,.14)';
@@ -530,7 +533,7 @@ function paintIdentity(p) {
         c.shadowBlur = on ? 16 : 6;
         c.fill();
         c.shadowBlur = 0;
-        const bx = cx + Math.cos(ang(i)) * (R + 26), by = cy + Math.sin(ang(i)) * (R + 26);
+        const bx = cx + Math.cos(ang(i)) * (R + 25), by = cy + Math.sin(ang(i)) * (R + 25);
         c.beginPath();
         c.arc(bx, by, 12.5, 0, Math.PI * 2);
         c.fillStyle = on ? col : alpha(col.length === 7 ? col : '#ffffff', 0.14);
@@ -545,36 +548,36 @@ function paintIdentity(p) {
     text(c, tx(ui.works), cx, cy + 27, 10.5, C.mute, 700, 'center', 2);
     // discipline list (click = filter)
     const lx = 438, lw = 546;
-    text(c, '//', lx, 462, 14, C.amber, 800);
-    text(c, tx(ui.discipline) + ' · ' + String(secs.length).padStart(2, '0'), lx + 26, 462, 13, C.mute, 800, 'left', 3);
+    text(c, '//', lx, 466, 14, C.amber, 800);
+    text(c, tx(ui.discipline) + ' · ' + String(secs.length).padStart(2, '0'), lx + 26, 466, 13, C.mute, 800, 'left', 3);
     secs.forEach((sec, i) => {
-        const y = 480 + i * 37, hot = p.hot('disc:' + sec.id), on = sec.id === activeSection || s.discipline === sec.id;
+        const y = 484 + i * 36, hot = p.hot('disc:' + sec.id), on = sec.id === activeSection || s.discipline === sec.id;
         const col = sectionColor(sec.id);
-        regions.push({ x: lx, y, w: lw, h: 33, id: 'disc:' + sec.id, kind: 'discipline', data: sec.id, cursor: 'pointer' });
+        regions.push({ x: lx, y, w: lw, h: 32, id: 'disc:' + sec.id, kind: 'discipline', data: sec.id, cursor: 'pointer' });
         if (hot || on) {
-            rr(c, lx, y, lw, 33, 9);
+            rr(c, lx, y, lw, 32, 9);
             c.fillStyle = hot ? 'rgba(143,227,255,.12)' : 'rgba(255,154,60,.10)';
             c.fill();
             c.fillStyle = col;
-            c.fillRect(lx, y + 6, 3.5, 22);
+            c.fillRect(lx, y + 6, 3.5, 20);
         }
         c.beginPath();
-        c.arc(lx + 28, y + 17, 12, 0, Math.PI * 2);
+        c.arc(lx + 28, y + 16, 11.5, 0, Math.PI * 2);
         c.fillStyle = alpha(col, 0.16);
         c.fill();
         c.strokeStyle = col;
         c.lineWidth = 1.4;
         c.stroke();
-        text(c, String(i + 1), lx + 28, y + 22, 13, col, 800, 'center');
-        fit(c, tx(sec.label), lx + 54, y + 23, 230, 20, on ? C.ink : '#dfeaf2', 700);
+        text(c, String(i + 1), lx + 28, y + 21, 13, col, 800, 'center');
+        fit(c, tx(sec.label), lx + 54, y + 22, 230, 20, on ? C.ink : '#dfeaf2', 700);
         const bx = lx + 300, bw = 180;
-        rr(c, bx, y + 13, bw, 8, 4);
+        rr(c, bx, y + 12, bw, 8, 4);
         c.fillStyle = 'rgba(255,255,255,.07)';
         c.fill();
-        rr(c, bx, y + 13, Math.max(8, (bw * sec.work_ids.length) / max), 8, 4);
+        rr(c, bx, y + 12, Math.max(8, (bw * sec.work_ids.length) / max), 8, 4);
         c.fillStyle = grad(c, bx, 0, bx + bw, 0, [[0, col], [1, mix(col, '#ffffff', 0.35)]]);
         c.fill();
-        text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 23, 19, C.amberHi, 800, 'right');
+        text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 22, 19, C.amberHi, 800, 'right');
     });
     // education — anchored to the frame so short surfaces never clip it
     const eduY = Math.min(728, p.h - 30);
@@ -673,11 +676,10 @@ function hero(p, id, a, dx) {
     c.fill();
     c.shadowBlur = 0;
     text(c, tx(sections.get(wk.section)?.label).toUpperCase(), tx0 + 20, y + 56, 16, accent, 800, 'left', 3);
-    const idx = activeListIndex(s, id);
-    const total = activeListFor(s).length;
+    const idx = portfolio.home_order.indexOf(id);
     if (idx >= 0) {
         text(c, String(idx + 1).padStart(2, '0'), x + w - 46, y + 60, 34, 'rgba(255,255,255,.92)', 800, 'right', -1);
-        text(c, `/ ${String(total).padStart(2, '0')}`, x + w - 46, y + 82, 13, C.mute, 700, 'right', 2);
+        text(c, `/ ${String(portfolio.home_order.length).padStart(2, '0')}`, x + w - 46, y + 82, 13, C.mute, 700, 'right', 2);
     }
     const chipsY = y + h - 70;
     const headY = chipsY - 62;
@@ -697,16 +699,6 @@ function hero(p, id, a, dx) {
             chip(c, st, cx, chipsY, 13, C.mint, { fill: 'rgba(8,24,22,.75)', dot: true, h: 34, track: 0.6, weight: 700 });
     }
     c.restore();
-}
-function activeListFor(s) {
-    if (s.discipline)
-        return sections.get(s.discipline)?.work_ids ?? portfolio.home_order;
-    if (s.allMode)
-        return portfolio.works.map((w) => w.id);
-    return portfolio.home_order;
-}
-function activeListIndex(s, id) {
-    return activeListFor(s).indexOf(id);
 }
 function paintWorks(p) {
     const { c, w, s, tx, regions } = p;
@@ -730,31 +722,7 @@ function paintWorks(p) {
     c.fill();
     text(c, 'VI', lx + 29, ly + 24, 14, vi ? '#1b0f03' : C.mute, 800, 'center', 1.5);
     text(c, 'EN', lx + 79, ly + 24, 14, vi ? C.mute : '#1b0f03', 800, 'center', 1.5);
-    // view filter pills: 06 FEATURED / 21 ALL / active discipline clear
-    const allLabel = `${String(portfolio.works.length).padStart(2, '0')} ${tx(ui.works)}`;
-    const featLabel = `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)}`;
-    const drawModePill = (id, label, xRight, active, color, kind, data) => {
-        const pw = measure(c, label, 13, 800, 1.8) + 32;
-        const px = xRight - pw, py = 46, ph = 32;
-        const hot = p.hot(id);
-        regions.push({ x: px, y: py, w: pw, h: ph, id, kind, data, cursor: 'pointer' });
-        rr(c, px, py, pw, ph, 16);
-        c.fillStyle = active ? alpha(color, 0.22) : hot ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,.04)';
-        c.fill();
-        c.strokeStyle = active || hot ? color : 'rgba(150,196,224,.28)';
-        c.lineWidth = active ? 1.6 : 1.2;
-        c.stroke();
-        text(c, label, px + pw / 2, py + 21, 13, active ? color : hot ? '#fff' : C.mute, 800, 'center', 1.8);
-        return px;
-    };
-    let rxRight = lx - 18;
-    rxRight = drawModePill('mode:all', allLabel, rxRight, !s.discipline && s.allMode, C.cyan, 'mode', 'all') - 10;
-    rxRight = drawModePill('mode:feat', featLabel, rxRight, !s.discipline && !s.allMode, C.amberHi, 'mode', 'featured') - 10;
-    if (s.discipline) {
-        const secLabel = `${tx(sections.get(s.discipline)?.label).toUpperCase()} ×`;
-        const col = sectionColor(s.discipline);
-        drawModePill('mode:disc', secLabel, rxRight, true, col, 'discipline', s.discipline);
-    }
+    text(c, `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)}`, lx - 26, 76, 14, C.mute, 700, 'right', 2.2);
     // hero with cross-fade
     const e = ease(s.transition);
     if (s.transition < 1) {
@@ -771,15 +739,10 @@ function paintWorks(p) {
     c.shadowBlur = 18;
     c.stroke();
     c.shadowBlur = 0;
-    // thumbnails (6 per page, from active filter)
-    const activeList = activeListFor(s);
-    const totalPages = Math.max(1, Math.ceil(activeList.length / 6));
-    const page = Math.max(0, Math.min(s.page ?? 0, totalPages - 1));
-    const visibleIds = activeList.slice(page * 6, page * 6 + 6);
+    // thumbnails (6 main projects)
     const tw = 260, th = 160, gx = 16, gy = 20, ox = 944, oy = 124;
-    visibleIds.forEach((id, i) => {
+    portfolio.home_order.forEach((id, i) => {
         const wk = works.get(id);
-        const globalIdx = page * 6 + i;
         const x = ox + (i % 2) * (tw + gx), y = oy + Math.floor(i / 2) * (th + gy);
         const on = id === s.selected, hot = p.hot('w:' + id);
         regions.push({ x, y, w: tw, h: th, id: 'w:' + id, kind: 'work', data: id, cursor: 'pointer' });
@@ -800,11 +763,6 @@ function paintWorks(p) {
         const img = p.img(id);
         if (img)
             cover(c, img, x, y, tw, th, media[id]?.focus ?? [0.5, 0.5], hot || on ? 1.08 : 1);
-        else {
-            c.fillStyle = grad(c, x, y, x + tw, y + th, [[0, alpha(accent, 0.28)], [1, '#08111b']]);
-            c.fillRect(x, y, tw, th);
-            icon(c, iconPaths[wk.section] ?? iconPaths['digital-products'], x + tw - 52, y + 50, 64, alpha(accent, 0.34), 1.5);
-        }
         c.fillStyle = grad(c, 0, y, 0, y + th, [[0, 'rgba(3,8,14,.38)'], [0.45, 'rgba(3,8,14,.12)'], [1, 'rgba(3,8,14,.92)']]);
         c.fillRect(x, y, tw, th);
         if (!on && !hot) {
@@ -813,7 +771,7 @@ function paintWorks(p) {
         }
         c.fillStyle = accent;
         c.fillRect(x, y + th - 4, tw * (on ? 1 : 0.28), 4);
-        text(c, String(globalIdx + 1).padStart(2, '0'), x + 16, y + 30, 15, on ? C.amberHi : 'rgba(255,255,255,.8)', 800, 'left', 1.5);
+        text(c, String(i + 1).padStart(2, '0'), x + 16, y + 30, 15, on ? C.amberHi : 'rgba(255,255,255,.8)', 800, 'left', 1.5);
         const label = tx(wk.title);
         const sz = fit(c, label, x + 16, y + th - 24, tw - 56, 22, '#fff', 800, 'left', -0.3, 13);
         void sz;
@@ -824,28 +782,6 @@ function paintWorks(p) {
         c.strokeStyle = on ? C.amber : hot ? C.cyan : 'rgba(170,205,228,.28)';
         c.stroke();
     });
-    // pagination controls under the 2x3 grid when list > 6
-    if (totalPages > 1) {
-        const py = 674, bw = 38, bh = 30;
-        const nextX = ox + tw * 2 + gx - bw;
-        const pageTxt = `${String(page + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
-        const labelW = measure(c, pageTxt, 13, 800, 2) + 24;
-        const prevX = nextX - labelW - bw;
-        const drawPageBtn = (id, bx, dir) => {
-            const hot = p.hot(id);
-            regions.push({ x: bx, y: py, w: bw, h: bh, id, kind: 'page', data: dir, cursor: 'pointer' });
-            rr(c, bx, py, bw, bh, 10);
-            c.fillStyle = hot ? alpha(C.cyan, 0.22) : 'rgba(255,255,255,.05)';
-            c.fill();
-            c.strokeStyle = hot ? C.cyan : 'rgba(150,196,224,.32)';
-            c.lineWidth = 1.3;
-            c.stroke();
-            text(c, dir < 0 ? '‹' : '›', bx + bw / 2, py + 21, 18, hot ? '#fff' : C.cyan, 800, 'center');
-        };
-        drawPageBtn('pg:prev', prevX, -1);
-        text(c, pageTxt, prevX + bw + labelW / 2, py + 20, 13, C.ink, 800, 'center', 2);
-        drawPageBtn('pg:next', nextX, 1);
-    }
     // footer — hint chips shrink on narrow surfaces so nothing clips
     const footerKeys = [ui.keysSelect, ui.keysSwipe, ui.keysAll, ui.keysBack];
     const rowW = (size, padX, gap) => footerKeys.reduce((a, k) => a + measure(c, tx(k), size, 700, 1.6) + padX * 2 + gap, 0) - gap;
@@ -1337,8 +1273,6 @@ class TriadSurfaces {
         prev: portfolio.home_order[0],
         transition: 1,
         discipline: null,
-        allMode: false,
-        page: 0,
         hover: null,
         focused: 'dock',
         embedded: IS_EMBEDDED,
@@ -1534,9 +1468,6 @@ class TriadSurfaces {
         this.state.prev = this.state.selected;
         this.state.selected = id;
         this.state.transition = 0;
-        const idx = activeListIndex(this.state, id);
-        if (idx >= 0)
-            this.state.page = Math.floor(idx / 6);
         if (!quiet)
             this.touch();
         this.mark(0, 3);
@@ -1556,35 +1487,13 @@ class TriadSurfaces {
                 this.dirtyAll();
                 this.onChange?.();
                 return 'consumed';
-            case 'mode': {
-                this.state.discipline = null;
-                this.state.allMode = r.data === 'all';
-                this.state.page = 0;
-                const list = activeListFor(this.state);
-                if (!list.includes(this.state.selected) && list[0])
-                    this.select(list[0]);
-                this.mark(0, 2, 3);
-                return 'consumed';
-            }
-            case 'page': {
-                const list = activeListFor(this.state);
-                const totalPages = Math.max(1, Math.ceil(list.length / 6));
-                this.state.page = ((this.state.page ?? 0) + r.data + totalPages) % totalPages;
-                const firstOnPage = list[this.state.page * 6];
-                if (firstOnPage)
-                    this.select(firstOnPage);
-                this.mark(0, 3);
-                return 'consumed';
-            }
             case 'discipline': {
                 const id = r.data;
                 this.state.discipline = this.state.discipline === id ? null : id;
-                this.state.page = 0;
-                const list = activeListFor(this.state);
-                const pick = list.includes(this.state.selected) ? this.state.selected : list[0];
-                if (pick)
-                    this.select(pick);
-                this.mark(0, 2, 3);
+                const first = sections.get(id)?.work_ids.find((w) => portfolio.home_order.includes(w)) ?? sections.get(id)?.work_ids[0];
+                if (this.state.discipline && first)
+                    this.select(first);
+                this.mark(2, 3);
                 return 'consumed';
             }
             case 'link':
@@ -1621,7 +1530,7 @@ class TriadSurfaces {
     }
     key(code) {
         this.touch();
-        const order = activeListFor(this.state);
+        const order = portfolio.home_order;
         const at = order.indexOf(this.state.selected);
         if (code === 'ArrowRight' || code === 'ArrowDown') {
             this.select(order[(at + 1 + order.length) % order.length]);
@@ -1778,6 +1687,7 @@ export function createExhibition(renderer) {
         `<p class="ex-role-line">${esc(tx(person.role))}</p>`,
         `<p>${esc(tx(person.lead))}</p>`,
         `<p class="ex-education">${esc(tx(person.location))} · ${esc(tx(person.phone))}</p>`,
+        `<p class="ex-education">${esc(tx(person.experience))}</p>`,
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
         `<ul>${portfolio.sections.map(section =>
           `<li><span>${esc(tx(section.label))}</span> <b>${section.work_ids.length}</b></li>`).join('')}</ul>`,

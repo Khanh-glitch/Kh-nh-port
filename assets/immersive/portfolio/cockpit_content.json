@@ -27,6 +27,10 @@
       "vi": "+84 328 494 207",
       "en": "+84 328 494 207"
     },
+    "experience": {
+      "vi": "Thực tập sản xuất sự kiện · Sen Việt · 2025–nay",
+      "en": "Event Production Intern · Sen Viet · 2025–present"
+    },
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
       "en": "UEH · Event & Entertainment Services Management · 2023–2026"
@@ -48,14 +52,13 @@
         "en": "Live Production"
       },
       "intro": {
-        "vi": "Bốn đầu việc sự kiện và sân khấu, từ lập kế hoạch thực tập tới điều phối cánh gà và hậu cần.",
-        "en": "Four live event and stage roles, from production internship planning to wing coordination and logistics."
+        "vi": "Ba chương trình đứng ở cánh gà hoặc làm hậu cần, từ khâu chuẩn bị trước show đến từng cue trong đêm diễn.",
+        "en": "Three programmes run from the wings or from logistics, from pre-show work to the cues during the show."
       },
       "work_ids": [
         "mot-chut-yeu-thuong-3",
         "ban-giao-huong-xanh",
-        "get-downtown-2023",
-        "sen-viet-internship"
+        "get-downtown-2023"
       ]
     },
     {
@@ -1329,58 +1332,6 @@
       ]
     },
     {
-      "id": "sen-viet-internship",
-      "title": {
-        "vi": "Thực tập Sen Việt",
-        "en": "Sen Viet Internship"
-      },
-      "section": "live-production",
-      "tier": "selected",
-      "kind": "internship",
-      "status": "completed_internship",
-      "year": null,
-      "role": {
-        "vi": "Thực tập sản xuất sự kiện",
-        "en": "Event Production Intern"
-      },
-      "tagline": {
-        "vi": "Lập kế hoạch · Hiện trường · Truyền thông",
-        "en": "Planning · On-site ops · Communications"
-      },
-      "headline": {
-        "vi": "Lập kế hoạch, chạy hiện trường và phối hợp đội sản xuất cùng truyền thông sự kiện.",
-        "en": "Planned schedules, ran on-site operations and coordinated production and communications."
-      },
-      "summary": {
-        "vi": "Thực tập sản xuất sự kiện tại Sen Việt: tham gia lập kế hoạch, trực tiếp chạy hiện trường và phối hợp nhịp nhàng giữa nhóm sản xuất với truyền thông.",
-        "en": "Event production internship at Sen Viet: supported planning, ran on-site execution and coordinated between production and communications teams."
-      },
-      "contributions": [
-        {
-          "vi": "Lập kế hoạch và chuẩn bị đầu việc tiền sự kiện",
-          "en": "Assisted pre-event planning and checklists"
-        },
-        {
-          "vi": "Trực tiếp điều phối và chạy hiện trường sự kiện",
-          "en": "Executed on-site event operations"
-        },
-        {
-          "vi": "Phối hợp giữa nhóm sản xuất và bộ phận truyền thông",
-          "en": "Coordinated between production and communications teams"
-        }
-      ],
-      "links": [],
-      "media": [],
-      "related": [
-        "mot-chut-yeu-thuong-3",
-        "ban-giao-huong-xanh",
-        "get-downtown-2023"
-      ],
-      "source_files": [
-        "source/src/content.ts"
-      ]
-    },
-    {
       "id": "prompt-to-play-vnggames",
       "title": {
         "vi": "Prompt To Play · VNGGames",
@@ -1439,7 +1390,7 @@
         {
           "file": "portfolio/prompt-to-play-vnggames.webp",
           "kind": "image",
-          "note": "CoravaMaris game environment artwork (VNGGames Prompt To Play 2026)"
+          "note": "VNGGames Prompt To Play 2026 team discussion photo (imj_3883.jpg)"
         }
       ],
       "related": [

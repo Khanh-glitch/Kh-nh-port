@@ -120,7 +120,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     ],
     items:[
       { name:'UEH · Quản trị dịch vụ sự kiện & giải trí', meta:'HỌC VẤN', desc:'Đại học Kinh tế TP. Hồ Chí Minh.' },
-      { name:'Sen Việt · Thực tập sản xuất sự kiện', meta:'THỰC TẬP', desc:'Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông.' },
+      { name:'Sen Việt · Thực tập sản xuất sự kiện', meta:'THỰC TẬP · 2025–NAY', desc:'Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông.' },
       { name:'Khóa luận · AI & hình ảnh quảng bá', meta:'NGHIÊN CỨU', desc:'' },
     ],
     accent:'#4dd8ff',

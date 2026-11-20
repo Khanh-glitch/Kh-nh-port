@@ -16,15 +16,15 @@ const norm = (text) => String(text)
   .replace(/[^a-z0-9]+/g, ' ')
   .trim()
 
-// ── the cockpit: twenty-one dossiers, each one complete and inside its glass ──
-assert.equal(content.works.length, 21, 'twenty-one dossiers')
+// ── the cockpit: twenty dossiers, each one complete and inside its glass ──
+assert.equal(content.works.length, 20, 'twenty dossiers')
 assert.equal(content.schema, 'cockpit.content.v2', 'schema marks the dossier field set')
 // `detail` described every work a second time in another register and no screen
 // ever drew it. It is gone from the data, so it cannot come back unnoticed.
 assert.deepEqual(content.works.filter((w) => 'detail' in w).map((w) => w.id), [],
   'no unused second telling of a work')
-assert.equal(new Set(content.works.map((w) => w.id)).size, 21, 'one dossier per work')
-assert.equal(new Set(content.works.map((w) => w.title.vi)).size, 21, 'one title per work')
+assert.equal(new Set(content.works.map((w) => w.id)).size, 20, 'one dossier per work')
+assert.equal(new Set(content.works.map((w) => w.title.vi)).size, 20, 'one title per work')
 
 // The headline budget follows the owner's longest sentence, not the other way
 // round: Ragnarok is 101 characters as he wrote it.
