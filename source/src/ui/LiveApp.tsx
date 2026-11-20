@@ -52,8 +52,8 @@ export function LiveApp() {
           <span style={{ color: 'rgba(159,220,255,.7)', fontSize: 11, whiteSpace: 'nowrap' }}>· đang chạy trên máy</span>
         </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8 }}>
-          {app.live.kind === 'url' && (
-            <a href={app.live.url} target="_blank" rel="noopener noreferrer" style={pill('rgba(93,255,176,.12)', '#5dffb0', 'rgba(93,255,176,.4)')}>
+          {app.live && (
+            <a href={app.live} target="_blank" rel="noopener noreferrer" style={pill('rgba(93,255,176,.12)', '#5dffb0', 'rgba(93,255,176,.4)')}>
               MỞ Ở TAB MỚI ↗
             </a>
           )}

@@ -274,6 +274,11 @@
       "links": [
         {
           "label": "Chơi APEX CHAOS",
+          "url": "https://apex-chaos.pages.dev/",
+          "kind": "playable_link"
+        },
+        {
+          "label": "Chơi APEX CHAOS",
           "url": "https://realbae.itch.io/apex-chaos",
           "kind": "play"
         },
@@ -435,6 +440,11 @@
         "basis": "source_and_historical_test"
       },
       "links": [
+        {
+          "label": "Mở MathPath",
+          "url": "https://mathpath.mencan308.workers.dev/",
+          "kind": "playable_link"
+        },
         {
           "label": "Mã nguồn MathPath",
           "url": "https://github.com/Khanh-glitch/MathPath",
