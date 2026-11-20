@@ -10,6 +10,7 @@ export const media = {
  mathpath:{src:'portfolio/mathpath.png',color:'#24554b',credit:'Living Board · Ảnh sản phẩm do Khánh cung cấp'},
  'apex-chaos':{src:'portfolio/apex_chaos_historical.webp',position:'30% 50%',color:'#8b5e32',credit:'Ảnh bản lịch sử / Historical build artwork'},
  'live-performance':{src:'portfolio/live_performance_NHP_0440.webp',position:'50% 35%',color:'#474250',credit:'NHP_0440 · Ảnh biểu diễn gốc / Original performance photograph'},
+ 'prompt-to-play-vnggames':{src:'portfolio/prompt-to-play-vnggames.webp',position:'65% 50%',color:'#1b6d8f',credit:'CoravaMaris underwater_web_bg.png nguyên bản / Original game art'},
 };
 // Owner-supplied personal profiles. Keep the Que Quá Quao project account in
 // cockpit_content.json and the work dossier; it is not the owner's personal TikTok.

@@ -33,12 +33,12 @@
     }
   },
   "home_order": [
-    "que-qua-quao",
     "mot-chut-yeu-thuong-3",
-    "neu-ngay-mai",
-    "china-town",
+    "que-qua-quao",
+    "prompt-to-play-vnggames",
     "mathpath",
-    "apex-chaos"
+    "apex-chaos",
+    "neu-ngay-mai"
   ],
   "sections": [
     {
@@ -1435,7 +1435,13 @@
           "kind": "original"
         }
       ],
-      "media": [],
+      "media": [
+        {
+          "file": "portfolio/prompt-to-play-vnggames.webp",
+          "kind": "image",
+          "note": "CoravaMaris game environment artwork (VNGGames Prompt To Play 2026)"
+        }
+      ],
       "related": [
         "apex-chaos",
         "ragnarok-the-last-island"

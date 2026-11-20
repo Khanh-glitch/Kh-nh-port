@@ -300,6 +300,7 @@ const chinaTown = mediaUrl('china-town.webp');
 const mathpath = mediaUrl('mathpath.webp');
 const apex = mediaUrl('apex-chaos.webp');
 const livePerformance = mediaUrl('live-performance.webp');
+const promptToPlay = mediaUrl('prompt-to-play-vnggames.webp');
 const portfolio = content;
 const works = new Map(portfolio.works.map((w) => [w.id, w]));
 const sections = new Map(portfolio.sections.map((s) => [s.id, s]));
@@ -313,6 +314,7 @@ const media = {
     mathpath: { src: mathpath, color: '#24554b' },
     'apex-chaos': { src: apex, color: '#8b5e32', focus: [0.3, 0.5] },
     'live-performance': { src: livePerformance, color: '#474250', focus: [0.5, 0.35] },
+    'prompt-to-play-vnggames': { src: promptToPlay, color: '#1b6d8f', focus: [0.65, 0.5] },
 };
 // Owner-supplied personal profiles. The Que Quá Quao account stays on that project only.
 const social = [
