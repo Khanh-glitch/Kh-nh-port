@@ -177,6 +177,8 @@ export function Player() {
       if (document.pointerLockElement === el) look(e.movementX, e.movementY)
     }
     const onPointerMove = (e: PointerEvent) => {
+      // A phone running an app owns the cursor: no orbit drag, no raycast hover.
+      if (useStore.getState().liveApp != null) return
       const r = el.getBoundingClientRect()
       pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       if (dragging) {
@@ -190,7 +192,7 @@ export function Player() {
     }
     const onDown = (e: PointerEvent) => {
       const s = st.getState()
-      if (s.phase !== 'playing' || s.paused) return
+      if (s.phase !== 'playing' || s.paused || s.liveApp != null) return
       if (document.pointerLockElement === el) {
         activate('click', hovered.current)
         return
@@ -208,6 +210,7 @@ export function Player() {
       }
     }
     const onUp = () => {
+      if (useStore.getState().liveApp != null) return
       if (dragging && moved < 8) activate('click', pick(true))
       dragging = false
     }

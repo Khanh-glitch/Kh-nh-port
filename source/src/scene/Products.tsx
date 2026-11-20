@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Sparkles } from '@react-three/drei'
+import { Html, Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast, useStore } from '../store'
-import { openPanel } from './Player'
 import { FONT, beamGeometry, beamMaterial, canvasTex, rbox, roundRect } from '../gfx'
 import { Hit } from './Hit'
 import { Label } from './Label'
+import { EventFlowApp } from '../apps/EventFlowApp'
+import { MathPathApp } from '../apps/MathPathApp'
+import { MenniverseApp } from '../apps/MenniverseApp'
 import { PadRing, isFacing, mats, useWorldColliders, worldPos } from './common'
 
 const ex = EXHIBITS.products
@@ -16,11 +18,15 @@ const TW = 360
 const TH = 740
 const R = 4.7
 /**
- * The five phone screens. `live` is the real, publicly reachable build of the
- * app; when set, tapping the phone runs that build inside the portfolio
- * (ui/LiveApp.tsx). When unset, the phone has no public build and opens the
- * project dossier panel instead — never a fake or placeholder screen.
+ * The five phone screens. Every entry now carries a `live` spec — tapping a
+ * phone exits pointer-lock and runs the app ON the phone screen itself
+ * (drei <Html transform> coplanar with the screen plane):
+ *   · kind 'url'  — the app's real, publicly reachable build (iframe in place)
+ *   · kind 'mini' — a real, working build of the app authored here from the
+ *     original spec docs, because EventFlow Pro / MathPath have no public
+ *     repository or deployment anywhere (checked repos, Vercel, Drive).
  */
+export type LiveSpec = { kind: 'url'; url: string } | { kind: 'mini'; app: 'eventflow' | 'mathpath' | 'menniverse' }
 export const APPS: {
   name: string
   sub: string
@@ -28,28 +34,28 @@ export const APPS: {
   tag: string
   headline: string
   facts: string[]
-  live: string | null
+  live: LiveSpec
 }[] = [
-  { name:'EventFlow Pro',sub:'Không gian agency sự kiện',color:'#ff4fd8',tag:'MẪU THỬ QUY TRÌNH',
+  { name:'EventFlow Pro',sub:'Không gian agency sự kiện',color:'#ff4fd8',tag:'MẪU THỬ QUY TRÌNH · CHẠY TRỰC TIẾP',
     headline:'VẬN HÀNH SỰ KIỆN',
     facts:['Brief khách → phạm vi','Hạng mục → bảng dự toán','Báo giá → đề xuất PDF'],
-    live: null },
-  { name:'MathPath',sub:'Nền tảng học Toán',color:'#38d9ff',tag:'DỰ ÁN WEB',
+    live: { kind:'mini', app:'eventflow' } },
+  { name:'MathPath',sub:'Nền tảng học Toán',color:'#38d9ff',tag:'DỰ ÁN WEB · CHẠY TRỰC TIẾP',
     headline:'HỆ THỐNG HỌC TẬP',
     facts:['Bảng tương tác Living Board','Bản đồ kỹ năng & luyện tập','Chấm điểm & theo dõi tiến độ'],
-    live: null },
+    live: { kind:'mini', app:'mathpath' } },
   { name:'MENNIVERSE',sub:'Hồ sơ 3D tương tác',color:'#5dffb0',tag:'TRẢI NGHIỆM TRỰC TIẾP',
     headline:'WEBGL TƯƠNG TÁC',
     facts:['Không gian HX—9','Triển lãm 3D & HUD','Tương tác thời gian thực'],
-    live: null },
+    live: { kind:'mini', app:'menniverse' } },
   { name:'Ragnarok',sub:'The Last Island · VEYRA',color:'#ffb84d',tag:'CHƠI TRỰC TIẾP TRÊN WEB',
     headline:'THẾ GIỚI SINH TỒN',
     facts:['VEYRA · hòn đảo sinh tồn','Bản web 1 file · chơi ngay','Godot · mã nguồn công khai'],
-    live: 'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
+    live: { kind:'url', url:'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' } },
   { name:'APEX CHAOS',sub:'Game đấu trường trình duyệt',color:'#9a6bff',tag:'CHƠI TRỰC TIẾP · ITCH.IO',
     headline:'GAME TRÌNH DUYỆT',
     facts:['Hệ thống đấu trường 2D','Đa nhân vật & chiến đấu','Bản chơi công khai trên itch.io'],
-    live: 'https://realbae.itch.io/apex-chaos' },
+    live: { kind:'url', url:'https://realbae.itch.io/apex-chaos' } },
 ]
 
 // The five existing physical holographic screens display VERIFIED project
@@ -170,6 +176,7 @@ export function Products() {
   const rings = [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)]
   const phones = useRef<(THREE.Group | null)[]>([])
   const st = useRef({ sel: 0, ringAngle: 0, lastClick: -100, nextAuto: 7, last: [0, 0, 0, 0, 0], init: false }).current
+  const liveApp = useStore((s) => s.liveApp)
   const texes = useMemo(() => APPS.map(() => canvasTex(TW, TH, () => {})), [])
   const beam = useMemo(() => beamGeometry(5.4, 0.45, 0.45, 20), [])
   const beamMat = useMemo(() => beamMaterial('#5dffb0', 1.1), [])
@@ -190,14 +197,10 @@ export function Products() {
     ;(window as unknown as {__orbitaPanelSelection?:{panel:string;index:number}})
       .__orbitaPanelSelection={panel:'products',index:i}
     const app = APPS[i]
-    if (app.live) {
-      // The phone runs the real build inside the island: a full-viewport live
-      // frame, not a mock. Apps without a public build keep the dossier panel.
-      if (document.pointerLockElement) document.exitPointerLock()
-      useStore.getState().setLiveApp(i)
-      audio.uiOpen()
-    } else openPanel('products')
-    toast(`Product Lab · ${app.name}${app.live ? ' · chạy trực tiếp' : ''}`)
+    if (document.pointerLockElement) document.exitPointerLock()
+    useStore.getState().setLiveApp(i)
+    audio.uiOpen()
+    toast(`Product Lab · ${app.name} · chạy ngay trên máy`)
     if (busRef.current) audio.cubeClick(busRef.current, 1.9)
   }
 
@@ -208,7 +211,7 @@ export function Products() {
     const dz = cam.z - ex.z
     const dist = Math.hypot(dx, dz)
     const now = performance.now() / 1000
-    if (now - st.lastClick > 12 && t > st.nextAuto) {
+    if (now - st.lastClick > 12 && t > st.nextAuto && liveApp == null) {
       st.sel = (st.sel + 1) % APPS.length
       st.nextAuto = t + 7
     }
@@ -224,8 +227,9 @@ export function Products() {
 
     phones.current.forEach((g, i) => {
       if (!g) return
-      const selected = i === st.sel
-      const s = selected ? 1.3 : 0.88
+      // A phone running an app swells toward the camera so the live UI is legible.
+      const selected = liveApp === i || (liveApp == null && i === st.sel)
+      const s = liveApp === i ? 2.15 : i === st.sel ? 1.3 : 0.88
       g.scale.setScalar(g.scale.x + (s - g.scale.x) * (1 - Math.exp(-5 * dt)))
       const y = (selected ? 0.5 : 0) + Math.sin(t * 1.1 + i * 1.7) * 0.12
       g.position.y += (y - g.position.y) * (1 - Math.exp(-5 * dt))
@@ -291,6 +295,13 @@ export function Products() {
                   <planeGeometry args={[1.42, 2.92]} />
                   <meshBasicMaterial map={texes[i].tex} toneMapped={false} />
                 </mesh>
+                {liveApp === i && (
+                  <Html transform position={[0, 0, 0.098]} scale={0.00394} zIndexRange={[45, 0]} style={{ width: 360, height: 740, borderRadius: 12, overflow: 'hidden', background: '#000' }}>
+                    {a.live.kind === 'url' ? (
+                      <iframe src={a.live.url} title={a.name} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" style={{ width: '100%', height: '100%', border: 0, display: 'block' }} />
+                    ) : a.live.app === 'eventflow' ? <EventFlowApp /> : a.live.app === 'mathpath' ? <MathPathApp /> : <MenniverseApp />}
+                  </Html>
+                )}
                 <mesh position={[0, -1.7, 0]} rotation={[0, 0, 0]}>
                   <planeGeometry args={[0.01, 0.01]} />
                   <meshBasicMaterial visible={false} />
