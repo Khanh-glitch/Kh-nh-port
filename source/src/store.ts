@@ -15,6 +15,7 @@ interface State {
   freeMouse: boolean
   paused: boolean
   panel: PanelId | null
+  liveApp: number | null
   hover: HoverInfo | null
   muted: boolean
   touch: boolean
@@ -27,6 +28,7 @@ interface State {
   setFree: (v: boolean) => void
   setPaused: (v: boolean) => void
   openPanel: (p: PanelId | null) => void
+  setLiveApp: (i: number | null) => void
   setHover: (h: HoverInfo | null) => void
   setMuted: (m: boolean) => void
   setToast: (t: string | null) => void
@@ -41,6 +43,7 @@ export const useStore = create<State>((set) => ({
   freeMouse: false,
   paused: false,
   panel: null,
+  liveApp: null,
   hover: null,
   muted: false,
   touch: typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches,
@@ -57,6 +60,7 @@ export const useStore = create<State>((set) => ({
   setFree: (freeMouse) => set({ freeMouse }),
   setPaused: (paused) => set({ paused }),
   openPanel: (panel) => set({ panel }),
+  setLiveApp: (liveApp) => set({ liveApp }),
   setHover: (hover) => set({ hover }),
   setMuted: (muted) => set({ muted }),
   setToast: (toast) => set({ toast }),

@@ -750,6 +750,11 @@
       },
       "links": [
         {
+          "label": "Chơi bản web",
+          "url": "https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html",
+          "kind": "playable_link"
+        },
+        {
           "label": "Repository phát triển",
           "url": "https://github.com/Khanh-glitch/Soul-of-Hero",
           "kind": "source"

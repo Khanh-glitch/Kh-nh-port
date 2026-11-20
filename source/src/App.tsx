@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Experience } from './scene/Experience'
 import { Overlay } from './ui/Overlay'
 import { RealityHud } from './ui/RealityHud'
+import { LiveApp } from './ui/LiveApp'
 
 /**
  * First paint is ALWAYS the real spaceship, never the island.
@@ -18,6 +19,7 @@ export default function App() {
       <Overlay onSpacePresented={acceptSpace} onSpaceUnavailable={acceptSpace} />
       {spacePresented && <Experience />}
       {spacePresented && <RealityHud />}
+      <LiveApp />
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
-import { toast } from '../store'
+import { toast, useStore } from '../store'
 import { openPanel } from './Player'
 import { FONT, beamGeometry, beamMaterial, canvasTex, rbox, roundRect } from '../gfx'
 import { Hit } from './Hit'
@@ -15,22 +15,41 @@ const ex = EXHIBITS.products
 const TW = 360
 const TH = 740
 const R = 4.7
-const APPS = [
+/**
+ * The five phone screens. `live` is the real, publicly reachable build of the
+ * app; when set, tapping the phone runs that build inside the portfolio
+ * (ui/LiveApp.tsx). When unset, the phone has no public build and opens the
+ * project dossier panel instead — never a fake or placeholder screen.
+ */
+export const APPS: {
+  name: string
+  sub: string
+  color: string
+  tag: string
+  headline: string
+  facts: string[]
+  live: string | null
+}[] = [
   { name:'EventFlow Pro',sub:'Không gian agency sự kiện',color:'#ff4fd8',tag:'MẪU THỬ QUY TRÌNH',
     headline:'VẬN HÀNH SỰ KIỆN',
-    facts:['Brief khách → phạm vi','Hạng mục → bảng dự toán','Báo giá → đề xuất PDF'] },
+    facts:['Brief khách → phạm vi','Hạng mục → bảng dự toán','Báo giá → đề xuất PDF'],
+    live: null },
   { name:'MathPath',sub:'Nền tảng học Toán',color:'#38d9ff',tag:'DỰ ÁN WEB',
     headline:'HỆ THỐNG HỌC TẬP',
-    facts:['Bảng tương tác Living Board','Bản đồ kỹ năng & luyện tập','Chấm điểm & theo dõi tiến độ'] },
+    facts:['Bảng tương tác Living Board','Bản đồ kỹ năng & luyện tập','Chấm điểm & theo dõi tiến độ'],
+    live: null },
   { name:'MENNIVERSE',sub:'Hồ sơ 3D tương tác',color:'#5dffb0',tag:'TRẢI NGHIỆM TRỰC TIẾP',
     headline:'WEBGL TƯƠNG TÁC',
-    facts:['Không gian HX—9','Triển lãm 3D & HUD','Tương tác thời gian thực'] },
-  { name:'Alphabet Engine',sub:'Hệ thống chiến đấu từ vựng',color:'#ffc23d',tag:'MẪU THỬ GAME',
-    headline:'HỆ THỐNG GAME',
-    facts:['Chữ cái → ghép thành từ','Từ vựng → thành vũ khí','Cơ chế roguelite hệ thống'] },
-  { name:'APEX CHAOS',sub:'Game đấu trường trình duyệt',color:'#9a6bff',tag:'GAME ĐÃ PHÁT HÀNH',
+    facts:['Không gian HX—9','Triển lãm 3D & HUD','Tương tác thời gian thực'],
+    live: null },
+  { name:'Ragnarok',sub:'The Last Island · VEYRA',color:'#ffb84d',tag:'CHƠI TRỰC TIẾP TRÊN WEB',
+    headline:'THẾ GIỚI SINH TỒN',
+    facts:['VEYRA · hòn đảo sinh tồn','Bản web 1 file · chơi ngay','Godot · mã nguồn công khai'],
+    live: 'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
+  { name:'APEX CHAOS',sub:'Game đấu trường trình duyệt',color:'#9a6bff',tag:'CHƠI TRỰC TIẾP · ITCH.IO',
     headline:'GAME TRÌNH DUYỆT',
-    facts:['Hệ thống đấu trường 2D','Đa nhân vật & chiến đấu','Bản chơi & mã nguồn mở'] },
+    facts:['Hệ thống đấu trường 2D','Đa nhân vật & chiến đấu','Bản chơi công khai trên itch.io'],
+    live: 'https://realbae.itch.io/apex-chaos' },
 ]
 
 // The five existing physical holographic screens display VERIFIED project
@@ -74,6 +93,13 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.fillStyle='rgba(255,255,255,0.68)'
   ctx.font='600 12px '+FONT
   ctx.fillText(app.tag,27,99)
+  if (app.live) {
+    ctx.fillStyle='#5dffb0'
+    ctx.beginPath();ctx.arc(W-118,95,4.2,0,Math.PI*2);ctx.fill()
+    ctx.textAlign='left'
+    ctx.font='800 11px '+FONT
+    ctx.fillText('LIVE',W-108,99)
+  }
   ctx.fillStyle='#fff'
   const names=app.name.split(' ')
   const titleSize=app.name.length>12?31:38
@@ -133,7 +159,7 @@ function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
   ctx.textAlign='center'
   ctx.fillStyle='#06101c'
   ctx.font='800 12px '+FONT
-  ctx.fillText('BẤM  /  MỞ HỒ SƠ DỰ ÁN',cx,707)
+  ctx.fillText(app.live ? 'CHẠM  /  CHƠI TRỰC TIẾP' : 'BẤM  /  MỞ HỒ SƠ DỰ ÁN',cx,707)
 }
 
 export function Products() {
@@ -163,8 +189,15 @@ export function Products() {
     st.lastClick = performance.now() / 1000
     ;(window as unknown as {__orbitaPanelSelection?:{panel:string;index:number}})
       .__orbitaPanelSelection={panel:'products',index:i}
-    openPanel('products')
-    toast(`Product Lab · ${APPS[i].name}`)
+    const app = APPS[i]
+    if (app.live) {
+      // The phone runs the real build inside the island: a full-viewport live
+      // frame, not a mock. Apps without a public build keep the dossier panel.
+      if (document.pointerLockElement) document.exitPointerLock()
+      useStore.getState().setLiveApp(i)
+      audio.uiOpen()
+    } else openPanel('products')
+    toast(`Product Lab · ${app.name}${app.live ? ' · chạy trực tiếp' : ''}`)
     if (busRef.current) audio.cubeClick(busRef.current, 1.9)
   }
 
@@ -262,7 +295,7 @@ export function Products() {
                   <planeGeometry args={[0.01, 0.01]} />
                   <meshBasicMaterial visible={false} />
                 </mesh>
-                <Hit id={`product-${i}`} label={`${a.name} · ${a.sub}`} hint="Chọn ứng dụng" maxDist={40} size={[1.8, 3.4, 0.6]} position={[0, 0, 0.1]} onClick={() => select(i)} />
+                <Hit id={`product-${i}`} label={`${a.name} · ${a.sub}`} hint={a.live ? 'Chạy ứng dụng thật' : 'Chọn ứng dụng'} maxDist={40} size={[1.8, 3.4, 0.6]} position={[0, 0, 0.1]} onClick={() => select(i)} />
               </group>
             </group>
           )

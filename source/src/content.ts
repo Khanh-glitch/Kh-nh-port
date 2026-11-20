@@ -227,10 +227,10 @@ export const PANELS: Record<PanelId, PanelContent> = {
     stats:[],
     items:[
       { name:'MENNIVERSE', meta:'HỒ SƠ 3D', desc:'', url:'https://github.com/Khanh-glitch/Kh-nh-port' },
-      { name:'APEX CHAOS', meta:'GAME TRÌNH DUYỆT', desc:'', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
-      { name:'Alphabet Engine', meta:'MẪU THỬ GAME', desc:'', url:'https://github.com/Khanh-glitch/alphabet-engine' },
+      { name:'APEX CHAOS', meta:'CHƠI TRỰC TIẾP · ITCH.IO', desc:'', url:'https://realbae.itch.io/apex-chaos' },
+      { name:'Ragnarok: The Last Island', meta:'CHƠI TRỰC TIẾP TRÊN WEB', desc:'', url:'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
       { name:'EventFlow Pro', meta:'CÔNG CỤ SỰ KIỆN', desc:'' },
-      { name:'MathPath', meta:'HỌC TOÁN TRỰC TUYẾN', desc:'', url:'https://github.com/Khanh-glitch/MathPath' },
+      { name:'MathPath', meta:'HỌC TOÁN TRỰC TUYẾN', desc:'' },
     ],
     accent:'#5dffb0',
   },
