@@ -300,7 +300,7 @@ const chinaTown = mediaUrl('china-town.webp');
 const mathpath = mediaUrl('mathpath.webp');
 const apex = mediaUrl('apex-chaos.webp');
 const livePerformance = mediaUrl('live-performance.webp');
-const promptToPlay = mediaUrl('prompt-to-play-vnggames.webp');
+const promptToPlay = mediaUrl('prompt-to-play-vnggames.webp?v=imj3883');
 const portfolio = content;
 const works = new Map(portfolio.works.map((w) => [w.id, w]));
 const sections = new Map(portfolio.sections.map((s) => [s.id, s]));
