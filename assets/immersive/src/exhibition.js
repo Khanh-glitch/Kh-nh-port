@@ -671,10 +671,11 @@ function hero(p, id, a, dx) {
     c.fill();
     c.shadowBlur = 0;
     text(c, tx(sections.get(wk.section)?.label).toUpperCase(), tx0 + 20, y + 56, 16, accent, 800, 'left', 3);
-    const idx = portfolio.home_order.indexOf(id);
+    const idx = activeListIndex(s, id);
+    const total = activeListFor(s).length;
     if (idx >= 0) {
         text(c, String(idx + 1).padStart(2, '0'), x + w - 46, y + 60, 34, 'rgba(255,255,255,.92)', 800, 'right', -1);
-        text(c, '/ 06', x + w - 46, y + 82, 13, C.mute, 700, 'right', 2);
+        text(c, `/ ${String(total).padStart(2, '0')}`, x + w - 46, y + 82, 13, C.mute, 700, 'right', 2);
     }
     const chipsY = y + h - 70;
     const headY = chipsY - 62;
@@ -694,6 +695,16 @@ function hero(p, id, a, dx) {
             chip(c, st, cx, chipsY, 13, C.mint, { fill: 'rgba(8,24,22,.75)', dot: true, h: 34, track: 0.6, weight: 700 });
     }
     c.restore();
+}
+function activeListFor(s) {
+    if (s.discipline)
+        return sections.get(s.discipline)?.work_ids ?? portfolio.home_order;
+    if (s.allMode)
+        return portfolio.works.map((w) => w.id);
+    return portfolio.home_order;
+}
+function activeListIndex(s, id) {
+    return activeListFor(s).indexOf(id);
 }
 function paintWorks(p) {
     const { c, w, s, tx, regions } = p;
@@ -717,7 +728,31 @@ function paintWorks(p) {
     c.fill();
     text(c, 'VI', lx + 29, ly + 24, 14, vi ? '#1b0f03' : C.mute, 800, 'center', 1.5);
     text(c, 'EN', lx + 79, ly + 24, 14, vi ? C.mute : '#1b0f03', 800, 'center', 1.5);
-    text(c, `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)} · ${portfolio.works.length} ${tx(ui.works)}`, lx - 26, 76, 14, C.mute, 700, 'right', 2.2);
+    // view filter pills: 06 FEATURED / 21 ALL / active discipline clear
+    const allLabel = `${String(portfolio.works.length).padStart(2, '0')} ${tx(ui.works)}`;
+    const featLabel = `${String(portfolio.home_order.length).padStart(2, '0')} ${tx(ui.featured)}`;
+    const drawModePill = (id, label, xRight, active, color, kind, data) => {
+        const pw = measure(c, label, 13, 800, 1.8) + 32;
+        const px = xRight - pw, py = 46, ph = 32;
+        const hot = p.hot(id);
+        regions.push({ x: px, y: py, w: pw, h: ph, id, kind, data, cursor: 'pointer' });
+        rr(c, px, py, pw, ph, 16);
+        c.fillStyle = active ? alpha(color, 0.22) : hot ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,.04)';
+        c.fill();
+        c.strokeStyle = active || hot ? color : 'rgba(150,196,224,.28)';
+        c.lineWidth = active ? 1.6 : 1.2;
+        c.stroke();
+        text(c, label, px + pw / 2, py + 21, 13, active ? color : hot ? '#fff' : C.mute, 800, 'center', 1.8);
+        return px;
+    };
+    let rxRight = lx - 18;
+    rxRight = drawModePill('mode:all', allLabel, rxRight, !s.discipline && s.allMode, C.cyan, 'mode', 'all') - 10;
+    rxRight = drawModePill('mode:feat', featLabel, rxRight, !s.discipline && !s.allMode, C.amberHi, 'mode', 'featured') - 10;
+    if (s.discipline) {
+        const secLabel = `${tx(sections.get(s.discipline)?.label).toUpperCase()} ×`;
+        const col = sectionColor(s.discipline);
+        drawModePill('mode:disc', secLabel, rxRight, true, col, 'discipline', s.discipline);
+    }
     // hero with cross-fade
     const e = ease(s.transition);
     if (s.transition < 1) {
@@ -734,10 +769,15 @@ function paintWorks(p) {
     c.shadowBlur = 18;
     c.stroke();
     c.shadowBlur = 0;
-    // thumbnails
+    // thumbnails (6 per page, from active filter)
+    const activeList = activeListFor(s);
+    const totalPages = Math.max(1, Math.ceil(activeList.length / 6));
+    const page = Math.max(0, Math.min(s.page ?? 0, totalPages - 1));
+    const visibleIds = activeList.slice(page * 6, page * 6 + 6);
     const tw = 260, th = 160, gx = 16, gy = 20, ox = 944, oy = 124;
-    portfolio.home_order.forEach((id, i) => {
+    visibleIds.forEach((id, i) => {
         const wk = works.get(id);
+        const globalIdx = page * 6 + i;
         const x = ox + (i % 2) * (tw + gx), y = oy + Math.floor(i / 2) * (th + gy);
         const on = id === s.selected, hot = p.hot('w:' + id);
         regions.push({ x, y, w: tw, h: th, id: 'w:' + id, kind: 'work', data: id, cursor: 'pointer' });
@@ -758,6 +798,11 @@ function paintWorks(p) {
         const img = p.img(id);
         if (img)
             cover(c, img, x, y, tw, th, media[id]?.focus ?? [0.5, 0.5], hot || on ? 1.08 : 1);
+        else {
+            c.fillStyle = grad(c, x, y, x + tw, y + th, [[0, alpha(accent, 0.28)], [1, '#08111b']]);
+            c.fillRect(x, y, tw, th);
+            icon(c, iconPaths[wk.section] ?? iconPaths['digital-products'], x + tw - 52, y + 50, 64, alpha(accent, 0.34), 1.5);
+        }
         c.fillStyle = grad(c, 0, y, 0, y + th, [[0, 'rgba(3,8,14,.38)'], [0.45, 'rgba(3,8,14,.12)'], [1, 'rgba(3,8,14,.92)']]);
         c.fillRect(x, y, tw, th);
         if (!on && !hot) {
@@ -766,7 +811,7 @@ function paintWorks(p) {
         }
         c.fillStyle = accent;
         c.fillRect(x, y + th - 4, tw * (on ? 1 : 0.28), 4);
-        text(c, String(i + 1).padStart(2, '0'), x + 16, y + 30, 15, on ? C.amberHi : 'rgba(255,255,255,.8)', 800, 'left', 1.5);
+        text(c, String(globalIdx + 1).padStart(2, '0'), x + 16, y + 30, 15, on ? C.amberHi : 'rgba(255,255,255,.8)', 800, 'left', 1.5);
         const label = tx(wk.title);
         const sz = fit(c, label, x + 16, y + th - 24, tw - 56, 22, '#fff', 800, 'left', -0.3, 13);
         void sz;
@@ -777,6 +822,28 @@ function paintWorks(p) {
         c.strokeStyle = on ? C.amber : hot ? C.cyan : 'rgba(170,205,228,.28)';
         c.stroke();
     });
+    // pagination controls under the 2x3 grid when list > 6
+    if (totalPages > 1) {
+        const py = 674, bw = 38, bh = 30;
+        const nextX = ox + tw * 2 + gx - bw;
+        const pageTxt = `${String(page + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
+        const labelW = measure(c, pageTxt, 13, 800, 2) + 24;
+        const prevX = nextX - labelW - bw;
+        const drawPageBtn = (id, bx, dir) => {
+            const hot = p.hot(id);
+            regions.push({ x: bx, y: py, w: bw, h: bh, id, kind: 'page', data: dir, cursor: 'pointer' });
+            rr(c, bx, py, bw, bh, 10);
+            c.fillStyle = hot ? alpha(C.cyan, 0.22) : 'rgba(255,255,255,.05)';
+            c.fill();
+            c.strokeStyle = hot ? C.cyan : 'rgba(150,196,224,.32)';
+            c.lineWidth = 1.3;
+            c.stroke();
+            text(c, dir < 0 ? '‹' : '›', bx + bw / 2, py + 21, 18, hot ? '#fff' : C.cyan, 800, 'center');
+        };
+        drawPageBtn('pg:prev', prevX, -1);
+        text(c, pageTxt, prevX + bw + labelW / 2, py + 20, 13, C.ink, 800, 'center', 2);
+        drawPageBtn('pg:next', nextX, 1);
+    }
     // footer — hint chips shrink on narrow surfaces so nothing clips
     const footerKeys = [ui.keysSelect, ui.keysSwipe, ui.keysAll, ui.keysBack];
     const rowW = (size, padX, gap) => footerKeys.reduce((a, k) => a + measure(c, tx(k), size, 700, 1.6) + padX * 2 + gap, 0) - gap;
@@ -1268,6 +1335,8 @@ class TriadSurfaces {
         prev: portfolio.home_order[0],
         transition: 1,
         discipline: null,
+        allMode: false,
+        page: 0,
         hover: null,
         focused: 'dock',
         embedded: IS_EMBEDDED,
@@ -1463,6 +1532,9 @@ class TriadSurfaces {
         this.state.prev = this.state.selected;
         this.state.selected = id;
         this.state.transition = 0;
+        const idx = activeListIndex(this.state, id);
+        if (idx >= 0)
+            this.state.page = Math.floor(idx / 6);
         if (!quiet)
             this.touch();
         this.mark(0, 3);
@@ -1482,13 +1554,35 @@ class TriadSurfaces {
                 this.dirtyAll();
                 this.onChange?.();
                 return 'consumed';
+            case 'mode': {
+                this.state.discipline = null;
+                this.state.allMode = r.data === 'all';
+                this.state.page = 0;
+                const list = activeListFor(this.state);
+                if (!list.includes(this.state.selected) && list[0])
+                    this.select(list[0]);
+                this.mark(0, 2, 3);
+                return 'consumed';
+            }
+            case 'page': {
+                const list = activeListFor(this.state);
+                const totalPages = Math.max(1, Math.ceil(list.length / 6));
+                this.state.page = ((this.state.page ?? 0) + r.data + totalPages) % totalPages;
+                const firstOnPage = list[this.state.page * 6];
+                if (firstOnPage)
+                    this.select(firstOnPage);
+                this.mark(0, 3);
+                return 'consumed';
+            }
             case 'discipline': {
                 const id = r.data;
                 this.state.discipline = this.state.discipline === id ? null : id;
-                const first = sections.get(id)?.work_ids.find((w) => portfolio.home_order.includes(w)) ?? sections.get(id)?.work_ids[0];
-                if (this.state.discipline && first)
-                    this.select(first);
-                this.mark(2, 3);
+                this.state.page = 0;
+                const list = activeListFor(this.state);
+                const pick = list.includes(this.state.selected) ? this.state.selected : list[0];
+                if (pick)
+                    this.select(pick);
+                this.mark(0, 2, 3);
                 return 'consumed';
             }
             case 'link':
@@ -1525,7 +1619,7 @@ class TriadSurfaces {
     }
     key(code) {
         this.touch();
-        const order = portfolio.home_order;
+        const order = activeListFor(this.state);
         const at = order.indexOf(this.state.selected);
         if (code === 'ArrowRight' || code === 'ArrowDown') {
             this.select(order[(at + 1 + order.length) % order.length]);
