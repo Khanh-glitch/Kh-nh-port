@@ -10,13 +10,13 @@ const JACKS: { ch: number; row: number; name: string }[] = [
   { ch: 3, row: 0, name: "China Town" }, { ch: 3, row: 1, name: "Que Quá Quao" }, { ch: 3, row: 2, name: "Voice-over" },
 ];
 // Các dây là tương tác đồ họa, không khẳng định quan hệ giữa các dự án.
-const CABLES: { a: number; b: number; color: string; story: string }[] = [
-  { a: 0, b: 9, color: "#c8ff2e", story: "Âm thanh và hình ảnh — hai cách kể chuyện." },
-  { a: 2, b: 6, color: "#5b6bff", story: "Từ biểu diễn đến thiết kế trải nghiệm." },
-  { a: 1, b: 3, color: "#ff5a1f", story: "Nhịp điệu là một chất liệu chung." },
-  { a: 4, b: 10, color: "#ff3d8b", story: "Vận hành và truyền thông đều cần phối hợp." },
-  { a: 7, b: 5, color: "#efe9dd", story: "Thiết kế và tổ chức cùng hướng đến trải nghiệm." },
-  { a: 8, b: 11, color: "#ffcf6b", story: "Mỗi lĩnh vực là một cách thử nghiệm ý tưởng." },
+const CABLES: { a: number; b: number; color: string }[] = [
+  { a: 0, b: 9, color: "#c8ff2e" },
+  { a: 2, b: 6, color: "#5b6bff" },
+  { a: 1, b: 3, color: "#ff5a1f" },
+  { a: 4, b: 10, color: "#ff3d8b" },
+  { a: 7, b: 5, color: "#efe9dd" },
+  { a: 8, b: 11, color: "#ffcf6b" },
 ];
 
 export default function Patchbay() {
@@ -44,11 +44,11 @@ export default function Patchbay() {
     <section className="relative bg-paper px-4 py-24 text-ink md:px-10 md:py-32">
       <div className="grid gap-8 md:grid-cols-12">
         <div className="md:col-span-4">
-          <div className="mono text-[11px] uppercase tracking-[0.25em] text-ink/75">Patchbay · Kết nối đồ họa minh họa</div>
-          <h2 className="narrow mt-4 text-6xl font-extrabold uppercase leading-[0.85] tracking-tight md:text-8xl">Mọi kênh<br /><span className="serif font-normal normal-case">đều</span> nối<br />với nhau.</h2>
+          <div className="mono text-[11px] uppercase tracking-[0.25em] text-ink/75">SƠ ĐỒ MINH HỌA</div>
+          <h2 className="narrow mt-4 text-6xl font-extrabold uppercase leading-[0.85] tracking-tight md:text-8xl">BỐN<br />LĨNH VỰC</h2>
           <div className="mt-8 min-h-[7rem] border-l-4 pl-4 transition-colors" style={{ borderColor: CABLES[hover].color === "#efe9dd" ? "#0d0d0c" : CABLES[hover].color }}>
-            <div className="mono text-[10px] uppercase text-ink/75">{JACKS[CABLES[hover].a].name} ⟶ {JACKS[CABLES[hover].b].name}</div>
-            <p className="mt-2 text-lg leading-snug">{CABLES[hover].story}</p>
+            <div className="mono text-[10px] uppercase text-ink/75">{CH[JACKS[CABLES[hover].a].ch].vi} ⟶ {CH[JACKS[CABLES[hover].b].ch].vi}</div>
+            <p className="mt-2 text-sm leading-snug">Rê hoặc chạm vào dây để khám phá.</p>
           </div>
         </div>
         <div className="md:col-span-8">
@@ -67,7 +67,6 @@ export default function Patchbay() {
                   <g key={j.name}>
                     <circle cx={p.x} cy={p.y} r={18} fill="#0d0d0c" stroke={lit ? CH[j.ch].color : "#3a3a36"} strokeWidth={3} />
                     <circle cx={p.x} cy={p.y} r={7} fill="#000" />
-                    <text x={p.x} y={p.y + 40} textAnchor="middle" fill={lit ? "#efe9dd" : "#8a857c"} style={{ font: "11px JetBrains Mono Variable" }}>{j.name}</text>
                   </g>
                 );
               })}
@@ -91,7 +90,6 @@ export default function Patchbay() {
               })}
             </svg>
           </div>
-          <div className="mono mt-2 text-right text-[10px] uppercase text-ink/75">Rê chuột lên dây để đọc tín hiệu</div>
         </div>
       </div>
     </section>

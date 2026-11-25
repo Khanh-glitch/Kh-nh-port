@@ -1901,7 +1901,7 @@ export function createExhibition(renderer) {
       worksPanel.dataset.liteReady = 'true';
       worksPanel.setAttribute('aria-label', 'HX—9 / 02 · Portfolio 2D');
       worksPanel.innerHTML = `<h2>Lê Quốc Khánh · Một người, bốn tần số</h2>` +
-        `<p>Portfolio trên màn hình giữa. Cuộn chuột hoặc vuốt để đọc; phím lên xuống để cuộn. Trận Heroes Assemble 1v1 có điều khiển riêng khi màn hình được chọn.</p>` +
+        `<p>Portfolio trên màn hình giữa. Cuộn chuột hoặc vuốt để đọc; phím lên xuống để cuộn. Heroes Assemble có video gameplay từ bản demo cũ.</p>` +
         `<ul>${[['hero','Mở đầu'],['selected-work','Dự án tiêu biểu'],['music','Âm nhạc'],['events','Sự kiện'],['games','Trò chơi'],['video','Video'],['patchbay','Patchbay'],['contact','Liên hệ']].map(([id,label]) => `<li><button type="button" data-lite-nav="${id}">${label}</button></li>`).join('')}</ul>` +
         `<p>Nhân sự theo dự án tại Sen Việt. Đã tốt nghiệp UEH, ngành Quản trị dịch vụ sự kiện và giải trí.</p>` +
         `<h3>Dự án tiêu biểu</h3><p>Chọn dự án hiển thị trên màn hình giữa:</p><div class="ex-lite-projects">${[["music","Nếu Ngày Mai"],["event","Một Chút Yêu Thương 3"],["apex","APEX CHAOS"],["mathpath","MathPath"],["prompt","Prompt To Play"],["eventflow","EventFlow"],["que","Que Quá Quao"],["china","China Town"]].map(([id,name]) => `<button type="button" data-lite-project="${id}">${name}</button>`).join(" ")}</div><p><button type="button" data-lite-project-detail>Đổi giữa tổng quan và chi tiết dự án</button></p><ul><li>Que Quá Quao · kịch bản, dựng, lồng tiếng và vận hành · <a href="https://www.tiktok.com/@quequaquao" target="_blank" rel="noopener noreferrer">Xem kênh</a></li><li>Một Chút Yêu Thương 3 · điều phối cánh sân khấu và cue · bài báo bên dưới là bối cảnh chương trình</li><li>APEX CHAOS · định hướng và thiết kế trải nghiệm · <a href="https://apex-chaos.pages.dev/" target="_blank" rel="noopener noreferrer">Chơi game</a></li><li>MathPath · thiết kế học tập và phát triển web · <a href="https://mathpath.mencan308.workers.dev/" target="_blank" rel="noopener noreferrer">Mở MathPath</a></li><li>Nếu Ngày Mai · giọng hát</li><li>China Town · trưởng nhóm, voice-over, diễn xuất · <a href="https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view" target="_blank" rel="noopener noreferrer">Xem video gốc</a></li><li>Prompt To Play · thiết kế màn chơi, âm thanh, trình bày · <a href="https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy" target="_blank" rel="noopener noreferrer">Tư liệu dự thi</a></li><li>EventFlow · ý tưởng và thiết kế quy trình · chưa có liên kết công khai</li></ul>` +
@@ -1914,7 +1914,7 @@ export function createExhibition(renderer) {
         `<li><a href="https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm" target="_blank" rel="noopener noreferrer">Bản Giao Hưởng Xanh · Báo Người Lao Động ↗</a></li></ul>` +
         `<p>Phát bản thu gốc và chọn đoạn muốn nghe.</p>` +
         `<button type="button" data-lite-track="0">Nếu Ngày Mai · phát bản thu</button> <button type="button" data-lite-track="1">Mùa Hạ Thứ 18 · phát bản thu</button> <button type="button" data-lite-audio>Phát / tạm dừng bản thu</button> <label>Tua bài <input type="range" min="0" max="63" value="0" data-lite-seek></label>` +
-        `<p>Heroes Assemble: bản xem trước 1v1 với AI từ demo trước, không phải toàn bộ game. Khánh lên ý tưởng, chia hệ thống, thiết kế và chơi thử; AI hỗ trợ tạo sản phẩm. Âm thanh mặc định tắt. Dùng WASD di chuyển, J đánh, K kỹ năng, Shift né, Space nhảy, F hoặc R tuyệt kỹ. Giữ Space trên mỗi nút sau để điều khiển.</p><button type="button" data-lite-game>Bắt đầu trận Heroes Assemble</button> <button type="button" data-lite-game-sound>Bật / tắt âm thanh game</button><p data-lite-duel-draft>Đấu sĩ: Zoru · đối thủ: Leehawk · độ khó: Kiếm Sĩ</p><div><button type="button" data-lite-duel-select="hero:-1">Đấu sĩ trước</button> <button type="button" data-lite-duel-select="hero:1">Đấu sĩ tiếp</button> <button type="button" data-lite-duel-select="foe:-1">Đối thủ trước</button> <button type="button" data-lite-duel-select="foe:1">Đối thủ tiếp</button> <button type="button" data-lite-duel-select="level:-1">Giảm độ khó</button> <button type="button" data-lite-duel-select="level:1">Tăng độ khó</button> <button type="button" data-lite-duel-apply>Bắt đầu trận mới với lựa chọn</button></div> <div>${[["KeyW","Tiến"],["KeyA","Trái"],["KeyS","Lùi"],["KeyD","Phải"],["KeyJ","Đánh"],["KeyK","Kỹ năng"],["ShiftLeft","Né"],["Space","Nhảy"],["KeyF","Ōgi"],["KeyR","Tuyệt kỹ"]].map(([key,label])=>`<button type="button" data-lite-duel-key="${key}">${label}</button>`).join(" ")}</div>` +
+        `<p>Heroes Assemble: video gameplay 1v1 từ bản demo trước, không có âm thanh và không phải toàn bộ game. Khánh lên ý tưởng, chia hệ thống, thiết kế và chơi thử; AI hỗ trợ tạo sản phẩm.</p><button type="button" data-lite-heroes-video>Phát / tạm dừng video Heroes Assemble</button>` +
         `<p>Timeline video là mô phỏng bằng ảnh.</p><label>Tua timeline <input type="range" min="0" max="100" value="0" data-lite-video="time"></label> <label>So sánh màu <input type="range" min="2" max="98" value="50" data-lite-video="split"></label>` +
         `<p><a href="./lite/index.html" target="_blank" rel="noopener noreferrer">Mở bản 2D đầy đủ để dùng bằng bàn phím hoặc công nghệ hỗ trợ ↗</a></p>` +
         `<p><a href="mailto:mencan308@gmail.com">mencan308@gmail.com</a></p>`;
@@ -1961,11 +1961,7 @@ export function createExhibition(renderer) {
     const liteTrack = event.target?.closest?.('[data-lite-track]');
     if (liteTrack && triad.lite) { focusScreen(0); triad.lite.go('music'); triad.lite.command('track', liteTrack.dataset.liteTrack); triad.mark(0); return; }
     if (event.target?.closest?.('[data-lite-audio]')) { triad.lite?.command('toggle-audio'); triad.mark(0); return; }
-    const duelSelection=event.target?.closest?.('[data-lite-duel-select]');
-    if (duelSelection) { triad.lite?.command('game-select',duelSelection.dataset.liteDuelSelect); triad.mark(0); return; }
-    if (event.target?.closest?.('[data-lite-duel-apply]')) { triad.lite?.command('game-apply'); triad.mark(0); return; }
-    if (event.target?.closest?.('[data-lite-game-sound]')) { triad.lite?.command('game-sound'); triad.mark(0); return; }
-    if (event.target?.closest?.('[data-lite-game]')) { focusScreen(0); triad.lite?.command('game-start'); triad.mark(0); return; }
+    if (event.target?.closest?.('[data-lite-heroes-video]')) { focusScreen(0); triad.lite?.command('heroes-video'); triad.mark(0); return; }
     const workButton = event.target?.closest?.('[data-work]');
     if (workButton) { triad.select(workButton.dataset.work); return; }
     const discipline = event.target?.closest?.('[data-discipline]');
@@ -1985,12 +1981,6 @@ export function createExhibition(renderer) {
     if (el?.dataset?.liteSeek !== undefined) triad.lite?.command('seek', Number(el.value));
     if (el?.dataset?.liteVideo) triad.lite?.command(el.dataset.liteVideo === 'time' ? 'video-time' : 'video-split', Number(el.value)/100);
   });
-  for (const type of ['keydown', 'keyup']) host.addEventListener(type, event => {
-    const button = event.target?.closest?.('[data-lite-duel-key]');
-    if (!button || !['Space','Enter'].includes(event.code)) return;
-    event.preventDefault(); triad.lite?.command('game-key', `${button.dataset.liteDuelKey}:${type === 'keydown' ? 1 : 0}`); triad.mark(0);
-  });
-  host.addEventListener('focusout', event => { if (event.target?.closest?.('[data-lite-duel-key]')) triad.lite?.command('game-clear'); });
 
   function pick(clientX, clientY) {
     if (!cameraRef || !canvas) return null;
@@ -2302,8 +2292,6 @@ export function createExhibition(renderer) {
     triad.tick(time, dt);
     const seekControl = host.querySelector('[data-lite-seek]');
     const liteState = triad.lite?.state();
-    const duelDraft=host.querySelector('[data-lite-duel-draft]');
-    if (duelDraft && liteState?.duelDraft) duelDraft.textContent=`Đấu sĩ: ${liteState.duelDraft.hero} · đối thủ: ${liteState.duelDraft.foe} · độ khó: ${liteState.duelDraft.level}`;
     if (seekControl && liteState) {
       seekControl.disabled = liteState.selected === 2;
       const duration = liteState.recordingDuration;

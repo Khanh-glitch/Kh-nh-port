@@ -35,21 +35,18 @@ export function createHeroSurface(target: HTMLCanvasElement, onNavigate: (id: st
     ctx.drawImage(layer, 0, 0, w, h);
     regions = [];
     // The positions and typography follow the desktop Hero.tsx at screen size.
-    text('LÊ QUỐC KHÁNH', 24, 33, 11); text('●', 127, 33, 11, '#c8ff2e'); text('STUDIO', 139, 33, 11);
-    text('GAME DESIGN · SẢN XUẤT SỰ KIỆN',24, 51, 11,'rgba(239,233,221,.75)');
-    text('SEN VIỆT · NHÂN SỰ THEO DỰ ÁN',24, 69, 10,'rgba(239,233,221,.65)');
-    text('●  ON AIR · SÀI GÒN',w/2+71,33,11,'rgba(239,233,221,.6)','JetBrains Mono Variable',400,'center');
-    text(new Date(now).toLocaleTimeString('vi-VN',{hour12:false,timeZone:'Asia/Ho_Chi_Minh'}),w/2+71,51,11,paper,'JetBrains Mono Variable',400,'center');
+    text('GAME DESIGN · SẢN XUẤT SỰ KIỆN',24, 33, 11,'rgba(239,233,221,.75)');
+    text('SEN VIỆT · NHÂN SỰ THEO DỰ ÁN',24, 51, 10,'rgba(239,233,221,.65)');
     ctx.strokeStyle='rgba(239,233,221,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(w-131,24,107,34,17);ctx.stroke();
     text('LIÊN HỆ ↗',w-77,46,11,paper,'JetBrains Mono Variable',400,'center');
     regions.push({id:'contact',x:w-131,y:24,w:107,h:34});
-    ctx.strokeStyle='rgba(239,233,221,.45)';ctx.beginPath();ctx.roundRect(w-505,24,152,34,17);ctx.stroke();text('CHƠI GAME ↗',w-429,46,11,paper,'JetBrains Mono Variable',700,'center');
+    ctx.strokeStyle='rgba(239,233,221,.45)';ctx.beginPath();ctx.roundRect(w-505,24,152,34,17);ctx.stroke();text('XEM GAMEPLAY ↗',w-429,46,11,paper,'JetBrains Mono Variable',700,'center');
     regions.push({id:'nav:game-preview',x:w-505,y:24,w:152,h:34});
     ctx.fillStyle='#c8ff2e';ctx.beginPath();ctx.roundRect(w-340,24,190,34,17);ctx.fill();text('DỰ ÁN TIÊU BIỂU ↗',w-245,46,11,ink,'JetBrains Mono Variable',700,'center');
     regions.push({id:'nav:selected-work',x:w-340,y:24,w:190,h:34});
     ctx.fillStyle='rgba(13,13,12,.92)';ctx.strokeStyle='rgba(239,233,221,.15)';ctx.beginPath();ctx.roundRect(16,h-220,440,204,12);ctx.fill();ctx.stroke();
-    text('một người,',24,h-171,48,paper,'Fraunces Variable',400,'left',true);
-    text('bốn tần số.',24,h-121,48,paper,'Fraunces Variable',400,'left',true);
+    text('TỪ Ý TƯỞNG',24,h-171,40,paper,'Bricolage Grotesque Variable',800);
+    text('ĐẾN TRẢI NGHIỆM.',24,h-121,34,'#c8ff2e','Bricolage Grotesque Variable',800);
     const lines=['Thiết kế game · Điều phối sân khấu.', 'Từ ý tưởng, con người và thử nghiệm', 'đến trải nghiệm thực tế.'];
     lines.forEach((line,i)=>text(line,24,h-82+i*23,18,'rgba(239,233,221,.8)','Bricolage Grotesque Variable'));
     const boxX=w-232,boxY=h-281,boxW=208,boxH=241;

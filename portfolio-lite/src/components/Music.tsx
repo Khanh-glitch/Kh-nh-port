@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TRACKS } from "../data";
 import { engine, recordingPlayer } from "../lib/audio";
-import { gsap } from "../lib/scroll";
+import { gsap, reduced } from "../lib/scroll";
 import { createSpectrumRenderer } from "../lib/spectrumRenderer";
 
 const clock = (time: number) => `${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
@@ -82,7 +82,7 @@ export default function Music() {
 
   return (
     <section ref={root} id="music" className="relative overflow-hidden bg-ink px-4 pb-28 pt-24 md:px-10 md:pb-40">
-      <SectionHead no="01" vi="Âm nhạc" en="Sound / Music" color="#c8ff2e" className="m-title" note="Chọn một bài và chạm đĩa để nghe bản thu gốc. Dùng bảng bên dưới để tua đến đoạn muốn nghe." />
+      <SectionHead no="01" vi="Âm nhạc" color="#c8ff2e" className="m-title" />
 
       <div className="mt-16 grid items-center gap-12 lg:grid-cols-12">
         {/* disc */}
@@ -92,9 +92,8 @@ export default function Music() {
             className="absolute left-[14%] top-[14%] h-[72%] w-[72%] rounded-full">
             <div ref={disc} className="vinyl pointer-events-none absolute inset-0 rounded-full">
             <div className="absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full text-center text-ink transition-colors duration-700" style={{ background: track.hue }}>
-              <span className="mono text-[8px] uppercase tracking-widest opacity-70">LQK-0{sel + 1} · Side A</span>
               <span className="narrow px-2 text-[min(4vw,22px)] font-extrabold uppercase leading-none">{track.title}</span>
-              <span className="mono mt-1 text-[8px]">{track.key}</span>
+              {!track.recording && <span className="mono mt-1 text-[8px]">{track.key}</span>}
               <span className="absolute h-2 w-2 rounded-full bg-ink" />
             </div>
             </div>
@@ -136,7 +135,7 @@ export default function Music() {
       <div className="mt-20 rounded-2xl border border-paper/15 bg-ink2 p-4 md:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div><div className="mono text-[11px] uppercase tracking-widest text-paper/75">Bản thu · {track.title}</div>
-            <p className="mt-2 text-sm text-paper/80">{track.recording ? "Chọn một ô để nghe từ đoạn đó. Dùng phím mũi tên để chuyển ô." : "Mục này là tuyển tập hình ảnh, chưa có bản thu để phát."}</p></div>
+            <p className="mt-2 text-sm text-paper/80">{track.recording ? "Chọn ô để tua; dùng phím mũi tên để chuyển ô." : "Mục này là tuyển tập hình ảnh, chưa có bản thu để phát."}</p></div>
           <div className="flex items-center gap-4"><span className="mono text-sm text-paper/75" aria-live="off">{clock(progress.time)} / {progress.duration ? clock(progress.duration) : "--:--"}</span>
             <button type="button" disabled={!track.recording} onClick={toggleRecording} data-cursor={recordPlaying ? "Dừng" : "Phát"} className="mono rounded-full bg-c1 px-5 py-2 text-[11px] font-semibold uppercase tracking-widest text-ink transition-transform active:scale-95 disabled:opacity-40">
               {recordPlaying ? "■ Tạm dừng" : "▶ Phát bản thu"}
@@ -159,25 +158,23 @@ export default function Music() {
   );
 }
 
-export function SectionHead({ no, vi, en, color, note, className = "", dark = false }: { no: string; vi: string; en: string; color: string; note: string; className?: string; dark?: boolean }) {
+export function SectionHead({ no, vi, color, note, className = "", dark = false }: { no: string; vi: string; color: string; note?: string; className?: string; dark?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".sh-char", { yPercent: 105, rotate: 8, stagger: 0.045, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ref.current, start: "top 82%" } });
+      // The section title stays readable even when someone stops mid-scroll.
+      if (!reduced) gsap.from(".sh-char", { y: 12, opacity: 0.65, stagger: 0.025, duration: 0.45, ease: "power2.out", scrollTrigger: { trigger: ref.current, start: "top 95%" } });
     }, ref);
     return () => ctx.revert();
   }, []);
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <div className={`mono mb-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.25em] ${dark ? "text-ink" : (no === "03" ? "text-paper" : "text-paper/75")}`}>
-        <span className="inline-block h-3 w-3 rounded-full" style={{ background: dark ? "#0d0d0c" : color }} /> CH{no} · {en}
-      </div>
       <h2 className="narrow overflow-hidden pb-[0.08em] pt-[0.16em] text-[23vw] font-extrabold uppercase leading-[0.86] tracking-tighter md:text-[15vw]">
         <span className="block" style={{ color: dark ? "#0d0d0c" : color }}>
           {vi.split("").map((ch, i) => <span key={i} className="sh-char inline-block origin-bottom-left">{ch === " " ? "\u00a0" : ch}</span>)}
         </span>
       </h2>
-      <p className={`mt-6 max-w-2xl text-base leading-relaxed md:text-xl ${dark ? "text-ink/80" : no === "03" ? "text-paper" : "text-paper/75"}`}>{note}</p>
+      {note && <p className={`mt-6 max-w-2xl text-base leading-relaxed md:text-xl ${dark ? "text-ink/80" : no === "03" ? "text-paper" : "text-paper/75"}`}>{note}</p>}
     </div>
   );
 }

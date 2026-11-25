@@ -60,9 +60,12 @@ export default function Video() {
       }
       SHOTS.forEach((s, i) => {
         const local = (p - starts[i]) / s.len;
-        // cross-dissolve over 6% of a clip either side of a cut
-        let o = local >= 0 && local <= 1 ? 1 : 0;
-        if (i > 0 && local < 0.08 && local >= 0) o = local / 0.08;
+        // Keep the outgoing shot underneath while the incoming shot fades in.
+        // Floating point sums can make the final local value slightly above 1.
+        const incomingLocal = ci > 0 ? (p - starts[ci]) / SHOTS[ci].len : 1;
+        const beneathIncoming = i === ci - 1 && incomingLocal >= 0 && incomingLocal < 0.08;
+        let o = (local >= 0 && (local <= 1 || (i === SHOTS.length - 1 && p >= 1))) || beneathIncoming ? 1 : 0;
+        if (i === ci && i > 0 && local < 0.08 && local >= 0) o = local / 0.08;
         const scale = 1.06 + Math.max(0, Math.min(1, local)) * 0.12;
         const tx = (i % 2 ? -1 : 1) * Math.max(0, Math.min(1, local)) * 3;
         for (const el of [imgs.current[i], imgsLog.current[i]]) {
@@ -98,13 +101,12 @@ export default function Video() {
   return (
     <section ref={root} id="video" className="relative bg-ink">
       <div className="px-4 pb-16 pt-24 md:px-10">
-        <SectionHead no="04" vi="Video" en="Cut / Editing & color" color="#ff3d8b" note="Timeline và màu sắc bên dưới là mô phỏng tương tác từ ảnh, không phải video gốc. Dựng phim là âm nhạc của hình ảnh: nhịp, khoảng lặng, và điểm cắt. Cuộn để chạy timeline — hoặc kéo trực tiếp đầu phát. Kéo thanh dọc trên màn hình để so sánh LOG và bản đã chỉnh màu." />
+        <SectionHead no="04" vi="Video" color="#ff3d8b" note="Timeline mô phỏng từ ảnh, không phải video gốc. Cuộn hoặc kéo đầu phát; kéo vạch dọc để so sánh màu." />
       </div>
 
-      <div ref={pin} className="relative flex h-[100svh] flex-col gap-3 overflow-hidden bg-[#121211] p-3 pb-16 md:p-5 md:pb-20">
+      <div ref={pin} className="relative flex h-[100svh] flex-col gap-3 overflow-hidden bg-[#121211] p-3 pb-[100px] md:p-5 md:pb-[112px]">
         <div className="mono flex shrink-0 items-center justify-between text-[10px] uppercase text-paper/75">
-          <span><span className="text-c4">●</span> REC · LQK_REEL · DEMO TIMELINE</span>
-          <span className="hidden md:inline">Sequence 01 · 24 fps · 2.39:1</span>
+          <span><span className="text-c4">●</span> TIMELINE MÔ PHỎNG</span>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
@@ -130,31 +132,17 @@ export default function Video() {
             </div>
             <div className="mono pointer-events-none absolute left-3 top-[10%] mt-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-paper/80">LOG</div>
             <div className="mono pointer-events-none absolute right-3 top-[10%] mt-2 rounded bg-c4 px-1.5 py-0.5 text-[9px] text-ink">GRADED · Rec.709</div>
-            <div className="mono pointer-events-none absolute bottom-[1.5%] left-3 text-[10px] text-paper/70 md:text-xs">{SHOTS[clip].label}</div>
             <div className="mono pointer-events-none absolute bottom-[1.5%] right-3 text-sm tabular-nums text-c4 md:text-lg"><span ref={tcEl}>00:00:00:00</span></div>
-            <div className="mono pointer-events-none absolute left-3 top-[1.5%] text-[10px] uppercase text-paper/70">{SHOTS[clip].project}</div>
           </div>
 
           {/* inspector */}
-          <aside className="flex shrink-0 flex-col justify-between gap-2 rounded-lg border border-paper/10 bg-ink p-3 lg:w-[30%] lg:p-5">
+          <aside className="flex shrink-0 flex-col gap-4 rounded-lg border border-paper/10 bg-ink p-3 lg:w-[30%] lg:self-center lg:p-5">
             <div>
               <div className="mono text-[10px] uppercase text-paper/75">Clip {clip + 1}/3 · {v.kind}</div>
               <h3 className="narrow mt-1 text-3xl font-extrabold uppercase leading-none text-c4 lg:text-6xl">{v.name}</h3>
               <p className="mt-2 hidden text-sm leading-relaxed text-paper/75 sm:block lg:mt-4">{v.note}</p>
             </div>
-            <div className="mono hidden text-[10px] lg:block">
-              <div className="mb-1 flex justify-between uppercase text-paper/75"><span>EDL · Danh sách cắt</span><span>In → Out</span></div>
-              {SHOTS.map((s, i) => (
-                <div key={s.src} className={`flex justify-between border-t border-paper/10 py-1.5 transition-colors ${clip === i ? "text-c4" : "text-paper/75"}`}>
-                  <span>{String(i + 1).padStart(3, "0")} {clip === i ? "▶" : " "} {s.label}</span>
-                  <span className="tabular-nums">{tc(starts[i])} → {tc(starts[i] + s.len)}</span>
-                </div>
-              ))}
-            </div>
             {v.url && <a href={v.url} target="_blank" rel="noreferrer" className="mono text-c4 underline">Xem dự án gốc ↗</a>}
-            <div className="mono hidden grid-cols-2 gap-2 sm:grid">
-              {v.stat.map((s) => <div key={s} className="rounded border border-paper/15 px-2 py-2 text-center text-xs text-paper lg:text-sm">{s}</div>)}
-            </div>
           </aside>
         </div>
 
@@ -163,12 +151,12 @@ export default function Video() {
           <div ref={tl} onPointerDown={scrub} data-cursor="Tua" className="relative ml-5 touch-none">
             <div className="mono relative mb-1 h-4 text-[8px] text-paper/75">
               {Array.from({ length: 13 }).map((_, i) => (
-                <span key={i} className="absolute top-0 border-l border-paper/20 pl-1" style={{ left: `${(i / 12) * 100}%` }}>{i % 2 === 0 ? `00:${String(i * 5).padStart(2, "0")}` : ""}</span>
+                <span key={i} className="absolute top-0 border-l border-paper/20 pl-1" style={{ left: `${(i / 12) * 100}%` }}>{i % 2 === 0 ? (i === 12 ? "01:00" : `00:${String(i * 5).padStart(2, "0")}`) : ""}</span>
               ))}
             </div>
             <Track label="V2">
-              {[[0.04, 0.12, "TITLE · China Town"], [0.4, 0.1, "LOWER 3rd"], [0.72, 0.14, "SUPER · Que Quá Quao"]].map(([l, w, t]) => (
-                <div key={t as string} className="mono absolute inset-y-0.5 truncate rounded-sm bg-paper/80 px-1 text-[8px] leading-[18px] text-ink md:leading-[22px]" style={{ left: `${(l as number) * 100}%`, width: `${(w as number) * 100}%` }}>{t as string}</div>
+              {[[0.04, 0.12], [0.4, 0.1], [0.72, 0.14]].map(([left, width]) => (
+                <div key={left} aria-hidden="true" className="absolute inset-y-0.5 rounded-sm bg-paper/80" style={{ left: `${left * 100}%`, width: `${width * 100}%` }} />
               ))}
             </Track>
             <Track label="V1" tall>

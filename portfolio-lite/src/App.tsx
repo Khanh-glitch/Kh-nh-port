@@ -13,20 +13,8 @@ import Patchbay from "./components/Patchbay";
 import Outro from "./components/Outro";
 import { initScroll, ScrollTrigger, stopScroll } from "./lib/scroll";
 
-function Band({ text, bg, fg, dir = 1 }: { text: string; bg: string; fg: string; dir?: 1 | -1 }) {
-  return (
-    <div className="relative overflow-hidden py-3 md:py-4" style={{ background: bg, color: fg }} aria-hidden>
-      <div className="marquee narrow text-4xl font-extrabold uppercase md:text-6xl" style={{ animationDirection: dir === 1 ? "normal" : "reverse" }}>
-        {Array.from({ length: 2 }).map((_, k) => (
-          <span key={k} className="flex shrink-0 items-center">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <span key={i} className="px-6">{text} <span className="serif font-normal">✦</span></span>
-            ))}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+function Band({ bg }: { bg: string }) {
+  return <div className="h-3 md:h-4" style={{ background: bg }} aria-hidden />;
 }
 
 export default function App() {
@@ -52,12 +40,12 @@ export default function App() {
       <ChannelNav />
       <SelectedWork />
       <Manifesto />
-      <Band text="CH01 · Âm nhạc · Bản thu" bg="#c8ff2e" fg="#0d0d0c" />
+      <Band bg="#c8ff2e" />
       <Music />
       <Events />
-      <Band text="CH03 · Trò chơi · Insert coin" bg="#0d0d0c" fg="#5b6bff" dir={-1} />
+      <Band bg="#0d0d0c" />
       <Games />
-      <Band text="CH04 · Video · 24 khung hình / giây" bg="#ff3d8b" fg="#0d0d0c" />
+      <Band bg="#ff3d8b" />
       <Video />
       <Patchbay />
       <Outro />

@@ -12,3 +12,7 @@ dist-pages/
 
 # Local source archives supplied for development, not part of the build.
 google_drive/
+
+# Keep the old Heroes game source and playable bundle out of the portfolio repository.
+third_party/heroes-assemble/
+assets/immersive/games/

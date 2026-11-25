@@ -7,13 +7,10 @@ import { oversizedPagesAssets, PAGES_MAX_ASSET_BYTES } from './pages-asset-limit
 import { liteSourceHash } from './lite-source-hash.mjs'
 import { liteTextureEntries } from './lite-texture-entries.mjs'
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
 
 // ORBITA Cloudflare Pages: publish the integrated standalone root HTML, NOT
 // a fresh Vite build from the older source/ workspace.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-// Always rebuild the lazy duel engine from the checked-in original sources.
-execFileSync(process.execPath, [join(root, 'scripts/build-heroes-duel.mjs')], { cwd: root, stdio: 'inherit' })
 const out = join(root, 'dist-pages')
 const html = readFileSync(join(root, 'index.html'), 'utf8')
 const liteHash = JSON.parse(readFileSync(join(root, 'assets/immersive/lite/source-hash.json'), 'utf8')).sha256
@@ -38,7 +35,9 @@ writeFileSync(join(out, 'index.html'), html)
 // Keep public art, project media and optional future MP3/MP4 files available.
 // Never publish source/, large reference ZIPs, or superseded robot builds.
 if (existsSync(join(root, 'assets'))) {
-  cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true })
+  cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true,
+    // Game sources and bundles stay private. Only the recorded video ships.
+    filter: path => path !== join(root, 'assets', 'immersive', 'games') })
 }
 // The 3D stack ships with the page: without this the importmap points at files
 // that are not deployed and the island falls back to the CDN.
@@ -54,6 +53,9 @@ if (existsSync(join(root, 'source', 'public'))) {
     filter: (path) => path !== join(root, 'source', 'public', 'index.html'),
   })
 }
+// Guard against the private engine being reintroduced by source/public copying.
+rmSync(join(out, 'assets', 'immersive', 'games'), { recursive: true, force: true })
+
 for (const name of readdirSync(root)) {
   const path = join(root, name)
   if (!statSync(path).isFile()) continue

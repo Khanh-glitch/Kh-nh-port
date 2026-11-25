@@ -106,3 +106,41 @@ Giảm độ phân giải cockpit và cubemap 3D trong lần thử trước là 
 - Đã kiểm tra kích thước 320/390/1280, xem trước game không bị cắt, 2D keyboard/game, chọn dự án, bản thu và tua, texture thật, game và input trên cockpit trong headless. Chưa chứng minh được hiệu năng trên máy tính của chủ portfolio, cảm ứng hoặc GPU thật. Bản demo 1v1 đang được bundle trong preview; giới hạn giao diện không bảo vệ mã đã gửi tới trình duyệt. Không triển khai công khai khi chưa được chủ portfolio duyệt phạm vi phát hành.
 - Nút “Chơi game” ở phần mở đầu 2D đi trực tiếp tới demo; bản CanvasTexture cũng có lối tắt. Sau thay đổi, test trình duyệt xác nhận nút 2D ở 320/390/1280 và smoke test texture đều đạt; ảnh màn 320 đã được kiểm tra để phần tên không bị che. `verify-all` hiện đạt 47/47. Smoke test texture không tự chứng minh mọi thao tác mới bằng chuột trên tàu thật.
 - Sau phản hồi về bố cục, giữ chữ hiệu ứng lớn và fader dọc nguyên ở hero 2D. Thanh chuyển kênh 2D có vị trí ngay sau hero, chỉ nổi ở đáy sau khi cuộn đến vị trí đó; trở lại đầu trang thì về vị trí trong luồng. Test Chromium 320/390/768/1039/1280/1559 xác nhận hero canvas phủ ngang màn, thanh không che CTA lúc mở đầu, nút game và thanh Âm nhạc hoạt động, quay lại đầu trang thanh ngừng nổi; fader, điều khiển bàn phím và smoke texture cũng đạt. Đây không phải kiểm tra trên thiết bị của chủ portfolio; CanvasTexture cockpit không bị thiết kế lại theo thay đổi DOM này.
+
+## Cập nhật: dùng video thay bản game chạy trên web
+
+- Theo lựa chọn của chủ portfolio, Heroes Assemble trong bản 2D và màn giữa cockpit nay phát video 53,6 giây, không âm thanh, ghi trọn một hiệp từ demo 1v1 cũ bằng thao tác tự động. Không còn chức năng chơi trực tiếp trong hai giao diện này. Video có thể được tải về như nội dung media; đây không phải biện pháp ngăn sao chép hình ảnh.
+- Build Pages không build hoặc xuất thư mục `assets/immersive/games`, cũng không xuất `third_party/heroes-assemble`; kiểm thử HTTP trả 404 với URL game cũ và đường dẫn mã nguồn. Repo GitHub vẫn chứa mã nguồn và bundle demo cũ để phát triển trong repo riêng tư; không thay đổi quyền truy cập repo và không nên công khai repo nếu chưa kiểm tra lại. Kiểm tra này áp dụng cho build `dist-pages`, không tự bảo vệ máy chủ tĩnh khác trỏ vào thư mục gốc repo hay các deployment cũ.
+- Chromium headless đã phát video trong 2D, phát/tạm dừng trong CanvasTexture, và mở video trên màn cockpit thật qua điều khiển bàn phím; chưa xác minh mọi trình duyệt hoặc thiết bị vật lý. Video hiện mới là bản xem trước, chưa merge, chưa tự triển khai công khai.
+
+## Rà từng màn cuộn của bản 2D
+
+- Quan sát liên tiếp theo các lát gần một viewport trên 1280×800 và 390×844, từ hero, dự án, tuyên ngôn, âm nhạc, sự kiện, game và video tới liên hệ. Giữ nguyên hero chữ lớn, hiệu ứng và fader; không đổi cockpit.
+- Ảnh dự án giờ khớp với dự án đang chọn khi người xem dừng giữa hai mốc cuộn; thanh tiến độ vẫn phản ánh cuộn liên tục và vuốt dọc vẫn đưa tới dự án kế tiếp. Cue sự kiện luôn căn trọn thẻ đang diễn, bản đồ vẫn tua theo cuộn; trên màn thấp giảm chiều cao bản đồ để không cắt thẻ. Chừa khoảng dưới cho thanh điều hướng ở hai phân đoạn sự kiện và timeline video được ghim. Tiêu đề các phần không còn bị che từng chữ trong lúc vừa hiện ra.
+- Test trình duyệt kiểm tra đủ 8 dự án (cả chi tiết), 6 cue, vị trí timeline và thanh điều hướng ở 320×568, 390×844, 768×1024, 1024×768, 1280×600 và 1280×800; kiểm tra vuốt dọc và rời vùng dự án, hành trình game 320/390/1280, nav hero và video; `verify-all` đạt 47/47. Đây là mô phỏng trình duyệt headless, không thay thế kiểm tra cảm ứng hay độ mượt trên thiết bị thật; ở các phần không ghim thanh điều hướng vẫn nổi và có thể tạm che nội dung tùy vị trí cuộn.
+
+## Bố cục mở đầu 2D theo yêu cầu mới
+
+- Tên hiệu ứng nằm trong vùng riêng khoảng 70% chiều ngang và 70% chiều cao bố cục desktop; phần giới thiệu bên dưới và bảng fader bên phải không chồng lên tên. Tên vẫn dùng renderer hiệu ứng cũ; phiên bản 2D dùng chế độ fit theo vùng, renderer mặc định cho cockpit giữ nguyên. Màn hình điện thoại xếp vùng giới thiệu và bộ điều khiển xuống dưới tên để không ép fader vào cột quá hẹp.
+- Bỏ dòng Studio, đồng hồ/On air Sài Gòn và câu “một người, bốn tần số”; đổi câu mở thành “Từ ý tưởng đến trải nghiệm”, giữ vai trò theo dự án tại Sen Việt. Đồng bộ việc bỏ các dòng cũ trên bề mặt cockpit, không thay bố cục 3D.
+- Kiểm thử Chromium 320/390/768/1039/1280/1559 xác nhận vùng tên, giới thiệu và bảng điều khiển không giao nhau, CTA và fader hoạt động; texture cockpit, UV và pixel parity renderer mặc định đạt. `verify-all` đạt 47/47. Đây là kiểm tra headless, chưa xác nhận cảm giác trên thiết bị vật lý.
+
+## Rà chữ toàn bộ hành trình 2D
+
+- Đánh giá từng cụm chữ theo công dụng: giúp hiểu năng lực/vai trò, mở bằng chứng, vận hành tương tác hoặc phân biệt mô phỏng; nếu không, bỏ hoặc viết ngắn. Không xóa các phần của hành trình hay các liên kết dự án.
+- Mở đầu chuyển sang định hướng công việc cụ thể, bỏ nhãn trang trí của mixer. Dự án bớt lặp số thứ tự và phân loại; phần cách làm nói trực tiếp về chia nhỏ, thử và sửa. Rút hướng dẫn nhạc/video, bỏ dải chữ lặp và danh sách sự kiện lặp, thay câu chung chung ở hậu trường bằng nhiệm vụ cánh phải đã có trong hồ sơ. Phần kết nối chỉ thể hiện các lĩnh vực, không gán quan hệ thực cho cặp dự án tùy ý; phần liên hệ gọn về hành động.
+- Giữ rõ cảnh báo kịch bản/số liệu sự kiện là mô phỏng, timeline video là mô phỏng từ ảnh, gameplay là demo cũ ghi bằng thao tác tự động và không âm thanh; giữ vai trò dự án, các nguồn, quyền truy cập và AI hỗ trợ. Các cảnh báo nằm gần nội dung tương ứng thay vì lặp lại ở footer.
+- Kiểm thử `verify-all` đạt 48/48; Chromium kiểm tra dự án/cue/timeline ở 320×568, 390×844, 768×1024, 1024×768, 1280×600 và 1280×800; chạy thử nhạc, video game, tua video, chạm cuộn dự án và hành trình 2D. Đã xem ảnh một số phần trên 320/1280. Chưa kiểm tra trên thiết bị thật; bố cục cockpit không được thiết kế lại trong đợt rà chữ 2D này.
+
+- Sau phản hồi tiếp theo, bỏ cả tiêu đề “Phối chữ” và lời hướng dẫn lặp trong bảng fader 2D (kể cả bản điện thoại). Các số là liên kết chuyển mục bị lẫn trong điều khiển hiệu ứng cũng được bỏ; thanh chuyển mục riêng vẫn giữ. Bốn nhãn hiệu ứng, giá trị và tên accessible của slider được giữ; phần điều khiển được bố trí lại để tận dụng chiều cao bảng. Đã thử kéo cả bốn thanh bằng chuột, dùng bàn phím, nav và hành trình ở sáu kích thước; `verify-all` đạt 48/48. Kiểm tra headless không thay thế thiết bị thật.
+
+## Rà lại sau phản hồi về chữ còn thừa
+
+- Đọc lại nội dung hiển thị của toàn bộ bản 2D đang chạy; mở cả tổng quan và chi tiết của 8 dự án, chọn 3 mục âm nhạc và tua qua 3 clip mô phỏng. Lần rà này phát hiện bản trước vẫn còn mô tả mở đầu lặp tiêu đề, hướng dẫn nghe nhạc trùng, nhãn quy trình game trùng tiêu đề, số thời gian sự kiện lặp và các nhãn biên tập giả không thêm thông tin.
+- Bỏ hoặc rút các phần đó; viết rõ đoạn hậu trường thuộc Một Chút Yêu Thương 3, không để người đọc phải đoán sự kiện. Sửa mốc thời gian timeline từ 00:60 thành 01:00. Giữ nhãn mô phỏng cạnh bản đồ và timeline, chú thích demo cũ/ghi tự động/không tiếng, vai trò và chú ý về nguồn. Thu gọn thẻ thông tin video sau khi bỏ các dòng lặp để tránh một khung trống lớn.
+- Các câu chuyện âm nhạc, cue và mô tả EventFlow là dữ liệu dùng chung nên phần chữ tương ứng trong texture cockpit cũng được rút; không thay bố cục cockpit. Test live `portfolio-copy-review.cjs` đi qua 8×2 trạng thái dự án, 3 lựa chọn âm nhạc, 3 clip ở 390×844 và 1280×800; test bố cục sáu kích thước, phát nhạc/gameplay, keyboard, privacy và texture đều đạt. `verify-all` đạt 48/48. Đã xem ảnh chụp một số điểm 390/1280, không phải kiểm chứng thẩm mỹ hay thao tác trên mọi thiết bị thật.
+
+## Phạm vi khi gộp PR
+
+- Phiên bản mới nhất chỉ trình bày đoạn ghi hình demo cũ; nguồn game và bundle chơi được không còn được theo dõi trong cây của PR và không được xuất trong bản Pages. Các tệp phát triển còn trên máy làm việc, nhưng nằm trong `.gitignore`.
+- Những commit cũ của nhánh PR từng chứa các tệp này, vì vậy cần gộp bằng squash để không đưa các commit đó vào lịch sử `main`. Nhánh PR và lịch sử cũ của nó vẫn tồn tại trong repo riêng tư; việc squash không xóa chúng hay bảo vệ các deployment cũ.

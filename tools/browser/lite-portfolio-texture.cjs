@@ -49,11 +49,10 @@ const {chromium:p}=require('playwright-core'),ch=require('@sparticuz/chromium').
  await seek('events',1350);assert.equal(await page.evaluate(()=>probe.port.state().playing),false);assert((await page.evaluate(()=>probe.port.state().cue))>=1);
  await seek('events',3940);await click('event:0','events');assert((await page.evaluate(()=>opened.at(-1)[0])).includes('plo.vn'));
  await seek('games',800);await click('game-link:0','games');assert((await page.evaluate(()=>opened.at(-1)[0])).includes('apex-chaos.pages.dev'));
- await seek('games',300);await click('game','games');await page.waitForFunction(()=>probe.port.state().duelStatus==='play',null,{timeout:120000});await page.evaluate(()=>probe.paint());
- assert.equal((await page.evaluate(()=>probe.port.state())).duel.mode,'play');
- await click('duel-select:hero:1','games');await click('duel-select:hero:1','games');await click('duel-select:foe:1','games');await click('duel-select:level:1','games');assert.deepEqual((await page.evaluate(()=>probe.port.state())).duelDraft,{hero:'Captain War',foe:'Captain War',level:'Cao Thủ'});await click('duel-apply','games');assert.equal((await page.evaluate(()=>probe.port.state())).duel.hero,'Captain War');assert.equal((await page.evaluate(()=>probe.port.state())).duel.foe,'Captain War');
- await page.evaluate(()=>{probe.port.key('KeyJ',true);probe.paint()});assert((await page.evaluate(()=>probe.port.state())).duel.keys.includes('KeyJ'));await page.evaluate(()=>{probe.port.key('KeyJ',false);probe.paint()});assert(!(await page.evaluate(()=>probe.port.state())).duel.keys.includes('KeyJ'));
- await page.evaluate(()=>{probe.port.tick(performance.now()+16);probe.paint()});
+ await seek('games',300);await click('heroes-video','games');await page.waitForFunction(()=>probe.port.state().heroesVideoStatus==='playing',null,{timeout:30000});
+ await page.waitForFunction(()=>probe.port.state().heroesVideoTime>0.5,null,{timeout:30000});await page.evaluate(()=>probe.paint());
+ {const png=await page.evaluate(()=>probe.s.canvas.toDataURL());fs.writeFileSync('.cache/recruiter-audit/heroes-video-texture.png',Buffer.from(png.split(',')[1],'base64'))};
+ await click('heroes-video','games');await page.waitForFunction(()=>probe.port.state().heroesVideoStatus==='paused',null,{timeout:5000});
 
  await seek('video',500);const split=await position('video-split','video');await page.mouse.move(split.x,split.y);await page.mouse.down();await page.mouse.move(split.x+100,split.y);await page.mouse.up();assert((await page.evaluate(()=>probe.port.state().videoSplit))>.6);
  const timeline=await position('timeline','video');await page.mouse.move(timeline.x,timeline.y);await page.mouse.down();await page.mouse.move(timeline.x+100,timeline.y);await page.mouse.up();assert((await page.evaluate(()=>probe.port.state().videoManual))>.6);

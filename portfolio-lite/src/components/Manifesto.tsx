@@ -67,25 +67,18 @@ export default function Manifesto() {
   return (
     <section ref={root} className="relative bg-ink px-4 py-28 md:px-10 md:py-48">
       <div className="mono mb-10 flex items-center gap-3 text-[11px] uppercase tracking-[0.25em] text-paper/75">
-        <span className="h-px w-10 bg-paper/40" /> CH00 · Tuyên ngôn
+        <span className="h-px w-10 bg-paper/40" /> CÁCH LÀM
       </div>
       <div className="relative grid gap-10 md:grid-cols-12">
         <p className="mf-text text-[9.5vw] font-semibold leading-[0.98] tracking-tight md:col-span-10 md:text-[5.6vw]">
-          {W("Tôi làm việc với")} <span className="mf-pill inline-block"><Wave /></span> {W("âm thanh, với")} <span className="mf-pill inline-block"><Crowd /></span> {W("đám đông, với")} <span className="mf-pill inline-block"><Sprite /></span> {W("luật chơi và với")} <span className="mf-pill inline-block"><Film /></span> {W("thời gian.")}{" "}
-          <span className="serif font-normal text-c1">{W("Bốn chất liệu — ")}</span>{W("một kỹ năng duy nhất: sắp xếp khoảnh khắc sao cho người ta nhớ.")}
+          {W("Chia ý tưởng thành phần nhỏ để")} <span className="serif font-normal text-c1">{W("thử, sửa và hoàn thiện.")}</span> {W("Từ")} <span className="mf-pill inline-block"><Sprite /></span> {W("trò chơi đến")} <span className="mf-pill inline-block"><Crowd /></span> {W("sân khấu,")} <span className="mf-pill inline-block"><Wave /></span> {W("âm thanh và")} <span className="mf-pill inline-block"><Film /></span> {W("hình ảnh.")}
         </p>
         <div className="mf-portrait pointer-events-none absolute -top-16 right-0 hidden w-[17vw] md:block">
           <div className="relative overflow-hidden rounded-sm">
             <img loading="lazy" src="./img/portrait.jpg" alt="Chân dung Lê Quốc Khánh" className="aspect-[3/4] w-full object-cover grayscale contrast-125" />
             <div className="absolute inset-0 bg-c1 mix-blend-multiply" />
           </div>
-          <div className="mono mt-2 flex justify-between text-[10px] text-paper/75"><span>FIG.00</span><span>Lê Quốc Khánh</span></div>
         </div>
-      </div>
-      <div className="mono mt-20 grid grid-cols-2 gap-6 border-t border-paper/15 pt-6 text-[11px] uppercase text-paper/75 md:grid-cols-4">
-        {[["01", "âm nhạc"], ["02", "sự kiện"], ["03", "trò chơi"], ["04", "video"]].map(([n, l]) => (
-          <div key={l}><div className="narrow text-6xl font-bold text-paper md:text-7xl">{n}</div><div className="mt-1">{l}</div></div>
-        ))}
       </div>
     </section>
   );

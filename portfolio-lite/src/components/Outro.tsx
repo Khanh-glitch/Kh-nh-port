@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { engine } from "../lib/audio";
 import { gsap, reduced } from "../lib/scroll";
 
-const LINES = ["HÃY TẠO", "TIẾNG ỒN", "CÙNG NHAU"];
+const LINES = ["LIÊN HỆ"];
 const COLORS = ["#c8ff2e", "#ff5a1f", "#5b6bff", "#ff3d8b"];
 
 export default function Outro() {
@@ -55,7 +55,6 @@ export default function Outro() {
 
   return (
     <section ref={root} id="contact" className="relative overflow-hidden bg-ink px-4 pb-32 pt-28 md:px-10">
-      <div className="mono mb-8 flex items-center gap-3 text-[11px] uppercase tracking-[0.25em] text-paper/75"><span className="h-px w-10 bg-paper/40" /> Kết sóng · Liên hệ</div>
       <h2 className="o-big narrow select-none text-[17vw] font-extrabold uppercase leading-[0.84] tracking-tighter md:text-[13.5vw]">
         {LINES.map((l, li) => (
           <div key={l} className={`o-line ${li === 1 ? "text-right" : ""}`}>
@@ -83,14 +82,7 @@ export default function Outro() {
       </div>
 
       <footer className="mt-28 border-t border-paper/15 pt-8">
-        <p className="text-sm text-paper/75">© 2026 Lê Quốc Khánh · Kịch bản sự kiện và timeline video là mô phỏng. Heroes Assemble là bản xem trước 1v1.</p>
-        <div aria-hidden="true" className="mt-16 overflow-hidden whitespace-nowrap border-y border-paper/15 py-3">
-          <div className="marquee narrow text-5xl font-extrabold uppercase text-paper/60 md:text-7xl">
-            {Array.from({ length: 2 }).map((_, k) => (
-              <span key={k} className="pr-8">Âm nhạc ✦ Sự kiện ✦ Trò chơi ✦ Video ✦ Âm nhạc ✦ Sự kiện ✦ Trò chơi ✦ Video ✦&nbsp;</span>
-            ))}
-          </div>
-        </div>
+        <p className="text-sm text-paper/75">© 2026 Lê Quốc Khánh.</p>
       </footer>
     </section>
   );

@@ -6,11 +6,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright-core')
  await page.waitForFunction(()=>{const e=document.querySelector('.ld-content');return e&&getComputedStyle(e.parentElement).display==='none'},null,{timeout:45000});
  await page.getByRole('link',{name:'Xem dự án tiêu biểu ↗'}).click();await page.waitForTimeout(2300);
  const section=page.locator('#selected-work'),list=section.getByRole('group',{name:'Chọn dự án'});await list.getByRole('button',{name:'Nếu Ngày Mai'}).click();await page.waitForTimeout(250);
- // With motion enabled, partial wheel progress must physically translate the
- // visual strip by a fraction of its width, not simply swap the selected image.
+ // A partial scroll keeps the current project image aligned with its title;
+ // the separate progress indicator still tracks continuous scrolling.
  const picture=await section.locator('.project-screen-picture').boundingBox();await page.mouse.move(picture.x+picture.width/2,picture.y+picture.height/2);await page.mouse.wheel(0,110);await page.waitForTimeout(700);
  const partial=await section.evaluate(el=>({progress:Number(el.style.getPropertyValue('--project-progress')),transform:getComputedStyle(el.querySelector('.project-screen-track')).transform,width:el.querySelector('.project-screen-picture').clientWidth}));
- assert(partial.progress>.05&&partial.progress<.9,JSON.stringify(partial));const tx=Number(partial.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1]);assert(tx < -10 && tx > -partial.width,JSON.stringify(partial));
+ assert(Number.isInteger(partial.progress),JSON.stringify(partial));const tx=Number(partial.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1]);assert(Math.abs(tx + partial.progress * partial.width)<2,JSON.stringify(partial));
  await list.getByRole('button',{name:'Nếu Ngày Mai'}).click();await page.waitForTimeout(200);
  const client=await page.context().newCDPSession(page), x=195;
  const swipe=async (from,to)=>{await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});for(let i=1;i<=8;i++){await page.waitForTimeout(35);await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:from+(to-from)*i/8}]})}await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(700)};

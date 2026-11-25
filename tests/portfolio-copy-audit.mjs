@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const read = p => readFileSync(`portfolio-lite/src/${p}`, 'utf8')
+const hero = read('components/Hero.tsx'), project = read('components/SelectedWork.tsx')
+const game = read('components/Games.tsx'), film = read('components/HeroesVideo.tsx')
+const events = read('components/Events.tsx'), video = read('components/Video.tsx')
+const music = read('components/Music.tsx'), patch = read('components/Patchbay.tsx'), outro = read('components/Outro.tsx'), app = read('App.tsx')
+// Remove redundant decoration, not context, controls, or whole sections.
+for (const phrase of ['INTERACTIVE / 01', '04 FADERS', 'CHỮ / CHUYỂN ĐỘNG', 'Kéo fader để thay đổi hiệu ứng chữ', 'Phối chữ · kéo để thay đổi hiệu ứng', 'hero-mixer-top', 'hero-fader-number']) assert(!hero.includes(phrase))
+for (const phrase of ['Xem dự án tiêu biểu', 'Xem gameplay', 'Liên hệ', 'Nhân sự theo dự án']) assert(hero.includes(phrase))
+assert(!project.includes('LQK · SELECTED WORK') && project.includes('VAI TRÒ') && project.includes('PHẦN VIỆC'))
+assert(game.includes('AI hỗ trợ tạo sản phẩm') && game.includes('chia hệ thống thành các phần nhỏ'))
+assert(film.includes('Demo cũ') && film.includes('thao tác tự động') && film.includes('không âm thanh'))
+assert(events.includes('mô phỏng') && events.includes('số liệu không phải sự kiện thực'))
+assert(video.includes('mô phỏng từ ảnh, không phải video gốc') && !video.includes('Sequence 01 · 24 fps') && !video.includes('LOWER 3rd'))
+assert(!music.includes('Chọn bài, nhấn đĩa để nghe bản thu.'))
+assert(!game.includes('01 / THIẾT KẾ') && !hero.includes('hero-description'))
+assert(music.includes('Chọn ô để tua') && music.includes('recordingPlayer.seek'))
+assert(patch.includes('SƠ ĐỒ MINH HỌA') && patch.includes('Rê hoặc chạm'))
+assert(outro.includes('mailto:') && outro.includes('mencan308@gmail.com'))
+for (const section of ['Hero', 'SelectedWork', 'Manifesto', 'Music', 'Events', 'Games', 'Video', 'Patchbay', 'Outro']) assert(app.includes(`<${section}`), `${section} remains in the journey`)
+console.log('PORTFOLIO_COPY_AUDIT_PASS')

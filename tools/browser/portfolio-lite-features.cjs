@@ -13,10 +13,10 @@ const {chromium:playwright}=require('playwright-core');const chromium=require('@
  await page.locator('#events').scrollIntoViewIfNeeded();
  assert((await page.locator('#events').innerText()).includes('mô phỏng'));
  await page.locator('#games').scrollIntoViewIfNeeded();
- const play=page.locator('#games .scanlines');await play.click({position:{x:20,y:20}});
- await page.waitForFunction(()=>document.querySelector('#games .scanlines')?.textContent?.indexOf('Chạm để bắt đầu')===-1);
- await page.locator('#games button').filter({hasText:'Dev view'}).click();
- assert(await page.locator('#games input[type="range"]').count()===3);
+ const video=page.locator('#games .heroes-film video');await video.evaluate(el=>el.play());
+ await page.waitForFunction(()=>{const v=document.querySelector('#games .heroes-film video');return v.readyState>=2 && v.currentTime>.2},null,{timeout:30000});
+ assert((await page.locator('#games .heroes-film').innerText()).includes('Demo cũ'));
+ await video.evaluate(el=>el.pause());
  await page.locator('#video').scrollIntoViewIfNeeded();
  assert((await page.locator('#video').innerText()).includes('mô phỏng'));
  await page.locator('#video [data-cursor="Tua"]').click({position:{x:3,y:3},force:true});

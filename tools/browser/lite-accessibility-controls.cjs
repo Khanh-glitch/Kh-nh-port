@@ -8,6 +8,9 @@ const {chromium:pw}=require('playwright-core'),chrome=require('@sparticuz/chromi
  const first=buttons.first();await first.scrollIntoViewIfNeeded();await first.focus();assert.equal(await first.getAttribute('tabindex'),'0');await page.keyboard.press('ArrowRight');assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Phát từ đoạn 2 trên 64');await page.keyboard.press('Enter');await page.waitForFunction(()=>document.querySelector('#music')?.textContent.includes('Đang phát bản thu gốc'),null,{timeout:30000});
 
  const fader=page.getByRole('slider',{name:'Fader Sóng'});await fader.focus();const prior=await fader.inputValue();await page.keyboard.press('ArrowUp');assert.notEqual(await fader.inputValue(),prior);
- const game=page.getByRole('button',{name:/Bắt đầu trận →/});await game.scrollIntoViewIfNeeded();await game.focus();await page.keyboard.press('Space');await page.getByRole('group',{name:'Chọn trận đấu mới'}).waitFor({timeout:60000});assert.equal(await page.getByLabel('Đấu sĩ').inputValue(),'kaito');await page.getByLabel('Đấu sĩ').selectOption('transon');await page.getByLabel('Đối thủ').selectOption('thienco');await page.getByLabel('Độ khó').selectOption('2');await page.getByRole('button',{name:/Bắt đầu trận mới/}).click();await page.waitForFunction(()=>document.querySelector('.heroes-duel-hud')?.textContent.includes('Captain War')&&document.querySelector('.heroes-duel-hud')?.textContent.includes('Ironotic'),null,{timeout:30000});
+ const video=page.getByLabel('Video gameplay Heroes Assemble, không có âm thanh');await video.scrollIntoViewIfNeeded();await video.focus();await page.keyboard.press('Space');
+ await page.waitForFunction(()=>{const v=document.querySelector('.heroes-film video');return v && !v.paused && v.currentTime>.2},null,{timeout:30000});
+ await video.evaluate(el=>el.pause());
+
  assert.ok(await page.getByRole('heading',{level:1}).count());console.log('LITE_KEYBOARD_SEEK_AND_CONTROLS_PASS');
  }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

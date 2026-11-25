@@ -17,11 +17,11 @@ export type Track = {
 };
 
 export const TRACKS: Track[] = [
-  { title: "Nếu Ngày Mai", sub: "Ca khúc phát hành · Hồ Đá Chà Gươm", year: "Phát hành", role: "Giọng hát", key: "Bản thu gốc", recording: "portfolio/films/ngay-mai.mp4", tags: ["âm nhạc", "hồ sơ"], hue: "#9fd8ff", story: "Phần giọng hát trong tác phẩm phát hành cùng Hồ Đá Chà Gươm. Nghe bản chính thức trên Spotify.", link: "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12", links: [{label: "Spotify", url: "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12"}, {label: "Lyric video", url: "https://www.youtube.com/watch?v=179btG24VE8"}], song: { bpm: 84, root: 57, scale: minor, wave: "triangle", cutoff: 500, swing: 0.28, pad: [0, 2, 4, 6],
+  { title: "Nếu Ngày Mai", sub: "Ca khúc phát hành · Hồ Đá Chà Gươm", year: "Phát hành", role: "Giọng hát", key: "Bản thu gốc", recording: "portfolio/films/ngay-mai.mp4", tags: ["âm nhạc", "hồ sơ"], hue: "#9fd8ff", story: "Phát hành cùng Hồ Đá Chà Gươm.", link: "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12", links: [{label: "Spotify", url: "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12"}, {label: "Lyric video", url: "https://www.youtube.com/watch?v=179btG24VE8"}], song: { bpm: 84, root: 57, scale: minor, wave: "triangle", cutoff: 500, swing: 0.28, pad: [0, 2, 4, 6],
       pattern: { kick: r("x.....x...x....."), snare: r("....x.......x..."), hat: r("x.x.x.x.x.x.x.xx"), bass: r("1.....1...5....3") } } },
-  { title: "Mùa Hạ Thứ 18", sub: "Ca khúc sáng tác · reel", year: "Bản thu", role: "Sáng tác", key: "Bản thu gốc", recording: "reality/mua-ha-thu-18.mp3", tags: ["âm nhạc", "hồ sơ"], hue: "#ff5a1f", story: "Ca khúc sáng tác, với bản thu và video được quay tại UEH và chia sẻ dưới dạng reel.", link: "https://www.facebook.com/reel/848691413758411", links: [{label: "Xem reel", url: "https://www.facebook.com/reel/848691413758411"}], song: { bpm: 124, root: 54, scale: minor, wave: "sawtooth", cutoff: 700, swing: 0.05, pad: [0, 2, 4],
+  { title: "Mùa Hạ Thứ 18", sub: "Ca khúc sáng tác · reel", year: "Bản thu", role: "Sáng tác", key: "Bản thu gốc", recording: "reality/mua-ha-thu-18.mp3", tags: ["âm nhạc", "hồ sơ"], hue: "#ff5a1f", story: "Bản thu và video quay tại UEH.", link: "https://www.facebook.com/reel/848691413758411", links: [{label: "Xem reel", url: "https://www.facebook.com/reel/848691413758411"}], song: { bpm: 124, root: 54, scale: minor, wave: "sawtooth", cutoff: 700, swing: 0.05, pad: [0, 2, 4],
       pattern: { kick: r("x...x...x...x..."), snare: r("....x.......x..x"), hat: r("..x...x...x...x."), bass: r(".1.1.3.1.1.5.1.6") } } },
-  { title: "Biểu diễn trực tiếp", sub: "Giọng hát · sân khấu", year: "Tuyển tập", role: "Biểu diễn trực tiếp", key: "Hình ảnh sân khấu", tags: ["âm nhạc", "hồ sơ"], hue: "#5b6bff", story: "Tuyển tập hình ảnh ghi lại phần biểu diễn trực tiếp, từ các khung cận cảnh đến những lần hát cùng tập thể.", song: { bpm: 100, root: 50, scale: dorian, wave: "square", cutoff: 420, swing: 0.15, pad: [0, 3, 5],
+  { title: "Biểu diễn trực tiếp", sub: "Giọng hát · sân khấu", year: "Tuyển tập", role: "Biểu diễn trực tiếp", key: "Hình ảnh sân khấu", tags: ["âm nhạc", "hồ sơ"], hue: "#5b6bff", story: "Tuyển tập ảnh sân khấu.", song: { bpm: 100, root: 50, scale: dorian, wave: "square", cutoff: 420, swing: 0.15, pad: [0, 3, 5],
       pattern: { kick: r("x......xx.......") , snare: r("....x.......x.x."), hat: r("x.xxx.xxx.xxx.xx"), bass: r("1..1..5.3..1..7.") } } },
 ];
 
@@ -29,12 +29,12 @@ export type Cue = { t: number; time: string; title: string; body: string; zone: 
 // zones: 0 gate, 1 main stage, 2 river/drone, 3 bar/food, 4 underground stage, 5 exit
 // Timeline và số liệu dưới đây chỉ là mô phỏng tương tác, không mô tả sự kiện thực.
 export const CUES: Cue[] = [
-  { t: 0, time: "15:30", title: "Mở cổng", body: "Bắt đầu một kịch bản minh họa: kiểm tra luồng vào và vị trí đón khách.", zone: 0, crowd: 0.12, db: 64 },
+  { t: 0, time: "15:30", title: "Mở cổng", body: "Kiểm tra luồng vào và vị trí đón khách.", zone: 0, crowd: 0.12, db: 64 },
   { t: 0.18, time: "17:45", title: "Chuẩn bị", body: "Kiểm tra các vị trí vận hành và trao đổi trước giờ diễn.", zone: 1, crowd: 0.45, db: 92 },
   { t: 0.38, time: "20:00", title: "Lên sân khấu", body: "Theo dõi thứ tự nghệ sĩ, vị trí và cue liên lạc.", zone: 1, crowd: 1, db: 103 },
-  { t: 0.58, time: "21:40", title: "Chuyển cảnh", body: "Một tình huống minh họa để quan sát dòng di chuyển.", zone: 2, crowd: 0.9, db: 58 },
-  { t: 0.76, time: "23:15", title: "Phối hợp", body: "Các khu vực tiếp tục trao đổi thông tin trong mô phỏng.", zone: 4, crowd: 0.55, db: 98 },
-  { t: 0.94, time: "02:00", title: "Kết thúc", body: "Khép lại kịch bản giả lập; các con số trên bản đồ không phải dữ liệu sự kiện thực.", zone: 5, crowd: 0.05, db: 40 },
+  { t: 0.58, time: "21:40", title: "Chuyển cảnh", body: "Theo dõi dòng di chuyển khi chuyển cảnh.", zone: 2, crowd: 0.9, db: 58 },
+  { t: 0.76, time: "23:15", title: "Phối hợp", body: "Trao đổi thông tin giữa các khu vực.", zone: 4, crowd: 0.55, db: 98 },
+  { t: 0.94, time: "02:00", title: "Kết thúc", body: "", zone: 5, crowd: 0.05, db: 40 },
 ];
 
 export const EVENTS = [
@@ -65,7 +65,7 @@ export const SELECTED_WORK = [
   { id:'music', category:'ÂM NHẠC · PHÁT HÀNH', title:'Nếu Ngày Mai', image:'neu-ngay-mai.webp', role:'Giọng hát', detail:'Thu giọng cho ca khúc phát hành cùng Hồ Đá Chà Gươm.', result:'Bản phát hành trên Spotify và lyric video', label:'Nghe trên Spotify', url:'https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12', color:'#9fd8ff' },
   { id:'china', category:'PHIM · DỰ ÁN NHÓM', title:'China Town', image:'china-town.webp', role:'Trưởng nhóm · Voice-over · Diễn xuất', detail:'Điều phối nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.', result:'Điểm cao nhất học phần (theo thông tin dự án)', label:'Xem video gốc', url:'https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view', color:'#ff3d8b' },
   { id:'prompt', category:'GAME JAM · DỰ ÁN NHÓM', title:'Prompt To Play', image:'prompt-to-play-vnggames.webp', role:'Thiết kế màn chơi · Âm thanh · Trình bày', detail:'Cùng nhóm CoravaMaris xây dựng nguyên mẫu puzzle-RPG trong 24 giờ.', result:'Top 26 cuộc thi (theo thông tin dự án)', label:'Xem tư liệu dự thi', url:'https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy', color:'#a6aaff' },
-  { id:'eventflow', category:'SẢN PHẨM SỐ · Ý TƯỞNG', title:'EventFlow', image:'', role:'Ý tưởng sản phẩm · Thiết kế quy trình', detail:'Phác thảo quy trình từ brief đến nhu cầu sản xuất, BOQ và báo giá.', result:'Dự án quy trình sự kiện · chưa có liên kết công khai', label:'', url:'', color:'#ffb66c' },
+  { id:'eventflow', category:'SẢN PHẨM SỐ · Ý TƯỞNG', title:'EventFlow', image:'', role:'Ý tưởng sản phẩm · Thiết kế quy trình', detail:'Phác thảo quy trình từ brief đến nhu cầu sản xuất, BOQ và báo giá.', result:'Quy trình từ brief đến BOQ và báo giá', label:'', url:'', color:'#ffb66c' },
 ] as const;
 
 

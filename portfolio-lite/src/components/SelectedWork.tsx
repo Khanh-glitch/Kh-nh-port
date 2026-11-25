@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ScrollTrigger, scrollToPosition, reduced } from '../lib/scroll';
+import { ScrollTrigger, scrollToPosition } from '../lib/scroll';
 import { SELECTED_WORK, PROJECT_CHANNELS as channels, PROJECT_ORDER as allIds, PROJECT_SOURCE_NOTES as sourceNotes } from '../data';
 
 export default function SelectedWork() {
@@ -25,7 +25,8 @@ export default function SelectedWork() {
         end: () => '+=' + Math.round(Math.min(420, Math.max(180, window.innerHeight * .45)) * (allIds.length - 1)),
         pin: true, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: trigger => {
-          root.current?.style.setProperty('--project-progress', String(reduced ? Math.round(trigger.progress * (allIds.length - 1)) : trigger.progress * (allIds.length - 1)));
+          // Keep the selected image aligned with its title even if scrolling stops between projects.
+          root.current?.style.setProperty('--project-progress', String(Math.round(trigger.progress * (allIds.length - 1))));
           root.current?.style.setProperty('--project-progress-ratio', String(trigger.progress));
           const id = allIds[Math.max(0, Math.min(allIds.length - 1, Math.round(trigger.progress * (allIds.length - 1))))];
           if (selectedRef.current !== id) { selectedRef.current = id; setSelectedId(id); setDetails(false); }
@@ -70,8 +71,8 @@ export default function SelectedWork() {
   return <section ref={root} id="selected-work" className="project-screen" aria-labelledby="work-title" style={{'--project-accent':channel.color,'--project-on-accent':channel.id==='games'?'#efe9dd':'#0d0d0c','--project-title':channel.id==='games'?'#efe9dd':channel.color} as CSSProperties}>
     <div className="project-screen-inner">
       <header className="project-screen-header">
-        <div><p className="mono project-eyebrow"><span aria-hidden="true">●</span> LQK · SELECTED WORK</p><h2 id="work-title" className="narrow">DỰ ÁN</h2></div>
-        <div className="project-screen-counter mono">CUỘN ↓ · {String(position+1).padStart(2,'0')} / 08</div>
+        <h2 id="work-title" className="narrow">DỰ ÁN</h2>
+        <div className="project-screen-counter mono">{String(position+1).padStart(2,'0')} / 08</div>
       </header>
       <div role="group" aria-label="Chọn lĩnh vực dự án" className="project-screen-channels">
         {channels.map(item => <button key={item.id} type="button" aria-label={item.title} aria-pressed={channel.id===item.id} onClick={() => choose(item.ids[0])} style={{'--channel-color':item.color,'--channel-ink':item.id==='games'?'#efe9dd':'#0d0d0c'} as CSSProperties}>
@@ -81,7 +82,6 @@ export default function SelectedWork() {
 
       <article aria-labelledby="selected-project-title" className="project-screen-stage" onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { gesture.current=null; }}>
         <div className="project-screen-visual">
-          <div className="project-screen-caption mono"><span>● CH{channel.number} · {work.category}</span><span>{String(position+1).padStart(2,'0')} / 08</span></div>
           <div className="project-screen-picture">
             <div className="project-screen-track">
               {allIds.map(id => {const item=SELECTED_WORK.find(project => project.id===id)!;return <div key={id} className="project-screen-slide" aria-hidden={id!==selectedId}>
@@ -92,7 +92,7 @@ export default function SelectedWork() {
           <div className="project-scroll-progress" aria-hidden="true"><span /></div>
         </div>
         <div className="project-screen-info">
-          <div className="project-screen-meta mono"><span>{work.category}</span><span>{String(position+1).padStart(2,'0')} / 08</span></div>
+          <div className="project-screen-meta mono">{work.category}</div>
           <h3 aria-live="polite" id="selected-project-title" className="narrow">{work.title}</h3>
           <div className="project-screen-rule" />
           <div className="project-screen-copy" key={`${work.id}-${details}`}>
