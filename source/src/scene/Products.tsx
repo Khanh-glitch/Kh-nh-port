@@ -1,26 +1,25 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html, Sparkles } from '@react-three/drei'
+import { Html, Sparkles, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
 import { openPanel } from './Player'
 import { toast, useStore } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, rbox, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, rbox } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
-import { PadRing, isFacing, mats, useWorldColliders, worldPos } from './common'
+import { Label, SPATIAL_FONT } from './Label'
+import { PadRing, mats, useWorldColliders, worldPos } from './common'
 
 const ex = EXHIBITS.products
-const TW = 360
-const TH = 740
 const R = 4.7
 /**
  * The five phone screens. `live` is the app's REAL web URL, framed in place on
- * the screen itself via drei <Html transform> (coplanar with the glass) — the
- * actual website, not a redesign. `null` means the app has NO public web
- * build anywhere (checked GitHub, Vercel, Drive), so the phone keeps its
- * canvas identity card and tapping it opens the project dossier panel.
+ * the screen itself via drei <Html transform> (coplanar with the glass). The
+ * real sites load automatically when the visitor approaches Product Lab;
+ * tapping enables interaction. They are not loaded during the island landing.
+ * `null` means no public build is available, so that phone keeps its project
+ * identity card and opens the dossier instead.
  */
 export const APPS: {
   name: string
@@ -53,116 +52,6 @@ export const APPS: {
     live: 'https://apex-chaos.pages.dev/' },
 ]
 
-// The five existing physical holographic screens display VERIFIED project
-// identity cards. These are explicitly NOT fake screenshots or fake metrics.
-// Geometry, placement, illumination and on-scene motion remain unchanged.
-function drawApp(ctx: CanvasRenderingContext2D, i: number, t: number) {
-  const app = APPS[i]
-  const W = TW, H = TH
-  ctx.globalCompositeOperation = 'source-over'
-  ctx.shadowBlur = 0
-  const bg = ctx.createLinearGradient(0,0,W,H)
-  bg.addColorStop(0,'#0e1831')
-  bg.addColorStop(0.52,'#070d19')
-  bg.addColorStop(1,'#03070e')
-  ctx.fillStyle=bg
-  ctx.fillRect(0,0,W,H)
-  // Precise but inexpensive hologram grid; no synthetic business numbers.
-  ctx.lineWidth=1
-  for(let x=0;x<W;x+=30){
-    ctx.strokeStyle='rgba(255,255,255,0.045)'
-    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()
-  }
-  for(let y=0;y<H;y+=30){
-    ctx.strokeStyle='rgba(255,255,255,0.045)'
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()
-  }
-  const cx=W*0.5
-  const pulse=0.65+0.35*Math.sin(t*1.3+i*0.85)
-  const glow=ctx.createRadialGradient(cx,260,10,cx,260,230)
-  glow.addColorStop(0,app.color+'58')
-  glow.addColorStop(1,'rgba(0,0,0,0)')
-  ctx.fillStyle=glow
-  ctx.fillRect(0,0,W,H)
-  ctx.fillStyle=app.color
-  ctx.fillRect(25,23,4,31)
-  ctx.textAlign='left'
-  ctx.font='700 12px '+FONT
-  ctx.fillText('LÊ QUỐC KHÁNH  /  HỒ SƠ DỰ ÁN',39,35)
-  ctx.fillStyle='rgba(255,255,255,0.38)'
-  ctx.fillText(String(i+1).padStart(2,'0')+'/05',305,35)
-  ctx.fillStyle='rgba(255,255,255,0.68)'
-  ctx.font='600 12px '+FONT
-  ctx.fillText(app.tag,27,99)
-  if (app.live) {
-    ctx.fillStyle='#5dffb0'
-    ctx.beginPath();ctx.arc(W-118,95,4.2,0,Math.PI*2);ctx.fill()
-    ctx.textAlign='left'
-    ctx.font='800 11px '+FONT
-    ctx.fillText('LIVE',W-108,99)
-  }
-  ctx.fillStyle='#fff'
-  const names=app.name.split(' ')
-  const titleSize=app.name.length>12?31:38
-  ctx.font='800 '+titleSize+'px '+FONT
-  if(app.name.length>14&&names.length>1){
-    const mid=Math.ceil(names.length/2)
-    ctx.fillText(names.slice(0,mid).join(' '),26,149)
-    ctx.fillText(names.slice(mid).join(' '),26,187)
-  }else ctx.fillText(app.name,26,159)
-  ctx.fillStyle='rgba(255,255,255,0.63)'
-  ctx.font='500 15px '+FONT
-  ctx.fillText(app.sub,27,216)
-  // Signature animated core with original phone palette; no business KPI.
-  ctx.save()
-  ctx.translate(cx,330)
-  for(let n=0;n<4;n++){
-    const radius=75+n*22
-    ctx.strokeStyle=app.color+['aa','75','50','35'][n]
-    ctx.lineWidth=n?1.5:3
-    ctx.beginPath()
-    ctx.ellipse(0,0,radius,radius*.61,Math.sin(t*.2+n)*.15,0,Math.PI*2)
-    ctx.stroke()
-  }
-  for(let n=0;n<12;n++){
-    const ang=n*Math.PI/6+t*.12
-    const radius=102+Math.sin(t*.8+n)*3
-    ctx.fillStyle=n%3===0?'#fff':app.color
-    ctx.globalAlpha=.4+.6*pulse
-    ctx.beginPath();ctx.arc(Math.cos(ang)*radius,Math.sin(ang)*radius*.62,2.4,0,Math.PI*2);ctx.fill()
-  }
-  ctx.globalAlpha=1
-  ctx.fillStyle=app.color
-  ctx.font='800 14px '+FONT
-  ctx.textAlign='center'
-  ctx.fillText(app.headline,0,5)
-  ctx.restore()
-  ctx.fillStyle='rgba(255,255,255,0.18)'
-  ctx.fillRect(27,467,W-54,1)
-  ctx.textAlign='left'
-  ctx.fillStyle='rgba(255,255,255,0.5)'
-  ctx.font='700 13px '+FONT
-  ctx.fillText('HỒ SƠ DỰ ÁN · ĐIỂM CHÍNH',28,493)
-  app.facts.forEach((line,k)=>{
-    const y=513+k*51
-    ctx.fillStyle='rgba(255,255,255,0.055)'
-    roundRect(ctx,25,y,W-50,42,10);ctx.fill()
-    ctx.fillStyle=app.color
-    ctx.fillRect(38,y+11,3,20)
-    ctx.fillStyle='rgba(255,255,255,0.87)'
-    ctx.font='600 14px '+FONT
-    ctx.fillText(line,51,y+26)
-  })
-  ctx.fillStyle=app.color
-  ctx.globalAlpha=.75+.25*pulse
-  roundRect(ctx,26,686,W-52,32,16);ctx.fill()
-  ctx.globalAlpha=1
-  ctx.textAlign='center'
-  ctx.fillStyle='#06101c'
-  ctx.font='800 12px '+FONT
-  ctx.fillText(app.live ? 'CHẠM  /  MỞ WEB TẠI CHỖ' : 'BẤM  /  MỞ HỒ SƠ DỰ ÁN',cx,707)
-}
-
 export function Products() {
   const busRef = useRef<Bus | null>(null)
   const ring = useRef<THREE.Group>(null)
@@ -170,19 +59,28 @@ export function Products() {
   const holo2 = useRef<THREE.Mesh>(null)
   const rings = [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)]
   const phones = useRef<(THREE.Group | null)[]>([])
+  const screens = useRef<(HTMLDivElement | null)[]>([])
+  const phonePos = useMemo(() => new THREE.Vector3(), [])
+  const cameraPos = useMemo(() => new THREE.Vector3(), [])
+  const phoneNormal = useMemo(() => new THREE.Vector3(), [])
+  const phoneToCamera = useMemo(() => new THREE.Vector3(), [])
+  const phoneRotation = useMemo(() => new THREE.Quaternion(), [])
+  // MENNIVERSE is this same site. Prevent its embedded copy from repeatedly
+  // embedding itself (or automatically loading more games inside games).
+  const nestedPhone = new URLSearchParams(window.location.search).has('orbita-phone')
   const st = useRef({ sel: 0, ringAngle: 0, lastClick: -100, nextAuto: 7, last: [0, 0, 0, 0, 0], init: false }).current
   const liveApp = useStore((s) => s.liveApp)
-  const texes = useMemo(() => APPS.map(() => canvasTex(TW, TH, () => {})), [])
+  const phase = useStore((s) => s.phase)
+  // Four independent web apps (including games and another WebGL portfolio)
+  // must not all start while the island is landing and HX-9 is being freed.
+  // Once nearby, keep them mounted so their real interfaces and state persist.
+  const [previewsEnabled, setPreviewsEnabled] = useState(false)
   const beam = useMemo(() => beamGeometry(5.4, 0.45, 0.45, 20), [])
   const beamMat = useMemo(() => beamMaterial('#5dffb0', 1.1), [])
 
   useWorldColliders(ex, [{ type: 'circle', x: 0, z: 0, r: 1.7 }])
   useEffect(() => {
     busRef.current = audio.createBus('products', worldPos(ex, 0, 3.5, 0), { ref: 4, rolloff: 1.4, maxDist: 70, reverb: 0.3, gain: 0.8 })
-    APPS.forEach((_, i) => {
-      drawApp(texes[i].ctx, i, i * 1.3)
-      texes[i].tex.needsUpdate = true
-    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -192,13 +90,12 @@ export function Products() {
     ;(window as unknown as {__orbitaPanelSelection?:{panel:string;index:number}})
       .__orbitaPanelSelection={panel:'products',index:i}
     const app = APPS[i]
-    ;(window as unknown as {__orbitaPanelSelection?:{panel:string;index:number}})
-      .__orbitaPanelSelection={panel:'products',index:i}
     if (app.live) {
+      setPreviewsEnabled(true)
       // The phone shows the app's REAL web interface on its own screen (drei
       // <Html transform> coplanar with the glass), not an overlay.
-      if (document.pointerLockElement) document.exitPointerLock()
       useStore.getState().setLiveApp(i)
+      if (document.pointerLockElement) document.exitPointerLock()
       audio.uiOpen()
       toast(`Product Lab · ${app.name} · web thật`)
     } else {
@@ -213,7 +110,8 @@ export function Products() {
     const cam = state.camera.position
     const dx = cam.x - ex.x
     const dz = cam.z - ex.z
-    const dist = Math.hypot(dx, dz)
+    const landing = (window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
+    if (phase === 'playing' && landing?.active === false && !previewsEnabled && dx * dx + dz * dz < 18 * 18) setPreviewsEnabled(true)
     const now = performance.now() / 1000
     if (now - st.lastClick > 12 && t > st.nextAuto && liveApp == null) {
       st.sel = (st.sel + 1) % APPS.length
@@ -229,20 +127,24 @@ export function Products() {
     } else st.ringAngle += diff * (1 - Math.exp(-2.2 * dt))
     if (ring.current) ring.current.rotation.y = st.ringAngle
 
+    state.camera.getWorldPosition(cameraPos)
     phones.current.forEach((g, i) => {
       if (!g) return
+      // CSS3D elements otherwise show through the back of the physical phone.
+      // Keep the iframe mounted while it turns, so its app state is preserved.
+      const screen = screens.current[i]
+      if (screen) {
+        g.getWorldPosition(phonePos)
+        g.getWorldQuaternion(phoneRotation)
+        phoneNormal.set(0, 0, 1).applyQuaternion(phoneRotation)
+        screen.style.visibility = phoneNormal.dot(phoneToCamera.subVectors(cameraPos, phonePos)) > 0 ? 'visible' : 'hidden'
+      }
       // A phone running an app swells toward the camera so the live UI is legible.
       const selected = liveApp === i || (liveApp == null && i === st.sel)
       const s = liveApp === i ? 2.15 : i === st.sel ? 1.3 : 0.88
       g.scale.setScalar(g.scale.x + (s - g.scale.x) * (1 - Math.exp(-5 * dt)))
       const y = (selected ? 0.5 : 0) + Math.sin(t * 1.1 + i * 1.7) * 0.12
       g.position.y += (y - g.position.y) * (1 - Math.exp(-5 * dt))
-      const interval = selected ? 1 / 22 : 0.6
-      if (dist < 90 && isFacing(state.camera, ex.x, ex.z, 20) && t - st.last[i] > interval) {
-        st.last[i] = t
-        drawApp(texes[i].ctx, i, t)
-        texes[i].tex.needsUpdate = true
-      }
     })
     if (holo.current) holo.current.rotation.set(t * 0.4, t * 0.6, 0)
     if (holo2.current) holo2.current.rotation.set(-t * 0.7, t * 0.3, t * 0.5)
@@ -288,6 +190,8 @@ export function Products() {
       <group ref={ring} position={[0, 4.0, 0]}>
         {APPS.map((a, i) => {
           const ang = (i / APPS.length) * Math.PI * 2
+          const showWeb = phase === 'playing' && previewsEnabled && !!a.live && (!nestedPhone || liveApp === i)
+          const frameUrl = a.name === 'MENNIVERSE' && a.live ? `${a.live}?orbita-phone=1` : a.live
           return (
             <group key={a.name} position={[Math.sin(ang) * R, 0, Math.cos(ang) * R]} rotation={[0, ang, 0]}>
               <group ref={(r) => { phones.current[i] = r }}>
@@ -297,11 +201,20 @@ export function Products() {
                 <mesh geometry={rbox(1.56, 3.2, 0.18, 0.22)} material={mats.lacquer} castShadow />
                 <mesh position={[0, 0, 0.095]}>
                   <planeGeometry args={[1.42, 2.92]} />
-                  <meshBasicMaterial map={texes[i].tex} toneMapped={false} />
+                  <meshBasicMaterial color="#05080c" toneMapped={false} />
                 </mesh>
-                {liveApp === i && a.live && (
-                  <Html transform position={[0, 0, 0.098]} scale={0.00394} zIndexRange={[45, 0]} style={{ width: 360, height: 740, borderRadius: 12, overflow: 'hidden', background: '#000' }}>
-                    <iframe src={a.live} title={a.name} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" style={{ width: '100%', height: '100%', border: 0, display: 'block' }} />
+                {!showWeb && <group position={[0, 0, 0.11]}>
+                  <mesh position={[0, 0.56, 0]}><torusGeometry args={[0.3, 0.012, 8, 32]} /><meshBasicMaterial color={a.color} toneMapped={false} /></mesh>
+                  <mesh position={[0, 0.56, 0]}><octahedronGeometry args={[0.12, 0]} /><meshBasicMaterial color={a.color} wireframe toneMapped={false} /></mesh>
+                  <Suspense fallback={null}>
+                    <Text font={SPATIAL_FONT} position={[0, -0.03, 0.01]} fontSize={0.15} maxWidth={1.2} color="white">{a.name}</Text>
+                    <Text font={SPATIAL_FONT} position={[0, -0.28, 0.01]} fontSize={0.07} maxWidth={1.15} color={a.color}>{a.live ? 'CHỌN ĐỂ MỞ WEB' : 'HỒ SƠ DỰ ÁN'}</Text>
+                    {!a.live && <Text font={SPATIAL_FONT} position={[0, -0.52, 0.01]} fontSize={0.06} maxWidth={1.15} textAlign="center" color="#bfccd8">Chưa có bản web công khai</Text>}
+                  </Suspense>
+                </group>}
+                {showWeb && frameUrl && (
+                  <Html ref={(el) => { screens.current[i] = el }} transform pointerEvents={liveApp === i ? 'auto' : 'none'} position={[0, 0, 0.098]} scale={0.00394} zIndexRange={[45, 0]} style={{ width: 360, height: 740, borderRadius: 12, overflow: 'hidden', background: '#000', visibility: 'hidden' }}>
+                    <iframe src={frameUrl} title={a.name} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" style={{ width: '100%', height: '100%', border: 0, display: 'block' }} />
                   </Html>
                 )}
                 <mesh position={[0, -1.7, 0]} rotation={[0, 0, 0]}>

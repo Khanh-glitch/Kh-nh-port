@@ -5,6 +5,7 @@ export interface HoverInfo {
   label: string
   hint?: string
   hasPanel: boolean
+  point?: [number, number, number]
 }
 
 interface State {

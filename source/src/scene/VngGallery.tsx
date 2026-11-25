@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PadRing } from './common'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { addCollider, player } from '../world'
 import { toast } from '../store'
@@ -22,39 +23,15 @@ import { PROJECTOR_SLIDES, VNG_PHOTO_FILES, type ProjectorSlideId } from '../vng
 export const VNG_GALLERY_POSITION = [20, 1.68, -40] as const
 export const VNG_GALLERY_YAW = -0.68
 
-function controlTexture(text: string, color: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 320
-  canvas.height = 128
-  const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#101722'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.strokeStyle = color
-  ctx.lineWidth = 7
-  ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10)
-  ctx.fillStyle = '#f8fafc'
-  ctx.font = '700 55px sans-serif'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, 160, 67)
-  const t = new THREE.CanvasTexture(canvas)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
 function MiniConsoleButton({ x, text, color, onClick }: { x: number; text: string; color: string; onClick: () => void }) {
-  const tex = useMemo(() => controlTexture(text, color), [text, color])
   const buttonGeometry = useMemo(() => new RoundedBoxGeometry(1.24, 0.18, 0.74, 4, 0.08), [])
   useEffect(() => () => buttonGeometry.dispose(), [buttonGeometry])
-  useEffect(() => () => tex.dispose(), [tex])
   return <group position={[x, 0.55, 3.63]}>
     <mesh geometry={buttonGeometry} castShadow>
       <meshStandardMaterial color="#171d27" metalness={0.72} roughness={0.3} emissive={color} emissiveIntensity={0.09} />
     </mesh>
-    <mesh position={[0, 0.106, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[1.1, 0.43]} />
-      <meshBasicMaterial map={tex} toneMapped={false} />
-    </mesh>
+    <mesh position={[0, 0.106, 0]}><boxGeometry args={[1.08, 0.025, 0.43]} /><meshBasicMaterial color={color} /></mesh>
+    <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0, 0.13, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.22} color="#071421">{text === 'PREV' ? '‹ TRƯỚC' : 'TIẾP ›'}</Text></Suspense>
     <Hit id={`vng-control-${text.toLowerCase()}`} label={`VNG · ${text === 'PREV' ? 'Slide trước' : 'Slide tiếp theo'}`}
       hint="Nhấn để chuyển thành quả trưng bày" maxDist={9} onClick={onClick}
       size={[1.28, 0.42, 0.85]} position={[0, 0.07, 0]} />

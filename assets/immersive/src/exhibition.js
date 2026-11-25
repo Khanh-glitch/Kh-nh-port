@@ -11,6 +11,8 @@
 import * as THREE from 'three';
 import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
+import { Text as SpatialText } from 'ship/spatialText';
+import { createPortfolioSurface } from 'ship/lite-portfolio';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1343,6 +1345,12 @@ const TRIAD_ORDER = [2, 0, 3]; // identity, works, evidence - left to right
 // rule itself lives in `ship/exitRules` so it can be tested without a browser.
 const AUTOPLAY_EVERY = 7.5;
 const IS_EMBEDDED = typeof window !== 'undefined' && window.parent !== window;
+function prepareIslandLabel(language) {
+    const touch = window.matchMedia?.('(pointer: coarse)').matches === true;
+    return language === 'en'
+        ? (touch ? 'TAP TO PREPARE THE ISLAND' : 'PRESS J TO PREPARE THE ISLAND')
+        : (touch ? 'CHẠM ĐỂ CHUẨN BỊ ĐẢO' : 'NHẤN J ĐỂ CHUẨN BỊ ĐẢO');
+}
 /**
  * One triad for the whole experience. Every display is a single static
  * canvas texture that is repainted only when its state changes; interaction is
@@ -1359,6 +1367,7 @@ class TriadSurfaces {
         focused: 'dock',
         embedded: IS_EMBEDDED,
         islandReady: !IS_EMBEDDED,
+        islandRequested: !IS_EMBEDDED,
         islandProgress: IS_EMBEDDED ? 0 : 100,
         destination: false,
         destinationAt: 0,
@@ -1372,6 +1381,8 @@ class TriadSurfaces {
     lastAuto = 0;
     fontsReady = false;
     forcePaint = false;
+    lite = null;
+    liteLastPaint = 0;
     constructor() {
         for (const [id, m] of Object.entries(media)) {
             const img = new Image();
@@ -1392,6 +1403,9 @@ class TriadSurfaces {
         this.dirtyAll();
     }
     dispose() {
+        triadRefs.delete(this);
+        this.lite?.dispose();
+        this.lite = null;
         for (const s of this.surfaces.values())
             s.texture.dispose();
         this.surfaces.clear();
@@ -1435,6 +1449,18 @@ class TriadSurfaces {
             material.emissive?.setRGB(0, 0, 0);
         const fx = patchScreenMaterial(material, (index * 0.173) % 1, index);
         this.surfaces.set(index, { index, w, h, scale, canvas, c, texture, backdrop, regions: [], dirty: true, paint, fx });
+        if (index === 0) {
+            this.lite = createPortfolioSurface(canvas, { reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true, invalidate: () => this.mark(0) });
+            this.lite.focus(!document.hidden);
+            const surface = this.surfaces.get(0);
+            surface.paint = () => this.lite?.paint(performance.now());
+            // Font loading can complete after the first texture upload.
+            void Promise.all([
+                document.fonts.load('800 100px "Bricolage Grotesque Variable"'),
+                document.fonts.load('italic 48px "Fraunces Variable"'),
+                document.fonts.load('400 11px "JetBrains Mono Variable"'),
+            ]).then(() => { this.lite?.fontsReady(); this.mark(0); }).catch(() => {});
+        }
         return fx;
     }
     // ── painting ────────────────────────────────────────────────────────────
@@ -1445,7 +1471,8 @@ class TriadSurfaces {
         if (s)
             s.dirty = true;
     } }
-    tx = (l) => (l ? l[this.state.lang] : '');
+    tx = (l) => (l === ui.navPrep && !this.state.islandRequested
+        ? prepareIslandLabel(this.state.lang) : l ? l[this.state.lang] : '');
     flush() {
         if (!this.fontsReady && !this.forcePaint)
             return;
@@ -1473,7 +1500,7 @@ class TriadSurfaces {
                     return cached;
                 },
             };
-            const takeover = st.destination && DESTINATION_SCREENS.has(s.index) && st.embedded;
+            const takeover = s.index !== 0 && st.destination && DESTINATION_SCREENS.has(s.index) && st.embedded;
             const fade = s.from && s.fadeAt ? Math.min(1, (performance.now() - s.fadeAt) / FADE_MS) : 1;
             p.appear = fade;
             s.c.save();
@@ -1539,6 +1566,7 @@ class TriadSurfaces {
     }
     pointer(index, u, v, focused) {
         this.touch();
+        if (index === 0 && this.lite) { if (focused) this.lite.pointer('move', u, v); return { cursor: 'pointer' }; }
         const r = this.regionAt(index, u, v);
         this.setHover(r ? `${index}:${r.id}` : null);
         return { cursor: r?.cursor === 'pointer' || (!focused && !r) ? 'pointer' : 'default' };
@@ -1557,9 +1585,15 @@ class TriadSurfaces {
     }
     click(index, u, v, focused) {
         this.touch();
+        if (index === 0 && this.lite) return focused ? 'consumed' : 'focus';
+        // Never activate hit regions from a previously selected work.
+        this.flush();
         const r = this.regionAt(index, u, v);
         if (!r)
             return focused ? 'none' : 'focus';
+        // During the original crossfade the old dossier may still be visible.
+        // Never open its links while the new selection is taking over.
+        if (this.state.transition < 1 && (r.kind === 'link' || r.kind === 'channel')) return 'none';
         switch (r.kind) {
             case 'work':
                 this.select(r.data);
@@ -1569,15 +1603,9 @@ class TriadSurfaces {
                 this.dirtyAll();
                 this.onChange?.();
                 return 'consumed';
-            case 'discipline': {
-                const id = r.data;
-                this.state.discipline = this.state.discipline === id ? null : id;
-                const first = sections.get(id)?.work_ids.find((w) => portfolio.home_order.includes(w)) ?? sections.get(id)?.work_ids[0];
-                if (this.state.discipline && first)
-                    this.select(first);
-                this.mark(2, 3);
+            case 'discipline':
+                this.applyDiscipline(r.data);
                 return 'consumed';
-            }
             case 'link':
             case 'channel':
                 if (!focused)
@@ -1595,12 +1623,23 @@ class TriadSurfaces {
                 return 'consumed';
         }
     }
-    setIslandGate(ready, progress) {
+    applyDiscipline(id) {
+        if (!sections.has(id)) return;
+        this.touch();
+        this.state.discipline = this.state.discipline === id ? null : id;
+        const first = sections.get(id)?.work_ids.find(w => portfolio.home_order.includes(w)) ?? sections.get(id)?.work_ids[0];
+        if (this.state.discipline && first) this.select(first);
+        this.mark(2, 3);
+        this.onChange?.();
+    }
+    setIslandGate(ready, progress, status) {
         const pct = ready ? 100 : Math.max(0, Math.min(99, Math.round(progress)));
-        if (this.state.islandReady === ready && this.state.islandProgress === pct)
+        const requested = ready || (status !== 'awaiting-request' && status !== 'rendering-space');
+        if (this.state.islandReady === ready && this.state.islandProgress === pct && this.state.islandRequested === requested)
             return;
         const arriving = ready && !this.state.islandReady;
         this.state.islandReady = ready;
+        this.state.islandRequested = requested;
         this.state.islandProgress = pct;
         if (arriving) {
             this.state.destination = true;
@@ -1638,6 +1677,12 @@ class TriadSurfaces {
     setFocus(f) { this.state.focused = f; this.mark(0); }
     tick(_t, dt) {
         const st = this.state;
+        if (this.lite) {
+            const now = performance.now();
+            const scrolling = this.lite.tick(now);
+            const interval = st.focused === 0 ? (scrolling ? 16 : 33) : 125;
+            if (now - this.liteLastPaint >= interval) { this.liteLastPaint = now; this.mark(0); }
+        }
         if (st.destination && performance.now() / 1000 > st.destinationAt) {
             st.destination = false;
             for (const index of TRIAD_ORDER) this.snapshot(index);
@@ -1697,34 +1742,109 @@ export function createExhibition(renderer) {
     host.append(panel);
     panels.set(index, panel);
   }
-  // The virtual hand: the cockpit hides the cursor, so the only way to learn the
-  // two gestures is to be shown them. It never takes a pointer event itself.
+  // An ephemeral hologram in cabin space, never parented to or painted over a
+  // project display. The DOM is only the accessible live announcement.
   const hand = document.createElement('div');
   hand.className = 'ex-hand';
-  hand.setAttribute('hidden', '');
-  hand.setAttribute('aria-hidden', 'true');
-  hand.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M8.5 13.5V6a1.5 1.5 0 0 1 3 0v6"/>' +
-    '<path d="M11.5 12V4.5a1.5 1.5 0 0 1 3 0V12"/>' +
-    '<path d="M14.5 12V6.5a1.5 1.5 0 0 1 3 0V15"/>' +
-    '<path d="M8.5 13.5 6.6 11a1.5 1.5 0 0 0-2.3 1.9l3 4.3A5.6 5.6 0 0 0 11.8 20h2.7a3 3 0 0 0 3-3"/>' +
-    '</svg><span class="ex-hand-label"></span>';
+  hand.setAttribute('role', 'status');
+  hand.setAttribute('aria-live', 'polite');
   host.append(hand);
   let handTimer = 0;
-  function hideHand() {
-    if (hand.dataset.show !== 'true') return;
-    hand.dataset.show = 'false';
+  let handAnchor = null;
+  let handGuide = null;
+  let handGuideText = null;
+  let handGuideHeading = null;
+  let handGuideKey = null;
+  let handGuideSub = null;
+  let guideOpacity = 0, guideTarget = 0;
+  const guideMaterials = [];
+  function setHologramAnchor(anchor) { handAnchor = anchor; }
+  function ensureHandGuide() {
+    if (handGuide) return true;
+    if (!handAnchor) return false;
+    const group = new THREE.Group();
+    group.name = 'hx9-spatial-instruction';
+    // Suspended near the windscreen, left of the canopy display. This is a
+    // cabin coordinate: it stays put when the camera turns or approaches.
+    group.position.set(-.15, .10, -.20);
+    const glow = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader: `varying vec2 vUv; uniform float uOpacity; uniform float uTime;
+        void main(){
+          vec2 p=(vUv-.5)*2.0;
+          float aura=pow(max(0.0,1.0-dot(p*vec2(.82,1.5),p*vec2(.82,1.5))),2.2);
+          float scan=.82+.18*sin(vUv.y*210.0+uTime*2.0);
+          gl_FragColor=vec4(.10,.55,.78,aura*scan*.24*uOpacity);
+        }`,
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false,
+    });
+    const haze = new THREE.Mesh(new THREE.PlaneGeometry(.37,.085),glow);
+    haze.position.z=-.003;
+    group.add(haze);
+    const strokes = new THREE.BufferGeometry();
+    strokes.setAttribute('position',new THREE.Float32BufferAttribute([
+      -.172,.035,0, -.101,.035,0, -.172,.035,0, -.172,.023,0,
+      .172,.035,0, .139,.035,0, .172,.035,0, .172,.023,0,
+      -.172,-.035,0, -.143,-.035,0, .172,-.035,0, .078,-.035,0,
+      -.115,-.034,0, .05,-.034,0,
+    ],3));
+    const lineMat = new THREE.LineBasicMaterial({color:0x61ddff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+    const lines = new THREE.LineSegments(strokes,lineMat);
+    group.add(lines); guideMaterials.push([lineMat,.65]);
+    const rimMat = new THREE.MeshBasicMaterial({color:0x8cecff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide});
+    const rim = new THREE.Mesh(new THREE.RingGeometry(.019,.0198,48),rimMat);
+    rim.position.set(-.133,0,.001);group.add(rim);guideMaterials.push([rimMat,.75]);
+    const makeText = (size,color,x,y,width) => {
+      const text = new SpatialText();
+      text.font = new URL('fonts/BeVietnamPro-Regular.ttf', document.baseURI).href;
+      text.fontSize=size; text.maxWidth=width; text.anchorX='left';text.anchorY='middle';
+      text.color=color; text.position.set(x,y,.003);
+      text.material.transparent=true; text.material.opacity=0; text.material.depthWrite=false;
+      text.material.toneMapped=false; text.material.blending=THREE.AdditiveBlending;
+      guideMaterials.push([text.material,1]);group.add(text);return text;
+    };
+    const key = makeText(.017,0xa4f0ff,-.133,0,.030);
+    key.anchorX='center';
+    const heading=makeText(.0075,0x70cce9,-.100,.025,.25);
+    heading.text='HX-9  /  HƯỚNG DẪN'; heading.sync();
+    const text=makeText(.0135,0xe4faff,-.100,.006,.255);
+    const sub=makeText(.009,0x9ed6e7,-.100,-.015,.255);
+    group.traverse(object=>object.layers.set(1));
+    group.visible=false;
+    handAnchor.add(group);
+    handGuide=group; handGuideText=text; handGuideHeading=heading; handGuideKey=key; handGuideSub=sub;
+    return true;
+  }
+  function hideHand(immediate=false) {
+    guideTarget=0;
+    if (immediate && handGuide) { guideOpacity=0; handGuide.visible=false; }
     clearTimeout(handTimer);
-    handTimer = window.setTimeout(() => hand.setAttribute('hidden', ''), 320);
+    hand.textContent='';
   }
   function showHand(kind) {
     if (disposed || parked || !introCompleted) return;
-    hand.querySelector('.ex-hand-label').textContent = tx(kind === 'dock' ? ui.handDock : ui.handReading);
-    hand.removeAttribute('hidden');
-    requestAnimationFrame(() => { hand.dataset.show = 'true'; });
+    const touch=window.matchMedia?.('(pointer: coarse)').matches === true;
+    const en=lang()==='en';
+    hand.textContent=touch
+      ? (en ? 'Tap a display to read it.' : 'Chạm vào màn hình để xem.')
+      : tx(kind === 'dock' ? ui.handDock : ui.handReading);
+    if (ensureHandGuide()) {
+      handGuideKey.text=touch ? 'TAP' : kind==='dock' ? 'E' : 'RÊ';
+      handGuideKey.fontSize=touch ? .009 : .017;
+      if(en && !touch && kind!=='dock') handGuideKey.text='UP';
+      handGuideHeading.text=en ? 'HX-9  /  GUIDE' : 'HX-9  /  HƯỚNG DẪN';
+      handGuideText.text=touch ? (en?'TAP A DISPLAY':'CHẠM VÀO MÀN HÌNH')
+        : kind==='dock' ? (en?'PRESS E OR CHOOSE A DISPLAY':'NHẤN E HOẶC CHỌN MÀN')
+        : (en?'MOVE TO A DISPLAY':'RÊ CHUỘT ĐỂ CHỌN MÀN');
+      handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
+        : kind==='dock' ? (en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM')
+        : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
+      handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
+      handGuide.visible=true;guideTarget=1;
+    }
     clearTimeout(handTimer);
-    handTimer = window.setTimeout(hideHand, 6400);
+    if (kind !== 'dock') handTimer=window.setTimeout(hideHand,12000);
   }
   document.body.append(host);
 
@@ -1743,7 +1863,7 @@ export function createExhibition(renderer) {
   let lastNow = 0;
   let mode = 'dock';
   let selected = triad.state.selected;
-  let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress };
+  let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress, status: IS_EMBEDDED ? 'rendering-space' : 'ready' };
   // One gesture, one job (laptop):
   //   cockpit  - no cursor at all; E opens the three displays; Enter/J launches
   //   displays - the cursor appears; a display under it leans the eye in;
@@ -1755,10 +1875,10 @@ export function createExhibition(renderer) {
   let unionRect = null;
 
   const isFocused = index => mode === index || index === 5;
-
   /* ── content mirror: same facts, real links, real buttons ─────────────── */
   const lang = () => triad.state.lang;
-  const tx = value => (value ? value[lang()] ?? value.vi : '');
+  const tx = value => value === ui.navPrep && !triad.state.islandRequested
+    ? prepareIslandLabel(lang()) : (value ? value[lang()] ?? value.vi : '');
   function syncA11y() {
     if (disposed) return;
     const person = portfolio.person;
@@ -1772,22 +1892,32 @@ export function createExhibition(renderer) {
         `<p class="ex-education">${esc(tx(person.experience))}</p>`,
         `<p class="ex-education">${esc(tx(person.education))}</p>`,
         `<ul>${portfolio.sections.map(section =>
-          `<li><span>${esc(tx(section.label))}</span> <b>${section.work_ids.length}</b></li>`).join('')}</ul>`,
+          `<li><button type="button" data-discipline="${esc(section.id)}" aria-pressed="${triad.state.discipline === section.id}">${esc(tx(section.label))} · ${section.work_ids.length}</button></li>`).join('')}</ul>`,
         `<p class="ex-keys">${esc(tx(ui.keysSelect))} · ${esc(tx(ui.keysSwipe))} · ${esc(tx(ui.keysAll))} · ${esc(tx(ui.keysBack))}</p>`,
       ].join('');
     }
     const worksPanel = panels.get(0);
-    if (worksPanel) {
-      const titles = portfolio.home_order.map((id, position) => {
-        const work = works.get(id);
-        if (!work) return '';
-        const current = id === triad.state.selected ? ' aria-current="true"' : '';
-        return `<li><button type="button" data-work="${esc(id)}"${current}>${esc(tx(work.title))}</button>` +
-          `<span class="ex-num">${String(position + 1).padStart(2, '0')}</span>` +
-          `<span class="ex-work-role">${esc(tx(work.role))}</span></li>`;
-      }).join('');
-      worksPanel.innerHTML = `<h2>${esc(tx(ui.d2))}</h2><ul class="ex-works">${titles}</ul>` +
-        `<p class="ex-keys">${portfolio.works.length} ${esc(tx(ui.works))}</p>`;
+    if (worksPanel && !worksPanel.dataset.liteReady) {
+      worksPanel.dataset.liteReady = 'true';
+      worksPanel.setAttribute('aria-label', 'HX—9 / 02 · Portfolio 2D');
+      worksPanel.innerHTML = `<h2>Lê Quốc Khánh · Một người, bốn tần số</h2>` +
+        `<p>Portfolio trên màn hình giữa. Cuộn chuột hoặc vuốt để đọc; phím lên xuống để cuộn. Trận Heroes Assemble 1v1 có điều khiển riêng khi màn hình được chọn.</p>` +
+        `<ul>${[['hero','Mở đầu'],['selected-work','Dự án tiêu biểu'],['music','Âm nhạc'],['events','Sự kiện'],['games','Trò chơi'],['video','Video'],['patchbay','Patchbay'],['contact','Liên hệ']].map(([id,label]) => `<li><button type="button" data-lite-nav="${id}">${label}</button></li>`).join('')}</ul>` +
+        `<p>Nhân sự theo dự án tại Sen Việt. Đã tốt nghiệp UEH, ngành Quản trị dịch vụ sự kiện và giải trí.</p>` +
+        `<h3>Dự án tiêu biểu</h3><p>Chọn dự án hiển thị trên màn hình giữa:</p><div class="ex-lite-projects">${[["music","Nếu Ngày Mai"],["event","Một Chút Yêu Thương 3"],["apex","APEX CHAOS"],["mathpath","MathPath"],["prompt","Prompt To Play"],["eventflow","EventFlow"],["que","Que Quá Quao"],["china","China Town"]].map(([id,name]) => `<button type="button" data-lite-project="${id}">${name}</button>`).join(" ")}</div><p><button type="button" data-lite-project-detail>Đổi giữa tổng quan và chi tiết dự án</button></p><ul><li>Que Quá Quao · kịch bản, dựng, lồng tiếng và vận hành · <a href="https://www.tiktok.com/@quequaquao" target="_blank" rel="noopener noreferrer">Xem kênh</a></li><li>Một Chút Yêu Thương 3 · điều phối cánh sân khấu và cue · bài báo bên dưới là bối cảnh chương trình</li><li>APEX CHAOS · định hướng và thiết kế trải nghiệm · <a href="https://apex-chaos.pages.dev/" target="_blank" rel="noopener noreferrer">Chơi game</a></li><li>MathPath · thiết kế học tập và phát triển web · <a href="https://mathpath.mencan308.workers.dev/" target="_blank" rel="noopener noreferrer">Mở MathPath</a></li><li>Nếu Ngày Mai · giọng hát</li><li>China Town · trưởng nhóm, voice-over, diễn xuất · <a href="https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view" target="_blank" rel="noopener noreferrer">Xem video gốc</a></li><li>Prompt To Play · thiết kế màn chơi, âm thanh, trình bày · <a href="https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy" target="_blank" rel="noopener noreferrer">Tư liệu dự thi</a></li><li>EventFlow · ý tưởng và thiết kế quy trình · chưa có liên kết công khai</li></ul>` +
+        `<p>Fader chữ</p>${['Sóng','Lệch màu','Glitch','Bóng mờ'].map((label,i)=>`<label>${label} <input data-lite-fader="${i}" type="range" min="0" max="100" value="${[35,30,12,25][i]}"></label> `).join('')}` +
+        `<p>Liên kết gốc</p><ul>` +
+        `<li><a href="https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12" target="_blank" rel="noopener noreferrer">Nếu Ngày Mai · Spotify ↗</a> · <a href="https://www.youtube.com/watch?v=179btG24VE8" target="_blank" rel="noopener noreferrer">Lyric video ↗</a></li>` +
+        `<li><a href="https://www.facebook.com/reel/848691413758411" target="_blank" rel="noopener noreferrer">Mùa Hạ Thứ 18 · reel gốc ↗</a></li>` +
+        `<li><a href="https://plo.vn/mot-chut-yeu-thuong-lan-3-thap-sang-niem-tin-cho-nan-nhan-tai-nan-giao-thong-post890553.html" target="_blank" rel="noopener noreferrer">Một Chút Yêu Thương 3 · Báo Pháp Luật TP.HCM ↗</a> · <a href="https://www.sggp.org.vn/mot-chut-yeu-thuong-xoa-diu-noi-dau-tai-nan-giao-thong-post832615.html" target="_blank" rel="noopener noreferrer">Báo SGGP ↗</a></li>` +
+        `<li><a href="https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/" target="_blank" rel="noopener noreferrer">GET DOWNTOWN · UEH Youth ↗</a></li>` +
+        `<li><a href="https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm" target="_blank" rel="noopener noreferrer">Bản Giao Hưởng Xanh · Báo Người Lao Động ↗</a></li></ul>` +
+        `<p>Phát bản thu gốc và chọn đoạn muốn nghe.</p>` +
+        `<button type="button" data-lite-track="0">Nếu Ngày Mai · phát bản thu</button> <button type="button" data-lite-track="1">Mùa Hạ Thứ 18 · phát bản thu</button> <button type="button" data-lite-audio>Phát / tạm dừng bản thu</button> <label>Tua bài <input type="range" min="0" max="63" value="0" data-lite-seek></label>` +
+        `<p>Heroes Assemble: bản xem trước 1v1 với AI từ demo trước, không phải toàn bộ game. Khánh lên ý tưởng, chia hệ thống, thiết kế và chơi thử; AI hỗ trợ tạo sản phẩm. Âm thanh mặc định tắt. Dùng WASD di chuyển, J đánh, K kỹ năng, Shift né, Space nhảy, F hoặc R tuyệt kỹ. Giữ Space trên mỗi nút sau để điều khiển.</p><button type="button" data-lite-game>Bắt đầu trận Heroes Assemble</button> <button type="button" data-lite-game-sound>Bật / tắt âm thanh game</button><p data-lite-duel-draft>Đấu sĩ: Zoru · đối thủ: Leehawk · độ khó: Kiếm Sĩ</p><div><button type="button" data-lite-duel-select="hero:-1">Đấu sĩ trước</button> <button type="button" data-lite-duel-select="hero:1">Đấu sĩ tiếp</button> <button type="button" data-lite-duel-select="foe:-1">Đối thủ trước</button> <button type="button" data-lite-duel-select="foe:1">Đối thủ tiếp</button> <button type="button" data-lite-duel-select="level:-1">Giảm độ khó</button> <button type="button" data-lite-duel-select="level:1">Tăng độ khó</button> <button type="button" data-lite-duel-apply>Bắt đầu trận mới với lựa chọn</button></div> <div>${[["KeyW","Tiến"],["KeyA","Trái"],["KeyS","Lùi"],["KeyD","Phải"],["KeyJ","Đánh"],["KeyK","Kỹ năng"],["ShiftLeft","Né"],["Space","Nhảy"],["KeyF","Ōgi"],["KeyR","Tuyệt kỹ"]].map(([key,label])=>`<button type="button" data-lite-duel-key="${key}">${label}</button>`).join(" ")}</div>` +
+        `<p>Timeline video là mô phỏng bằng ảnh.</p><label>Tua timeline <input type="range" min="0" max="100" value="0" data-lite-video="time"></label> <label>So sánh màu <input type="range" min="2" max="98" value="50" data-lite-video="split"></label>` +
+        `<p><a href="./lite/index.html" target="_blank" rel="noopener noreferrer">Mở bản 2D đầy đủ để dùng bằng bàn phím hoặc công nghệ hỗ trợ ↗</a></p>` +
+        `<p><a href="mailto:mencan308@gmail.com">mencan308@gmail.com</a></p>`;
     }
     const evidence = panels.get(3);
     if (evidence) {
@@ -1798,11 +1928,14 @@ export function createExhibition(renderer) {
         `<p class="ex-evidence-title">${esc(tx(work?.title))}</p>` +
         (state ? `<p class="ex-evidence-state">${esc(state)}</p>` : '') +
         `<p class="ex-contribution">${esc(tx(ui.contribution))}: ${esc(tx(work?.role))}</p>` +
+        `<ul>${(work?.contributions ?? []).map(item => `<li>${esc(tx(item))}</li>`).join('')}</ul>` +
+        (work?.summary ? `<p>${esc(tx(work.summary))}</p>` : '') +
+        `<ul>${(work?.links ?? []).map(link => `<li><a href="${esc(link.url)}" rel="noopener noreferrer" target="_blank">${esc(link.label)}</a></li>`).join('')}</ul>` +
         (work?.outcome?.text ? `<p>${esc(tx(ui.outcome))}: ${esc(tx(work.outcome.text))}</p>` : '') +
         `<ul class="ex-channels">${social.map(channel =>
           `<li><a href="${esc(channel.url)}" rel="noopener noreferrer" target="_blank">${esc(channel.label)}</a></li>`).join('')}</ul>` +
-        `<button type="button" class="ex-launch" data-launch="true"${ready ? '' : ' aria-disabled="true"'}>` +
-        `${esc(tx(ui.a11yEnter))}</button>` +
+        `<button type="button" class="ex-launch" data-launch="true">` +
+        `${esc(ready ? tx(ui.a11yEnter) : (lang() === 'en' ? 'Prepare island' : 'Chuẩn bị đảo'))}</button>` +
         `<p class="ex-keys">${esc(tx(ready ? ui.navReady : ui.navPrep))}</p>`;
     }
   }
@@ -1820,15 +1953,45 @@ export function createExhibition(renderer) {
   };
 
   host.addEventListener('click', event => {
+    const liteNav = event.target?.closest?.('[data-lite-nav]');
+    if (liteNav && triad.lite) { triad.lite.go(liteNav.dataset.liteNav); triad.mark(0); focusScreen(0); return; }
+    if (event.target?.closest?.('[data-lite-project-detail]')) { triad.lite?.command('project-detail'); triad.mark(0); focusScreen(0); return; }
+    const liteProject = event.target?.closest?.('[data-lite-project]');
+    if (liteProject && triad.lite) { focusScreen(0); triad.lite.command('project', liteProject.dataset.liteProject); triad.mark(0); return; }
+    const liteTrack = event.target?.closest?.('[data-lite-track]');
+    if (liteTrack && triad.lite) { focusScreen(0); triad.lite.go('music'); triad.lite.command('track', liteTrack.dataset.liteTrack); triad.mark(0); return; }
+    if (event.target?.closest?.('[data-lite-audio]')) { triad.lite?.command('toggle-audio'); triad.mark(0); return; }
+    const duelSelection=event.target?.closest?.('[data-lite-duel-select]');
+    if (duelSelection) { triad.lite?.command('game-select',duelSelection.dataset.liteDuelSelect); triad.mark(0); return; }
+    if (event.target?.closest?.('[data-lite-duel-apply]')) { triad.lite?.command('game-apply'); triad.mark(0); return; }
+    if (event.target?.closest?.('[data-lite-game-sound]')) { triad.lite?.command('game-sound'); triad.mark(0); return; }
+    if (event.target?.closest?.('[data-lite-game]')) { focusScreen(0); triad.lite?.command('game-start'); triad.mark(0); return; }
     const workButton = event.target?.closest?.('[data-work]');
     if (workButton) { triad.select(workButton.dataset.work); return; }
+    const discipline = event.target?.closest?.('[data-discipline]');
+    if (discipline) { triad.applyDiscipline(discipline.dataset.discipline); return; }
+    if (event.target?.closest?.('[data-language]')) { triad.key('KeyL'); return; }
     if (event.target?.closest?.('[data-launch]')) {
       event.preventDefault();
-      triad.click(5, 0.5, 0.5, true);
+      if (!triad.state.islandReady) window.dispatchEvent(new Event('orbita-hx9-enter'));
+      else triad.click(5, 0.5, 0.5, true);
     }
   });
 
   /* ── picking ──────────────────────────────────────────────────────────── */
+  host.addEventListener('input', event => {
+    const el = event.target;
+    if (el?.dataset?.liteFader !== undefined) triad.lite?.command('fader', `${el.dataset.liteFader}:${Number(el.value)/100}`);
+    if (el?.dataset?.liteSeek !== undefined) triad.lite?.command('seek', Number(el.value));
+    if (el?.dataset?.liteVideo) triad.lite?.command(el.dataset.liteVideo === 'time' ? 'video-time' : 'video-split', Number(el.value)/100);
+  });
+  for (const type of ['keydown', 'keyup']) host.addEventListener(type, event => {
+    const button = event.target?.closest?.('[data-lite-duel-key]');
+    if (!button || !['Space','Enter'].includes(event.code)) return;
+    event.preventDefault(); triad.lite?.command('game-key', `${button.dataset.liteDuelKey}:${type === 'keydown' ? 1 : 0}`); triad.mark(0);
+  });
+  host.addEventListener('focusout', event => { if (event.target?.closest?.('[data-lite-duel-key]')) triad.lite?.command('game-clear'); });
+
   function pick(clientX, clientY) {
     if (!cameraRef || !canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -1974,9 +2137,41 @@ export function createExhibition(renderer) {
   }
 
   /* ── input ────────────────────────────────────────────────────────────── */
-  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true; };
+  let litePointerId = null, suppressLiteClickUntil = 0;
+  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
+    if (litePointerId === event.pointerId && triad.lite) {
+      pointer.armed = false;
+      const hit = pick(event.clientX, event.clientY);
+      if (hit?.index === 0) triad.lite.pointer('move', hit.u, hit.v);
+      else triad.lite.pointer('cancel', 0, 0);
+      triad.mark(0);
+    }
+  };
+  const onPointerDown = event => {
+    if (parked || disposed || !introCompleted || mode !== 0 || event.button !== 0 || !triad.lite) return;
+    const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
+    litePointerId = event.pointerId; pointer.armed = false;
+    try { canvas?.setPointerCapture(event.pointerId); } catch (_) { /* optional on synthetic input */ }
+    triad.lite.pointer('down', hit.u, hit.v); triad.mark(0);
+    event.preventDefault();
+  };
+  const onPointerUp = event => {
+    if (litePointerId !== event.pointerId || !triad.lite) return;
+    const hit = pick(event.clientX, event.clientY);
+    if (hit?.index === 0 && event.type !== 'pointercancel') triad.lite.pointer('up', hit.u, hit.v);
+    else triad.lite.pointer('cancel', 0, 0);
+    litePointerId = null; suppressLiteClickUntil = performance.now() + 500; triad.mark(0);
+    try { canvas?.releasePointerCapture(event.pointerId); } catch (_) { /* already released */ }
+  };
+  const onWheel = event => {
+    if (parked || disposed || !introCompleted || mode !== 0 || !triad.lite) return;
+    const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
+    const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 730 : 1;
+    triad.lite.wheel(event.deltaY * factor); triad.mark(0); event.preventDefault();
+  };
   const onPointerLeave = () => {
     pointer.inside = false; pointer.dirty = true;
+    if (litePointerId !== null) { triad.lite?.pointer('cancel', 0, 0); litePointerId = null; }
     pairKey = '';
     // Leaving the canvas is one of the two ways out of a display.
     if (introCompleted && mode !== 'dock') liftOut();
@@ -1985,6 +2180,7 @@ export function createExhibition(renderer) {
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
     const hit = pick(event.clientX, event.clientY);
+    if (hit?.index === 0 && performance.now() < suppressLiteClickUntil) return;
     // Cockpit view: the pointer is hidden here, so a tap on a display opens the
     // reading view (phones have no E) and any other tap is the launch prompt the
     // canopy is already showing. Enter and J launch too.
@@ -2009,29 +2205,41 @@ export function createExhibition(renderer) {
     if (target?.isContentEditable || target?.closest?.('input,textarea,select,button,a,[role="button"]')) return;
     // Enter / E / Escape belong to the ship entry and the reading-view camera.
     if (event.code === 'Enter' || event.code === 'KeyE' || event.code === 'Escape') return;
+    if (mode === 0 && triad.lite?.key(event.code, true)) { event.preventDefault(); triad.mark(0); return; }
     if (triad.key(event.code)) event.preventDefault();
   };
+  const onKeyUp = event => { if (mode === 0 && triad.lite?.key(event.code, false)) { event.preventDefault(); triad.mark(0); } };
+  const onVisibility = () => { if (!parked && !disposed) triad.lite?.focus(!document.hidden); };
   const onCameraMode = event => {
     mode = event.detail ?? 'dock';
+    triad.lite?.setFocused(mode === 0);
+    if (mode !== 0) litePointerId = null;
     pairKey = '';
     pointer.dirty = true;
     pointer.armed = false;
     pointer.anchorY = pointer.y;
     if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
-    showHand(mode === 'dock' ? 'dock' : 'reading');
+    if (mode === 'dock' || mode === 'all') showHand(mode === 'dock' ? 'dock' : 'reading');
+    else hideHand(true);
   };
   canvas?.addEventListener('pointermove', onPointerMove);
+  canvas?.addEventListener('pointerdown', onPointerDown);
+  canvas?.addEventListener('pointerup', onPointerUp);
+  canvas?.addEventListener('pointercancel', onPointerUp);
+  canvas?.addEventListener('wheel', onWheel, { passive: false });
   canvas?.addEventListener('pointerleave', onPointerLeave);
   canvas?.addEventListener('click', onClick);
   window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('orbita-camera-mode', onCameraMode);
 
   /* ── lifecycle ────────────────────────────────────────────────────────── */
-  function setIslandGate(ready, progress) {
-    const next = { ready: ready === true, progress: Math.max(0, Math.min(100, Number(progress) || 0)) };
-    if (next.ready === gate.ready && next.progress === gate.progress) return;
+  function setIslandGate(ready, progress, status) {
+    const next = { ready: ready === true, progress: Math.max(0, Math.min(100, Number(progress) || 0)), status };
+    if (next.ready === gate.ready && next.progress === gate.progress && next.status === gate.status) return;
     gate = next;
-    triad.setIslandGate(next.ready, next.progress);
+    triad.setIslandGate(next.ready, next.progress, next.status);
     syncA11y();
   }
   function prepare() {
@@ -2065,6 +2273,14 @@ export function createExhibition(renderer) {
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
     const still = reducedQuery?.matches === true;
+    if (handGuide?.visible) {
+      guideOpacity=still ? guideTarget : THREE.MathUtils.damp(guideOpacity,guideTarget,8,dt);
+      if (guideTarget===0 && guideOpacity<.01) { guideOpacity=0;handGuide.visible=false; }
+      const glow=handGuide.children[0].material;
+      glow.uniforms.uOpacity.value=guideOpacity;
+      glow.uniforms.uTime.value=still ? 0 : time;
+      for (const [material,alpha] of guideMaterials) material.opacity=guideOpacity*alpha;
+    }
     let lit = 0;
     for (const { mesh, fx } of surfaces.values()) {
       if (!fx) continue;
@@ -2084,42 +2300,93 @@ export function createExhibition(renderer) {
     const gate = introCompleted ? (mode === 'pair' ? 'all' : mode) : 'paused';
     if (triad.state.focused !== gate) triad.state.focused = gate;
     triad.tick(time, dt);
+    const seekControl = host.querySelector('[data-lite-seek]');
+    const liteState = triad.lite?.state();
+    const duelDraft=host.querySelector('[data-lite-duel-draft]');
+    if (duelDraft && liteState?.duelDraft) duelDraft.textContent=`Đấu sĩ: ${liteState.duelDraft.hero} · đối thủ: ${liteState.duelDraft.foe} · độ khó: ${liteState.duelDraft.level}`;
+    if (seekControl && liteState) {
+      seekControl.disabled = liteState.selected === 2;
+      const duration = liteState.recordingDuration;
+      const seconds = liteState.recordingTime;
+      seekControl.value = String(duration ? Math.min(63, Math.floor(seconds / duration * 64)) : 0);
+      const clock = value => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
+      seekControl.setAttribute('aria-valuetext', duration ? `${clock(seconds)} trên ${clock(duration)}` : 'Chưa có thời lượng');
+    }
     triad.flush();
   }
-  function project(camera) {
+  const guideEye = new THREE.Vector3(), guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2();
+  function project(camera, width, height) {
     if (disposed) return;
     cameraRef = camera;
     if (parked || !introCompleted) return;
+    if (handGuide?.visible) {
+      // Keep a real cabin anchor, with a narrower, higher installation on
+      // portrait screens so the hologram stays in view above the instruments.
+      const portrait = width / Math.max(1,height) < .85;
+      handGuide.position.x = portrait ? 0 : -.15;
+      handGuide.position.y = (portrait ? .15 : .10) + (reducedQuery?.matches ? 0 : Math.sin(performance.now()*.0014)*.002);
+      camera.getWorldPosition(guideEye);
+      handGuide.lookAt(guideEye);
+      handGuide.getWorldPosition(guideCameraPoint).applyMatrix4(camera.matrixWorldInverse);
+      if (camera.isPerspectiveCamera && typeof camera.getViewSize === 'function') {
+        camera.getViewSize(Math.max(.1,-guideCameraPoint.z),guideViewSize);
+        handGuide.scale.setScalar(Math.min(1, Math.max(.25, guideViewSize.x*.80/.37)));
+      }
+    }
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
     if (pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
     // Written after hover(), so the run sees the cursor the visitor would see.
-    if (window.__orbitaProbe) window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, armed: pointer.armed, cursor: canvas?.style.cursor ?? null };
+    if (window.__orbitaProbe) {
+      window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, armed: pointer.armed, cursor: canvas?.style.cursor ?? null };
+      window.__orbitaProbeLiteState = triad.lite?.state() ?? null;
+      window.__orbitaProbeLiteRegions = triad.lite?.regions() ?? [];
+      window.__orbitaProbeLiteTexture = triad.surfaces.get(0)?.texture ?? null;
+      window.__orbitaProbeLiteOnGlass = surfaces.get(0)?.mesh?.material?.map === triad.surfaces.get(0)?.texture;
+    }
   }
   function park() {
     parked = true;
-    hideHand();
+    hideHand(true);
     triad.leave();
+    triad.lite?.focus(false);
+    litePointerId = null;
     if (canvas) {
       canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('click', onClick);
       canvas.style.cursor = 'default';
     }
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keyup', onKeyUp);
+    document.removeEventListener('visibilitychange', onVisibility);
   }
   function dispose() {
     if (disposed) return;
     disposed = true;
     park();
     window.removeEventListener('orbita-camera-mode', onCameraMode);
+    if (handGuide) {
+      handGuide.parent?.remove(handGuide);
+      handGuide.traverse(object => {
+        if (object instanceof SpatialText) object.dispose();
+        else { object.geometry?.dispose?.(); object.material?.dispose?.(); }
+      });
+      guideMaterials.length=0;
+      handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
+    }
     triad.dispose();
+    if (window.__orbitaProbe) { delete window.__orbitaProbeLiteState; delete window.__orbitaProbeLiteRegions; delete window.__orbitaProbeLiteTexture; delete window.__orbitaProbeLiteOnGlass; }
     surfaces.clear();
     interactive.length = 0;
     host.remove();
     panels.clear();
   }
-  return { prepare, attach, update, project, park, dispose, setIslandGate };
+  return { prepare, attach, update, project, park, dispose, setIslandGate, setHologramAnchor };
 }
 
 

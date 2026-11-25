@@ -156,7 +156,7 @@ export function Player() {
       s.setLocked(locked)
       if (locked) {
         s.setPaused(false)
-      } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch &&
+      } else if (s.phase === 'playing' && !s.panel && s.liveApp == null && !s.freeMouse && !s.touch &&
                  !useSeat.getState().seated) s.setPaused(true)
     }
     const onLockError = () => {
@@ -216,7 +216,10 @@ export function Player() {
     }
     const onKey = (e: KeyboardEvent, down: boolean) => {
       const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+      if (t && (t.isContentEditable || t.closest('input,textarea,select,button,a[href]')) && e.code !== 'Escape') {
+        if (!down) keys[e.code] = false
+        return
+      }
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
@@ -470,7 +473,7 @@ export function Player() {
       const key = found ? found.it.id + found.it.label + (found.it.hint ?? '') : ''
       if (key !== hoverKey.current) {
         hoverKey.current = key
-        s.setHover(found ? { label: found.it.label, hint: found.it.hint, hasPanel: !!found.it.panel } : null)
+        s.setHover(found ? { label: found.it.label, hint: found.it.hint, hasPanel: !!found.it.panel, point: found.hit.point.toArray() as [number, number, number] } : null)
       }
     } else if (hoverKey.current) {
       hoverKey.current = ''

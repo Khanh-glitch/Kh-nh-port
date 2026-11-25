@@ -1,11 +1,12 @@
-import { memo, useEffect, useMemo, useRef } from 'react'
+import { Suspense, memo, useEffect, useMemo, useRef, useState } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, rand, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, canvasTex, rand } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, isFacing } from './common'
 import { collectScanCullMeshes, updateScanCullMeshes, createMaterializeUniforms, patchMaterialize } from './materialize'
 import { applyUV, getRagnarokAtlas } from './ragnarokSprites'
@@ -42,20 +43,6 @@ function makeIslandDeckTex() {
   return tex
 }
 
-function makePixelPopupTex(text: string, color: string) {
-  const { tex } = canvasTex(256, 96, (ctx) => {
-    ctx.clearRect(0, 0, 256, 96)
-    ctx.font = `800 44px ${FONT}`
-    ctx.textAlign = 'center'
-    ctx.lineWidth = 8
-    ctx.strokeStyle = '#140c14'
-    ctx.strokeText(text, 128, 62)
-    ctx.fillStyle = color
-    ctx.fillText(text, 128, 62)
-  })
-  return tex
-}
-
 function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, scanProgressRef, scanWorldYRef, activeRef, onRequestSummon, onFocus }: ShowcaseProps) {
   const busRef = useRef<Bus | null>(null)
   const exhibitRef = useRef<THREE.Group>(null)
@@ -71,7 +58,7 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
   const scanCullEntries = useRef<ReturnType<typeof collectScanCullMeshes> | null>(null)
   const scanRingRef = useRef<THREE.Mesh>(null)
   const holoBeamRef = useRef<THREE.Mesh>(null)
-  const hudCardRef = useRef<THREE.Mesh>(null)
+  const hudCardRef = useRef<THREE.Group>(null)
   const islandLight = useRef<THREE.PointLight>(null)
   const fireLight = useRef<THREE.PointLight>(null)
 
@@ -93,7 +80,8 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
   const coinGeo = useMemo(() => new THREE.PlaneGeometry(0.32, 0.32), [])
   const gemMesh = useRef<THREE.Mesh>(null)
   const gemGeo = useMemo(() => new THREE.PlaneGeometry(0.32, 0.32), [])
-  const popupMesh = useRef<THREE.Mesh>(null)
+  const popupMesh = useRef<THREE.Group>(null)
+  const popupLabels = useRef<Array<THREE.Mesh | null>>([])
   const sparksRef = useRef<THREE.InstancedMesh>(null)
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const tmpColor = useMemo(() => new THREE.Color(), [])
@@ -132,16 +120,6 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
     applyUV(g, atlas.uvs.crystal)
     return g
   }, [atlas])
-
-  const popupTexes = useMemo(
-    () => ({
-      hit: makePixelPopupTex('-28', '#ff644a'),
-      crit: makePixelPopupTex('CRIT -56!', '#ffd440'),
-      loot: makePixelPopupTex('+LOOT!', '#5dffb0'),
-      ore: makePixelPopupTex('+1 CRYSTAL', '#64ecff'),
-    }),
-    [],
-  )
 
   const materials = useMemo(() => {
     const grass = patchMaterialize(
@@ -210,12 +188,7 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
     [],
   )
 
-  const hud = useMemo(() => {
-    const W = 512
-    const H = 192
-    const c = canvasTex(W, H, () => {})
-    return { ...c, W, H }
-  }, [])
+  const [hudView, setHudView] = useState({ weather: 0 as Weather, kills: 0, loots: 0, bossOn: false, active: false })
 
   const sim = useRef({
     weather: 0 as Weather,
@@ -246,47 +219,9 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
     sparkIdx: 0,
   }).current
 
-  const drawHud = (active: boolean) => {
-    const { ctx, W, H, tex } = hud
-    ctx.clearRect(0, 0, W, H)
-    ctx.fillStyle = 'rgba(8, 16, 18, 0.84)'
-    roundRect(ctx, 8, 8, W - 16, H - 16, 20)
-    ctx.fill()
-    ctx.strokeStyle = active ? WEATHER_COLORS[sim.weather] : '#586278'
-    ctx.lineWidth = 3
-    ctx.stroke()
-
-    ctx.fillStyle = WEATHER_COLORS[sim.weather]
-    ctx.font = `700 16px ${FONT}`
-    ctx.textAlign = 'left'
-    ctx.fillText('RAGNAROK // 2.5D', 28, 44)
-
-    ctx.textAlign = 'right'
-    ctx.fillStyle = active ? '#5dffb0' : '#9aa4b8'
-    ctx.fillText(active ? WEATHER_NAMES[sim.weather] : 'STANDBY', W - 28, 44)
-
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `800 32px ${FONT}`
-    ctx.fillText(sim.bossOn ? 'ELDER BOSS SURGE!' : 'THE LAST ISLAND', 28, 96)
-
-    ctx.fillStyle = 'rgba(93, 255, 176, 0.14)'
-    roundRect(ctx, 28, 118, W - 56, 46, 10)
-    ctx.fill()
-    ctx.fillStyle = '#d4ffe8'
-    ctx.font = `600 17px ${FONT}`
-    ctx.fillText(
-      active ? `KILLS ${sim.kills} · LOOT ${sim.loots} · CLICK: BOSS SURGE` : 'CHỜ TRIỆU HỒI TỪ COLOSSUS',
-      42,
-      148,
-    )
-    tex.needsUpdate = true
-  }
-
   useEffect(() => {
     const posV = new THREE.Vector3(...worldPosition)
     busRef.current = audio.createBus('ragnarok', posV, { ref: 4.5, rolloff: 1.25, maxDist: 95, reverb: 0.35, gain: 0.9 })
-    drawHud(false)
     applyUV(heroGeo, atlas.uvs.hero_walk_side_0)
     applyUV(monsterGeo, atlas.uvs.boar_0)
     applyUV(bossGeo, atlas.uvs.elder_0)
@@ -602,8 +537,12 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
       const on = sim.popT < 1.15
       popupMesh.current.visible = on
       if (on) {
-        ;(popupMesh.current.material as THREE.MeshBasicMaterial).map = popupTexes[sim.popType]
-        ;(popupMesh.current.material as THREE.MeshBasicMaterial).opacity = 1 - Math.pow(sim.popT / 1.15, 2)
+        const types = ['hit', 'crit', 'loot', 'ore']
+        popupLabels.current.forEach((label, i) => {
+          if (!label) return
+          label.visible = types[i] === sim.popType
+          ;(label.material as THREE.Material).opacity = 1 - Math.pow(sim.popT / 1.15, 2)
+        })
         popupMesh.current.position.set(sim.popX, 0.9 + sim.popT * 0.65, sim.popZ)
         popupMesh.current.rotation.y = camYaw
       }
@@ -639,7 +578,7 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
     const hk = `${sim.weather}-${sim.kills}-${sim.loots}-${sim.bossOn}-${isAct}`
     if (hk !== sim.lastHudKey) {
       sim.lastHudKey = hk
-      drawHud(isAct)
+      setHudView({ weather: sim.weather, kills: sim.kills, loots: sim.loots, bossOn: sim.bossOn, active: isAct })
     }
     // A shader-discarded mesh consumes no pixels. Reveal the static island
     // geometry only as its world-space bounds intersect the EXISTING scanline
@@ -777,10 +716,11 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
           <mesh ref={gemMesh} geometry={gemGeo} material={materials.spriteMat} visible={false} />
 
           {/* Floating Pixel Damage / Loot Popup */}
-          <mesh ref={popupMesh} visible={false}>
-            <planeGeometry args={[0.95, 0.35]} />
-            <meshBasicMaterial transparent toneMapped={false} depthWrite={false} />
-          </mesh>
+          <group ref={popupMesh} visible={false}>
+            <Suspense fallback={null}>{[['-28', '#ff644a'], ['CRIT -56!', '#ffd440'], ['+LOOT!', '#5dffb0'], ['+1 CRYSTAL', '#64ecff']].map(([value, color], i) =>
+              <Text key={value} ref={(node) => { popupLabels.current[i] = node }} font={SPATIAL_FONT} fontSize={0.2} maxWidth={0.95} color={color} outlineWidth={0.008} outlineColor="#140c14" material-transparent material-depthWrite={false}>{value}</Text>
+            )}</Suspense>
+          </group>
 
           {/* Miniature physical weather — clouds, slant rain, gusts and water ripples */}
           <RagnarokWeather weatherRef={weatherRef} scanProgressRef={scanProgressRef} activeRef={activeRef} worldPosition={worldPosition} />
@@ -793,10 +733,16 @@ function RagnarokShowcaseImpl({ position, worldPosition, rotationY, summoned, sc
         </group>
 
         {/* Diegetic Hologram Card */}
-        <mesh ref={hudCardRef} position={[0, 4.32, -0.2]}>
-          <planeGeometry args={[2.45, 0.92]} />
-          <meshBasicMaterial map={hud.tex} transparent toneMapped={false} depthWrite={false} />
-        </mesh>
+        <group ref={hudCardRef} position={[0, 4.32, -0.2]}>
+          <mesh><boxGeometry args={[2.45, 0.92, 0.07]} /><meshStandardMaterial color="#081312" metalness={0.65} roughness={0.4} /></mesh>
+          <mesh position={[0, -0.43, 0.05]}><boxGeometry args={[2.3, 0.025, 0.03]} /><meshBasicMaterial color={WEATHER_COLORS[hudView.weather]} toneMapped={false} /></mesh>
+          <Suspense fallback={null}>
+            <Text font={SPATIAL_FONT} position={[-1.05, 0.3, 0.06]} anchorX="left" fontSize={0.11} color={WEATHER_COLORS[hudView.weather]}>RAGNAROK // 2.5D</Text>
+            <Text font={SPATIAL_FONT} position={[1.05, 0.3, 0.06]} anchorX="right" fontSize={0.10} color="#9aecc0">{hudView.active ? WEATHER_NAMES[hudView.weather] : 'STANDBY'}</Text>
+            <Text font={SPATIAL_FONT} position={[-1.05, 0.03, 0.06]} anchorX="left" fontSize={0.20} maxWidth={2.1} color="white">{hudView.bossOn ? 'ELDER BOSS SURGE!' : 'THE LAST ISLAND'}</Text>
+            <Text font={SPATIAL_FONT} position={[-1.05, -0.24, 0.06]} anchorX="left" fontSize={0.10} maxWidth={2.1} color="#d4ffe8">{hudView.active ? `KILLS ${hudView.kills} · LOOT ${hudView.loots} · CLICK: BOSS SURGE` : 'CHỜ TRIỆU HỒI TỪ COLOSSUS'}</Text>
+          </Suspense>
+        </group>
       </group>
 
       {/* Interactive Hitbox */}

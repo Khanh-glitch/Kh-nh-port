@@ -23,9 +23,9 @@ const copySync=execFileSync(process.execPath,['scripts/export-cockpit-copy.mjs',
 assert(copySync.includes('HX9_COPY_EDITOR_IN_SYNC'),copySync);
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH');
 assert.equal(content.person.name.en,'MEN LEE');
-assert.equal(content.person.role.vi,'Creative Producer - UX Creator');
-assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026');
-assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · 2023–2026');
+assert.equal(content.person.role.vi,'Game Design · Sản xuất sự kiện');
+assert.equal(content.person.education.vi,'UEH · Quản trị dịch vụ sự kiện & giải trí · Đã tốt nghiệp');
+assert.equal(content.person.education.en,'UEH · Event & Entertainment Services Management · Graduated');
 assert.equal(content.works.length,20);
 assert(islandContent.includes("title:'Performance Gallery'"),'the live performance exhibit must use its source-backed gallery title');
 assert(islandContent.includes("v:'28'"),'performance photo counts must match the owner-curated 28 source');

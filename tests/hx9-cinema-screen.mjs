@@ -112,11 +112,16 @@ try {
     'trạng thái "đang quay vào phòng" phải được đo thật, không được thay bằng true')
   assert.match(cinema, /near: Math\.hypot\(state\.camera\.position\.x - ex\.x, state\.camera\.position\.z - ex\.z\) < CINEMA_READABLE_RANGE/,
     'phải đo khoảng cách thật, nếu không thì màn hình bị vẽ cả khi đứng tận đầu đảo')
-  const lobbyBranch = /if \(plan\.mode === 'lobby'\) \{([\s\S]{0,700}?)\n      \} else \{/.exec(cinema)
-  assert.ok(lobbyBranch, 'phải có nhánh vẽ riêng cho lúc không có phim và không quay vào phòng')
-  assert.match(lobbyBranch[1], /headline: 'SÁU PHIM ĐANG CHIẾU'/, 'màn hình lúc không có phim phải là danh sách sáu phim')
-  assert.match(lobbyBranch[1], /footer: 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI · ESC ĐỂ RA'/,
-    'danh sách phải nói cách ngồi, nếu không thì nó chỉ là chữ trang trí')
+  // The list is now built from spatial meshes and selectable text instead of
+  // painted onto the film canvas. It must retain the same six films and guide.
+  assert.match(cinema, /projectFilm === null && inside && <group/,
+    'khi chưa có phim, bảng chọn 3D phải ở trong phòng')
+  assert.match(cinema, /SÁU PHIM ĐANG CHIẾU/)
+  assert.match(cinema, /CHẠM VÀO MỘT GHẾ ĐỂ NGỒI/)
+  assert.match(cinema, /PROJECT_FILMS\.map\(\(filmEntry, i\)/)
+  assert.match(cinema, /tileRect\(i, PROJECT_FILMS.length\)/,
+    'thẻ 3D và raycast chọn phim phải dùng cùng tọa độ')
+  assert.match(cinema, /aimRow.current !== row/)
   assert.match(cinema, /export const useFilmFrame = create<\{ ready: boolean \}>/,
     'phải có nơi ghi lại "phim đã có khung hình đầu chưa"')
   assert.match(cinema, /video\.addEventListener\('loadeddata', frame\)/,

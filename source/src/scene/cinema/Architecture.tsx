@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Text } from '@react-three/drei'
+import { SPATIAL_FONT } from '../Label'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { rbox } from '../../gfx'
@@ -23,7 +25,6 @@ export interface CinemaArchProps {
   rightDoor: React.RefObject<THREE.Group | null>
   bulbs: React.RefObject<THREE.InstancedMesh | null>
   bulbCount: number
-  marquee: THREE.Texture
   posters: THREE.Texture[]
   teaser: ReactNode
   screenTex: THREE.Texture
@@ -53,7 +54,7 @@ function buildSeat() {
   return { shell: merge(shell), hardware: merge(hardware) }
 }
 
-export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bulbCount, marquee, posters, teaser, screenTex, beamGeo, beamMat }: CinemaArchProps) {
+export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bulbCount, posters, teaser, screenTex, beamGeo, beamMat }: CinemaArchProps) {
   const K = kit()
   const dimRef = useRef({ v: 1 })
   const seatShell = useRef<THREE.InstancedMesh>(null)
@@ -283,10 +284,11 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
       {/* marquee: khung đồng, bảng chữ, bóng đèn chạy */}
       <group position={[0, 4.75, 6.5]}>
         <mesh geometry={rbox(9.6, 1.8, 0.3, 0.1)} material={K.bronzeDark} castShadow />
-        <mesh position={[0, 0, 0.17]}>
-          <planeGeometry args={[8.7, 1.62]} />
-          <meshBasicMaterial map={marquee} toneMapped={false} />
-        </mesh>
+        <mesh position={[0, 0, 0.17]}><boxGeometry args={[8.7, 1.62, 0.05]} /><meshBasicMaterial color="#0a0406" /></mesh>
+        <Suspense fallback={null}>
+          <Text font={SPATIAL_FONT} position={[0, 0.18, 0.22]} fontSize={0.68} maxWidth={7.8} color="#ffd6d6">MINI CINEMA</Text>
+          <Text font={SPATIAL_FONT} position={[0, -0.42, 0.22]} fontSize={0.2} maxWidth={7.8} color="#ff8a8a">FILM · SOCIAL · VOICE · EDITING</Text>
+        </Suspense>
         <instancedMesh ref={bulbs} args={[undefined, undefined, bulbCount]} position={[0, 0, 0.24]} frustumCulled={false}>
           <sphereGeometry args={[0.07, 10, 8]} />
           <meshBasicMaterial toneMapped={false} />
@@ -305,7 +307,10 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
                 <planeGeometry args={[1.0, 1.5]} />
                 <meshBasicMaterial map={tex} toneMapped={false} />
               </mesh>
-              {s < 0 && i === 0 && teaser}
+              {s < 0 && i === 0 ? teaser : <Suspense fallback={null}>
+                <Text font={SPATIAL_FONT} position={[0, -0.46, 0.035]} fontSize={0.095} maxWidth={0.9} color="white">{['ÁNH SÁNG', 'CHUYỂN ĐỘNG', 'KHÔNG GIAN'][i]}</Text>
+                <Text font={SPATIAL_FONT} position={[0, -0.60, 0.035]} fontSize={0.045} maxWidth={0.9} color="white">VISUAL AMBIENCE</Text>
+              </Suspense>}
               <mesh position={[0, 0, 0.065]} material={K.glass}><planeGeometry args={[1.06, 1.64]} /></mesh>
             </group>
           )

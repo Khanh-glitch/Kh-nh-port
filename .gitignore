@@ -9,3 +9,6 @@ dist-pages/
 
 # rendered panel previews / throwaway tooling
 .cache/
+
+# Local source archives supplied for development, not part of the build.
+google_drive/

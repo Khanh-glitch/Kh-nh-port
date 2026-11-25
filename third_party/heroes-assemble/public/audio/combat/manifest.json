@@ -1,0 +1,2941 @@
+{
+  "sampleRate": 44100,
+  "license": "CC0-1.0",
+  "repositories": {
+    "impact-sounds": {
+      "repository": "Boyquotes/kenney-impact-sounds-for-godot",
+      "commit": "999dd1684873f8b020a3aa5b26e713da21688924"
+    },
+    "rpg-audio": {
+      "repository": "Boyquotes/kenney-rpg-audio-for-godot",
+      "commit": "22eb79bb843bbcadcaa6ed119353a33265ffad11"
+    },
+    "sci-fi-sounds": {
+      "repository": "Boyquotes/kenney-sci-fi-sounds-for-godot",
+      "commit": "c094967fe930c57ddb376f67c75f8aa0296690b7"
+    }
+  },
+  "cues": {
+    "body-punch": [
+      {
+        "file": "body-punch-01.ogg",
+        "duration": 0.7403,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_heavy_000.ogg",
+            "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8",
+            "gain": 0.82,
+            "delay": 0,
+            "speed": 0.88
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_000.ogg",
+            "sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1",
+            "gain": 0.35,
+            "delay": 0.012,
+            "speed": 0.9
+          }
+        ]
+      },
+      {
+        "file": "body-punch-02.ogg",
+        "duration": 0.6573,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_heavy_001.ogg",
+            "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
+            "gain": 0.82,
+            "delay": 0,
+            "speed": 0.88
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_001.ogg",
+            "sha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+            "gain": 0.35,
+            "delay": 0.012,
+            "speed": 0.9
+          }
+        ]
+      },
+      {
+        "file": "body-punch-03.ogg",
+        "duration": 0.6576,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_heavy_002.ogg",
+            "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3",
+            "gain": 0.82,
+            "delay": 0,
+            "speed": 0.88
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_002.ogg",
+            "sha256": "d130ae541951243d3f6ed963d0057450a445ffe117fbf9a084d34eb1635cb563",
+            "gain": 0.35,
+            "delay": 0.012,
+            "speed": 0.9
+          }
+        ]
+      }
+    ],
+    "body-light": [
+      {
+        "file": "body-light-01.ogg",
+        "duration": 0.656,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_medium_000.ogg",
+            "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "body-light-02.ogg",
+        "duration": 0.4271,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_medium_001.ogg",
+            "sha256": "e71d23abcc3f10d9d6bc9615b2a431fff70b12333a5fcdd9964457564ace4349",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "body-light-03.ogg",
+        "duration": 0.5213,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_punch_medium_002.ogg",
+            "sha256": "6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "blade-sweep": [
+      {
+        "file": "blade-sweep-01.ogg",
+        "duration": 0.7473,
+        "layers": [
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/draw_knife_1.ogg",
+            "sha256": "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb",
+            "gain": 0.36,
+            "delay": 0.015,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "blade-sweep-02.ogg",
+        "duration": 0.7473,
+        "layers": [
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/draw_knife_2.ogg",
+            "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a",
+            "gain": 0.36,
+            "delay": 0.015,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "blade-sweep-03.ogg",
+        "duration": 0.7473,
+        "layers": [
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/draw_knife_3.ogg",
+            "sha256": "a11ae62fb1a628425769d11a9de394980ad8909c31f4c9a4316f226963e21caf",
+            "gain": 0.36,
+            "delay": 0.015,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "blade-clash": [
+      {
+        "file": "blade-clash-01.ogg",
+        "duration": 0.5649,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_metal_heavy_000.ogg",
+            "sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_plate_light_000.ogg",
+            "sha256": "6e797cf8a5bfc52d7ed5eb47c227974c1cf2a674954fec5b539cea7d62c7282c",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "blade-clash-02.ogg",
+        "duration": 0.6776,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_metal_heavy_001.ogg",
+            "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_plate_light_001.ogg",
+            "sha256": "947915c2eb6ac57ee08fd3a48b297fd108d69abc72076e79882c21cad0eef56e",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "blade-clash-03.ogg",
+        "duration": 0.5117,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_metal_heavy_002.ogg",
+            "sha256": "b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_plate_light_002.ogg",
+            "sha256": "8ac5869ea434cf0d364872774efe70b2d666a4f02ba35ddfc1e051d336721be8",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "heavy-slam": [
+      {
+        "file": "heavy-slam-01.ogg",
+        "duration": 2.0297,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_000.ogg",
+            "sha256": "112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.68
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_000.ogg",
+            "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8",
+            "gain": 0.62,
+            "delay": 0.01,
+            "speed": 0.73
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.44,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "heavy-slam-02.ogg",
+        "duration": 2.0297,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_001.ogg",
+            "sha256": "142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.68
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_001.ogg",
+            "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
+            "gain": 0.62,
+            "delay": 0.01,
+            "speed": 0.73
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.44,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "heavy-slam-03.ogg",
+        "duration": 2.0297,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_002.ogg",
+            "sha256": "b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.68
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_002.ogg",
+            "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3",
+            "gain": 0.62,
+            "delay": 0.01,
+            "speed": 0.73
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.44,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "stone-fracture": [
+      {
+        "file": "stone-fracture-01.ogg",
+        "duration": 1.2585,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_mining_000.ogg",
+            "sha256": "36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.75
+          },
+          {
+            "source": "impact-sounds/impact_glass_heavy_000.ogg",
+            "sha256": "b44b39a940e8948e74b9bd3776bff980df43cf220abdaf0d467dc4c43c0244a5",
+            "gain": 0.25,
+            "delay": 0.02,
+            "speed": 0.7
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_000.ogg",
+            "sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1",
+            "gain": 0.5,
+            "delay": 0.015,
+            "speed": 0.7
+          }
+        ]
+      },
+      {
+        "file": "stone-fracture-02.ogg",
+        "duration": 1.1679,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_mining_001.ogg",
+            "sha256": "61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.75
+          },
+          {
+            "source": "impact-sounds/impact_glass_heavy_001.ogg",
+            "sha256": "58686e0e562612cc566791844a10e269f8d1921f4766c14ba43976fd0a429f4e",
+            "gain": 0.25,
+            "delay": 0.02,
+            "speed": 0.7
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_001.ogg",
+            "sha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+            "gain": 0.5,
+            "delay": 0.015,
+            "speed": 0.7
+          }
+        ]
+      },
+      {
+        "file": "stone-fracture-03.ogg",
+        "duration": 1.082,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_mining_002.ogg",
+            "sha256": "059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.75
+          },
+          {
+            "source": "impact-sounds/impact_glass_heavy_002.ogg",
+            "sha256": "4978654ac840ad519692d5d5ba48a8101cabce13b9a577be73ad589185e5e9ed",
+            "gain": 0.25,
+            "delay": 0.02,
+            "speed": 0.7
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_002.ogg",
+            "sha256": "d130ae541951243d3f6ed963d0057450a445ffe117fbf9a084d34eb1635cb563",
+            "gain": 0.5,
+            "delay": 0.015,
+            "speed": 0.7
+          }
+        ]
+      }
+    ],
+    "ice-shatter": [
+      {
+        "file": "ice-shatter-01.ogg",
+        "duration": 0.6411,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_glass_heavy_000.ogg",
+            "sha256": "b44b39a940e8948e74b9bd3776bff980df43cf220abdaf0d467dc4c43c0244a5",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_000.ogg",
+            "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+            "gain": 0.3,
+            "delay": 0.045,
+            "speed": 1.1
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_000.ogg",
+            "sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "ice-shatter-02.ogg",
+        "duration": 0.7247,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_glass_heavy_001.ogg",
+            "sha256": "58686e0e562612cc566791844a10e269f8d1921f4766c14ba43976fd0a429f4e",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_001.ogg",
+            "sha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+            "gain": 0.3,
+            "delay": 0.045,
+            "speed": 1.1
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_001.ogg",
+            "sha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "ice-shatter-03.ogg",
+        "duration": 0.7251,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_glass_heavy_002.ogg",
+            "sha256": "4978654ac840ad519692d5d5ba48a8101cabce13b9a577be73ad589185e5e9ed",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_002.ogg",
+            "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d",
+            "gain": 0.3,
+            "delay": 0.045,
+            "speed": 1.1
+          },
+          {
+            "source": "impact-sounds/impact_soft_heavy_002.ogg",
+            "sha256": "d130ae541951243d3f6ed963d0057450a445ffe117fbf9a084d34eb1635cb563",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "metal-lock": [
+      {
+        "file": "metal-lock-01.ogg",
+        "duration": 0.3749,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_latch.ogg",
+            "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_000.ogg",
+            "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "metal-lock-02.ogg",
+        "duration": 0.3153,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_latch.ogg",
+            "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_001.ogg",
+            "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "metal-lock-03.ogg",
+        "duration": 0.3153,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_latch.ogg",
+            "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_002.ogg",
+            "sha256": "25a96f90a9a1f88a531e824e126f0519504625e5635e65a72e4f31611428db29",
+            "gain": 0.25,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "shield-resonance": [
+      {
+        "file": "shield-resonance-01.ogg",
+        "duration": 2.1418,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_000.ogg",
+            "sha256": "112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_bell_heavy_000.ogg",
+            "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+            "gain": 0.2,
+            "delay": 0.02,
+            "speed": 0.7
+          }
+        ]
+      },
+      {
+        "file": "shield-resonance-02.ogg",
+        "duration": 2.514,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_001.ogg",
+            "sha256": "142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_bell_heavy_001.ogg",
+            "sha256": "9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4",
+            "gain": 0.2,
+            "delay": 0.02,
+            "speed": 0.7
+          }
+        ]
+      },
+      {
+        "file": "shield-resonance-03.ogg",
+        "duration": 1.0249,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_002.ogg",
+            "sha256": "b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "impact-sounds/impact_bell_heavy_002.ogg",
+            "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5",
+            "gain": 0.2,
+            "delay": 0.02,
+            "speed": 0.7
+          }
+        ]
+      }
+    ],
+    "bell-aura": [
+      {
+        "file": "bell-aura-01.ogg",
+        "duration": 1.489,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_000.ogg",
+            "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.22,
+            "delay": 0.04,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "bell-aura-02.ogg",
+        "duration": 1.7497,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_001.ogg",
+            "sha256": "9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.22,
+            "delay": 0.04,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "bell-aura-03.ogg",
+        "duration": 1.2378,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_002.ogg",
+            "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.22,
+            "delay": 0.04,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "rush-air": [
+      {
+        "file": "rush-air-01.ogg",
+        "duration": 0.95,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice_2.ogg",
+            "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 0.65
+          }
+        ]
+      },
+      {
+        "file": "rush-air-02.ogg",
+        "duration": 0.8376,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice_2.ogg",
+            "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 0.65
+          }
+        ]
+      },
+      {
+        "file": "rush-air-03.ogg",
+        "duration": 0.8376,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice_2.ogg",
+            "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 0.65
+          }
+        ]
+      }
+    ],
+    "footfall": [
+      {
+        "file": "footfall-01.ogg",
+        "duration": 0.1654,
+        "layers": [
+          {
+            "source": "impact-sounds/footstep_concrete_000.ogg",
+            "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_000.ogg",
+            "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "footfall-02.ogg",
+        "duration": 0.2469,
+        "layers": [
+          {
+            "source": "impact-sounds/footstep_concrete_001.ogg",
+            "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_001.ogg",
+            "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "footfall-03.ogg",
+        "duration": 0.1868,
+        "layers": [
+          {
+            "source": "impact-sounds/footstep_concrete_002.ogg",
+            "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_002.ogg",
+            "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089",
+            "gain": 0.22,
+            "delay": 0.008,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "electric-arc": [
+      {
+        "file": "electric-arc-01.ogg",
+        "duration": 0.9796,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_small_000.ogg",
+            "sha256": "72b589eadd41781257ac859e4f4d030222e623390e4a1a83f6d05329a6e026f1",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_000.ogg",
+            "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+            "gain": 0.25,
+            "delay": 0.012,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.32,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "electric-arc-02.ogg",
+        "duration": 0.9782,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_small_001.ogg",
+            "sha256": "ab87913aba9790a0c5fa173d086267ba521ad522fcad2252271db49988313cf5",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_001.ogg",
+            "sha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+            "gain": 0.25,
+            "delay": 0.012,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.32,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "electric-arc-03.ogg",
+        "duration": 0.9804,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_small_002.ogg",
+            "sha256": "e70139466c3e801358c9041ee17db7ff82c0e9a9cdf44647ad0ea6b9f8458f63",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_002.ogg",
+            "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d",
+            "gain": 0.25,
+            "delay": 0.012,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.32,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "thunder-crash": [
+      {
+        "file": "thunder-crash-01.ogg",
+        "duration": 2.5398,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "impact-sounds/impact_metal_heavy_000.ogg",
+            "sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831",
+            "gain": 0.25,
+            "delay": 0.008,
+            "speed": 0.6
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.6,
+            "delay": 0.03,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "thunder-crash-02.ogg",
+        "duration": 2.5398,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "impact-sounds/impact_metal_heavy_001.ogg",
+            "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+            "gain": 0.25,
+            "delay": 0.008,
+            "speed": 0.6
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.6,
+            "delay": 0.03,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "thunder-crash-03.ogg",
+        "duration": 2.5398,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "impact-sounds/impact_metal_heavy_002.ogg",
+            "sha256": "b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093",
+            "gain": 0.25,
+            "delay": 0.008,
+            "speed": 0.6
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.6,
+            "delay": 0.03,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "fire-eruption": [
+      {
+        "file": "fire-eruption-01.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_000.ogg",
+            "sha256": "0fdc474d93f209debf1fc4ea77765a669dcb7676db31b4d8a0a509685bccf374",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.45,
+            "delay": 0.02,
+            "speed": 0.9
+          }
+        ]
+      },
+      {
+        "file": "fire-eruption-02.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_001.ogg",
+            "sha256": "924636edc923fe4aab5829b69dc5dc1c5d659dec5739865434dabee752a3bb79",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.45,
+            "delay": 0.02,
+            "speed": 0.9
+          }
+        ]
+      },
+      {
+        "file": "fire-eruption-03.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_002.ogg",
+            "sha256": "5f7731c30196d73777d62eec7cb36a28bf63852e70244057b7625b888e71a3a8",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.45,
+            "delay": 0.02,
+            "speed": 0.9
+          }
+        ]
+      }
+    ],
+    "fire-stream": [
+      {
+        "file": "fire-stream-01.ogg",
+        "duration": 5.8923,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_000.ogg",
+            "sha256": "0fdc474d93f209debf1fc4ea77765a669dcb7676db31b4d8a0a509685bccf374",
+            "gain": 0.52,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_000.ogg",
+            "sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+            "gain": 0.22,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "fire-stream-02.ogg",
+        "duration": 5.8923,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_001.ogg",
+            "sha256": "924636edc923fe4aab5829b69dc5dc1c5d659dec5739865434dabee752a3bb79",
+            "gain": 0.52,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_001.ogg",
+            "sha256": "307dfd8fbfe7e6f2d59dec4de445cf02bd4fff86005803096b8c95e333836a70",
+            "gain": 0.22,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "fire-stream-03.ogg",
+        "duration": 5.8923,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_002.ogg",
+            "sha256": "5f7731c30196d73777d62eec7cb36a28bf63852e70244057b7625b888e71a3a8",
+            "gain": 0.52,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_002.ogg",
+            "sha256": "3b1adf8645a40c35fcad25eee224c82c9836dc443102a9af5586eb22cbedabcc",
+            "gain": 0.22,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "water-surge": [
+      {
+        "file": "water-surge-01.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/slime_000.ogg",
+            "sha256": "480ee82b690136ea9db6966a3c3033356b8274752795c4e37afd6b6defcfacff",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_000.ogg",
+            "sha256": "2bec8ff75d81f0c37a6b78bd63beea6c70375e49ee30b0bbe7f38d654d576831",
+            "gain": 0.22,
+            "delay": 0.02,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.18,
+            "delay": 0.01,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "water-surge-02.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/slime_000.ogg",
+            "sha256": "480ee82b690136ea9db6966a3c3033356b8274752795c4e37afd6b6defcfacff",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_001.ogg",
+            "sha256": "a87d5d8b2233f7bd803df78927b52c27be251e8d1354c6cc9ea00ce26215e3da",
+            "gain": 0.22,
+            "delay": 0.02,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.18,
+            "delay": 0.01,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "water-surge-03.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/slime_000.ogg",
+            "sha256": "480ee82b690136ea9db6966a3c3033356b8274752795c4e37afd6b6defcfacff",
+            "gain": 0.55,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_002.ogg",
+            "sha256": "3d7da67ca2d24ca2abd1e257556d74ff28cf152402968c2035d6f1ea92517f25",
+            "gain": 0.22,
+            "delay": 0.02,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.18,
+            "delay": 0.01,
+            "speed": 0.6
+          }
+        ]
+      }
+    ],
+    "energy-charge": [
+      {
+        "file": "energy-charge-01.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_000.ogg",
+            "sha256": "2bec8ff75d81f0c37a6b78bd63beea6c70375e49ee30b0bbe7f38d654d576831",
+            "gain": 0.26,
+            "delay": 0.04,
+            "speed": 0.75
+          }
+        ]
+      },
+      {
+        "file": "energy-charge-02.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_001.ogg",
+            "sha256": "a87d5d8b2233f7bd803df78927b52c27be251e8d1354c6cc9ea00ce26215e3da",
+            "gain": 0.26,
+            "delay": 0.04,
+            "speed": 0.75
+          }
+        ]
+      },
+      {
+        "file": "energy-charge-03.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.48,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_002.ogg",
+            "sha256": "3d7da67ca2d24ca2abd1e257556d74ff28cf152402968c2035d6f1ea92517f25",
+            "gain": 0.26,
+            "delay": 0.04,
+            "speed": 0.75
+          }
+        ]
+      }
+    ],
+    "energy-beam": [
+      {
+        "file": "energy-beam-01.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_large_000.ogg",
+            "sha256": "a56d95794cd732d6c2d66ce488c14cf557fe526c282897c9a77675c2bd9b77e6",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_000.ogg",
+            "sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+            "gain": 0.35,
+            "delay": 0.018,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "energy-beam-02.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_large_001.ogg",
+            "sha256": "e678aca631495b7dfef4ac625f0349875ccac81a60f538d530e072241af3e4bd",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_001.ogg",
+            "sha256": "307dfd8fbfe7e6f2d59dec4de445cf02bd4fff86005803096b8c95e333836a70",
+            "gain": 0.35,
+            "delay": 0.018,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "energy-beam-03.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/laser_large_002.ogg",
+            "sha256": "e5e0b6ccc4d5720c8174a3e5b7cc6f9be3057352a89cbb2e99a00efc6fe5cc11",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_002.ogg",
+            "sha256": "3b1adf8645a40c35fcad25eee224c82c9836dc443102a9af5586eb22cbedabcc",
+            "gain": 0.35,
+            "delay": 0.018,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "energy-impact": [
+      {
+        "file": "energy-impact-01.ogg",
+        "duration": 2.0246,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.45,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.35,
+            "delay": 0.02,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "energy-impact-02.ogg",
+        "duration": 2.0246,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.45,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.35,
+            "delay": 0.02,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "energy-impact-03.ogg",
+        "duration": 2.0246,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.45,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.35,
+            "delay": 0.02,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.3,
+            "delay": 0.015,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "void-pressure": [
+      {
+        "file": "void-pressure-01.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/space_engine_low_000.ogg",
+            "sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.24,
+            "delay": 0.04,
+            "speed": 0.55
+          }
+        ]
+      },
+      {
+        "file": "void-pressure-02.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/space_engine_low_001.ogg",
+            "sha256": "307dfd8fbfe7e6f2d59dec4de445cf02bd4fff86005803096b8c95e333836a70",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.24,
+            "delay": 0.04,
+            "speed": 0.55
+          }
+        ]
+      },
+      {
+        "file": "void-pressure-03.ogg",
+        "duration": 6.0,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/space_engine_low_002.ogg",
+            "sha256": "3b1adf8645a40c35fcad25eee224c82c9836dc443102a9af5586eb22cbedabcc",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.24,
+            "delay": 0.04,
+            "speed": 0.55
+          }
+        ]
+      }
+    ],
+    "rift-tear": [
+      {
+        "file": "rift-tear-01.ogg",
+        "duration": 1.3668,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.46,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.5
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.22,
+            "delay": 0.035,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "rift-tear-02.ogg",
+        "duration": 2.306,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.46,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.5
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.22,
+            "delay": 0.035,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "rift-tear-03.ogg",
+        "duration": 2.1129,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.46,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/knife_slice.ogg",
+            "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 0.5
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.22,
+            "delay": 0.035,
+            "speed": 0.6
+          }
+        ]
+      }
+    ],
+    "explosion-debris": [
+      {
+        "file": "explosion-debris-01.ogg",
+        "duration": 2.0247,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.62,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.48,
+            "delay": 0.015,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_mining_000.ogg",
+            "sha256": "36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd",
+            "gain": 0.22,
+            "delay": 0.05,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "explosion-debris-02.ogg",
+        "duration": 2.0247,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.62,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.48,
+            "delay": 0.015,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_mining_001.ogg",
+            "sha256": "61235a18de3f3d92118235398222dbf51d448f1be70b1c8bc962b10b86f2d9c6",
+            "gain": 0.22,
+            "delay": 0.05,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "explosion-debris-03.ogg",
+        "duration": 2.0247,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.62,
+            "delay": 0,
+            "speed": 0.85
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.48,
+            "delay": 0.015,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_mining_002.ogg",
+            "sha256": "059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c",
+            "gain": 0.22,
+            "delay": 0.05,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "rifle-crack": [
+      {
+        "file": "rifle-crack-01.ogg",
+        "duration": 0.5456,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_000.ogg",
+            "sha256": "112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_000.ogg",
+            "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1.45
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_000.ogg",
+            "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d",
+            "gain": 0.18,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "rifle-crack-02.ogg",
+        "duration": 0.9455,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_001.ogg",
+            "sha256": "142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_001.ogg",
+            "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1.45
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_001.ogg",
+            "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08",
+            "gain": 0.18,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "rifle-crack-03.ogg",
+        "duration": 0.8699,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_plate_heavy_002.ogg",
+            "sha256": "b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "sci-fi-sounds/explosion_crunch_002.ogg",
+            "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1.45
+          },
+          {
+            "source": "impact-sounds/impact_metal_light_002.ogg",
+            "sha256": "25a96f90a9a1f88a531e824e126f0519504625e5635e65a72e4f31611428db29",
+            "gain": 0.18,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "missile-ignition": [
+      {
+        "file": "missile-ignition-01.ogg",
+        "duration": 5.03,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_000.ogg",
+            "sha256": "0fdc474d93f209debf1fc4ea77765a669dcb7676db31b4d8a0a509685bccf374",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_000.ogg",
+            "sha256": "2bec8ff75d81f0c37a6b78bd63beea6c70375e49ee30b0bbe7f38d654d576831",
+            "gain": 0.3,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "missile-ignition-02.ogg",
+        "duration": 5.0299,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_001.ogg",
+            "sha256": "924636edc923fe4aab5829b69dc5dc1c5d659dec5739865434dabee752a3bb79",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_001.ogg",
+            "sha256": "a87d5d8b2233f7bd803df78927b52c27be251e8d1354c6cc9ea00ce26215e3da",
+            "gain": 0.3,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "missile-ignition-03.ogg",
+        "duration": 5.03,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/thruster_fire_002.ogg",
+            "sha256": "5f7731c30196d73777d62eec7cb36a28bf63852e70244057b7625b888e71a3a8",
+            "gain": 0.65,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_small_002.ogg",
+            "sha256": "3d7da67ca2d24ca2abd1e257556d74ff28cf152402968c2035d6f1ea92517f25",
+            "gain": 0.3,
+            "delay": 0.02,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "machine-servo": [
+      {
+        "file": "machine-servo-01.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/engine_circular_000.ogg",
+            "sha256": "8ab85f9fa85e9e692287f98acb36b9ac3ba15313b007c039055e286b736f4e3a",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "machine-servo-02.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/engine_circular_001.ogg",
+            "sha256": "e1df3a942842a24f7c4056db3177e8008edd73d4f3985fd95f55362bc85058bc",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "machine-servo-03.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/engine_circular_002.ogg",
+            "sha256": "5f364bd42269e111df1d421fa2b45f0b2f0cc99a873ceae2d55b34898ad0d779",
+            "gain": 0.35,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "science-reactor": [
+      {
+        "file": "science-reactor-01.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/computer_noise_000.ogg",
+            "sha256": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+            "gain": 0.22,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.38,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "science-reactor-02.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/computer_noise_001.ogg",
+            "sha256": "29b4842f6d8c0ba2b0cb00bfaff3b852b492bb43197a82e697917aacbe106757",
+            "gain": 0.22,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.38,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ]
+      },
+      {
+        "file": "science-reactor-03.ogg",
+        "duration": 5.01,
+        "layers": [
+          {
+            "source": "sci-fi-sounds/computer_noise_002.ogg",
+            "sha256": "6ae9bb261c6536d1699972da0cdbf6e0762cf7e9b925adb64a06ff375255cb71",
+            "gain": 0.22,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.38,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ]
+      }
+    ],
+    "ui-click": [
+      {
+        "file": "ui-click-01.ogg",
+        "duration": 0.4115,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_generic_light_000.ogg",
+            "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+            "gain": 0.1,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "ui-click-02.ogg",
+        "duration": 0.4115,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_generic_light_001.ogg",
+            "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa",
+            "gain": 0.1,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      },
+      {
+        "file": "ui-click-03.ogg",
+        "duration": 0.4115,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.28,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_generic_light_002.ogg",
+            "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3",
+            "gain": 0.1,
+            "delay": 0,
+            "speed": 1
+          }
+        ]
+      }
+    ],
+    "hoof-gallop": [
+      {
+        "file": "hoof-gallop-01.ogg",
+        "duration": 0.4011,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_wood_heavy_000.ogg",
+            "sha256": "15ff82332f342c30e469215539e1cc57e11b221aa2cf7e11e811d313a9927f3d",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/footstep_concrete_000.ogg",
+            "sha256": "d7267e183067757c92c169de2a379abea592cfca6b39bb2e8feea15221ad79fe",
+            "gain": 0.35,
+            "delay": 0.025,
+            "speed": 0.85
+          }
+        ]
+      },
+      {
+        "file": "hoof-gallop-02.ogg",
+        "duration": 0.4011,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_wood_heavy_001.ogg",
+            "sha256": "f1b07a53ac10c615fff9ba470511fdeb722b5902e1a8520759fc20ad6f546015",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/footstep_concrete_001.ogg",
+            "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d",
+            "gain": 0.35,
+            "delay": 0.025,
+            "speed": 0.85
+          }
+        ]
+      },
+      {
+        "file": "hoof-gallop-03.ogg",
+        "duration": 0.4012,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_wood_heavy_002.ogg",
+            "sha256": "ce1e06f2a05f2634c645cb72f6a1623e64bc2d92be34917430a61031fb6597d4",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/footstep_concrete_002.ogg",
+            "sha256": "b21fa546d74941196b25da8a20b7010abd8c05c4fcf93545d1f344e66a664e13",
+            "gain": 0.35,
+            "delay": 0.025,
+            "speed": 0.85
+          }
+        ]
+      }
+    ],
+    "cosmic-choir": [
+      {
+        "file": "cosmic-choir-01.ogg",
+        "duration": 3.2973,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_000.ogg",
+            "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "sci-fi-sounds/force_field_000.ogg",
+            "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+            "gain": 0.34,
+            "delay": 0.04,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "cosmic-choir-02.ogg",
+        "duration": 3.8767,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_001.ogg",
+            "sha256": "9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "sci-fi-sounds/force_field_001.ogg",
+            "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+            "gain": 0.34,
+            "delay": 0.04,
+            "speed": 0.6
+          }
+        ]
+      },
+      {
+        "file": "cosmic-choir-03.ogg",
+        "duration": 1.6373,
+        "layers": [
+          {
+            "source": "impact-sounds/impact_bell_heavy_002.ogg",
+            "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5",
+            "gain": 0.3,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "sci-fi-sounds/force_field_002.ogg",
+            "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+            "gain": 0.34,
+            "delay": 0.04,
+            "speed": 0.6
+          }
+        ]
+      }
+    ],
+    "katana-air": [
+      {
+        "file": "katana-air-01.ogg",
+        "duration": 0.19,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 1.6
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.28,
+            "delay": 0.014,
+            "speed": 1.9
+          }
+        ],
+        "shape": {
+          "seconds": 0.19,
+          "highpassHz": 550,
+          "lowpassHz": 10500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "katana-air-02.ogg",
+        "duration": 0.19,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 1.6
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.28,
+            "delay": 0.014,
+            "speed": 1.9
+          }
+        ],
+        "shape": {
+          "seconds": 0.19,
+          "highpassHz": 550,
+          "lowpassHz": 10500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "katana-air-03.ogg",
+        "duration": 0.19,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 1.6
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.28,
+            "delay": 0.014,
+            "speed": 1.9
+          }
+        ],
+        "shape": {
+          "seconds": 0.19,
+          "highpassHz": 550,
+          "lowpassHz": 10500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "greatblade-air": [
+      {
+        "file": "greatblade-air-01.ogg",
+        "duration": 0.36,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.4,
+            "delay": 0.025,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.36,
+          "highpassHz": 170,
+          "lowpassHz": 7000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-air-02.ogg",
+        "duration": 0.36,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.4,
+            "delay": 0.025,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.36,
+          "highpassHz": 170,
+          "lowpassHz": 7000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-air-03.ogg",
+        "duration": 0.36,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.4,
+            "delay": 0.025,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.36,
+          "highpassHz": 170,
+          "lowpassHz": 7000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "blade-flesh": [
+      {
+        "file": "blade-flesh-01.ogg",
+        "duration": 0.18,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_000.ogg",
+            "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+            "gain": 0.4,
+            "delay": 0.008,
+            "speed": 1.05
+          }
+        ],
+        "shape": {
+          "seconds": 0.18,
+          "highpassHz": 110,
+          "lowpassHz": 5500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "blade-flesh-02.ogg",
+        "duration": 0.18,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_001.ogg",
+            "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+            "gain": 0.4,
+            "delay": 0.008,
+            "speed": 1.05
+          }
+        ],
+        "shape": {
+          "seconds": 0.18,
+          "highpassHz": 110,
+          "lowpassHz": 5500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "blade-flesh-03.ogg",
+        "duration": 0.18,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.58,
+            "delay": 0,
+            "speed": 1.2
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_002.ogg",
+            "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089",
+            "gain": 0.4,
+            "delay": 0.008,
+            "speed": 1.05
+          }
+        ],
+        "shape": {
+          "seconds": 0.18,
+          "highpassHz": 110,
+          "lowpassHz": 5500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "greatblade-flesh": [
+      {
+        "file": "greatblade-flesh-01.ogg",
+        "duration": 0.32,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_000.ogg",
+            "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8",
+            "gain": 0.38,
+            "delay": 0.012,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.32,
+          "highpassHz": 65,
+          "lowpassHz": 4000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-flesh-02.ogg",
+        "duration": 0.32,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_001.ogg",
+            "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
+            "gain": 0.38,
+            "delay": 0.012,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.32,
+          "highpassHz": 65,
+          "lowpassHz": 4000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-flesh-03.ogg",
+        "duration": 0.32,
+        "layers": [
+          {
+            "source": "rpg-audio/chop.ogg",
+            "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+            "gain": 0.6,
+            "delay": 0,
+            "speed": 0.8
+          },
+          {
+            "source": "impact-sounds/impact_punch_heavy_002.ogg",
+            "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3",
+            "gain": 0.38,
+            "delay": 0.012,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.32,
+          "highpassHz": 65,
+          "lowpassHz": 4000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "sword-draw": [
+      {
+        "file": "sword-draw-01.ogg",
+        "duration": 0.13,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_belt.ogg",
+            "sha256": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1.4
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.12,
+            "delay": 0,
+            "speed": 1.2
+          }
+        ],
+        "shape": {
+          "seconds": 0.13,
+          "highpassHz": 1000,
+          "lowpassHz": 11000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-draw-02.ogg",
+        "duration": 0.13,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_belt.ogg",
+            "sha256": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1.4
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.12,
+            "delay": 0,
+            "speed": 1.2
+          }
+        ],
+        "shape": {
+          "seconds": 0.13,
+          "highpassHz": 1000,
+          "lowpassHz": 11000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-draw-03.ogg",
+        "duration": 0.13,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_belt.ogg",
+            "sha256": "f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 1.4
+          },
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.12,
+            "delay": 0,
+            "speed": 1.2
+          }
+        ],
+        "shape": {
+          "seconds": 0.13,
+          "highpassHz": 1000,
+          "lowpassHz": 11000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "sword-seat": [
+      {
+        "file": "sword-seat-01.ogg",
+        "duration": 0.085,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.32,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_000.ogg",
+            "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+            "gain": 0.18,
+            "delay": 0.005,
+            "speed": 1.4
+          }
+        ],
+        "shape": {
+          "seconds": 0.085,
+          "highpassHz": 400,
+          "lowpassHz": 8000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-seat-02.ogg",
+        "duration": 0.085,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.32,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_001.ogg",
+            "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+            "gain": 0.18,
+            "delay": 0.005,
+            "speed": 1.4
+          }
+        ],
+        "shape": {
+          "seconds": 0.085,
+          "highpassHz": 400,
+          "lowpassHz": 8000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-seat-03.ogg",
+        "duration": 0.085,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.32,
+            "delay": 0,
+            "speed": 1
+          },
+          {
+            "source": "impact-sounds/impact_soft_medium_002.ogg",
+            "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089",
+            "gain": 0.18,
+            "delay": 0.005,
+            "speed": 1.4
+          }
+        ],
+        "shape": {
+          "seconds": 0.085,
+          "highpassHz": 400,
+          "lowpassHz": 8000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "sword-bind": [
+      {
+        "file": "sword-bind-01.ogg",
+        "duration": 0.14,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.4,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_000.ogg",
+            "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+            "gain": 0.12,
+            "delay": 0.007,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.14,
+          "highpassHz": 1400,
+          "lowpassHz": 10000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-bind-02.ogg",
+        "duration": 0.14,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.4,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_001.ogg",
+            "sha256": "05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2",
+            "gain": 0.12,
+            "delay": 0.007,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.14,
+          "highpassHz": 1400,
+          "lowpassHz": 10000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-bind-03.ogg",
+        "duration": 0.14,
+        "layers": [
+          {
+            "source": "rpg-audio/metal_click.ogg",
+            "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+            "gain": 0.4,
+            "delay": 0,
+            "speed": 0.9
+          },
+          {
+            "source": "impact-sounds/impact_glass_light_002.ogg",
+            "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d",
+            "gain": 0.12,
+            "delay": 0.007,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.14,
+          "highpassHz": 1400,
+          "lowpassHz": 10000,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "katana-wave": [
+      {
+        "file": "katana-wave-01.ogg",
+        "duration": 0.5,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.5,
+            "delay": 0.028,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.5,
+          "highpassHz": 350,
+          "lowpassHz": 8500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "katana-wave-02.ogg",
+        "duration": 0.5,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.5,
+            "delay": 0.028,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.5,
+          "highpassHz": 350,
+          "lowpassHz": 8500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "katana-wave-03.ogg",
+        "duration": 0.5,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.7,
+            "delay": 0,
+            "speed": 0.7
+          },
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.5,
+            "delay": 0.028,
+            "speed": 1.1
+          }
+        ],
+        "shape": {
+          "seconds": 0.5,
+          "highpassHz": 350,
+          "lowpassHz": 8500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "greatblade-wave": [
+      {
+        "file": "greatblade-wave-01.ogg",
+        "duration": 0.85,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.5,
+            "delay": 0.035,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.12,
+            "delay": 0.025,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.85,
+          "highpassHz": 60,
+          "lowpassHz": 6500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-wave-02.ogg",
+        "duration": 0.85,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.5,
+            "delay": 0.035,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.12,
+            "delay": 0.025,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.85,
+          "highpassHz": 60,
+          "lowpassHz": 6500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "greatblade-wave-03.ogg",
+        "duration": 0.85,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_4.ogg",
+            "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+            "gain": 0.8,
+            "delay": 0,
+            "speed": 0.45
+          },
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.5,
+            "delay": 0.035,
+            "speed": 0.65
+          },
+          {
+            "source": "sci-fi-sounds/low_frequency_explosion_000.ogg",
+            "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+            "gain": 0.12,
+            "delay": 0.025,
+            "speed": 1.3
+          }
+        ],
+        "shape": {
+          "seconds": 0.85,
+          "highpassHz": 60,
+          "lowpassHz": 6500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ],
+    "sword-pressure": [
+      {
+        "file": "sword-pressure-01.ogg",
+        "duration": 0.65,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_1.ogg",
+            "sha256": "ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.4
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_000.ogg",
+            "sha256": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+            "gain": 0.15,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.65,
+          "highpassHz": 70,
+          "lowpassHz": 2500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-pressure-02.ogg",
+        "duration": 0.65,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_2.ogg",
+            "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.4
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_001.ogg",
+            "sha256": "307dfd8fbfe7e6f2d59dec4de445cf02bd4fff86005803096b8c95e333836a70",
+            "gain": 0.15,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.65,
+          "highpassHz": 70,
+          "lowpassHz": 2500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      },
+      {
+        "file": "sword-pressure-03.ogg",
+        "duration": 0.65,
+        "layers": [
+          {
+            "source": "rpg-audio/cloth_3.ogg",
+            "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+            "gain": 0.5,
+            "delay": 0,
+            "speed": 0.4
+          },
+          {
+            "source": "sci-fi-sounds/space_engine_low_002.ogg",
+            "sha256": "3b1adf8645a40c35fcad25eee224c82c9836dc443102a9af5586eb22cbedabcc",
+            "gain": 0.15,
+            "delay": 0.02,
+            "speed": 0.8
+          }
+        ],
+        "shape": {
+          "seconds": 0.65,
+          "highpassHz": 70,
+          "lowpassHz": 2500,
+          "targetRms": 0.085,
+          "softCeiling": 0.74
+        }
+      }
+    ]
+  }
+}

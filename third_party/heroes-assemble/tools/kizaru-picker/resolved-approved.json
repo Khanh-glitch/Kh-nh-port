@@ -1,0 +1,806 @@
+{
+  "lux_jab:0": {
+    "samples": [
+      "snd_91500"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_jab:0"
+  },
+  "lux_jab:1": {
+    "samples": [
+      "snd_91524"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_jab:1"
+  },
+  "lux_snap:0": {
+    "samples": [
+      "snd_91503"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_snap:0"
+  },
+  "lux_snap:1": {
+    "samples": [
+      "snd_91524"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_snap:1"
+  },
+  "lux_heel:0": {
+    "samples": [
+      "snd_91520"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_heel:0"
+  },
+  "lux_heel:1": {
+    "samples": [
+      "snd_91524"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_heel:1"
+  },
+  "lux_flash:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_flash:0"
+  },
+  "lux_flash:1": {
+    "samples": [
+      "snd_91509"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_flash:1"
+  },
+  "lux_flash:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_flash:2"
+  },
+  "lux_dart:0": {
+    "samples": [
+      "snd_91527"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_dart:0"
+  },
+  "lux_dart:1": {
+    "samples": [
+      "snd_91509"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_dart:1"
+  },
+  "lux_blade:0": {
+    "samples": [
+      "snd_91508",
+      "snd_91514"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_blade:0"
+  },
+  "lux_blade:1": {
+    "samples": [
+      "snd_91508"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_blade:1"
+  },
+  "lux_blade:2": {
+    "samples": [
+      "snd_91504"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_blade:2"
+  },
+  "lux_bladex:0": {
+    "samples": [
+      "snd_91508",
+      "snd_91514"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:0"
+  },
+  "lux_bladex:1": {
+    "samples": [
+      "snd_91508"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:1"
+  },
+  "lux_bladex:2": {
+    "samples": [
+      "snd_91504"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:2"
+  },
+  "lux_orbit:0": {
+    "samples": [
+      "snd_91527"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_dart:0"
+  },
+  "lux_orbit:1": {
+    "samples": [
+      "snd_91503"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:0"
+  },
+  "lux_orbit:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:1"
+  },
+  "lux_scatter:0": {
+    "samples": [
+      "snd_91516"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_scatter:0"
+  },
+  "lux_scatter:1": {
+    "samples": [
+      "snd_91520"
+    ],
+    "note": "",
+    "silent": false,
+    "source": "user",
+    "from": "lux_scatter:1"
+  },
+  "lux_mirror:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_mirror:1": {
+    "samples": [
+      "snd_91504"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:2"
+  },
+  "lux_refract:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_refract:1": {
+    "samples": [
+      "snd_91509"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:1"
+  },
+  "lux_refract:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:2"
+  },
+  "lux_brake:0": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_heel:0"
+  },
+  "lux_brake:1": {
+    "samples": [
+      "snd_91503"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:0"
+  },
+  "lux_brake:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:1"
+  },
+  "lux_counter:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_counter:1": {
+    "samples": [
+      "snd_91509"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:1"
+  },
+  "lux_counter:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:2"
+  },
+  "lux_yata:0": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "lux_yata:1": {
+    "samples": [
+      "snd_91509"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:1"
+  },
+  "lux_yata:2": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "lux_air1:0": {
+    "samples": [
+      "snd_91503"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:0"
+  },
+  "lux_air1:1": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:1"
+  },
+  "lux_air2:0": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_heel:0"
+  },
+  "lux_air2:1": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:1"
+  },
+  "lux_meteor:0": {
+    "samples": [
+      "snd_91527"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_dart:0"
+  },
+  "lux_meteor:1": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "lux_meteor:2": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  },
+  "lux_beam:0": {
+    "samples": [
+      "snd_91513"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_small:0"
+  },
+  "lux_beam:1": {
+    "samples": [
+      "snd_91519",
+      "snd_91510"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_beam:0"
+  },
+  "lux_beam:2": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "lux_marker:0": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_scatter:0"
+  },
+  "lux_marker:1": {
+    "samples": [
+      "snd_91513"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_small:0"
+  },
+  "lux_rain:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_rain:1": {
+    "samples": [
+      "snd_91523"
+    ],
+    "silent": false,
+    "note": "Người dùng chỉ định: một pha bắn vô số tia; phát theo pha, không phát lại cho từng viên.",
+    "source": "user-instruction",
+    "from": "explicit-user-description"
+  },
+  "lux_rain:2": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "lux_prism:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_prism:1": {
+    "samples": [
+      "snd_91527"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_dart:0"
+  },
+  "lux_prism:2": {
+    "samples": [
+      "snd_91509"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:1"
+  },
+  "lux_prism:3": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:2"
+  },
+  "lux_clones:0": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "lux_clones:1": {
+    "samples": [
+      "snd_91503"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:0"
+  },
+  "lux_clones:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_snap:1"
+  },
+  "lux_clones:3": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  },
+  "lux_nova:0": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "lux_nova:1": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "lux_nova:2": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "lux_nova:3": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  },
+  "locomotion:0": {
+    "samples": [],
+    "silent": true,
+    "note": "Bước thường để lặng, không ép dùng tiếng laser.",
+    "source": "inferred",
+    "from": "silent"
+  },
+  "locomotion:1": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "locomotion:2": {
+    "samples": [
+      "snd_91512"
+    ],
+    "silent": false,
+    "note": "Người dùng chỉ định: trạng thái đi nhanh hóa sáng; theo thời gian di chuyển, không phải tích lực.",
+    "source": "user-instruction",
+    "from": "explicit-user-description"
+  },
+  "locomotion:3": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "locomotion:4": {
+    "samples": [
+      "snd_91500"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_jab:0"
+  },
+  "locomotion:5": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_jab:1"
+  },
+  "defense:0": {
+    "samples": [
+      "snd_91504"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:2"
+  },
+  "defense:1": {
+    "samples": [
+      "snd_91504"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:2"
+  },
+  "defense:2": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_jab:1"
+  },
+  "defense:3": {
+    "samples": [
+      "snd_91524"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:2"
+  },
+  "art_r:0": {
+    "samples": [
+      "snd_91513"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_small:0"
+  },
+  "art_r:1": {
+    "samples": [
+      "snd_91527"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_dart:0"
+  },
+  "art_r:2": {
+    "samples": [
+      "snd_91508",
+      "snd_91514"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_blade:0"
+  },
+  "art_r:3": {
+    "samples": [
+      "snd_91523"
+    ],
+    "silent": false,
+    "note": "Người dùng chỉ định: đoạn barrage vô số tia.",
+    "source": "user-instruction",
+    "from": "explicit-user-description"
+  },
+  "art_r:4": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "art_r:5": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "art_r:6": {
+    "samples": [
+      "snd_91519",
+      "snd_91510"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_beam:0"
+  },
+  "art_r:7": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "art_r:8": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  },
+  "art_r:9": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  },
+  "ultimate_f:0": {
+    "samples": [
+      "snd_91522"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_big:0"
+  },
+  "ultimate_f:1": {
+    "samples": [
+      "snd_91513"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_charge_small:0"
+  },
+  "ultimate_f:2": {
+    "samples": [
+      "snd_91526"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "lux_flash:0"
+  },
+  "ultimate_f:3": {
+    "samples": [
+      "snd_91523"
+    ],
+    "silent": false,
+    "note": "Người dùng chỉ định: đoạn barrage vô số tia.",
+    "source": "user-instruction",
+    "from": "explicit-user-description"
+  },
+  "ultimate_f:4": {
+    "samples": [
+      "snd_91516"
+    ],
+    "silent": false,
+    "note": "tải",
+    "source": "inherited",
+    "from": "family_burst:0"
+  },
+  "ultimate_f:5": {
+    "samples": [
+      "snd_91520"
+    ],
+    "silent": false,
+    "note": "",
+    "source": "inherited",
+    "from": "family_tail:0"
+  }
+}

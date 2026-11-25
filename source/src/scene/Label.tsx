@@ -1,7 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Text } from '@react-three/drei'
 import * as THREE from 'three'
-import { FONT, canvasTex } from '../gfx'
+
+/** Local OFL font with Vietnamese glyphs; no runtime dependency on a font CDN. */
+export const SPATIAL_FONT = new URL('assets/immersive/fonts/BeVietnamPro-Regular.ttf', document.baseURI).href
 
 interface Props {
   title: string
@@ -14,62 +17,44 @@ interface Props {
   visible?: boolean
 }
 
-// Bảng tên lơ lửng, luôn xoay về phía người xem, mờ dần khi quá gần/quá xa.
+// Landmark names are real scene text on a dimensional, illuminated marker.
+// The text remains in WebGL and participates in scene depth; it is not a
+// rasterized canvas sign or an HTML overlay.
 export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], scale = 1, fadeNear = 4, fadeFar = 85, visible = true }: Props) {
-  const ref = useRef<THREE.Mesh>(null)
-  const { tex, aspect } = useMemo(() => {
-    const W = 1024
-    const H = 256
-    const { tex } = canvasTex(W, H, (ctx) => {
-      ctx.clearRect(0, 0, W, H)
-      ctx.textAlign = 'center'
-      ctx.shadowColor = color
-      ctx.shadowBlur = 24
-      ctx.fillStyle = '#fff'
-      // Fit the complete landmark name into its physical display texture.
-      // A fixed 96px title clipped "CENTRAL INFORMATION STATION".
-      const drawFitted = (value: string, weight: number, initialSize: number, y: number) => {
-        const text = value.toUpperCase()
-        let size = initialSize
-        ctx.font = `${weight} ${size}px ${FONT}`
-        while (size > 46 && ctx.measureText(text).width > W - 100) {
-          size -= 2
-          ctx.font = `${weight} ${size}px ${FONT}`
-        }
-        ctx.fillText(text, W / 2, y, W - 100)
-      }
-      drawFitted(title, 700, 96, sub ? 118 : 150)
-      if (sub) {
-        ctx.shadowBlur = 10
-        ctx.fillStyle = color
-        drawFitted(sub, 500, 40, 188)
-      }
-      ctx.shadowBlur = 0
-      ctx.fillStyle = color
-      ctx.fillRect(W / 2 - 120, 214, 240, 4)
-    })
-    return { tex, aspect: W / H }
-  }, [title, sub, color])
-  const mat = useRef<THREE.MeshBasicMaterial>(null)
+  const ref = useRef<THREE.Group>(null)
   const wp = useMemo(() => new THREE.Vector3(), [])
-
+  const parentQ = useMemo(() => new THREE.Quaternion(), [])
+  const targetQ = useMemo(() => new THREE.Quaternion(), [])
+  const yaw = useMemo(() => new THREE.Euler(), [])
   useFrame(({ camera }) => {
-    const m = ref.current
-    if (!m) return
-    m.getWorldPosition(wp)
+    const group = ref.current
+    if (!group) return
+    group.getWorldPosition(wp)
     const dx = camera.position.x - wp.x
     const dz = camera.position.z - wp.z
-    m.rotation.y = Math.atan2(dx, dz)
+    yaw.set(0, Math.atan2(dx, dz), 0)
+    targetQ.setFromEuler(yaw)
+    if (group.parent) {
+      group.parent.getWorldQuaternion(parentQ)
+      group.quaternion.copy(parentQ.invert().multiply(targetQ))
+    } else group.quaternion.copy(targetQ)
     const d = Math.hypot(dx, camera.position.y - wp.y, dz)
-    if (mat.current) {
-      mat.current.opacity = THREE.MathUtils.smoothstep(d, fadeNear * 0.6, fadeNear) * (1 - THREE.MathUtils.smoothstep(d, fadeFar * 0.6, fadeFar))
-    }
+    const opacity = THREE.MathUtils.smoothstep(d, fadeNear * 0.6, fadeNear) * (1 - THREE.MathUtils.smoothstep(d, fadeFar * 0.6, fadeFar))
+    group.visible = visible && opacity > 0.01
+    group.traverse((child) => {
+      const mesh = child as THREE.Mesh
+      if (!mesh.isMesh || !mesh.material || Array.isArray(mesh.material)) return
+      mesh.material.transparent = true
+      mesh.material.opacity = opacity
+    })
   })
-
-  return (
-    <mesh ref={ref} position={position} scale={scale} visible={visible} renderOrder={5}>
-      <planeGeometry args={[4 * aspect * 0.5, 4 * 0.5]} />
-      <meshBasicMaterial ref={mat} map={tex} transparent depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
-    </mesh>
-  )
+  return <group ref={ref} position={position} scale={scale} visible={visible}>
+    <mesh position={[0, -0.37, -0.06]}><boxGeometry args={[3.4, 0.025, 0.06]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+    <mesh position={[-1.75, -0.37, -0.06]}><octahedronGeometry args={[0.075, 0]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+    <mesh position={[1.75, -0.37, -0.06]}><octahedronGeometry args={[0.075, 0]} /><meshBasicMaterial color={color} toneMapped={false} /></mesh>
+    <Suspense fallback={null}>
+      <Text font={SPATIAL_FONT} fontSize={0.38} maxWidth={7.3} anchorX="center" anchorY="middle" position={[0, sub ? 0.18 : 0, 0]} color="#ffffff" outlineWidth={0.006} outlineColor="#07121d">{title.toUpperCase()}</Text>
+      {sub && <Text font={SPATIAL_FONT} fontSize={0.18} maxWidth={6.8} anchorX="center" anchorY="middle" position={[0, -0.13, 0]} color={color}>{sub.toUpperCase()}</Text>}
+    </Suspense>
+  </group>
 }

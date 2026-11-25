@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const ship=readFileSync('assets/immersive/src/SpaceScene.js','utf8')
+const island=readFileSync('source/src/scene/Experience.tsx','utf8')
+const sky=readFileSync('source/src/scene/Sky.tsx','utf8')
+const overlay=readFileSync('source/src/ui/Overlay.tsx','utf8')
+assert.match(ship,/rendererFailed \|\| parked \|\| document\.hidden/)
+assert.match(ship,/const waitUntilVisible = \(\)/)
+assert.match(ship,/await waitUntilVisible\(\);[\s\S]*?uploadPart\(/)
+assert.match(ship,/cancelled = true;\s*wakePreparation\(\)/)
+assert.match(island,/setFrameloop\('never'\)/)
+assert.match(island,/clock\.elapsedTime = elapsed/)
+assert.match(island,/clock\.oldTime = performance\.now\(\)/)
+assert.match(island,/if\s*\(document\.hidden\)\{scheduleBatch\(submit\);return\}/)
+assert.match(island,/removeEventListener\('visibilitychange',onVisibility\)/)
+assert.match(sky,/if \(disposed \|\| document\.hidden\) return/)
+assert.match(sky,/prepared && face < 6 && !document\.hidden/)
+assert.match(sky,/removeEventListener\('visibilitychange', onVisibility\)/)
+// Verify the delivered embedded module, not just the unused TypeScript source.
+const html=readFileSync('index.html','utf8')
+const match=html.match(/<script id="orbita-embedded-map" type="application\/json">([\s\S]*?)<\/script>/)
+assert.ok(match,'embedded module map missing')
+const skyUrl=JSON.parse(match[1])['orbita/scene/Sky']
+assert.ok(skyUrl?.startsWith('data:text/javascript;base64,'),'embedded Sky missing')
+const builtSky=Buffer.from(skyUrl.slice(skyUrl.indexOf(',')+1),'base64').toString()
+assert.match(builtSky,/if\s*\(disposed\s*\|\|\s*document\.hidden\)/,'deployed Sky must suspend while hidden')
+assert.match(builtSky,/removeEventListener\(['"]visibilitychange['"]/, 'deployed Sky must clean up visibility listener')
+
+assert.match(overlay,/lastAssemblyProgress \+= paused/)
+assert.match(overlay,/islandRequestedAt\.current \+= paused/)
+assert.match(overlay,/if \(!document\.hidden && !shipRendered/)
+console.log('TAB_VISIBILITY_LIFECYCLE_CONTRACT_PASS (browser/GPU test separate)')

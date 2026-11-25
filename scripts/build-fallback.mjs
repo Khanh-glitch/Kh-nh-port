@@ -59,8 +59,9 @@ const stats = (PANELS.about.stats ?? [])
   .join('')
 
 const section = `<!-- orbita-fallback:begin -->
-<section id="orbita-fallback" aria-label="Hồ sơ">
+<section id="orbita-fallback" aria-label="Hồ sơ" tabindex="-1">
   <div class="of-wrap">
+    <button type="button" class="of-retry" onclick="location.reload()">THỬ LẠI BẢN 3D</button>
     <header>
       <p class="of-kicker">${esc(PANELS.about.kicker)}</p>
       <h1>${esc(STUDIO.name)}</h1>
@@ -86,6 +87,8 @@ const style = `<style id="orbita-fallback-style">
    JavaScript at all (the noscript rule further down). */
 body.orbita-boot-failed #orbita-fallback{display:block}
 body.orbita-ready #orbita-fallback{display:none}
+body.orbita-basic-portfolio #orbita-fallback{display:block}
+#orbita-fallback .of-retry{border:1px solid #a285ceaa;background:#6e4bab47;padding:9px 14px;color:#fff;border-radius:7px;cursor:pointer;font:600 12px system-ui,sans-serif;margin-bottom:20px}
 #orbita-fallback .of-wrap{max-width:1040px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(18px,4vw,40px) 96px}
 #orbita-fallback header{border-bottom:1px solid #ffffff1f;padding-bottom:22px;margin-bottom:26px}
 #orbita-fallback .of-kicker{margin:0 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9d93c4}

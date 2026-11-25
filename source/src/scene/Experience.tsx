@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Text } from '@react-three/drei'
 import { Bloom, ChromaticAberration, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { BlendFunction, ToneMappingMode, Effect, EffectAttribute } from 'postprocessing'
 import * as THREE from 'three'
@@ -9,6 +10,8 @@ import { Phenomena, SUN_DIR } from './Phenomena'
 import { Platform } from './Platform'
 import { Player } from './Player'
 import { OrbSpace } from './orbSpace'
+import { useOrbVisit } from './orbVisit'
+import { useShow } from '../stage/showState'
 import { Exhibits } from './Exhibits'
 import { player } from '../world'
 import { SPAWN, EYE } from '../layout'
@@ -24,9 +27,9 @@ import { useReality } from '../reality/state'
 import { music } from '../reality/music'
 import { audio } from '../audio'
 import { campusVideo } from '../reality/kit'
-import { CanvasTexture } from 'three'
 import { FONT } from '../gfx'
 import { EXHIBITS } from '../layout'
+import { SPATIAL_FONT } from './Label'
 
 function Lights({ shadowEdge = 2048 }: { shadowEdge?: 2048 | 1024 }) {
   const light = useRef<THREE.DirectionalLight>(null)
@@ -287,6 +290,48 @@ function LandingGpuPreflight() {
  * submit only the preparation frames actually needed, at an adaptive cadence.
  * Returning to "playing" restores the original unconstrained render loop.
  */
+// Stop the island's render loop while the browser tab is hidden, but keep the
+// actual scene and user state mounted. R3F's setFrameloop resets its Clock;
+// preserve elapsed time explicitly so returning doesn't jump animations or
+// feed a background-sized delta into physics.
+function TabVisibilityRender({ mode }: { mode: 'demand' | 'always' }) {
+  const { clock, setFrameloop, invalidate } = useThree()
+  const probe = useRef({state:'active', mode, frames:0, elapsed:0, resumedAtElapsed:0})
+  const probing = new URLSearchParams(window.location.search).get('tabVisibilityProbe') === '1'
+  useFrame(() => {
+    if (probing) { probe.current.frames++; probe.current.elapsed=clock.elapsedTime }
+  })
+  useEffect(() => {
+    probe.current.mode = mode
+    if (probing) (window as unknown as {__orbitaTabVisibility?:typeof probe.current}).__orbitaTabVisibility=probe.current
+    let suspended = false
+    let elapsed = 0
+    const sync = () => {
+      if (document.hidden && !suspended) {
+        elapsed = clock.elapsedTime
+        setFrameloop('never')
+        clock.elapsedTime = elapsed
+        suspended = true
+        if (probing) { probe.current.state='hidden'; probe.current.elapsed=elapsed }
+      } else if (!document.hidden && suspended) {
+        setFrameloop(mode)
+        clock.elapsedTime = elapsed
+        clock.oldTime = performance.now()
+        suspended = false
+        if (probing) { probe.current.state='active'; probe.current.elapsed=elapsed; probe.current.resumedAtElapsed=elapsed }
+        invalidate()
+      }
+    }
+    document.addEventListener('visibilitychange', sync)
+    sync()
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      if (probing) delete (window as unknown as {__orbitaTabVisibility?:unknown}).__orbitaTabVisibility
+    }
+  }, [clock, setFrameloop, invalidate, mode, probing])
+  return null
+}
+
 function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
   const invalidate = useThree(state => state.invalidate)
   useEffect(() => {
@@ -303,6 +348,11 @@ function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
     const tick = () => {
       if (cancelled) return
       const now = performance.now()
+      if (document.hidden) {
+        last = 0
+        handle = window.setTimeout(tick, 500)
+        return
+      }
       if (last) maxDelay = Math.max(maxDelay, now - last)
       last = now
       invalidate()
@@ -345,6 +395,27 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
     let disposed=false
     let timeout=0
     let nextBatch=0
+    let pendingBatch:(()=>void)|null=null
+    let compilationFailed:((reason:unknown)=>void)|null=null
+    const scheduleBatch=(task:()=>void)=>{
+      pendingBatch=task
+      window.clearTimeout(nextBatch)
+      if (!document.hidden) nextBatch=window.setTimeout(()=>{
+        const run=pendingBatch
+        pendingBatch=null
+        run?.()
+      },0)
+    }
+    const onVisibility=()=>{
+      window.clearTimeout(nextBatch)
+      window.clearTimeout(timeout)
+      if (!document.hidden && !disposed) {
+        if (report.status==='compiling' && compilationFailed)
+          timeout=window.setTimeout(()=>compilationFailed?.('Shader completion timed out'),90000)
+        if (pendingBatch) scheduleBatch(pendingBatch)
+      }
+    }
+    document.addEventListener('visibilitychange',onVisibility)
     const original=gl.render
     const guarded:typeof gl.render=function(object,view){
       if(object!==scene || useStore.getState().phase!=='intro'){
@@ -362,12 +433,14 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           window.clearTimeout(timeout)
           report.status='failed'
           report.error=String(error)
+          pendingBatch=null
           invalidate()
         }
+        compilationFailed=failed
         // This call is inside the composer's real render target, so output
         // color space, tone mapping, lights and environment match first use.
         // It changes neither framebuffer nor scene visibility.
-        timeout=window.setTimeout(()=>failed('Shader completion timed out'),90000)
+        if (!document.hidden) timeout=window.setTimeout(()=>failed('Shader completion timed out'),90000)
         const target=gl.getRenderTarget()
         const face=gl.getActiveCubeFace(), mip=gl.getActiveMipmapLevel()
         const stack:THREE.Object3D[]=[scene]
@@ -375,6 +448,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         let cursor=0
         const submit=()=>{
           if(disposed || report.status!=='compiling')return
+          if(document.hidden){scheduleBatch(submit);return}
           const batch=new THREE.Group()
           const began=performance.now()
           while(cursor<queue.length && batch.children.length<24 &&
@@ -407,7 +481,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           void pending.then(()=>{
             if(disposed || report.status!=='compiling')return
             report.preparedObjects+=batch.children.length
-            if(cursor<queue.length){nextBatch=window.setTimeout(submit,0);return}
+            if(cursor<queue.length){scheduleBatch(submit);return}
             window.clearTimeout(timeout)
             report.waitMs=performance.now()-start
             report.status='ready'
@@ -418,6 +492,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         // without adding a second synchronous traversal of the whole island.
         const discover=()=>{
           if(disposed || report.status!=='compiling')return
+          if(document.hidden){scheduleBatch(discover);return}
           const began=performance.now()
           let visited=0
           while(stack.length && visited++<128 && performance.now()-began<3){
@@ -425,11 +500,11 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
             if((node as THREE.Mesh).material)queue.push(node)
           }
-          if(stack.length){nextBatch=window.setTimeout(discover,0);return}
+          if(stack.length){scheduleBatch(discover);return}
           report.totalObjects=queue.length
-          nextBatch=window.setTimeout(submit,0)
+          scheduleBatch(submit)
         }
-        nextBatch=window.setTimeout(discover,0)
+        scheduleBatch(discover)
         return
       }
       if(report.status==='compiling')return
@@ -443,6 +518,8 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
       disposed=true
       window.clearTimeout(timeout)
       window.clearTimeout(nextBatch)
+      pendingBatch=null
+      document.removeEventListener('visibilitychange',onVisibility)
       if(gl.render===guarded)gl.render=original
       report.status='disposed'
     }
@@ -552,38 +629,14 @@ function HighGateMeter() {
 // module đã có slot là thay đổi cục bộ.
 // ===========================================================================
 /**
- * A panel that floats in the world instead of covering it.
- *
- * The island already had one of these — the Main Stage's `InfoVeil` — and it is
- * the reference for this file: a plane a few metres in front of the visitor,
- * revealed by a shader wipe, no backdrop, the scene still visible behind and
- * around it. What it did NOT have was the rest: every exhibit's panel was a
- * full-height DOM card at `z-40` that took the whole viewport, dimmed nothing,
- * but blocked the canvas underneath and stopped the visitor moving.
- *
- * WHY A CANVAS TEXTURE AND NOT A DOM CARD MOVED INTO 3D
- *
- * The island is a walk-around scene: the thing that makes a panel feel present
- * is that it lives at a point in space, gets occluded, is readable from an
- * angle, and does not follow the camera. A DOM element can only do that if it is
- * reprojected every frame through a CSS homography, and then it inherits the
- * compositing cost the stage's video already pays for — plus it cannot be
- * occluded by a 3D object.
- *
- * The text is drawn once per open into a 1024-px canvas and uploaded once. That
- * is one draw call and one texture for the whole card, and because it is a real
- * mesh it sits in the scene graph like everything else.
- *
- * Layout is deliberately conservative: the shipped build carries a pre-built
- * Tailwind subset and the DOM fallback is still there, so nothing here depends
- * on a utility class existing.
+ * Island dossiers are anchored spatial surfaces (FloatingPanel below). The
+ * legacy painter remains here solely for the offline panel-render audit; it is
+ * not mounted as the runtime interface. The new surfaces use readable DOM text
+ * projected into the scene on physical 3D frames. As CSS3D, their text cannot be
+ * occluded by arbitrary WebGL geometry, so the controls stay as a fallback.
  */
 
-const PANEL_W = 1024
 const PANEL_H = 1280
-/** world size: 1.55 m wide reads comfortably at 2.4 m from the eye */
-const WORLD_W = 1.55
-const WORLD_H = (WORLD_W * PANEL_H) / PANEL_W
 const DISTANCE = 2.4
 
 /** A row that leads somewhere. The painter reports where it drew each one so
@@ -593,12 +646,12 @@ export interface PanelRowLink {
   url: string
   host: string
   label: string
-  /** Top and bottom of the row in canvas pixels. */
+  /** Top and bottom of the row in the offline audit canvas. */
   y0: number
   y1: number
 }
 
-function drawPanel(
+export function drawPanel(
   ctx: CanvasRenderingContext2D,
   p: PanelContent,
   w: number,
@@ -788,7 +841,7 @@ function drawPanel(
  * performance gallery keeps the old height: that exhibit has its own
  * presentation coming, and it must not move until then.
  */
-function cardHeightFor(id: string, bottom: number) {
+export function cardHeightFor(id: string, bottom: number) {
   if (id === 'orb') return PANEL_H
   return Math.max(560, Math.min(PANEL_H, Math.ceil((bottom + 76) / 2) * 2))
 }
@@ -811,148 +864,186 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   return y
 }
 
-export function FloatingPanel({ canvas, tex }: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }) {
+// The visible dossier is scene geometry; Overlay supplies keyboard and assistive access.
+function PanelButton({ id, x, y, width, caption, accent, onClick }: {
+  id: string; x: number; y: number; width: number; caption: string; accent: string; onClick: () => void
+}) {
+  return <group position={[x, y, 0.065]}>
+    <mesh><boxGeometry args={[width, 0.18, 0.06]} /><meshStandardMaterial color="#122c3c" metalness={0.45} roughness={0.5} /></mesh>
+    <mesh position={[-width / 2 + 0.015, 0, 0.04]}><boxGeometry args={[0.018, 0.14, 0.025]} /><meshBasicMaterial color={accent} toneMapped={false} /></mesh>
+    <Text font={SPATIAL_FONT} position={[0, 0, 0.04]} fontSize={0.055} maxWidth={width - 0.06} textAlign="center" color="#f4faff">{caption}</Text>
+    <Hit id={`panel-${id}`} label={caption} hint="Chọn" maxDist={10} size={[width, 0.2, 0.15]} position={[0, 0, 0.04]} onClick={onClick} />
+  </group>
+}
+
+export function FloatingPanel() {
   const id = useStore((s) => s.panel)
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const group = useRef<THREE.Group>(null)
   const reveal = useRef(0)
   const anchor = useRef({ pos: new THREE.Vector3(), rotY: 0 })
-  const ctx = useMemo(() => canvas.getContext('2d')!, [canvas])
-
-  const panel: PanelContent | null = id ? PANELS[id as PanelId] : null
-  const url = panel?.action?.url
-  // Rows that lead somewhere, in the exact pixels the painter used for them.
-  const [rowLinks, setRowLinks] = useState<PanelRowLink[]>([])
-  // The card is as tall as its content, in canvas pixels; the world size and
-  // every click target are derived from this one number.
-  const [cardH, setCardH] = useState(PANEL_H)
-  const cardWorldH = (WORLD_W * cardH) / PANEL_W
+  const [sheet, setSheet] = useState<'intro' | 'items'>('intro')
+  const [page, setPage] = useState(0)
+  const narrow = size.width < 680
+  const panel = id ? PANELS[id as PanelId] : null
 
   useEffect(() => {
     if (!panel) return
-    const rows: PanelRowLink[] = []
-    // First pass at full height only to find where the content stops.
-    const bottom = drawPanel(ctx, panel, PANEL_W, PANEL_H, rows)
-    const height = cardHeightFor(panel.id, bottom)
-    rows.length = 0
-    if (canvas.height !== height) canvas.height = height
-    drawPanel(ctx, panel, PANEL_W, height, rows)
-    setCardH(height)
-    setRowLinks(rows)
-    tex.needsUpdate = true
-    // Anchor the card where the visitor is standing *now* and stop following
-    // them. A panel that tracks the camera never feels like an object.
+    setSheet('intro')
+    setPage(0)
     const dir = new THREE.Vector3()
     camera.getWorldDirection(dir)
     dir.y = 0
     if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
     dir.normalize()
-    const foot = new THREE.Vector3(camera.position.x, 0, camera.position.z)
-    const centre = foot.clone().addScaledVector(dir, DISTANCE)
-    anchor.current.pos.set(centre.x, camera.position.y + 0.12 - (WORLD_W * height) / PANEL_W * 0.06, centre.z)
+    anchor.current.pos.set(camera.position.x + dir.x * DISTANCE, camera.position.y + 0.05, camera.position.z + dir.z * DISTANCE)
     anchor.current.rotY = Math.atan2(dir.x, dir.z) + Math.PI
     if (group.current) {
       group.current.position.copy(anchor.current.pos)
       group.current.rotation.set(0, anchor.current.rotY, 0)
     }
-  }, [panel, camera, ctx, tex])
+    reveal.current = 0
+  }, [panel, camera])
 
-  useFrame((state, dt) => {
-    const want = panel ? 1 : 0
-    reveal.current = THREE.MathUtils.damp(reveal.current, want, panel ? 9 : 14, dt)
-    const g = group.current
-    if (!g) return
-    const r = reveal.current
-    g.visible = r > 0.004
-    if (!g.visible) return
-    // scale-in + a slow breathing drift; both very small, so the card reads as
-    // hovering rather than as an animation
-    const s = 0.86 + r * 0.14
-    g.scale.setScalar(s)
-    g.position.y = anchor.current.pos.y + Math.sin(state.clock.elapsedTime * 0.7) * 0.012
+  useFrame((_, dt) => {
+    if (!group.current || !panel) return
+    reveal.current = THREE.MathUtils.damp(reveal.current, 1, 9, dt)
+    const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 58
+    const visibleWidth = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * size.width / Math.max(1, size.height)
+    const fit = Math.min(1, visibleWidth * 0.94 / (narrow ? 1.55 : 3.05))
+    group.current.scale.setScalar((0.92 + reveal.current * 0.08) * fit)
   })
 
   if (!panel) return null
+  const pages = Math.max(1, Math.ceil(panel.items.length / 3))
+  const shownItems = panel.items.slice(page * 3, page * 3 + 3)
   return (
-    <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]} visible={false}>
-      <mesh renderOrder={18} key={cardH}>
-        <planeGeometry args={[WORLD_W, cardWorldH]} />
-        <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
-      {/* Each printed destination is a target. The rows are measured by the
-          painter, not guessed here, so a row that wraps or grows still matches
-          the thing the visitor is looking at. Rows that would collide with the
-          action button or the close strip are clipped instead of dropped. */}
-      {rowLinks.map((r) => {
-        const L = 78
-        const R = PANEL_W - 78
-        // The action button and the close strip keep their own bands; a row is
-        // only clipped where one of those actually starts.
-        const floor = Math.min(url ? 985 : 1210, cardH)
-        const y1 = Math.min(r.y1, floor)
-        if (y1 - r.y0 < 40) return null
-        return (
-          <Hit
-            key={`row-${panel.id}-${r.index}`}
-            id={`panel-row-${panel.id}-${r.index}`}
-            label={r.label}
-            hint={`Mở ${r.host} trong tab mới`}
-            maxDist={5}
-            size={[((R - L) / PANEL_W) * WORLD_W * 0.98, ((y1 - r.y0) / cardH) * cardWorldH * 0.92, 0.05]}
-            position={[
-              (((L + R) / 2) / PANEL_W - 0.5) * WORLD_W,
-              (0.5 - ((r.y0 + y1) / 2) / cardH) * cardWorldH,
-              0.06,
-            ]}
-            onClick={() => openExternal(r.url)}
-          />
-        )
-      })}
-      {url && (
-        <Hit
-          id={`panel-action-${panel.id}`}
-          label="MỞ LIÊN KẾT"
-          hint="Mở trong tab mới"
-          maxDist={4}
-          size={[WORLD_W * 0.8, 0.16, 0.06]}
-          position={[0, -cardWorldH * 0.36, 0.02]}
-          onClick={() => openExternal(url)}
-        />
-      )}
-      <Hit
-        id={`panel-close-${panel.id}`}
-        label="ĐÓNG"
-        hint="Đóng bảng"
-        maxDist={4}
-        size={[WORLD_W, cardWorldH * 0.051, 0.06]}
-        position={[0, -cardWorldH * 0.4745, 0.02]}
-        onClick={() => closePanel(true)}
-      />
-      {/* The card body swallows clicks. Without this, a click anywhere on the
-          text would fall through to the dismiss target behind it and close the
-          panel the visitor was reading. */}
-      <Hit
-        id={`panel-body-${panel.id}`}
-        label={panel.title}
-        hint=""
-        maxDist={5}
-        size={[WORLD_W, cardWorldH, 0.04]}
-        position={[0, 0, 0.01]}
-        onClick={() => undefined}
-      />
-      {/* Clicking beside the card still closes it — the same recovery path the
-          DOM backdrop provided, now a real 3D target that sits behind the card. */}
-      <Hit
-        id={`panel-dismiss-${panel.id}`}
-        label="Đóng bảng"
-        hint="Nhìn ra ngoài tấm bảng để đóng"
-        maxDist={6}
-        size={[WORLD_W * 2.6, WORLD_H * 2.2, 0.05]}
-        position={[0, 0, -0.08]}
-        onClick={() => closePanel(true)}
-      />
+    <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]}>
+      {/* Solid frames and luminous rails have actual depth, independent from the text surfaces. */}
+      {(narrow ? [0] : [-0.72, 0.72]).map((x) => (
+        <group key={x} position={[x, 0, -0.08]} rotation={[0, x === 0 ? 0 : x < 0 ? 0.075 : -0.075, 0]}>
+          <mesh><boxGeometry args={[1.43, 2.03, 0.1]} /><meshStandardMaterial color="#07101d" metalness={0.7} roughness={0.3} /></mesh>
+          {[-0.73, 0.73].map((rail) => <mesh key={rail} position={[rail, 0, 0.06]}><boxGeometry args={[0.018, 1.9, 0.025]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>)}
+          <mesh position={[0, -1.04, 0.02]}><boxGeometry args={[1.05, 0.025, 0.1]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>
+        </group>
+      ))}
+      {(!narrow || sheet === 'intro') && <group position={[narrow ? 0 : -0.72, 0, 0]} rotation={[0, narrow ? 0 : 0.075, 0]}>
+        <Suspense fallback={null}>
+          <Text font={SPATIAL_FONT} position={[-0.61, 0.87, 0.02]} anchorX="left" fontSize={0.055} maxWidth={1.2} color={panel.accent}>{panel.kicker}</Text>
+          <Text font={SPATIAL_FONT} position={[-0.61, 0.72, 0.02]} anchorX="left" anchorY="top" fontSize={0.12} maxWidth={1.22} color="#f6faff">{panel.title}</Text>
+          <Text font={SPATIAL_FONT} position={[-0.61, 0.40, 0.02]} anchorX="left" anchorY="top" fontSize={0.07} maxWidth={1.22} lineHeight={1.2} color="#dce7f1">{panel.subtitle}</Text>
+          {panel.body.map((text, i) => <Text key={i} font={SPATIAL_FONT} position={[-0.61, 0.16 - i * 0.16, 0.02]} anchorX="left" anchorY="top" fontSize={0.06} maxWidth={1.2} lineHeight={1.2} color="#bacada">{text}</Text>)}
+          {panel.stats.map((stat, i) => <group key={i} position={[-0.60, -0.15 - i * 0.18, 0.02]}>
+            <mesh position={[0, 0, 0]}><boxGeometry args={[0.018, 0.13, 0.025]} /><meshBasicMaterial color={panel.accent} /></mesh>
+            <Text font={SPATIAL_FONT} position={[0.04, 0.035, 0.02]} anchorX="left" fontSize={0.075} color={panel.accent}>{stat.v}</Text>
+            <Text font={SPATIAL_FONT} position={[0.04, -0.045, 0.02]} anchorX="left" fontSize={0.05} maxWidth={1.1} color="#b8ccd9">{stat.k}</Text>
+          </group>)}
+          {panel.action && <PanelButton id="action" x={0} y={narrow ? -0.72 : -0.82} width={1.22} caption={panel.action.label} accent={panel.accent} onClick={() => openExternal(panel.action!.url)} />}
+          {narrow && <PanelButton id="items" x={0} y={-0.94} width={1.22} caption="KHÁM PHÁ" accent={panel.accent} onClick={() => setSheet('items')} />}
+          <PanelButton id="close-intro" x={0.49} y={0.86} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
+        </Suspense>
+      </group>}
+      {(!narrow || sheet === 'items') && <group position={[narrow ? 0 : 0.72, 0, 0]} rotation={[0, narrow ? 0 : -0.075, 0]}>
+        <Suspense fallback={null}>
+          <Text font={SPATIAL_FONT} position={[-0.60, 0.85, 0.03]} anchorX="left" fontSize={0.07} color={panel.accent}>KHÁM PHÁ</Text>
+          <PanelButton id="close" x={0.49} y={0.85} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
+          {shownItems.map((item, i) => <group key={`${page}:${i}`} position={[0, 0.51 - i * 0.45, 0.035]}>
+            <mesh><boxGeometry args={[1.23, 0.38, 0.045]} /><meshStandardMaterial color="#102434" metalness={0.38} roughness={0.55} /></mesh>
+            <Text font={SPATIAL_FONT} position={[-0.56, 0.13, 0.04]} anchorX="left" fontSize={0.042} maxWidth={1.1} color={panel.accent}>{`${String(page * 3 + i + 1).padStart(2, '0')} / ${item.meta}`}</Text>
+            <Text font={SPATIAL_FONT} position={[-0.56, 0.045, 0.04]} anchorX="left" fontSize={0.075} maxWidth={1.12} color="#f6faff">{item.name}</Text>
+            {item.desc && <Text font={SPATIAL_FONT} position={[-0.56, -0.035, 0.04]} anchorX="left" anchorY="top" fontSize={0.045} maxWidth={1.12} lineHeight={1.15} color="#b5c5d3">{item.desc}</Text>}
+            {item.url && <><Text font={SPATIAL_FONT} position={[0.53, -0.13, 0.04]} anchorX="right" fontSize={0.045} color={panel.accent}>MỞ</Text><Hit id={`panel-item-${page * 3 + i}`} label={item.name} hint="Mở liên kết" maxDist={10} size={[1.23, 0.38, 0.12]} position={[0, 0, 0.04]} onClick={() => openExternal(item.url!)} /></>}
+          </group>)}
+          {narrow && <PanelButton id="intro" x={-0.4} y={-0.90} width={0.42} caption="TRỞ LẠI" accent={panel.accent} onClick={() => setSheet('intro')} />}
+          {pages > 1 && <>
+            <PanelButton id="prev" x={narrow ? 0 : -0.40} y={-0.90} width={0.30} caption="TRƯỚC" accent={panel.accent} onClick={() => setPage((page - 1 + pages) % pages)} />
+            <Text font={SPATIAL_FONT} position={[narrow ? 0.25 : 0, -0.90, 0.10]} fontSize={0.05} color="#b8ccd9">{`${page + 1} / ${pages}`}</Text>
+            <PanelButton id="next" x={0.45} y={-0.90} width={0.30} caption="TIẾP" accent={panel.accent} onClick={() => setPage((page + 1) % pages)} />
+          </>}
+        </Suspense>
+      </group>}
     </group>
   )
+}
+
+// Hints belong to the object being looked at, not to a fixed HUD card.
+function SpatialHint() {
+  const hover = useStore(s => s.hover)
+  const panel = useStore(s => s.panel)
+  const paused = useStore(s => s.paused)
+  const liveApp = useStore(s => s.liveApp)
+  const touch = useStore(s => s.touch)
+  const phase = useStore(s => s.phase)
+  const focus = useShow(s => s.focus)
+  const visit = useOrbVisit(s => s.mode)
+  const group = useRef<THREE.Group>(null)
+  const cameraPosition = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera }) => {
+    if (!group.current || !hover?.point) return
+    group.current.position.set(hover.point[0], hover.point[1] + 0.3, hover.point[2])
+    group.current.quaternion.copy(camera.quaternion)
+    camera.getWorldPosition(cameraPosition)
+    group.current.scale.setScalar(THREE.MathUtils.clamp(cameraPosition.distanceTo(group.current.position) / 5, 0.65, 5))
+  })
+  if (!hover?.point || !hover.label || panel || paused || liveApp != null || focus || visit !== 'out' || phase !== 'playing') return null
+  return <group ref={group}>
+    <mesh position={[0, 0, -0.015]}><boxGeometry args={[1.08, 0.29, 0.035]} /><meshBasicMaterial color="#071421" /></mesh>
+    <mesh position={[-0.54, 0, 0]}><boxGeometry args={[0.012, 0.27, 0.025]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
+    <Suspense fallback={null}>
+      <Text font={SPATIAL_FONT} position={[-0.48, 0.065, 0.02]} anchorX="left" fontSize={0.055} maxWidth={0.94} color="white">{hover.label.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
+      <Text font={SPATIAL_FONT} position={[-0.48, -0.045, 0.02]} anchorX="left" fontSize={0.042} maxWidth={0.94} color="#9fe9ff">{`${touch ? 'CHẠM' : 'CLICK'} · ${hover.hint || (hover.hasPanel ? 'Mở hồ sơ' : 'Tương tác')}${!touch && hover.hasPanel ? ' · E: hồ sơ' : ''}`.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
+    </Suspense>
+  </group>
+}
+
+// A short spatial orientation, placed once after landing. The ordinary touch
+// controls and recovery UI remain as accessible fallbacks.
+function SpatialWelcome() {
+  const phase = useStore(s => s.phase)
+  const touch = useStore(s => s.touch)
+  const panel = useStore(s => s.panel)
+  const [shown, setShown] = useState(false)
+  const { camera } = useThree()
+  const group = useRef<THREE.Group>(null)
+  useEffect(() => {
+    if (phase !== 'playing') return
+    const timer = window.setTimeout(() => setShown(true), 3600)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+  useEffect(() => {
+    if (!shown || panel) return
+    const dir = new THREE.Vector3()
+    camera.getWorldDirection(dir)
+    dir.y = 0
+    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
+    dir.normalize()
+    if (group.current) {
+      group.current.position.set(camera.position.x + dir.x * 3, camera.position.y - 0.55, camera.position.z + dir.z * 3)
+      group.current.rotation.y = Math.atan2(dir.x, dir.z) + Math.PI
+    }
+    const off = () => setShown(false)
+    const key = (event: KeyboardEvent) => {
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) off()
+    }
+    const timer = window.setTimeout(off, 12000)
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', off)
+    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', off) }
+  }, [shown, camera, panel])
+  if (!shown || panel) return null
+  const steps = touch
+    ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Dùng điều khiển cảm ứng'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm']]
+    : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'KHÁM PHÁ', 'Click hoặc E để mở']]
+  return <group ref={group}>
+    {steps.map((step, i) => <group key={step[0]} position={[(i - 1) * 0.72, 0, -Math.abs(i - 1) * 0.08]} rotation={[0, (1 - i) * 0.10, 0]}>
+      <mesh><boxGeometry args={[0.66, 0.43, 0.06]} /><meshStandardMaterial color="#071827" metalness={0.65} roughness={0.4} /></mesh>
+      <mesh position={[0, -0.22, 0.04]}><boxGeometry args={[0.62, 0.014, 0.02]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
+      <Suspense fallback={null}>
+        <Text font={SPATIAL_FONT} position={[0, 0.08, 0.04]} fontSize={0.052} maxWidth={0.58} color="#7fdcff">{`${step[0]} / ${step[1]}`}</Text>
+        <Text font={SPATIAL_FONT} position={[0, -0.07, 0.04]} fontSize={0.048} maxWidth={0.58} textAlign="center" color="#f7fbff">{step[2]}</Text>
+      </Suspense>
+    </group>)}
+  </group>
 }
 
 /**
@@ -1110,33 +1201,7 @@ export function useVideoSurface(host: VideoSurfaceHost, hostEl: HTMLElement | nu
 export function HexStageVideoLink() {
   const phase = useReality((s) => s.phase)
   const track = useReality((s) => s.track)
-  const ref = useRef<THREE.Mesh>(null)
-  const tex = useMemo(
-    () =>
-      new CanvasTexture(
-        (() => {
-          const c = document.createElement('canvas')
-          c.width = 512
-          c.height = 128
-          const g = c.getContext('2d')!
-          g.fillStyle = 'rgba(6,10,20,0.82)'
-          g.fillRect(0, 0, 512, 128)
-          g.strokeStyle = 'rgba(255,255,255,0.35)'
-          g.lineWidth = 3
-          g.strokeRect(6, 6, 500, 116)
-          g.fillStyle = '#fff'
-          g.font = '600 30px sans-serif'
-          g.textAlign = 'center'
-          g.fillText('▶  MỞ VIDEO GỐC', 256, 58)
-          g.fillStyle = 'rgba(255,255,255,0.6)'
-          g.font = '400 20px sans-serif'
-          g.fillText('Drive · phát toàn màn hình', 256, 92)
-          return c
-        })(),
-      ),
-    [],
-  )
-  useEffect(() => () => tex.dispose(), [tex])
+  const ref = useRef<THREE.Group>(null)
   useFrame((s, dt) => {
     const m = ref.current
     if (!m) return
@@ -1145,18 +1210,14 @@ export function HexStageVideoLink() {
     m.visible = m.scale.x > 0.01
     if (m.visible) m.position.y = 1.55 + Math.sin(s.clock.elapsedTime * 0.8) * 0.03
   })
-  return (
-    <mesh
-      ref={ref}
-      position={[HEX_STAGE.x, 1.55, HEX_STAGE.z]}
-      rotation={[0, HEX_STAGE.rotY, 0]}
-      onClick={() => openExternal(HEX_MAIN_STAGE_VIDEO_SRC)}
-      visible={false}
-    >
-      <planeGeometry args={[2.4, 0.6]} />
-      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
-    </mesh>
-  )
+  return <group ref={ref} position={[HEX_STAGE.x, 1.55, HEX_STAGE.z]} rotation={[0, HEX_STAGE.rotY, 0]} visible={false}>
+    <mesh onClick={() => openExternal(HEX_MAIN_STAGE_VIDEO_SRC)}><boxGeometry args={[2.4, 0.6, 0.08]} /><meshStandardMaterial color="#081421" metalness={0.45} roughness={0.4} /></mesh>
+    <mesh position={[0, -0.3, 0.06]}><boxGeometry args={[2.35, 0.015, 0.02]} /><meshBasicMaterial color="#7fdcff" /></mesh>
+    <Suspense fallback={null}>
+      <Text font={SPATIAL_FONT} position={[0, 0.10, 0.06]} fontSize={0.14} color="white">MỞ VIDEO GỐC</Text>
+      <Text font={SPATIAL_FONT} position={[0, -0.12, 0.06]} fontSize={0.09} color="#a6c8d7">Drive · phát toàn màn hình</Text>
+    </Suspense>
+  </group>
 }
 
 /** Release pointer lock deliberately so an embedded player's controls can be
@@ -1465,22 +1526,6 @@ export function Experience() {
   const realityPhase = useReality((s) => s.phase)
   const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
   const quality = useStore((s) => s.quality)
-  // One panel canvas and one texture for the whole session. Allocating them per
-  // open would upload a fresh 1024x1280 texture and drop the old one while the
-  // card may still be fading out.
-  const panelCanvas = useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = PANEL_W
-    c.height = PANEL_H
-    return c
-  }, [])
-  const panelTex = useMemo(() => {
-    const t = new CanvasTexture(panelCanvas)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.anisotropy = 8
-    return t
-  }, [panelCanvas])
-  useEffect(() => () => panelTex.dispose(), [panelTex])
   const phase = useStore((s) => s.phase)
   const low = quality !== 'high'
   const performanceMode = quality === 'performance'
@@ -1546,6 +1591,7 @@ export function Experience() {
           (query.get('entryAsyncCompile')==='0' && query.get('shaderDebug')!=='0')
       }}
     >
+      <TabVisibilityRender mode={phase === 'intro' ? 'demand' : 'always'} />
       <IslandShaderPreparation settled={exhibitsReady && skyReady} />
       <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
@@ -1567,7 +1613,9 @@ export function Experience() {
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
         {exhibitsReady && <RealityHost />}
-        <FloatingPanel canvas={panelCanvas} tex={panelTex} />
+        <FloatingPanel />
+        <SpatialHint />
+        <SpatialWelcome />
         <HexLocalVideo />
         {officialYoutubeMode && <HexVideoLayer />}
         <HexStageVideoLink />

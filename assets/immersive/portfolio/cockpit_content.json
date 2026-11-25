@@ -8,8 +8,8 @@
       "en": "MEN LEE"
     },
     "role": {
-      "vi": "Creative Producer - UX Creator",
-      "en": "Creative Producer - UX Creator"
+      "vi": "Game Design · Sản xuất sự kiện",
+      "en": "Game Design · Event Production"
     },
     "lead": {
       "vi": "Mang ý tưởng từ nháp đến với trải nghiệm thực tế.",
@@ -28,12 +28,12 @@
       "en": "+84 328 494 207"
     },
     "experience": {
-      "vi": "Thực tập sản xuất sự kiện · Sen Việt · 2025–nay",
-      "en": "Event Production Intern · Sen Viet · 2025–present"
+      "vi": "Nhân sự theo dự án · Sen Việt",
+      "en": "Project-based staff · Sen Viet"
     },
     "education": {
-      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
-      "en": "UEH · Event & Entertainment Services Management · 2023–2026"
+      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · Đã tốt nghiệp",
+      "en": "UEH · Event & Entertainment Services Management · Graduated"
     }
   },
   "home_order": [
@@ -444,11 +444,6 @@
           "label": "Mở MathPath",
           "url": "https://mathpath.mencan308.workers.dev/",
           "kind": "playable_link"
-        },
-        {
-          "label": "Mã nguồn MathPath",
-          "url": "https://github.com/Khanh-glitch/MathPath",
-          "kind": "source"
         }
       ],
       "media": [],
@@ -822,13 +817,7 @@
         },
         "basis": "owner_reported"
       },
-      "links": [
-        {
-          "label": "Repository EventFlow",
-          "url": "https://github.com/Khanh-glitch/eventflow-pro",
-          "kind": "source"
-        }
-      ],
+      "links": [],
       "media": [],
       "related": [
         "get-downtown-2023",

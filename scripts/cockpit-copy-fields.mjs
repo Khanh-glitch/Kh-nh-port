@@ -98,7 +98,7 @@ export function buildFields({ content, ui, statuses }) {
     ['lead', 'Câu mở (2–3 dòng)', B(118)],
     ['location', 'Địa điểm', B(40)],
     ['phone', 'Số điện thoại', B(24)],
-    ['experience', 'Thực tập hiện tại', B(64)],
+    ['experience', 'Kinh nghiệm hiện tại', B(64)],
     ['education', 'Học vấn', B(78)],
   ]) {
     push({ id: 'person.' + key, kind: 'person', key, label, group: '01', max: budget.max, hint: budget.hint, ...two(content.person[key]?.vi, content.person[key]?.en) });

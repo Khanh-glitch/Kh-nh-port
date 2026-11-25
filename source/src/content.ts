@@ -34,7 +34,7 @@ export interface PanelContent {
 export const STUDIO = {
   name: 'LÊ QUỐC KHÁNH',
   person: 'LÊ QUỐC KHÁNH',
-  role: 'Creative Producer - UX Creator',
+  role: 'Game Design · Sản xuất sự kiện',
   email: 'mencan308@gmail.com',
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',
@@ -59,7 +59,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'about',
     kicker:'HỒ SƠ',
     title:'LÊ QUỐC KHÁNH',
-    subtitle:'Creative Producer - UX Creator',
+    subtitle:'Game Design · Sản xuất sự kiện',
     body:[
       'Mang ý tưởng từ nháp đến với trải nghiệm thực tế.',
     ],
@@ -71,7 +71,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'' },
       { name:'APEX CHAOS', meta:'BẢN CHƠI CÔNG KHAI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
-      { name:'EventFlow', meta:'SẢN PHẨM ĐANG DÙNG', desc:'', url:'https://github.com/Khanh-glitch/eventflow-pro' },
+      { name:'EventFlow', meta:'ĐANG PHÁT TRIỂN LẠI', desc:'' },
     ],
     accent:'#7fdcff',
   },
@@ -111,16 +111,16 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'rubik',
     kicker:'KHỐI RUBIK',
     title:'Học vấn & thực hành',
-    subtitle:'Đang học ở UEH, đã thực tập sản xuất sự kiện và nghiên cứu AI tạo sinh.',
+    subtitle:'Đã tốt nghiệp UEH ngành quản trị dịch vụ sự kiện và giải trí; hiện là nhân sự theo dự án tại Sen Việt.',
     body:[],
     stats:[
       { k:'Bắt đầu học', v:'2023' },
-      { k:'Tốt nghiệp', v:'10/2026' },
+      { k:'Tình trạng', v:'Đã tốt nghiệp' },
       { k:'Trường', v:'UEH' },
     ],
     items:[
-      { name:'UEH · Quản trị dịch vụ sự kiện & giải trí', meta:'HỌC VẤN', desc:'Đại học Kinh tế TP. Hồ Chí Minh.' },
-      { name:'Sen Việt · Thực tập sản xuất sự kiện', meta:'THỰC TẬP · 2025–NAY', desc:'Lập kế hoạch, chạy hiện trường, phối hợp nhóm sản xuất và truyền thông.' },
+      { name:'UEH · Quản trị dịch vụ sự kiện & giải trí', meta:'ĐÃ TỐT NGHIỆP', desc:'Đại học Kinh tế TP. Hồ Chí Minh.' },
+      { name:'Sen Việt · Nhân sự theo dự án', meta:'SẢN XUẤT SỰ KIỆN', desc:'Điều phối cánh sân khấu và phối hợp các bộ phận hiện trường.' },
       { name:'Khóa luận · AI & hình ảnh quảng bá', meta:'NGHIÊN CỨU', desc:'' },
     ],
     accent:'#4dd8ff',

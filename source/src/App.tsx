@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Experience } from './scene/Experience'
 import { Overlay } from './ui/Overlay'
 import { RealityHud } from './ui/RealityHud'
@@ -13,7 +13,16 @@ import { LiveApp } from './ui/LiveApp'
  */
 export default function App() {
   const [spacePresented, setSpacePresented] = useState(false)
+  const [basicView, setBasicView] = useState(false)
   const acceptSpace = useCallback(() => setSpacePresented(true), [])
+  useEffect(() => {
+    const openBasic = () => setBasicView(true)
+    window.addEventListener('orbita-open-basic', openBasic)
+    return () => window.removeEventListener('orbita-open-basic', openBasic)
+  }, [])
+  // The fallback is outside the React root. Actually unmount both 3D worlds,
+  // rather than merely hiding them while they continue consuming GPU memory.
+  if (basicView) return null
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#02040a] font-sans">
       <Overlay onSpacePresented={acceptSpace} onSpaceUnavailable={acceptSpace} />

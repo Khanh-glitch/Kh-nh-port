@@ -109,24 +109,17 @@ assert.match(exp, /host === 'stage'\) return null/, 'the island stage must not b
 // --- 3. Panels float -------------------------------------------------------
 assert.doesNotMatch(exp, /backdrop-blur-2xl/, 'no full-height DOM sheet')
 assert.match(exp, /const DISTANCE = 2\.4/, 'the card floats at a fixed distance')
-assert.match(exp, /Anchor the card where the visitor is standing/, 'anchored once, does not follow')
-// Order matters: the mask gradient is declared, then applied with
-// `destination-in`. Fading to transparent at the top instead of opaque erases
-// the panel (this was a real bug: only the top of the card survived).
-const maskIdx = exp.indexOf("fade.addColorStop(0.045, 'rgba(0,0,0,1)')")
-assert.ok(maskIdx > 0, 'the glass mask must reach full opacity near the top edge')
-assert.match(exp, /globalCompositeOperation = 'destination-in'/, 'the mask is applied')
-assert.ok(
-  !/fade\.addColorStop\(0\.0?5, '#000'\)[\s\S]{0,80}fade\.addColorStop\(0\.0?5, 'rgba\(6,9,20,0\)'/.test(exp),
-  'the mask must not stop at transparent where the card should be visible',
-)
-// Anchor is written in the open effect only.
-const frames = [...exp.matchAll(/useFrame\(\([^)]*\)\s*=>\s*\{([\s\S]*?)\n {2}\}\)/g)].map((m) => m[1])
-assert.ok(frames.length > 0)
-assert.ok(
-  frames.every((b) => !b.includes('anchor.current.pos.copy')),
-  'no frame may re-anchor the card onto the camera',
-)
+// The panels use separately positioned spatial surfaces, not the old canvas
+// painting; anchoring happens on open, not every frame.
+const panel = exp.slice(exp.indexOf('export function FloatingPanel()'), exp.indexOf('// Hints belong to'))
+assert.match(panel, /anchor\.current\.pos\.set\(/, 'panel is anchored where it was opened')
+assert.match(panel, /<Text font=\{SPATIAL_FONT\}/, 'text is native to the scene')
+assert.match(panel, /boxGeometry/, 'each surface has real 3D depth')
+assert.match(panel, /closePanel\(true\)/, 'close remains reachable')
+assert.match(panel, /openExternal\(item\.url!\)/, 'project destinations remain real links')
+assert.match(read('source/src/ui/Overlay.tsx'), /href=\{item\.url\}/, 'keyboard accessible real links remain available')
+const frame = panel.slice(panel.indexOf('useFrame('), panel.indexOf('if (!panel) return null'))
+assert.doesNotMatch(frame, /anchor\.current\.pos\.set/, 'panel does not track the camera')
 
 // --- 4. Published standalone carries it ------------------------------------
 const html = read('index.html')

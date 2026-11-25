@@ -69,7 +69,10 @@ export default function App() {
   useEffect(()=>()=>{flight.warp=false},[]);
 
   const engage=useCallback(()=>{
-    if(!cockpitReady || !gate || window.__orbitaHx9?.complete!==true)return;
+    if(!cockpitReady || window.__orbitaHx9?.complete!==true)return;
+    // The first press requests the heavy island only when it is wanted. It is
+    // not a launch and never bypasses the real island-ready gate.
+    if(!gate){ parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin); return; }
     // Leaving a zoomed screen first, so the jump is always seen from the seat.
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));
     if(jump==='idle'){
@@ -83,6 +86,15 @@ export default function App() {
     }
   },[cockpitReady,gate,jump]);
 
+  // Parent forwards J when keyboard focus has not yet entered the iframe.
+  useEffect(()=>{
+    const receive=e=>{
+      if(e.origin===location.origin && e.source===parent && e.data?.type==='ORBITA_HX9_ENTER') engage();
+    };
+    window.addEventListener('message',receive);
+    return ()=>window.removeEventListener('message',receive);
+  },[engage]);
+
   // The physical canopy control remains the primary touch/mouse action.
   // J (accelerate) and Enter are its keyboard equivalents; no floating DOM
   // button is needed.
@@ -92,12 +104,13 @@ export default function App() {
   },[engage]);
 
   useEffect(()=>{
-    // J and Enter launch from anywhere in the cockpit, including while the eye
-    // is zoomed into a screen: only real text entry suppresses them.
+    // Keep ship shortcuts off native controls: Enter must activate the focused
+    // button/link in the accessibility mirror instead of launching the ship.
     const onKey=e=>{
       const target=e.target;
-      const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select');
+      const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select,button,a,[role="button"]');
       if(e.code!=='Enter' && e.code!=='KeyJ') return;
+      if(e.code==='KeyJ' && window.__orbitaHeroesDuelActive) return;
       if(e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || typing) return;
       e.preventDefault();
       engage();
@@ -115,7 +128,7 @@ export default function App() {
   const accessibleText=gate
     ? [selection,portfolio.person.name?.vi,portfolio.person.role.vi,portfolio.person.lead.vi,
        'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo MENNIVERSE.'].filter(Boolean).join('. ')
-    : cockpitReady ? 'Buồng lái HX—9 đang hoàn tất trình tự khởi động.' : '';
+    : cockpitReady ? 'Buồng lái HX—9 đã sẵn sàng. Nhấn J hoặc chọn màn điều hướng để chuẩn bị đảo MENNIVERSE.' : '';
 
   return jsxs('div',{
     className:'app hx9-app',

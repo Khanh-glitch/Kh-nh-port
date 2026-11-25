@@ -1,0 +1,9 @@
+// Repeatable headless timing signal, not a physical-device benchmark.
+const {chromium}=require('playwright-core'),ch=require('@sparticuz/chromium').default;
+(async()=>{const b=await chromium.launch({executablePath:await ch.executablePath(),headless:true,args:[...ch.args,'--no-sandbox']});try{
+const p=await b.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});await p.goto((process.env.ORBITA_TEST_URL||'http://127.0.0.1:4182/')+'assets/immersive/lite/index.html');await p.waitForFunction(()=>getComputedStyle(document.querySelector('.ld-content').parentElement).display==='none',null,{timeout:45000});await p.waitForTimeout(3000);
+for(const [name,selector,offset] of [['hero','.lite-hero',0],['works','#selected-work',400],['music','#music',500],['event-map','#events .relative.flex.h-\\[100svh\\]',50],['game','#games .scanlines',0],['patchbay','svg[viewBox="0 0 1000 520"]',0],['contact','#contact',150]]){
+ const target=await p.locator(selector).first().evaluate((el,offset)=>el.getBoundingClientRect().top+window.scrollY+offset,offset);await p.evaluate(y=>window.scrollTo(0,y),target);await p.waitForTimeout(1200);
+ const stats=await p.evaluate(async()=>{let times=[],long=[],last;const o=new PerformanceObserver(list=>long.push(...list.getEntries().map(e=>e.duration)));o.observe({type:'longtask',buffered:false});await new Promise(resolve=>{const start=performance.now();function f(t){if(last)times.push(t-last);last=t;if(t-start<2200)requestAnimationFrame(f);else resolve()}requestAnimationFrame(f)});o.disconnect();times.sort((a,b)=>a-b);return {samples:times.length,p50:+times[Math.floor(times.length*.5)].toFixed(1),p95:+times[Math.floor(times.length*.95)].toFixed(1),over50:times.filter(x=>x>50).length,longTasks:long.length,longMs:+long.reduce((a,b)=>a+b,0).toFixed(1)}});console.log(name,JSON.stringify(stats));
+}
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

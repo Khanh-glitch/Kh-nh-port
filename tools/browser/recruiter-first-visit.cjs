@@ -1,0 +1,10 @@
+// Cold-ish localhost, default speed, no probe URL flags. SwiftShader only.
+const {chromium:playwright}=require('playwright-core'),chromium=require('@sparticuz/chromium').default;
+(async()=>{const browser=await playwright.launch({executablePath:await chromium.executablePath(),headless:true,args:[...chromium.args,'--enable-unsafe-swiftshader','--no-sandbox']});
+try{const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[],failed=[],responses=[];page.on('pageerror',e=>errors.push(String(e)));page.on('requestfailed',r=>failed.push({url:r.url(),failure:r.failure()?.errorText}));page.on('response',r=>{if(r.status()>=400)responses.push({url:r.url(),status:r.status()})});let crash=false;page.on('crash',()=>crash=true);
+ const start=Date.now();await page.goto(process.env.ORBITA_TEST_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:120000});const dom=Date.now()-start;
+ let rendered=null,timeout=false;try{await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,null,{timeout:180000});rendered=Date.now()-start}catch(e){timeout=true}
+ await page.screenshot({path:'.cache/recruiter-audit/first-visit.png',timeout:30000}).catch(()=>{});
+ const data=await page.evaluate(()=>{const frame=document.querySelector('iframe[title="Buồng lái HX—9"]'),doc=frame?.contentDocument;return {title:document.title,language:document.documentElement.lang,gate:window.__orbitaEntryGate,mainText:document.body.innerText.slice(0,1800),frameText:doc?.body?.innerText.slice(0,1800),iframeCount:document.querySelectorAll('iframe').length,resourceCount:performance.getEntriesByType('resource').length,transferBytes:performance.getEntriesByType('resource').reduce((n,e)=>n+(e.transferSize||0),0),shipStages:frame?.contentWindow?.__orbitaShipStages}});
+ console.log('FIRST_VISIT_DEFAULT',JSON.stringify({domMs:dom,shipRenderedMs:rendered,timedOut:timeout,crash,errors,failed:failed.slice(0,20),httpErrors:responses.slice(0,20),...data}));
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

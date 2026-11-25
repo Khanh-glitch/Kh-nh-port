@@ -170,7 +170,7 @@ for (const handler of ['hover', 'onPointerLeave']) {
 }
 
 // Mở màn bằng E không được đọc vị trí con trỏ đang nằm yên thành một cú rê.
-const projectBody = /function project\(camera\) \{([\s\S]*?)\n  \}/.exec(exhibition)
+const projectBody = /function project\(camera, width, height\) \{([\s\S]*?)\n  \}/.exec(exhibition)
 assert.ok(projectBody, 'exhibition.js không còn project(camera)')
 assert.match(projectBody[1], /if \(pointer\.armed\) hover\(\)/, 'project() phải chỉ hover khi con trỏ đã thực sự cử động')
 const onCameraModeBody = /const onCameraMode = event => \{([\s\S]*?)\n  \};/.exec(exhibition)
@@ -207,7 +207,13 @@ assert.match(exhibition, /handReading/, 'bàn tay ảo phải có câu cho lúc 
 assert.match(read('assets/immersive/src/cockpit.css'), /\n\.ex-hand \{/, 'cockpit.css thiếu .ex-hand')
 const handCss = /\.ex-hand \{([\s\S]*?)\}/.exec(read('assets/immersive/src/cockpit.css'))[1]
 assert.doesNotMatch(handCss, /pointer-events:auto/, 'bàn tay ảo không được chặn con trỏ')
-assert.match(handCss, /position:fixed/, 'bàn tay ảo phải nằm trên khung hình')
+assert.match(handCss, /clip-path:inset\(50%\)/, 'DOM chỉ là thông báo trợ năng')
+assert.match(exhibition, /hx9-spatial-instruction/, 'hướng dẫn hiển thị là vật thể 3D')
+assert.match(exhibition, /handAnchor\.add\(group\)/, 'hologram neo vào buồng lái, không gắn vào màn hình')
+assert.doesNotMatch(exhibition, /mesh\.add\(group\)/, 'hướng dẫn không che màn hình dự án')
+assert.match(exhibition, /new SpatialText\(\)/, 'chữ hướng dẫn là mesh không phải canvas')
+assert.match(exhibition, /THREE\.AdditiveBlending/, 'hologram dùng ánh sáng trong suốt')
+assert.match(exhibition, /mode === 'dock' \|\| mode === 'all'/, 'ẩn hướng dẫn khi phóng gần một màn hình')
 
 /* ── C. Trên đảo: con trỏ ────────────────────────────────────────────────── */
 
