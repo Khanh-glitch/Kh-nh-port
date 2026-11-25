@@ -10,17 +10,12 @@
  *
  *   node scripts/verify-all.mjs
  *   node scripts/verify-all.mjs --skip-build   (tests only, no 247 MiB copy)
- *
- * `tests/portfolio-media-contract.mjs` is expected to fail on this branch: it
- * looks for a line of cockpit material code that was replaced long ago, and it
- * fails the same way on `main`. It is reported as KNOWN rather than as a
- * failure, so a real regression cannot hide behind it.
  */
 import {spawnSync} from 'node:child_process'
 import {readdirSync} from 'node:fs'
 
 const root = new URL('../', import.meta.url).pathname
-const known = new Set(['tests/portfolio-media-contract.mjs'])
+const known = new Set()
 const skipBuild = process.argv.includes('--skip-build')
 
 const run = (args) => {

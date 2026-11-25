@@ -50,18 +50,21 @@ try {
  const rows=[0,1,2].map(r=>SEATS.find(s=>s.side===1&&s.row===r&&s.column===2.5).local[1])
  assert.ok(rows[0]<rows[1]&&rows[1]<rows[2],'each row behind is higher')
 
- // ── the list on the screen ─────────────────────────────────────────────────
- const {PICK_W,PICK_H,PICK_ROW_TOP,PICK_ROW_H,pickRowAt}=await F('picker')
+ // ── the 2D card grid on the screen ─────────────────────────────────────────
+ const {PICK_W,PICK_H,GRID_TOP,GRID_BOTTOM,gridLayout,tileRect,pickTileAt}=await F('picker')
  // One pixel of the picture is within a few percent of square on the panel, so
- // a row painted at 40 px reads at 40 px and is aimed at 40 px.
+ // a card painted at 292x131 px reads and aims in the same proportions.
  const pxPerM=[PICK_W/(2*SCREEN_HALF_W),PICK_H/(2*SCREEN_HALF_H)]
  assert.ok(Math.abs(pxPerM[0]/pxPerM[1]-1)<0.05,'picture pixels stay square within 5%')
- assert.ok(PICK_ROW_TOP+PICK_ROW_H*6<=PICK_H-42,'six rows fit above the key hint')
+ assert.deepEqual(gridLayout(6),{cols:3,rows:2},'six films lay out as a 3x2 grid')
+ assert.deepEqual(gridLayout(4),{cols:2,rows:2},'four films lay out as a 2x2 grid')
+ assert.ok(GRID_TOP>=120 && GRID_BOTTOM<=PICK_H-42,'the grid sits cleanly between header and key hint')
  for (let i=0;i<6;i++){
-  const mid=(PICK_ROW_TOP+i*PICK_ROW_H+PICK_ROW_H/2)/PICK_H
-  assert.equal(pickRowAt(mid,6),i,'the painted row is the aimed row '+i)
-  assert.equal(pickRowAt((PICK_ROW_TOP+i*PICK_ROW_H+2)/PICK_H,6),i,'row '+i+' starts where it is painted')
-  assert.equal(pickRowAt((PICK_ROW_TOP+(i+1)*PICK_ROW_H-6)/PICK_H,6),i,'row '+i+' ends where it is painted')
+  const r=tileRect(i,6)
+  assert.ok(r.x>=56 && r.x+r.w<=PICK_W-56 && r.y>=GRID_TOP && r.y+r.h<=GRID_BOTTOM,'card '+i+' fits inside grid bounds')
+  assert.equal(pickTileAt((r.x+r.w/2)/PICK_W,(r.y+r.h/2)/PICK_H,6),i,'the painted card center is the aimed card '+i)
+  assert.equal(pickTileAt((r.x+2)/PICK_W,(r.y+2)/PICK_H,6),i,'card '+i+' starts where it is painted')
+  assert.equal(pickTileAt((r.x+r.w-2)/PICK_W,(r.y+r.h-2)/PICK_H,6),i,'card '+i+' ends where it is painted')
  }
  // ── the crosshair, from every seat ─────────────────────────────────────────
  const {aimOnPicture}=await F('picker')
@@ -71,40 +74,38 @@ try {
   // world → room, the inverse of the group's own yaw
   return [wx*cy-wz*sy, wy, wx*sy+wz*cy]
  }
- const rowsSeen=new Set()
+ const cardsSeen=new Set()
  for (const seat of SEATS){
   const dir=localDir(seat)
   const centre=aimOnPicture(seat.local,dir,6)
   assert.ok(Math.abs(centre.u-0.5)<0.02||Math.abs(centre.v-0.5)<0.02,
    'sitting down points the crosshair at the middle of the picture, seat '+seat.id)
-  assert.equal(centre.row,pickRowAt(centre.v,6),'the aimed row is the painted row, seat '+seat.id)
-  // Sweeping the head up and down the picture must reach every listed row, and
-  // the row under the crosshair must shrink as the eye rises.
-  let previous=99
-  for (let step=-14;step<=14;step++){
-   const pitch=seat.pitch+step*0.02
-   const cp=Math.cos(pitch)
-   const wx=-Math.sin(seat.yaw)*cp, wy=Math.sin(pitch), wz=-Math.cos(seat.yaw)*cp
-   const aim=aimOnPicture(seat.local,[wx*cy-wz*sy, wy, wx*sy+wz*cy],6)
-   if (aim.row>=0){
-    assert.ok(aim.row<=previous,'row under the crosshair only shrinks as the eye rises')
-    previous=aim.row
-    rowsSeen.add(aim.row)
+  assert.equal(centre.row,pickTileAt(centre.u,centre.v,6),'the aimed card matches pickTileAt, seat '+seat.id)
+  // Sweeping the head across yaw & pitch must reach every card in the 3x2 grid.
+  for (let yawStep=-16;yawStep<=16;yawStep++){
+   for (let pitchStep=-10;pitchStep<=10;pitchStep++){
+    const yaw=seat.yaw+yawStep*0.025
+    const pitch=seat.pitch+pitchStep*0.02
+    const cp=Math.cos(pitch)
+    const wx=-Math.sin(yaw)*cp, wy=Math.sin(pitch), wz=-Math.cos(yaw)*cp
+    const aim=aimOnPicture(seat.local,[wx*cy-wz*sy, wy, wx*sy+wz*cy],6)
+    if (aim.row>=0) cardsSeen.add(aim.row)
    }
   }
   // Turn far enough to the side and the crosshair leaves the picture entirely.
   const aside=seat.yaw+Math.PI/2, cp0=Math.cos(seat.pitch)
   const wx=-Math.sin(aside)*cp0, wy=Math.sin(seat.pitch), wz=-Math.cos(aside)*cp0
   assert.equal(aimOnPicture(seat.local,[wx*cy-wz*sy, wy, wx*sy+wz*cy],6).row,-1,
-   'aiming off the side of the picture picks no row, seat '+seat.id)
-  assert.equal(aimOnPicture(seat.local,[0,0,1],6).row,-1,'looking away from the screen picks no row')
-  assert.equal(aimOnPicture([seat.local[0],seat.local[1],-30],[0,0,-1],6).row,-1,'behind the screen picks no row')
+   'aiming off the side of the picture picks no card, seat '+seat.id)
+  assert.equal(aimOnPicture(seat.local,[0,0,1],6).row,-1,'looking away from the screen picks no card')
+  assert.equal(aimOnPicture([seat.local[0],seat.local[1],-30],[0,0,-1],6).row,-1,'behind the screen picks no card')
  }
- assert.deepEqual([...rowsSeen].sort(),[0,1,2,3,4,5],'every listed row can be reached by looking')
- assert.equal(pickRowAt(0,6),-1,'above the list is no row')
- assert.equal(pickRowAt(1,6),-1,'below the list is no row')
- assert.equal(pickRowAt(0.5,1),-1,'a row past the end is no row')
- assert.equal(pickRowAt(Number.NaN,6),-1,'off-screen aim picks nothing')
+ assert.deepEqual([...cardsSeen].sort(),[0,1,2,3,4,5],'every listed card can be reached by looking')
+ assert.equal(pickTileAt(0.5,0,6),-1,'above the grid is no card')
+ assert.equal(pickTileAt(0.5,1,6),-1,'below the grid is no card')
+ assert.equal(pickTileAt(0.85,0.78,5),-1,'empty slot past the card count is no card')
+ assert.equal(pickTileAt(0.5,0.5,0),-1,'empty list has no card')
+ assert.equal(pickTileAt(Number.NaN,0.5,6),-1,'off-screen aim picks nothing')
  // ── the room's own rules, from the source that draws them ──────────────────
  // The geometry above is worthless if the screen starts a film behind the
  // chooser, or if standing up strands the visitor with a cursor that cannot

@@ -69,6 +69,36 @@ assert.ok(wanted.size >= 8, 'the sweep found almost no imports — it is not rea
 const uncovered = [...wanted].filter((spec) => !map[spec])
 assert.deepEqual(uncovered, [], `the island imports these from the CDN: ${uncovered.join(', ')}`)
 
+// And the first-paint HX-9 cockpit must also resolve its third-party packages
+// from local vendor/, never from esm.sh.
+const shipHtml = readFileSync('assets/immersive/index.html', 'utf8')
+const shipMapMatch = /<script type="importmap">([\s\S]*?)<\/script>/i.exec(shipHtml)
+assert.ok(shipMapMatch, 'assets/immersive/index.html has no importmap')
+const shipImports = JSON.parse(shipMapMatch[1]).imports
+const shipWanted = new Set()
+for (const [id, value] of Object.entries(shipImports)) {
+  if (!id.startsWith('ship/')) {
+    assert.doesNotMatch(value, /https?:\/\/esm\.sh|https?:\/\/esm\.run|https?:\/\/cdn\.esm\.sh/, `HX-9 import ${id} still reaches esm.sh`)
+    assert.match(value, /^\.\.\/\.\.\/vendor\/[\w.-]+\.js$/, `HX-9 import ${id} does not point into ../../vendor/`)
+    const file = value.replace('../../', '')
+    assert.ok(existsSync(file), `${file} is missing for HX-9 import ${id}`)
+    assert.ok(statSync(file).size > 0, `${file} is empty`)
+    continue
+  }
+  if (!value.startsWith('data:text/javascript;base64,')) continue
+  const code = Buffer.from(value.split(',')[1], 'base64').toString('utf8')
+  for (const m of code.matchAll(/(?:^|[;}])\s*(?:import|export)\s[^'"`;]*?from\s*["']([^"']+)["']/g)) {
+    const spec = m[1]
+    if (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('data:')) continue
+    if (spec.startsWith('ship/')) continue
+    shipWanted.add(spec)
+  }
+}
+for (const spec of shipWanted) {
+  assert.ok(shipImports[spec], `HX-9 imports ${spec} without an importmap entry`)
+  assert.match(shipImports[spec], /^\.\.\/\.\.\/vendor\/[\w.-]+\.js$/, `HX-9 import ${spec} is not vendored`)
+}
+
 // And the page still publishes it.
 assert.match(readFileSync('scripts/build-pages.mjs', 'utf8'), /join\(root, 'vendor'\)/, 'build-pages does not deploy vendor/')
 

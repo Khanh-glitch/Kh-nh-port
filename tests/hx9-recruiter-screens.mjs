@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 
 const content=JSON.parse(readFileSync('assets/immersive/portfolio/cockpit_content.json','utf8'))
 const data=readFileSync('assets/immersive/src/portfolioData.js','utf8')
@@ -13,12 +14,12 @@ const sheets=readFileSync('source/src/reality/Sheets.tsx','utf8')
 
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH')
 assert.equal(content.person.name.en,'MEN LEE')
-assert.equal(content.person.role.vi,'Sản xuất nội dung · sự kiện · trải nghiệm số.')
-assert.equal(content.works.length,19)
+assert.equal(content.person.role.vi,'Game Design · Sản xuất sự kiện')
+assert.equal(content.works.length,20)
 assert.equal(content.sections.length,6)
 assert.equal(content.home_order.length,6)
-assert.equal(new Set(content.works.map(w=>w.id)).size,19)
-assert(content.person.education.vi.includes('2023–2026'))
+assert.equal(new Set(content.works.map(w=>w.id)).size,20)
+assert(content.person.education.vi.includes('Đã tốt nghiệp'))
 assert(!content.person.education.vi.includes('dự kiến theo CV'))
 assert(!content.person.education.en.includes('expected per CV'))
 const workIds=new Set(content.works.map(w=>w.id))
@@ -67,6 +68,11 @@ assert(displays.includes('exhibition.setIslandGate'))
 assert(!displays.includes('clearRect'),'a second boot-plate painter is back in displays.js')
 
 assert(exhibition.includes('new THREE.CanvasTexture'))
+// The visitor explicitly requested the actual previous screen artwork, not a
+// scene-native approximation. Lock the restored painters against that version.
+const artwork=exhibition.slice(exhibition.indexOf('function rail(p, code, label, accent)'), exhibition.indexOf('function patchScreenMaterial(material, phase, index)'))
+assert.equal(createHash('sha256').update(artwork).digest('hex'), 'e7d837c758e5ed0cf9ca7186d951c5f107e2e236d95deb6ebc96bef95f5bc1ec', 'the six restored layouts changed')
+assert(exhibition.includes('data-language') && exhibition.includes('data-discipline'), 'accessible controls retained')
 assert(exhibition.includes('uTriadPower'),'the CRT power ramp must follow the untouched screen power-up')
 assert(exhibition.includes('previous.call(this, shader, renderer)'),
  'the CRT pass must chain onto hx.patchFabrication instead of replacing it')

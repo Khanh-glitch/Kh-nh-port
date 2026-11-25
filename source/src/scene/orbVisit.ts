@@ -40,13 +40,13 @@ export function orbKeyAction(code: string, state: OrbKeyState): OrbKeyAction {
 }
 
 /** Số tấm ảnh trong gallery — cũng là số điểm dừng khi vuốt. */
-export const STOPS = 8
+export const STOPS = 28
 
 /** 0 = tấm đầu, 1 = tấm cuối. */
 export const clampProgress = (value: number) => Math.min(1, Math.max(0, value))
 
 /** Một nấc cuộn đưa người đi bao xa, tính theo phần chiều dài gallery. */
-export const PROGRESS_PER_WHEEL = 0.00055
+export const PROGRESS_PER_WHEEL = 0.00015
 
 /**
  * Vị trí dừng gần nhất.

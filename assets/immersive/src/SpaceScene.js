@@ -660,6 +660,7 @@ export default function SpaceScene() {
         const p3 = new THREE.Vector3();
         const tmp = new THREE.Vector3();
         let realRenderedFrames = 0;
+        let lastProgressSent = 0;
         let firstPaintAcknowledged = false;
         let rendererFailed = false;
         let cancelled = false;
@@ -669,6 +670,12 @@ export default function SpaceScene() {
         let startModel = false;
         let hx = null;
         let cinematicTime = 0;
+        // Flight physics intentionally clamps its dt to 50ms, but using that
+        // same dt for the 16.5s assembly stretched it to minutes on slow GPUs.
+        // The cinematic gets its own bounded wall-clock delta instead.
+        let lastAssemblyFrameAt = performance.now();
+        const resetAssemblyClock = () => { lastAssemblyFrameAt = performance.now(); };
+        document.addEventListener('visibilitychange', resetAssemblyClock);
         let fabricationReady = false;
         let lastCueName = '';
         const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
@@ -682,6 +689,7 @@ export default function SpaceScene() {
         const cockpitRoot = new THREE.Group();
         cockpitRoot.position.set(0, 0, -5);
         scene.add(cockpitRoot);
+        displays.setHologramAnchor(cockpitRoot);
         // The six GLB requests belong to the first frame, not to buildModel():
         // they overlap the space paint and the HX-9 module import instead of
         // queueing behind them. Errors become values so nothing rejects early.
@@ -708,10 +716,28 @@ export default function SpaceScene() {
         });
         const progress = text => window.dispatchEvent(new CustomEvent('orbita-hx9-progress', {detail:text}));
         const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        // Don't keep compiling and uploading the ship in a background tab.
+        // Wake pending work on visibility or disposal, never leak a waiter.
+        const visibilityWaiters = new Set();
+        const wakePreparation = () => {
+            if (!document.hidden || cancelled) {
+                for (const resolve of visibilityWaiters) resolve();
+                visibilityWaiters.clear();
+            }
+        };
+        document.addEventListener('visibilitychange', wakePreparation);
+        const waitUntilVisible = () => document.hidden && !cancelled
+            ? new Promise(resolve => visibilityWaiters.add(resolve)) : Promise.resolve();
         let sliceStarted = performance.now();
         const yieldPreparation = async () => {
-            if (performance.now() - sliceStarted < 3) return;
-            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
+            await waitUntilVisible();
+            if (cancelled) return;
+            // A frame can take hundreds of milliseconds on a busy GPU. Waiting
+            // for a whole rAF after every tiny CPU slice serialized preparation
+            // behind that slow render even though decoding could keep going.
+            // Yield a browser task instead, preserving input/paint opportunities.
+            if (performance.now() - sliceStarted < 5) return;
+            await new Promise(resolve => setTimeout(resolve, 0));
             sliceStarted = performance.now();
         };
         const preparationCancelled = () => cancelled || rendererFailed;
@@ -721,6 +747,7 @@ export default function SpaceScene() {
                 const stages = window.__orbitaShipStages = { started: performance.now() };
                 await nextPaint();
                 hx = await import('ship/hx9');
+                await waitUntilVisible();
                 if (cancelled) return;
                 stages.module = performance.now();
                 void displays.prepare();
@@ -746,20 +773,30 @@ export default function SpaceScene() {
                     if (parseCursor >= modelNames.length) return null;
                     const index = parseCursor++;
                     const pending = modelDownloads[index].then(download => {
+                        // Once handed to GLTFLoader, do not keep each entire
+                        // decompressed GLB alive in the settled download promise.
+                        modelDownloads[index] = null;
                         if (download.error) throw download.error;
-                        return loader.parseAsync(download.buffer, new URL('model/', document.baseURI).href);
+                        const buffer = download.buffer;
+                        download.buffer = null;
+                        return loader.parseAsync(buffer, new URL('model/', document.baseURI).href);
                     });
                     pending.catch(() => {});
                     return pending;
                 };
                 let ahead = parseNext();
                 let parseMs = 0, batchMs = 0;
+                stages.partTimings = {};
                 for (const [index, name] of modelNames.entries()) {
                     if (cancelled || rendererFailed) return;
+                    const timing = stages.partTimings[name] = { started: performance.now() };
                     const parseStarted = performance.now();
                     const result = await ahead;
+                    await waitUntilVisible();
+                    if (cancelled || rendererFailed) return;
                     ahead = parseNext();
                     parseMs += performance.now() - parseStarted;
+                    timing.parsed = performance.now();
                     if (cancelled || rendererFailed) return;
                     const part = result.scene;
                     const uniforms = hx.createFabricationUniforms();
@@ -791,19 +828,26 @@ export default function SpaceScene() {
                     const batchStarted = performance.now();
                     const batching = await batchStaticPart(part,yieldPreparation,preparationCancelled);
                     batchMs += performance.now() - batchStarted;
+                    timing.batched = performance.now();
                     if (preparationCancelled()) return;
                     window.__orbitaHx9Batches ??= {};
                     window.__orbitaHx9Batches[name] = batching;
                     // Admission comes after shader completion, not merely
                     // after GLB decoding. Existing space/camera frames keep
                     // running while the original part's programs are linked.
+                    await waitUntilVisible();
+                    if (preparationCancelled()) return;
                     if (asyncEntry) {
                         await renderer.compileAsync(part, camera, scene);
                         if (cancelled || rendererFailed) return;
                     }
+                    timing.compiled = performance.now();
                     // Submit the original maps and geometry before this part can
                     // become visible.
+                    await waitUntilVisible();
+                    if (preparationCancelled()) return;
                     await uploadPart(renderer,scene,camera,part,yieldPreparation,preparationCancelled);
+                    timing.uploaded = performance.now();
                     if (preparationCancelled()) return;
                     parts.set(name, part);
                     stages.parseMs = parseMs;
@@ -816,7 +860,10 @@ export default function SpaceScene() {
                         fabricationReady = true;
                         stages.showStarted = performance.now();
                     }
-                    await nextPaint();
+                    // Do not wait for two expensive GPU frames between parts;
+                    // release the event loop before continuing preparation.
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    sliceStarted = performance.now();
                 }
                 stages.uploaded = performance.now();
                 fabricationReady = true;
@@ -934,7 +981,7 @@ export default function SpaceScene() {
             }
             return null;
         }
-        function animateCockpit(t, dt) {
+        function animateCockpit(t, dt, assemblyDt) {
             if (introCompleted) {
                 camera.position.copy(dockPosition);
                 camera.lookAt(dockLook);
@@ -946,7 +993,7 @@ export default function SpaceScene() {
                 return;
             }
             if (fabricationReady) {
-                let next = cinematicTime + Math.min(dt,.05)*diagnosticSpeed;
+                let next = cinematicTime + assemblyDt * diagnosticSpeed;
                 // Never run past a cue whose part is still being prepared: the
                 // scan of a late part would otherwise start half finished.
                 for (const cue of hx.ASSEMBLY_CUES)
@@ -989,14 +1036,17 @@ export default function SpaceScene() {
         };
         renderer.domElement.addEventListener('webglcontextlost', onContextLost);
         const off = onFrame((f, dt) => {
-            if (rendererFailed || parked)
+            if (rendererFailed || parked || document.hidden)
                 return;
             const t = f.time;
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const rush = smooth(1.3, 9, f.speed);
             sky.rotation.set(f.pitch, f.yaw, 0);
             const shake = f.reduced ? 0 : Math.max(0, f.speed - 1.5) * 0.0007;
-            animateCockpit(t, dt);
+            const assemblyNow = performance.now();
+            const assemblyDt = document.hidden ? 0 : Math.min(1, Math.max(0, (assemblyNow - lastAssemblyFrameAt) / 1000));
+            lastAssemblyFrameAt = assemblyNow;
+            animateCockpit(t, dt, assemblyDt);
             const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
             if (introCompleted) {
                 camera.rotation.x += (-f.lookY * .028 + Math.sin(t * 47.3) * shake)*(1-readingBlend);
@@ -1043,6 +1093,18 @@ export default function SpaceScene() {
             // MENNIVERSE is not mounted until every real cockpit assembly has been
             // built and the combined scene has submitted a frame.
             realRenderedFrames++;
+            // Separate genuine rendering/assembly progress from the final
+            // readiness event. Slow hardware can take much longer than a fixed
+            // timeout while still producing real frames and loading parts.
+            const progressNow = performance.now();
+            // Keep reporting successful renders after assembly as well. An
+            // iframe renderer can stop after READY without firing iframe.onerror;
+            // the parent can then offer recovery instead of leaving a dead frame.
+            if (progressNow - lastProgressSent >= 1500) {
+                lastProgressSent = progressNow;
+                window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_PROGRESS', renderedFrames: realRenderedFrames,
+                    loadedParts: parts.size, assemblyTime: cinematicTime }, window.location.origin);
+            }
             if (!startModel && realRenderedFrames >= 2) {
                 startModel = true;
                 progress('space');
@@ -1077,14 +1139,21 @@ export default function SpaceScene() {
         const release = (deferred = false) => {
             if (cancelled) return;
             cancelled = true;
+            wakePreparation();
+            document.removeEventListener('visibilitychange', wakePreparation);
             parked = true;
             off();
-            window.removeEventListener('ORBITA_SPACE_RELEASE', release);
+            window.removeEventListener('ORBITA_SPACE_RELEASE', onRelease);
             window.removeEventListener('ORBITA_SPACE_PARK',park);
             window.removeEventListener('message',retireMessage);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+            // The ship is no longer visible once the island handoff begins.
+            // Return its GPU allocation immediately, before the island's
+            // landing frame can compete with it; CPU cleanup remains sliced.
+            renderer.forceContextLoss();
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
+            document.removeEventListener('visibilitychange', resetAssemblyClock);
             displays.dispose();
             readingView.dispose();
             const resources = new Set(disposables);
@@ -1107,13 +1176,13 @@ export default function SpaceScene() {
                 while (queue.length && (!deferred || performance.now()-started < 2));
                 if (queue.length) { setTimeout(drain,16); return; }
                 renderer.dispose();
-                renderer.forceContextLoss();
                 renderer.domElement.remove();
                 window.parent.postMessage({type:'ORBITA_SPACE_RELEASED'},location.origin);
             };
             if (deferred) setTimeout(drain,0); else drain();
         };
-        window.addEventListener('ORBITA_SPACE_RELEASE', release);
+        const onRelease = () => release(true);
+        window.addEventListener('ORBITA_SPACE_RELEASE', onRelease);
         return () => release(false);
     }, []);
     return _jsx("div", { ref: hostRef, className: "space-host", "aria-hidden": "true" });

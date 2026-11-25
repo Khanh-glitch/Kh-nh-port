@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS, openExternal } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast, useStore } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex } from '../gfx'
+import { beamGeometry, beamMaterial, canvasTex } from '../gfx'
 import { useReality } from '../reality/state'
 import { Hit } from './Hit'
 import { DomOcclusion } from './domOcclusion'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
-import { SEATS, DEFAULT_SEAT } from './cinema/seats'
+import { SEATS, DEFAULT_SEAT, SCREEN_LOCAL, SCREEN_HALF_W, SCREEN_HALF_H } from './cinema/seats'
 import { film } from './cinema/ambientFilm'
-import { aimOnPicture, drawPickList } from './cinema/pickList'
+import { aimOnPicture, tileRect, PICK_W, PICK_H } from './cinema/pickList'
 import { screenPlan } from './cinema/screenPlan'
 import { create } from 'zustand'
 
@@ -357,7 +358,7 @@ function CinemaTeaser() {
 const CINEMA_READABLE_RANGE = 40
 const SW = 1024
 const SH = 450
-function posterTex(title: string, a: string, b: string, sub: string) {
+function posterTex(a: string, b: string) {
   return canvasTex(256, 384, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, w, h)
     g.addColorStop(0, a)
@@ -375,12 +376,6 @@ function posterTex(title: string, a: string, b: string, sub: string) {
       ctx.arc(w / 2, h * 0.42, 28 + i * 14, 0, Math.PI * 2)
       ctx.stroke()
     }
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#fff'
-    ctx.font = `800 30px ${FONT}`
-    ctx.fillText(title, w / 2, h * 0.8)
-    ctx.font = `500 13px ${FONT}`
-    ctx.fillText(sub, w / 2, h * 0.86)
   }).tex
 }
 
@@ -433,6 +428,7 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
   // seat can never end with a pointer that cannot press a row.
   st.setFree(false)
   st.setPaused(false)
+  if (st.panel) st.openPanel(null)
   if (!document.pointerLockElement && !st.touch) {
     const el = canvasRef.el
     if (el) {
@@ -444,7 +440,7 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
       }
     }
   }
-  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · Esc đứng dậy`, 4600)
+  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · E / Esc đứng dậy`, 4600)
 }
 export const seatStand = () => {
   const st = useStore.getState()
@@ -537,7 +533,8 @@ export function Cinema() {
     return c.getContext('2d', { willReadFrequently: true })!
   }, [])
   const st = useRef({ reel: 0, reelT: 0, flash: 0, lastDraw: 0, scoreOn: false, lastAvg: 0 }).current
-  // Which painted row the crosshair is on. Read by the screen's own click and
+  const [aimedTile, setAimedTile] = useState(-1)
+  // Which painted card the crosshair is on. Read by the screen's own click and
   // by the painter, so what is lit is exactly what a press would choose.
   const aimRow = useRef(-1)
   const aimDir = useMemo(() => new THREE.Vector3(), [])
@@ -551,9 +548,9 @@ export function Cinema() {
   const col = useMemo(() => new THREE.Color(), [])
   const posters = useMemo(
     () => [
-      posterTex('ÁNH SÁNG', '#ff2bd6', '#2b1bff', 'VISUAL AMBIENCE'),
-      posterTex('CHUYỂN ĐỘNG', '#ff7a1f', '#7a0a2a', 'VISUAL AMBIENCE'),
-      posterTex('KHÔNG GIAN', '#2bffd0', '#1a2bff', 'VISUAL AMBIENCE'),
+      posterTex('#ff2bd6', '#2b1bff'),
+      posterTex('#ff7a1f', '#7a0a2a'),
+      posterTex('#2bffd0', '#1a2bff'),
     ],
     [],
   )
@@ -640,6 +637,8 @@ export function Cinema() {
         insideRef.current = inRoom
         setInside(inRoom)
         if (inRoom) {
+          const openPanelId = useStore.getState().panel
+          if (openPanelId && openPanelId !== 'cinema') useStore.getState().openPanel(null)
           // World ambient and exterior lights also penetrate walls in Three.js.
           // Save visibility once on entry and restore it on exit or unmount.
           scene.traverse(object => {
@@ -701,30 +700,14 @@ export function Cinema() {
         PROJECT_FILMS.length,
       )
       const row = aim.row
-      aimRow.current = row
-      if (plan.redraw) {
-        st.lastDraw = t
-        drawPickList(screenTex.ctx, { t, aimRow: row, rows: PROJECT_FILMS.map((f) => f.label) })
-        screenTex.tex.needsUpdate = true
-      }
+      if (aimRow.current !== row) { aimRow.current = row; setAimedTile(row) }
+      if (plan.redraw) st.lastDraw = t
     } else if (plan.redraw) {
       aimRow.current = -1
       st.lastDraw = t
       const ctx = screenTex.ctx
       ctx.save()
-      if (plan.mode === 'lobby') {
-        // Standing anywhere in the room: the six films and one line saying what
-        // to do. It costs six canvas paints a second and it is never black.
-        drawPickList(ctx, {
-          t,
-          aimRow: -1,
-          rows: PROJECT_FILMS.map((f) => f.label),
-          headline: 'SÁU PHIM ĐANG CHIẾU',
-          footer: 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI · ESC ĐỂ RA',
-        })
-      } else {
-        film(ctx, SW, SH, t, st.reel, st.reelT)
-      }
+      film(ctx, SW, SH, t, st.reel, st.reelT)
       ctx.restore()
       if (st.flash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${st.flash})`
@@ -789,25 +772,6 @@ export function Cinema() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const marquee = useMemo(
-    () =>
-      canvasTex(1024, 192, (ctx, w, h) => {
-        ctx.fillStyle = '#0a0406'
-        ctx.fillRect(0, 0, w, h)
-        ctx.textAlign = 'center'
-        ctx.shadowColor = '#ff3b3b'
-        ctx.shadowBlur = 28
-        ctx.fillStyle = '#ffd6d6'
-        ctx.font = `800 96px ${FONT}`
-        ctx.fillText('MINI CINEMA', w / 2, 112)
-        ctx.shadowBlur = 8
-        ctx.font = `600 32px ${FONT}`
-        ctx.fillStyle = '#ff8a8a'
-        ctx.fillText('FILM · SOCIAL · VOICE · EDITING', w / 2, 163)
-      }).tex,
-    [],
-  )
-
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
       <LocalCinemaFilm index={projectFilm} onNext={filmEnded} onFail={filmFailed} />
@@ -823,13 +787,32 @@ export function Cinema() {
         rightDoor={rightDoor}
         bulbs={bulbs}
         bulbCount={bulbPos.length}
-        marquee={marquee}
         posters={posters}
         teaser={<CinemaTeaser />}
         screenTex={screenTex.tex}
         beamGeo={beamGeo}
         beamMat={beamMat}
       />
+      {projectFilm === null && inside && <group position={[SCREEN_LOCAL[0], SCREEN_LOCAL[1], SCREEN_LOCAL[2] + 0.07]}>
+        <mesh position={[0, 0, -0.07]}><boxGeometry args={[8.25, 3.63, 0.05]} /><meshBasicMaterial color="#080c16" /></mesh>
+        <Suspense fallback={null}>
+          <Text font={SPATIAL_FONT} position={[-3.65, 1.35, 0.05]} anchorX="left" fontSize={0.28} color="#ff8a8a">{seated && chooser ? 'CHỌN PHIM' : 'SÁU PHIM ĐANG CHIẾU'}</Text>
+          <Text font={SPATIAL_FONT} position={[0, -1.65, 0.05]} fontSize={0.15} color="#d7e3f0">{seated && chooser ? 'NGẮM VÀ CHỌN · PHÍM 1–6 · E / ESC ĐỨNG DẬY' : 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI'}</Text>
+          {PROJECT_FILMS.map((filmEntry, i) => {
+            const r = tileRect(i, PROJECT_FILMS.length)
+            const x = ((r.x + r.w / 2) / PICK_W - 0.5) * SCREEN_HALF_W * 2
+            const y = (0.5 - (r.y + r.h / 2) / PICK_H) * SCREEN_HALF_H * 2
+            const w = r.w / PICK_W * SCREEN_HALF_W * 2
+            const h = r.h / PICK_H * SCREEN_HALF_H * 2
+            const active = seated && chooser && aimedTile === i
+            return <group key={filmEntry.id} position={[x, y, 0.04]}>
+              <mesh><boxGeometry args={[w * 0.96, h * 0.9, active ? 0.16 : 0.07]} /><meshStandardMaterial color={active ? '#552336' : '#172332'} emissive={active ? '#742638' : '#000000'} emissiveIntensity={0.5} /></mesh>
+              <Text font={SPATIAL_FONT} position={[-w * 0.4, h * 0.2, 0.10]} anchorX="left" fontSize={0.14} color="#ff9494">{String(i + 1).padStart(2, '0')}</Text>
+              <Text font={SPATIAL_FONT} position={[0, -0.03, 0.10]} fontSize={0.17} maxWidth={w * 0.8} textAlign="center" color="white">{filmEntry.label}</Text>
+            </group>
+          })}
+        </Suspense>
+      </group>}
       <pointLight position={[0, 4.2, 0]} color="#ffb98a" intensity={projectFilm === null ? 22 : 0} distance={13} decay={2} />
       <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={projectFilm === null ? 55 : 0} distance={13} decay={2} />
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />

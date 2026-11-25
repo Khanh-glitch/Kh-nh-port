@@ -7,7 +7,7 @@ import { closePanel, resumeGame, startGame } from '../scene/Player'
 import { LoadReport } from './LoadReport'
 import { useOrbVisit } from '../scene/orbVisit'
 import { useShow } from '../stage/showState'
-import { ISLAND_FACTS } from '../content'
+import { ISLAND_FACTS, PANELS } from '../content'
 
 // The published stylesheet is a reduced Tailwind build. Utilities written
 // after it was generated — arbitrary values like `bottom-[11rem]`, and even
@@ -71,18 +71,38 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     // choose retry (fast) OR the real 3D island fallback (on demand).
   }, [])
   const [islandTrouble, setIslandTrouble] = useState(false)
+  const [shipSlow, setShipSlow] = useState(false)
+  const [shipWait, setShipWait] = useState(false)
+  const manualRecovery = useRef(false)
+  const recoveryDismissedUntil = useRef(0)
+  const [shipParts, setShipParts] = useState<number | null>(null)
+  const [shipActive, setShipActive] = useState(false)
+  const [shipStalled, setShipStalled] = useState(false)
+  const lastShipFrame = useRef(0)
   const [attempt, setAttempt] = useState(0)
+  const enterReadyIsland = useCallback(() => {
+    // The ship is behind the handoff flash as soon as play starts. Release its
+    // WebGL context immediately instead of keeping it until landing finishes.
+    frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    onWarpReveal?.()
+    startGame()
+  }, [onWarpReveal])
 
   useEffect(() => {
     const origin = window.location.origin
-    const started = performance.now()
+    let started = performance.now()
+    let hiddenAt = document.hidden ? started : 0
+    let lastAssemblyProgress = started
+    let mostParts = 0
+    let mostAssemblyTime = 0
     let islandMountRaf = 0
     let disposed = false
     const prepareIsland = () => {
       if (disposed || fallbackReported.current || islandRequestedAt.current) return
       islandRequestedAt.current = performance.now()
-      // The assembled cockpit has already painted. Prepare while the visitor
-      // reads it, rather than putting all scene construction on the click.
+      // Prepare only after the visitor asks to visit the island. Keeping a
+      // second, complete 3D renderer behind an idle cockpit doubled memory use
+      // and could crash the whole browser frame, not just the ship iframe.
       islandMountRaf = requestAnimationFrame(() => {
         islandMountRaf = requestAnimationFrame(() => {
           if (!disposed && !fallbackReported.current) onSpacePresented()
@@ -93,7 +113,27 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin ||
           event.source !== frame.current?.contentWindow) return
-      const data = event.data as { type?: string; averageMs?: number; maxMs?: number }
+      const data = event.data as { type?: string; averageMs?: number; maxMs?: number; reason?: string; renderedFrames?: number; loadedParts?: number; assemblyTime?: number }
+      if (data?.type === 'ORBITA_SPACE_FRAME_PROGRESS') {
+        // This heartbeat is emitted only after renderer.render succeeds. It is
+        // evidence of a recent frame, not proof that loading will complete.
+        lastShipFrame.current = performance.now()
+        setShipStalled(false)
+        const parts = Number.isInteger(data.loadedParts) && data.loadedParts! >= 0 && data.loadedParts! <= 6 ? data.loadedParts! : null
+        const time = Number.isFinite(data.assemblyTime) && data.assemblyTime! >= 0 && data.assemblyTime! <= 60 ? data.assemblyTime! : null
+        if (parts !== null) setShipParts(parts)
+        if ((parts !== null && parts > mostParts) || (time !== null && time > mostAssemblyTime + .01)) {
+          mostParts = Math.max(mostParts, parts ?? 0)
+          mostAssemblyTime = Math.max(mostAssemblyTime, time ?? 0)
+          lastAssemblyProgress = lastShipFrame.current
+          if (!manualRecovery.current) setShipSlow(false)
+        }
+        ;(window as unknown as {__orbitaSpaceProgress?: unknown}).__orbitaSpaceProgress = {
+          renderedFrames: data.renderedFrames, loadedParts: data.loadedParts,
+          assemblyTime: data.assemblyTime, at: lastShipFrame.current,
+        }
+        return
+      }
       if (data?.type === 'ORBITA_SPACE_RELEASED' && useStore.getState().phase==='playing') {
         onRetired?.()
         return
@@ -108,11 +148,19 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       if (data?.type === 'ORBITA_SPACE_FRAME_READY') {
         if (spacePainted.current || fallbackReported.current) return
         spacePainted.current = true
+        lastShipFrame.current = performance.now()
         setFailure(null)
+        setShipSlow(false)
+      }
+      if (data?.type === 'ORBITA_SPACE_PREPARE' && spacePainted.current && !fallbackReported.current) {
         prepareIsland()
       }
-      if (data?.type === 'ORBITA_SPACE_RENDERER_FAILED')
-        failSpace('Không khởi tạo được WebGL của phi thuyền.')
+      if (data?.type === 'ORBITA_SPACE_RENDERER_FAILED') {
+        // Preserve the actual failure for debugging. A slow render is not a
+        // renderer error, and must never be reported as unsupported hardware.
+        ;(window as unknown as {__orbitaSpaceFailure?: string}).__orbitaSpaceFailure = data.reason || 'unknown'
+        failSpace(data.reason || 'Không khởi tạo được buồng lái.')
+      }
       if (data?.type === 'ORBITA_SPACE_ENGAGE' && spacePainted.current && !engaged.current && !fallbackReported.current) {
         engaged.current = true
         prepareIsland()
@@ -121,11 +169,30 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
         warpStarted.current = true
-        onWarpReveal?.()
-        startGame()
+        enterReadyIsland()
       }
     }
     window.addEventListener('message', onMessage)
+    // Background tabs can legitimately stop rendering. Give them a fresh
+    // grace period on return rather than diagnosing suspension as a crash.
+    const onVisibility = () => {
+      const now = performance.now()
+      if (document.hidden) {
+        hiddenAt = now
+      } else {
+        if (hiddenAt) {
+          const paused = Math.max(0, now - hiddenAt)
+          started += paused
+          lastAssemblyProgress += paused
+          if (islandRequestedAt.current) islandRequestedAt.current += paused
+          if (recoveryDismissedUntil.current) recoveryDismissedUntil.current += paused
+          hiddenAt = 0
+        }
+        lastShipFrame.current = now
+        setShipStalled(false)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
 
     // No percent is inferred from elapsed time, rAF ticks, or an unrelated
     // HEX/Colossus warmup. The island must actually render after Suspense
@@ -140,7 +207,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       entry.current.ready = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
-        : !shipRendered ? 'rendering-space' : 'rendering-island'
+        : !shipRendered ? 'rendering-space'
+        : !islandRequestedAt.current ? 'awaiting-request' : 'rendering-island'
       const prep=window as unknown as {
         __orbitaExhibitPrep?:{mounted:number;total:number}
         __orbitaSkyBake?:{status:string;done:number;total:number}
@@ -164,7 +232,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
       const progress=ready?100:completedProgress.current
-      const stage=ready?'Sẵn sàng':shipRendered?'Đang dựng hòn đảo':'Đang mở buồng lái'
+      const stage=ready?'Sẵn sàng':!shipRendered?'Đang mở buồng lái':islandRequestedAt.current?'Đang dựng hòn đảo':'Nhấn J để chuẩn bị hòn đảo'
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -179,12 +247,26 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         ready, progress, status, stage,
       }, origin)
 
-      if (!shipRendered && !fallbackReported.current && now-started>300000)
-        failSpace('Phi thuyền chưa dựng được khung hình đầu.')
+      // A long but advancing fabrication is normal, not a startup failure.
+      // Offer optional recovery after 30s; expand it automatically only when
+      // no part or assembly progress has occurred for 30s. A real failure
+      // still uses the explicit error path above.
+      if (!document.hidden && !shipRendered && !fallbackReported.current && now - started > 30000) {
+        setShipWait(true)
+        if (now - lastAssemblyProgress > 30000 && now > recoveryDismissedUntil.current) setShipSlow(true)
+        setShipActive(lastShipFrame.current > 0 && now-lastShipFrame.current < 10000)
+      }
+      // An iframe may crash without onError. A missing heartbeat is not proof
+      // of a crash, so offer recovery rather than claiming the renderer failed.
+      // Do not run during warp, retirement, or normal background throttling.
+      if (shipRendered && !retiring && !engaged.current && !failureRef.current &&
+          document.visibilityState === 'visible' && lastShipFrame.current > 0 &&
+          now-lastShipFrame.current > 45000 && now > recoveryDismissedUntil.current) {
+        setShipStalled(true)
+      }
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
-      if ((shipRendered || fallbackReported.current) && !islandRendered &&
-          islandRequestedAt.current > 0 && now-islandRequestedAt.current>150000) setIslandTrouble(true)
+      if (!document.hidden && !islandRendered && islandRequestedAt.current > 0 && now-islandRequestedAt.current>150000) setIslandTrouble(true)
       if (islandRendered) setIslandTrouble(false)
     }
     const heartbeat = window.setInterval(update, 150)
@@ -194,21 +276,17 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       cancelAnimationFrame(islandMountRaf)
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [attempt, onSpacePresented, onWarpReveal, failSpace, onRetired])
+  }, [attempt, onSpacePresented, enterReadyIsland, failSpace, onRetired, retiring])
 
   useEffect(()=>{
     if(!retiring)return
-    let fallback=0
-    const timer=window.setInterval(()=>{
-      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
-      if(!landing || landing.active)return
-      window.clearInterval(timer)
-      frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
-      // A crashed iframe cannot acknowledge cleanup; remove it after landing.
-      fallback=window.setTimeout(()=>onRetired?.(),10000)
-    },150)
-    return ()=>{window.clearInterval(timer);window.clearTimeout(fallback)}
+    // Repeat in case the first handoff message raced a navigation. A crashed
+    // iframe cannot acknowledge cleanup, so remove it after a bounded wait.
+    frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    const fallback=window.setTimeout(()=>onRetired?.(),10000)
+    return ()=>window.clearTimeout(fallback)
   },[retiring,onRetired])
 
   // A key pressed before clicking the ship still targets the parent document.
@@ -216,19 +294,20 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   useEffect(()=>{
     if(retiring)return
     const key=(event:KeyboardEvent)=>{
-      if(event.code!=='KeyE'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
+      if((event.code!=='KeyE' && event.code!=='KeyJ')||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
       const target=event.target
-      if(target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select')))return
+      if(target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,button,a,[role="button"]')))return
       if(!spacePainted.current||engaged.current||failureRef.current)return
       event.preventDefault()
       event.stopImmediatePropagation()
-      frame.current?.contentWindow?.postMessage({type:'ORBITA_READING_TOGGLE'},location.origin)
+      frame.current?.contentWindow?.postMessage({type:event.code==='KeyE'?'ORBITA_READING_TOGGLE':'ORBITA_HX9_ENTER'},location.origin)
     }
     window.addEventListener('keydown',key,true)
     return ()=>window.removeEventListener('keydown',key,true)
   },[retiring])
 
   const requestFallback = () => {
+    manualRecovery.current = true
     if (!fallbackRequested) {
       setFallbackRequested(true)
       islandRequestedAt.current = performance.now()
@@ -237,14 +316,32 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       requestAnimationFrame(() => requestAnimationFrame(onSpaceUnavailable))
       return
     }
-    if (islandReady) startGame()
+    if (islandReady) { enterReadyIsland() }
+  }
+
+  const openBasicPortfolio = () => {
+    const fallback = document.getElementById('orbita-fallback')
+    if (!fallback) return
+    document.body.classList.add('orbita-basic-portfolio')
+    window.dispatchEvent(new Event('orbita-open-basic'))
+    fallback.focus()
   }
 
   const retryShip = () => {
     failureRef.current = null
     setFailure(null)
     setIslandTrouble(false)
+    setShipSlow(false)
+    setShipWait(false)
+    manualRecovery.current = false
+    recoveryDismissedUntil.current = 0
+    setShipParts(null)
+    setShipActive(false)
+    setShipStalled(false)
+    lastShipFrame.current = 0
     setFallbackRequested(false)
+    ;(window as unknown as {__orbitaSpaceProgress?: unknown; __orbitaSpaceFailure?: string}).__orbitaSpaceProgress = undefined
+    ;(window as unknown as {__orbitaSpaceFailure?: string}).__orbitaSpaceFailure = undefined
     fallbackReported.current = false
     spacePainted.current = false
     entry.current.ready = false
@@ -276,9 +373,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     {failure && (
       <div className="absolute inset-0 z-40 flex flex-col items-center justify-center text-center"
         style={{ background: '#02040a', padding: '0 24px', gap: 10 }}>
-        <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>Bản 3D không mở được trên máy này.</p>
-        <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.55)' }}>
-          Buồng lái chưa mở được trên máy này. Có thể vào thẳng hòn đảo, hoặc thử lại bản 3D.
+        <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>Buồng lái 3D gặp lỗi khi khởi động.</p>
+        <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.7)' }}>
+          Có thể thử lại, vào trực tiếp đảo 3D hoặc xem hồ sơ cơ bản.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 10 }}>
           <button onClick={requestFallback}
@@ -291,6 +388,44 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
             style={{ ...BTN, border: '1px solid rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.72)' }}>
             THỬ LẠI BẢN 3D
           </button>
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>XEM HỒ SƠ CƠ BẢN</button>}
+        </div>
+      </div>
+    )}
+    {shipStalled && !failure && !retiring && (
+      <div role="status" className="absolute inset-0 z-50 flex flex-col items-center justify-center text-center"
+        style={{background:'#02040a',padding:'0 24px',gap:12}}>
+        <p style={{fontSize:16,color:'#e5f3ff'}}>Chưa nhận được khung hình từ buồng lái.</p>
+        <p style={{maxWidth:420,fontSize:13,lineHeight:1.6,color:'rgba(255,255,255,.7)'}}>
+          Trang có thể đang bị quá tải hoặc tạm dừng. Bạn có thể chờ thêm, thử lại hoặc xem hồ sơ cơ bản.
+        </p>
+        <div style={{display:'flex',justifyContent:'center',gap:8,flexWrap:'wrap'}}>
+          <button onClick={retryShip} style={BTN_PRIMARY}>THỬ LẠI BẢN 3D</button>
+          <button onClick={() => { recoveryDismissedUntil.current=performance.now()+30000; setShipStalled(false) }} style={BTN}>TIẾP TỤC CHỜ</button>
+          {islandReady && <button onClick={enterReadyIsland} style={BTN}>VÀO ĐẢO 3D</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>HỒ SƠ CƠ BẢN</button>}
+        </div>
+      </div>
+    )}
+    {shipWait && !shipSlow && !failure && !retiring && !spacePainted.current && (
+      <button onClick={() => { manualRecovery.current = true; setShipSlow(true) }}
+        style={{ ...BTN, position:'absolute', bottom:16, right:16, zIndex:40, padding:'7px 12px', fontSize:11, background:'rgba(4,9,18,.85)' }}>
+        TÙY CHỌN TẢI
+      </button>
+    )}
+    {shipSlow && !islandTrouble && !failure && !retiring && !spacePainted.current && (
+      <div role="status" style={{ position: 'absolute', bottom: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 40, width: 'min(90vw, 520px)', padding: 14, borderRadius: 12, background: 'rgba(4,9,18,.92)', border: '1px solid rgba(127,220,255,.3)', textAlign: 'center' }}>
+        <p style={{ margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: '#d7eafa' }}>
+          Buồng lái đang chuẩn bị. {shipActive ? 'Vừa nhận được khung hình mới.' : 'Chưa nhận được khung hình gần đây.'}
+          {shipParts !== null && ` Đã chuẩn bị ${shipParts}/6 phần của buồng lái.`} Có thể tiếp tục chờ, thử lại hoặc vào đảo trực tiếp.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button onClick={requestFallback} disabled={fallbackRequested && !islandReady} style={{ ...BTN_PRIMARY, padding: '8px 14px', opacity: fallbackRequested && !islandReady ? 0.5 : 1 }}>
+            {!fallbackRequested ? 'THỬ VÀO ĐẢO 3D' : islandReady ? 'VÀO ĐẢO 3D' : 'ĐANG DỰNG ĐẢO'}
+          </button>
+          <button onClick={retryShip} style={{ ...BTN, padding: '8px 14px' }}>THỬ LẠI</button>
+          {!fallbackRequested && <button onClick={() => { manualRecovery.current = false; recoveryDismissedUntil.current = performance.now() + 30000; setShipSlow(false) }} style={{ ...BTN, padding: '8px 14px' }}>TIẾP TỤC CHỜ</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '8px 14px' }}>HỒ SƠ CƠ BẢN</button>}
         </div>
       </div>
     )}
@@ -298,9 +433,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         assembly, and the visitor used to have no way to stop waiting for the
         part he did not ask for. This appears only when the island has really
         painted, so it can never skip into an empty scene. */}
-    {islandReady && !failure && !retiring && (
+    {islandReady && !failure && !retiring && !(shipSlow && fallbackRequested && !spacePainted.current) && (
       <div className="absolute z-40 flex flex-col items-center" style={{ bottom: 22, left: '50%', transform: 'translateX(-50%)', gap: 6 }}>
-        <button onClick={() => { onWarpReveal?.(); startGame() }}
+        <button onClick={enterReadyIsland}
           style={{ ...BTN_PRIMARY, padding: '11px 20px' }}>
           VÀO ĐẢO NGAY
         </button>
@@ -322,6 +457,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
             style={{ ...BTN, padding: '9px 16px', border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.75)' }}>
             THỬ LẠI BẢN 3D
           </button>
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '9px 16px' }}>HỒ SƠ CƠ BẢN</button>}
         </div>
       </div>
     )}
@@ -372,59 +508,6 @@ function Minimap({ mark }: { mark?: string | null }) {
 // visitor reaches by pressing a key he does not know about yet. This teaches
 // the three actions once and then gets out of the way: it disappears on the
 // first movement key, or after fourteen seconds of standing still.
-function FirstRunControls() {
-  const touch = useStore((s) => s.touch)
-  const [shown, setShown] = useState(true)
-  useEffect(() => {
-    if (!shown) return
-    const off = () => setShown(false)
-    const onKey = (e: KeyboardEvent) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) off()
-    }
-    const timer = window.setTimeout(off, 12000)
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('pointerdown', off)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', off)
-    }
-  }, [shown])
-  return (
-    <div
-      className="pointer-events-none absolute left-1/2 -translate-x-1/2"
-      style={{ bottom: 28, opacity: shown ? 1 : 0, transition: 'opacity 700ms' }}
-      aria-hidden={!shown}
-    >
-      <div className="flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[12px] text-white/85 backdrop-blur-md">
-        {touch ? (
-          <>
-            <span>kéo để nhìn</span>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
-            <span>đứng gần rồi chạm</span>
-            <Kbd>MỞ</Kbd>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
-            <span>chạm bản đồ để xem mục lục</span>
-          </>
-        ) : (
-          <>
-            <Kbd>W</Kbd>
-            <Kbd>A</Kbd>
-            <Kbd>S</Kbd>
-            <Kbd>D</Kbd>
-            <span>di chuyển</span>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
-            <span>nhìn để chọn</span>
-            <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
-            <Kbd>E</Kbd>
-            <span>mở hồ sơ</span>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
 // Nine coloured dots with no names is a compass, not a map. This is the same
 // map with the names on it: what each landmark holds, using the counts the
 // panels already print, so the two can never disagree.
@@ -506,26 +589,8 @@ function Hud() {
           <div className={`rounded-full border transition-all duration-200 ${hover ? 'h-9 w-9 border-white/90 bg-white/10 shadow-[0_0_24px_rgba(255,255,255,0.6)]' : 'h-1.5 w-1.5 border-white/70 bg-white/80'}`} />
         </div>
       )}
-      {/* prompt */}
-      {active && hover && !!hover.label && (
-        <div className="absolute left-1/2 top-[58%] flex -translate-x-1/2 flex-col items-center gap-2 animate-[fadeUp_0.25s_ease-out_both]">
-          <div className="rounded-full border border-white/15 bg-black/45 px-5 py-1.5 text-[11px] font-semibold tracking-[0.35em] text-white backdrop-blur-md">{hover.label.toUpperCase()}</div>
-          {!touch && (
-            <div className="flex items-center gap-4 text-[12px] text-white/85 drop-shadow">
-              {hover.hint && (
-                <span className="flex items-center gap-1.5">
-                  <Kbd>CLICK</Kbd> {hover.hint}
-                </span>
-              )}
-              {hover.hasPanel && (
-                <span className="flex items-center gap-1.5">
-                  <Kbd>E</Kbd> Xem hồ sơ
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {/* SpatialHint is attached to the targeted object; keep its text for assistive technology. */}
+      {active && hover && <span className="sr-only" role="status">{hover.label} {hover.hint}</span>}
       {/* Màn đen ngắn che chỗ cắt cảnh: vào thì tối trước rồi mở ra khi camera
           đang lao vào; ra thì tối dần rồi mở ra khi đã về lại đảo. */}
       <div
@@ -563,31 +628,20 @@ function Hud() {
       {active && indexOpen && (
         <IslandIndex mark={mark} onMark={setMark} onClose={() => setIndexOpen(false)} />
       )}
-      {active && !focus && <FirstRunControls />}
+      <span className="sr-only">Di chuyển bằng W A S D; nhìn hoặc chạm để chọn; nhấn E hoặc click để mở hồ sơ.</span>
       <span className="sr-only" role="status" aria-live="polite">{toast}</span>
     </div>
   )
 }
 
-function PanelView() {
-  // The panel is 3D now: see `scene/FloatingPanel.tsx`. It floats in world space
-  // next to the exhibit that was clicked, rotates with the visitor, and leaves
-  // the scene fully visible — the same behaviour as the Main Stage's info veil,
-  // which was the one surface that never covered the screen.
-  //
-  // What is left here is only the part that cannot live in the scene graph:
-  //
-  //   · the invisible WALK-THROUGH LAYER. It is what makes clicking beside the
-  //     card feel like clicking beside a card: the wrapper stays click-through
-  //     so the canvas keeps receiving input, while the strip over the half of
-  //     the screen the card does not occupy swallows the click and closes it.
-  //     Without it, clicking "past" the card would pick whatever exhibit is
-  //     behind it and open a different panel.
-  //
-  // The card's own ink, type and hit areas are drawn in the 3D card, so there is
-  // no duplicated content and no way for the two to disagree.
+export function PanelView() {
+  // The readable HTML alternative is focus-revealed for keyboard and assistive
+  // users; the normal visual controls stay in the 3D scene.
   const id = useStore((s) => s.panel)
+  const [reading, setReading] = useState(false)
+  useEffect(() => setReading(false), [id])
   if (!id) return null
+  const panel = PANELS[id]
   return (
     <div
       className="absolute inset-0 z-40 flex"
@@ -599,6 +653,23 @@ function PanelView() {
         overflow: 'hidden',
       }}
     >
+      <button type="button" onFocus={() => setReading(true)} onClick={() => setReading(true)}
+        style={{ position:'absolute', width:1, height:1, padding:0, overflow:'hidden', clipPath:'inset(50%)', whiteSpace:'nowrap' }}>
+        Mở bản đọc hồ sơ có thể dùng bàn phím
+      </button>
+      {reading && <section aria-label={`Bản đọc ${panel.title}`} style={{ position:'absolute', top:16, left:16, width:'min(90vw, 480px)', maxHeight:'85vh', overflowY:'auto', pointerEvents:'auto', background:'#07111f', color:'#f6faff', padding:22, borderRadius:14, border:`1px solid ${panel.accent}`, boxShadow:'0 8px 28px #000a', fontFamily:'system-ui, sans-serif' }}>
+        <p style={{ color:panel.accent }}>{panel.kicker}</p>
+        <h2>{panel.title}</h2><p>{panel.subtitle}</p>
+        {panel.body.map((text,i) => <p key={i}>{text}</p>)}
+        <ul>{panel.stats.map((stat,i) => <li key={i}><strong>{stat.v}</strong> {stat.k}</li>)}</ul>
+        {panel.action && <p><a href={panel.action.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{panel.action.label}</a></p>}
+        <h3>KHÁM PHÁ</h3>
+        <ul>{panel.items.map((item,i) => <li key={i} style={{marginBottom:10}}>
+          {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{item.name}</a> : <strong>{item.name}</strong>}
+          {' · '}{item.meta}{item.desc && ` · ${item.desc}`}
+        </li>)}</ul>
+        <button type="button" onClick={() => setReading(false)} style={{ ...BTN, background:'#142a39' }}>ẨN BẢN ĐỌC</button>
+      </section>}
       {/* The way out has to be findable while the card is up. The old control
           was a 24-pixel-tall `ESC ✕` in the corner: the owner pressed E, saw
           panels and a returned cursor, and could not find it. This one says what
@@ -683,7 +754,16 @@ function TouchControls() {
   const panel = useStore((s) => s.panel)
   const knob = useRef<HTMLDivElement>(null)
   const origin = useRef<{ x: number; y: number; id: number } | null>(null)
-  if (!touch || phase !== 'playing' || panel) return null
+  const active = touch && phase === 'playing' && !panel
+  useEffect(() => {
+    if (active) return
+    origin.current = null
+    input.moveX = 0
+    input.moveY = 0
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' }))
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }))
+  }, [active])
+  if (!active) return null
   const set = (dx: number, dy: number) => {
     const max = 48
     const l = Math.hypot(dx, dy)
@@ -724,6 +804,8 @@ function TouchControls() {
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-sm font-bold text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('KeyE', true)}
           onPointerUp={() => key('KeyE', false)}
+          onPointerCancel={() => key('KeyE', false)}
+          onPointerLeave={() => key('KeyE', false)}
         >
           MỞ
         </button>
@@ -732,6 +814,8 @@ function TouchControls() {
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-lg text-white backdrop-blur-md active:scale-95"
           onPointerDown={() => key('Space', true)}
           onPointerUp={() => key('Space', false)}
+          onPointerCancel={() => key('Space', false)}
+          onPointerLeave={() => key('Space', false)}
         >
           ⤒
         </button>

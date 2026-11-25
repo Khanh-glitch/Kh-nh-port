@@ -1,15 +1,9 @@
 @import url('./exhibition-fonts.css');
+@import url('./lite-fonts.css');
 
 /* HX-9 / TRIAD DISPLAY SYSTEM · 17 NOV 2026
-   Every visible pixel of the cockpit's six screens is a CanvasTexture painted
-   onto the original GLB surfaces (src/exhibition.js), so there is no projected
-   DOM layer, no CSS 3D transform and no per-frame layout work.
-
-   What remains here is the accessible counterpart of that canvas: one hidden
-   text mirror per recruiter screen that carries the same owner-supplied facts,
-   the real profile links and a launch control. It is focus-revealed, so a
-   keyboard or screen-reader visitor can read and operate the displays without
-   the pixels being duplicated on screen. */
+   The visible instruments are in-world geometry. The focus-revealed DOM
+   mirror supplies keyboard and assistive access to the same controls. */
 .hx9-exhibition { position:fixed; inset:0; z-index:3; pointer-events:none; color:#eef3f7; font-family:Manrope,'Segoe UI',sans-serif; }
 /* The glass is a swipe surface: never let the browser scroll it while the
    visitor drags across the displays. */
@@ -17,16 +11,9 @@
 .hx9-exhibition[hidden] { display:none!important; }
 .hx9-exhibition * { box-sizing:border-box; }
 
-/* The virtual hand: the cockpit hides the pointer, so the two gestures are
-   shown, not guessed. It sits above the dock line, never takes a click, and
-   steps aside the moment the visitor actually touches a display. */
-.ex-hand { position:fixed; left:50%; bottom:clamp(22px,6vh,68px); transform:translateX(-50%) translateY(6px); display:flex; align-items:center; gap:12px; padding:10px 18px 10px 14px; border:1px solid #ff9a3c4d; border-radius:999px; background:#050b12d9; box-shadow:0 14px 34px #000a; opacity:0; transition:opacity .26s ease,transform .26s ease; }
-.ex-hand[data-show='true'] { opacity:1; transform:translateX(-50%) translateY(0); }
-.ex-hand svg { width:24px; height:24px; flex:none; color:#ffb377; animation:ex-hand-move 2.6s ease-in-out infinite; }
-.ex-hand-label { font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:#ffe0c4; white-space:nowrap; }
-@keyframes ex-hand-move { 0%,100% { transform:translate(-3px,2px); } 50% { transform:translate(3px,-2px); } }
-@media (prefers-reduced-motion: reduce) { .ex-hand svg { animation:none; } }
-@media (max-width:640px) { .ex-hand { padding:8px 14px; gap:9px; } .ex-hand-label { font-size:10px; letter-spacing:.12em; } }
+/* Only the accessible announcement remains in the DOM. The visible guide
+   is a depth-tested hologram in the cabin in exhibition.js. */
+.ex-hand { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; pointer-events:none; }
 
 .ex-panel { position:fixed; left:-10px; top:-10px; width:1px; height:1px; padding:0; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 
@@ -35,6 +22,9 @@
 .ex-panel:focus-within::before { content:'HX—9 · TRIAD DISPLAY MIRROR'; display:block; margin-bottom:14px; font-size:10px; font-weight:800; letter-spacing:.34em; color:#ff9a3c; }
 .ex-panel :is(button,a) { -webkit-tap-highlight-color:transparent; font:inherit; color:inherit; }
 .ex-panel button { cursor:pointer; }
+.ex-panel .ex-lite-projects { display:flex; flex-wrap:wrap; gap:7px; margin:4px 0 16px; }
+.ex-panel .ex-lite-projects button { min-height:40px; padding:8px 12px; border:1px solid #a9c6dc80; border-radius:8px; background:#142331; color:#eef3f7; font-size:13px; font-weight:700; }
+.ex-panel .ex-lite-projects button:hover { border-color:#ffc186; color:#ffc186; }
 .ex-panel :is(button,a):focus-visible { outline:2px solid #ffc186; outline-offset:3px; border-radius:4px; }
 .ex-panel a { text-decoration:none; }
 .ex-panel h2 { margin:0 0 10px; font-size:26px; line-height:1.15; font-weight:800; letter-spacing:-.01em; color:#f6f9fb; }

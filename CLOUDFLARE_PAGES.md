@@ -27,9 +27,9 @@ Go to its **Settings → Builds and deployments / Build configuration**, set the
 
 ## Why this uses a Node build command rather than Vite
 
-The custom build step has **zero npm dependencies**: it validates the integrated `/index.html`, rejects untransformed Vite-only `import.meta.glob`, and creates `dist-pages/index.html` plus public 3D assets, root media and files from `source/public`. It does not replace any of the 3D experiences. Reference ZIPs and development files are excluded from public output.
+The custom build step has **zero npm dependencies**: it validates the integrated `/index.html`, rejects untransformed Vite-only `import.meta.glob`, and creates `dist-pages/index.html` plus local `vendor/` runtime bundles, public 3D assets, root media and files from `source/public`. It does not replace any of the 3D experiences. Development files are excluded from public output.
 
-The website's ESM/Three.js runtime uses external JavaScript CDNs, and Google Fonts also require Internet from the visitor's browser.
+All ESM/Three.js/React runtime libraries for both the HX-9 cockpit and the island are vendored locally under `/vendor/` (with immutable caching headers); only optional Google Fonts use an external CDN.
 
 ## HX-9: mô hình gốc, truyền tải không mất dữ liệu
 
@@ -40,7 +40,7 @@ Lệnh build Cloudflare Pages tự tạo bản gzip cho từng GLB HX-9 khi ti�
 - `node scripts/build-pages.mjs` locally should print `Build output: dist-pages`; verify `dist-pages/index.html` exists.
 - **404 on pages.dev**: output directory must be `dist-pages`, **not** `source/dist` or `/`.
 - **Build command not found**: root directory was likely set to `source`. Clear it.
-- **Site loads but 3D is blank**: inspect browser DevTools → Console/Network for blocked `esm.sh` imports or WebGL errors; these are client-runtime issues, not necessarily a Pages build failure.
+- **Site loads but 3D is blank**: inspect browser DevTools → Console/Network for missing `/vendor/*` chunks or WebGL errors; ensure `dist-pages/vendor/` was deployed alongside `dist-pages/index.html`.
 - **Old Colossus / missing Piano / VNG**: ensure deployment used the root `index.html` and the latest `main` commit, not a Vite rebuild of the development folder.
 - **Real songs/videos missing**: production rights and source media are not included yet; those remain placeholders until user media are supplied.
 

@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, glowTexture, rbox, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, glowTexture, rbox } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, Spot, mats, useWorldColliders, worldPos } from './common'
 import { ApexShowcase } from './ApexShowcase'
 import { RagnarokShowcase } from './RagnarokShowcase'
@@ -275,114 +276,14 @@ export function Robot() {
     ragColliderRemove.current = null
   }, [])
 
-  const disp = useMemo(() => canvasTex(640, 200, () => {}), [])
-  const consoleScreen = useMemo(() => canvasTex(512, 192, () => {}), [])
-  // This texture depends ONLY on the arena mode. Redrawing it every 0.18s
-  // reuploads an unchanged 512x192 texture to the GPU and contends with the
-  // shadow/compositor work during a cold summon. Preserve every pixel while
-  // uploading only when the console's actual content changes.
   const lastConsoleMode = useRef<ArenaMode | null>(null)
-
-  const drawChestLED = (t: number, waving: boolean) => {
-    const { ctx, tex } = disp
-    const W = 640
-    const H = 200
-    ctx.fillStyle = '#05080f'
-    ctx.fillRect(0, 0, W, H)
-    ctx.fillStyle = 'rgba(255,140,40,0.06)'
-    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1)
-
-    if (waving) {
-      ctx.textAlign = 'center'
-      ctx.fillStyle = '#7fe9ff'
-      ctx.shadowColor = '#38d9ff'
-      ctx.shadowBlur = 20
-      ctx.font = `700 72px ${FONT}`
-      ctx.fillText('XIN CHÀO!', W / 2, 98)
-      ctx.font = `500 24px ${FONT}`
-      ctx.fillStyle = '#fff'
-      ctx.fillText('COLOSSUS · GAME FABRICATOR', W / 2, 148)
-      ctx.shadowBlur = 0
-    } else if (st.mode === 'summon_apex' || st.mode === 'summon_rag') {
-      const target = st.mode === 'summon_apex' ? 'APEX CHAOS' : 'RAGNAROK'
-      const pct = Math.round((st.mode === 'summon_apex' ? apexProgress.current : ragProgress.current) * 100)
-      ctx.textAlign = 'left'
-      ctx.fillStyle = st.mode === 'summon_apex' ? '#ff941f' : '#5dffb0'
-      ctx.font = `700 24px ${FONT}`
-      ctx.fillText('LASER FABRICATION // ACTIVE', 28, 44)
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `800 50px ${FONT}`
-      ctx.fillText(target, 28, 112)
-      ctx.fillStyle = 'rgba(255,255,255,0.14)'
-      roundRect(ctx, 28, 138, W - 56, 20, 8)
-      ctx.fill()
-      ctx.fillStyle = st.mode === 'summon_apex' ? '#ff941f' : '#5dffb0'
-      roundRect(ctx, 28, 138, Math.max(18, ((W - 56) * pct) / 100), 20, 8)
-      ctx.fill()
-    } else if (st.mode === 'retracting') {
-      ctx.textAlign = 'center'
-      ctx.fillStyle = '#ff6b5a'
-      ctx.font = `700 42px ${FONT}`
-      ctx.fillText('RETRACTING EXHIBITS…', W / 2, 112)
-    } else {
-      ctx.textAlign = 'left'
-      ctx.fillStyle = st.mode === 'active' ? '#5dffb0' : '#ff9a3d'
-      ctx.font = `600 22px ${FONT}`
-      ctx.fillText(st.mode === 'active' ? 'GAME SHOWCASE // LIVE' : 'COLOSSUS // STANDBY', 28, 40)
-      ctx.fillStyle = st.mode === 'active' ? '#5dffb0' : '#ff9a3d'
-      ctx.beginPath()
-      ctx.arc(W - 40, 32, 8 + Math.sin(t * 4) * 2, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#9aa7c2'
-      ctx.font = `500 24px ${FONT}`
-      ctx.fillText(st.mode === 'active' ? 'SUMMONED WORLDS' : 'PROMPT TO PLAY · GAMES', 28, 96)
-      ctx.fillStyle = '#fff'
-      ctx.font = `700 46px ${FONT}`
-      ctx.fillText(st.mode === 'active' ? 'APEX · RAGNAROK' : 'CLICK TO SUMMON', 28, 154)
-      for (let b = 0; b < 16; b++) {
-        const h = 12 + (Math.sin(t * 3 + b * 0.8) * 0.5 + 0.5) * 65
-        ctx.fillStyle = st.mode === 'active' ? `hsl(${150 + b * 4},90%,58%)` : `hsl(${25 + b * 3},100%,58%)`
-        roundRect(ctx, 430 + b * 11, 186 - h, 7, h, 2)
-        ctx.fill()
-      }
-    }
-    tex.needsUpdate = true
-  }
-
-  const drawConsole = () => {
-    if (lastConsoleMode.current === st.mode) return
-    const { ctx, tex } = consoleScreen
-    const W = 512
-    const H = 192
-    ctx.fillStyle = '#070b14'
-    ctx.fillRect(0, 0, W, H)
-    ctx.strokeStyle = '#38d9ff'
-    ctx.lineWidth = 4
-    roundRect(ctx, 8, 8, W - 16, H - 16, 16)
-    ctx.stroke()
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#7fe9ff'
-    ctx.font = `700 20px ${FONT}`
-    ctx.fillText('COLOSSUS // GAME PROJECTOR', 26, 44)
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `700 34px ${FONT}`
-    const line =
-      st.mode === 'dormant'
-        ? 'NHẤN ĐỂ TRIỆU HỒI 2 GAME'
-        : st.mode === 'summon_apex'
-          ? 'ĐANG DỰNG: APEX CHAOS…'
-          : st.mode === 'summon_rag'
-            ? 'ĐANG DỰNG: RAGNAROK…'
-            : st.mode === 'retracting'
-              ? 'ĐANG THU HỒI MÔ HÌNH…'
-              : 'ĐÃ DỰNG XONG · CHỌN GAME'
-    ctx.fillText(line, 26, 98)
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'
-    ctx.font = `500 18px ${FONT}`
-    ctx.fillText('TRÁI: APEX CHAOS   |   GIỮA: TRIỆU HỒI/THU HỒI   |   PHẢI: RAGNAROK', 26, 152)
-    lastConsoleMode.current = st.mode
-    tex.needsUpdate = true
-  }
+  const [waveUi, setWaveUi] = useState(false)
+  const lastWaveUi = useRef(false)
+  const progressBar = useRef<THREE.Mesh>(null)
+  const consoleLine = arenaModeUi === 'dormant' ? 'NHẤN ĐỂ TRIỆU HỒI 2 GAME'
+    : arenaModeUi === 'summon_apex' ? 'ĐANG DỰNG: APEX CHAOS…'
+    : arenaModeUi === 'summon_rag' ? 'ĐANG DỰNG: RAGNAROK…'
+    : arenaModeUi === 'retracting' ? 'ĐANG THU HỒI MÔ HÌNH…' : 'ĐÃ DỰNG XONG · CHỌN GAME'
 
   const startSummonAll = (single?: 'apex' | 'rag') => {
     // IMPORTANT: no hash-dependent work. Both URLs follow the same code path.
@@ -824,10 +725,12 @@ export function Robot() {
     if (reactor.current) reactor.current.scale.setScalar(pulse)
     if (reactorLight.current) reactorLight.current.intensity = 160 * pulse
 
-    if (t - st.lastDraw > 0.18 && dist < 110) {
-      st.lastDraw = t
-      drawChestLED(t, waving)
-      drawConsole()
+    if (lastConsoleMode.current !== st.mode) lastConsoleMode.current = st.mode
+    if (lastWaveUi.current !== waving) { lastWaveUi.current = waving; setWaveUi(waving) }
+    if (progressBar.current) {
+      const progress = st.mode === 'summon_apex' ? apexProgress.current : st.mode === 'summon_rag' ? ragProgress.current : 0
+      progressBar.current.visible = st.mode === 'summon_apex' || st.mode === 'summon_rag'
+      progressBar.current.scale.x = Math.max(0.01, progress)
     }
   })
 
@@ -888,10 +791,14 @@ export function Robot() {
           <Part s={[6.6, 3.7, 3.5]} p={[0, 10.7, 0]} r={0.65} />
           <Part s={[5.4, 0.7, 3.1]} p={[0, 12.6, 0]} m={mats.darkMetal} r={0.3} />
           <Part s={[4.2, 1.5, 0.35]} p={[0, 11.35, 1.78]} m={mats.darkMetal} r={0.12} />
-          <mesh position={[0, 11.35, 1.97]}>
-            <planeGeometry args={[3.9, 1.22]} />
-            <meshBasicMaterial map={disp.tex} toneMapped={false} />
-          </mesh>
+          <group position={[0, 11.35, 1.97]}>
+            <mesh><boxGeometry args={[3.9, 1.22, 0.04]} /><meshBasicMaterial color="#05080f" /></mesh>
+            <mesh ref={progressBar} position={[0, -0.45, 0.05]}><boxGeometry args={[3.4, 0.06, 0.04]} /><meshBasicMaterial color={arenaModeUi === 'summon_rag' ? '#5dffb0' : '#ff941f'} /></mesh>
+            <Suspense fallback={null}>
+              <Text font={SPATIAL_FONT} position={[-1.75, 0.34, 0.05]} anchorX="left" fontSize={0.16} color="#7fe9ff">{waveUi ? 'XIN CHÀO!' : 'COLOSSUS // GAME FABRICATOR'}</Text>
+              <Text font={SPATIAL_FONT} position={[-1.75, -0.04, 0.05]} anchorX="left" fontSize={0.25} maxWidth={3.5} color="white">{waveUi ? 'COLOSSUS · GAME FABRICATOR' : consoleLine}</Text>
+            </Suspense>
+          </group>
           <mesh position={[0, 9.75, 1.78]} rotation={[Math.PI / 2, 0, 0]} material={mats.darkMetal}>
             <torusGeometry args={[0.95, 0.16, 12, 40]} />
           </mesh>
@@ -999,10 +906,14 @@ export function Robot() {
         )}
         <group position={[0, 1.08, 0]} rotation={[0.32, 0, 0]}>
           <mesh geometry={roundedBox(2.95, 0.12, 1.05, 0.05)} material={mats.lacquer} />
-          <mesh position={[0, 0.075, -0.22]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[2.6, 0.5]} />
-            <meshBasicMaterial map={consoleScreen.tex} toneMapped={false} />
-          </mesh>
+          <group position={[0, 0.075, -0.22]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh><boxGeometry args={[2.6, 0.5, 0.035]} /><meshBasicMaterial color="#070b14" /></mesh>
+            <Suspense fallback={null}>
+              <Text font={SPATIAL_FONT} position={[0, 0.13, 0.03]} fontSize={0.07} color="#7fe9ff">COLOSSUS // GAME PROJECTOR</Text>
+              <Text font={SPATIAL_FONT} position={[0, 0.0, 0.03]} fontSize={0.09} maxWidth={2.4} color="white">{consoleLine}</Text>
+              <Text font={SPATIAL_FONT} position={[0, -0.15, 0.03]} fontSize={0.057} maxWidth={2.4} color="#b8c9d6">APEX CHAOS  ·  TRIỆU HỒI / THU HỒI  ·  RAGNAROK</Text>
+            </Suspense>
+          </group>
           {/* 3 Tactile Glowing Console Buttons */}
           {[
             { x: -0.92, id: 'console-apex', label: 'Bệ 01 · APEX CHAOS', hint: apexSummoned ? 'Mở hồ sơ APEX CHAOS' : 'Triệu hồi APEX CHAOS', panel: 'apex' as const, fn: () => { btnPress[0] = 1; if (!apexActive.current) startSummonAll('apex'); else openPanel('apex') } },

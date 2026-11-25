@@ -1,0 +1,10 @@
+// Check the actual cockpit screen's accessibility control plays the recording on CanvasTexture.
+const {chromium:p}=require('playwright-core'),ch=require('@sparticuz/chromium').default,assert=require('node:assert/strict');
+(async()=>{const b=await p.launch({executablePath:await ch.executablePath(),headless:true,args:[...ch.args,'--enable-unsafe-swiftshader','--no-sandbox']});try{
+const page=await b.newPage({viewport:{width:640,height:400}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.addInitScript(()=>{window.__orbitaProbe=true});
+await page.goto((process.env.ORBITA_TEST_URL||'http://127.0.0.1:4177/')+'?hx9DiagnosticSpeed=30');await page.waitForFunction(()=>window.__orbitaEntryGate?.shipRendered===true,null,{timeout:180000});
+const ship=page.frames().find(f=>f.url().includes('/assets/immersive/index.html'));assert(ship);await ship.waitForFunction(()=>window.__orbitaHx9?.complete===true && window.__orbitaProbeLiteState && window.__orbitaProbeLiteOnGlass===true,null,{timeout:180000});
+await ship.evaluate(()=>window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:0})));await ship.waitForFunction(()=>window.__orbitaProbeState?.mode===0,null,{timeout:30000});
+const button=ship.locator('[data-screen="0"] [data-lite-heroes-video]');await button.focus();await page.keyboard.press('Enter');await ship.waitForFunction(()=>__orbitaProbeLiteState?.heroesVideoStatus==='playing',null,{timeout:60000});
+await ship.waitForFunction(()=>__orbitaProbeLiteState?.heroesVideoTime>.4,null,{timeout:30000});const state=await ship.evaluate(()=>__orbitaProbeLiteState);const version=await ship.evaluate(()=>__orbitaProbeLiteTexture.version);await ship.waitForFunction(v=>__orbitaProbeLiteTexture.version>v,version,{timeout:30000});await page.screenshot({path:'.cache/recruiter-audit/heroes-video-real-ship.png'});assert.deepEqual(errors,[]);console.log('HEROES_VIDEO_REAL_SHIP_PASS',JSON.stringify({status:state.heroesVideoStatus,time:state.heroesVideoTime}));
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,36 +1,48 @@
 {
   "schema": "cockpit.content.v2",
   "created": "2026-11-16",
-  "usage": "staging-only: developer input, no auto publish",
+  "usage": "production: curated portfolio dossiers",
   "person": {
     "name": {
       "vi": "LÊ QUỐC KHÁNH",
       "en": "MEN LEE"
     },
     "role": {
-      "vi": "Sản xuất nội dung · sự kiện · trải nghiệm số.",
-      "en": "Content · live events · digital experience design."
+      "vi": "Game Design · Sản xuất sự kiện",
+      "en": "Game Design · Event Production"
     },
     "lead": {
-      "vi": "Nội dung, sự kiện và sản phẩm số. Phần lớn hồ sơ dưới đây mở được bản xem hoặc bản nghe thật.",
-      "en": "Content, live events and digital products. Most dossiers below open something real to watch or hear."
+      "vi": "Mang ý tưởng từ nháp đến với trải nghiệm thực tế.",
+      "en": "Bringing ideas from rough draft to real-world experience."
     },
     "intro": {
-      "vi": "Mười chín hồ sơ của những việc đã trực tiếp làm: đứng ở cánh gà, ngồi ở phòng dựng, dựng game và làm sản phẩm số. Mỗi hồ sơ ghi phần việc và kết quả, kể cả khi kết quả là “chưa mở bán”.",
-      "en": "Nineteen dossiers from work done directly: in the wings, in the edit room, building games and digital products. Each records the work and the result, including when the result is \"not for sale yet\"."
+      "vi": "Các dự án đã trực tiếp thực hiện: điều phối cánh gà sự kiện, sản xuất nội dung, dựng game và phát triển sản phẩm số.",
+      "en": "Projects delivered directly across live event wings, content production, games and digital products."
+    },
+    "location": {
+      "vi": "TP. Hồ Chí Minh",
+      "en": "Ho Chi Minh City"
+    },
+    "phone": {
+      "vi": "+84 328 494 207",
+      "en": "+84 328 494 207"
+    },
+    "experience": {
+      "vi": "Nhân sự theo dự án · Sen Việt",
+      "en": "Project-based staff · Sen Viet"
     },
     "education": {
-      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · 2023–2026",
-      "en": "UEH · Event & Entertainment Services Management · 2023–2026"
+      "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · Đã tốt nghiệp",
+      "en": "UEH · Event & Entertainment Services Management · Graduated"
     }
   },
   "home_order": [
-    "que-qua-quao",
     "mot-chut-yeu-thuong-3",
-    "neu-ngay-mai",
-    "china-town",
+    "que-qua-quao",
+    "prompt-to-play-vnggames",
     "mathpath",
-    "apex-chaos"
+    "apex-chaos",
+    "neu-ngay-mai"
   ],
   "sections": [
     {
@@ -56,8 +68,8 @@
         "en": "Film & Content"
       },
       "intro": {
-        "vi": "Sáu đầu việc trong phòng dựng, trước máy quay và trên kênh: kịch bản, dựng, lồng tiếng, lên hình.",
-        "en": "Six jobs in the edit room, in front of the camera and on a channel: writing, cutting, voicing, appearing."
+        "vi": "Bảy đầu việc trong phòng dựng, trước máy quay và trên kênh: kịch bản, dựng, lồng tiếng, lên hình.",
+        "en": "Seven jobs in the edit room, in front of the camera and on a channel: writing, cutting, voicing, appearing."
       },
       "work_ids": [
         "que-qua-quao",
@@ -76,11 +88,12 @@
         "en": "Games & Interactive"
       },
       "intro": {
-        "vi": "Một bản chơi công khai và một thế giới còn đang dựng, kèm phần thiết kế hệ thống.",
-        "en": "One public build and one world still in the making, with the systems design behind both."
+        "vi": "Một bản chơi công khai, bài dự thi game jam 24 giờ và một thế giới sinh tồn đang dựng.",
+        "en": "One public arena build, a 24-hour game jam entry and a survival world in development."
       },
       "work_ids": [
         "apex-chaos",
+        "prompt-to-play-vnggames",
         "ragnarok-the-last-island"
       ]
     },
@@ -222,8 +235,8 @@
       "status": "playable_demo",
       "year": null,
       "role": {
-        "vi": "Định hướng · Thiết kế trải nghiệm · Xây dựng với AI",
-        "en": "Direction · Experience design · Built with AI"
+        "vi": "Định hướng · Thiết kế trải nghiệm",
+        "en": "Direction · Experience design"
       },
       "tagline": {
         "vi": "Game đấu trường trình duyệt · itch.io",
@@ -247,8 +260,8 @@
           "en": "Wrote requirements, tested, tuned combat"
         },
         {
-          "vi": "Giữ repo: 3.582 commit, 13 tag phát hành",
-          "en": "Kept the repo: 3,582 commits, 13 release tags"
+          "vi": "Duy trì và cập nhật các bản phát hành",
+          "en": "Maintained and shipped release builds"
         }
       ],
       "outcome": {
@@ -259,6 +272,11 @@
         "basis": "public_artifact"
       },
       "links": [
+        {
+          "label": "Chơi APEX CHAOS",
+          "url": "https://apex-chaos.pages.dev/",
+          "kind": "playable_link"
+        },
         {
           "label": "Chơi APEX CHAOS",
           "url": "https://realbae.itch.io/apex-chaos",
@@ -281,8 +299,7 @@
         }
       ],
       "related": [
-        "ragnarok-the-last-island",
-        "alphabet-engine"
+        "ragnarok-the-last-island"
       ],
       "source_files": [
         "game-design/apex-chaos.json"
@@ -386,20 +403,20 @@
       "status": "release_candidate_not_commercially_verified",
       "year": 2026,
       "role": {
-        "vi": "Thiết kế lộ trình học · Phát triển có AI hỗ trợ",
-        "en": "Learning path design · Built with AI"
+        "vi": "Thiết kế lộ trình học · Phát triển sản phẩm web",
+        "en": "Learning path design · Web product development"
       },
       "tagline": {
-        "vi": "Sản phẩm học Toán · bản đang hoàn thiện",
-        "en": "Maths learning product · in progress"
+        "vi": "Nền tảng học Toán trực tuyến",
+        "en": "Online maths learning platform"
       },
       "headline": {
         "vi": "Biến kiến thức thành trải nghiệm học tập mang tính trò chơi.",
         "en": "Turns knowledge into a game-like learning experience."
       },
       "summary": {
-        "vi": "Học Toán theo từng chặng, luyện tập và phản hồi ngay sau mỗi bước; điểm chấm ở phía server. Bảy chặng, Living Board, cơ chế mastery — bản chạy được nhưng chưa mở bán.",
-        "en": "Maths in stages with practice and feedback right after each step; marking lives on the server. Seven stages, the Living Board, a mastery mechanic — a working build, not for sale."
+        "vi": "Học Toán theo từng chặng với Living Board, cơ chế mastery và chấm điểm tự động phía server sau mỗi bước luyện tập.",
+        "en": "Stage-based maths learning with Living Board, mastery progression and automatic server-side scoring after each step."
       },
       "contributions": [
         {
@@ -411,22 +428,22 @@
           "en": "Built the mastery mechanic and server scoring"
         },
         {
-          "vi": "Kiểm thử lặp lại cùng AI",
-          "en": "Tested it in repeated rounds with AI"
+          "vi": "Kiểm thử và tinh chỉnh trải nghiệm học",
+          "en": "Tested and refined learning flows"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Bản chạy được, có chấm điểm phía server và cơ chế mastery — nhưng chưa mở bán.",
-          "en": "A working build with server scoring and mastery — but not for sale yet."
+          "vi": "Hoàn thiện 7 chặng học, Living Board và hệ thống chấm điểm phía server.",
+          "en": "Completed seven learning stages, Living Board and server-side scoring."
         },
         "basis": "source_and_historical_test"
       },
       "links": [
         {
-          "label": "Mã nguồn MathPath",
-          "url": "https://github.com/Khanh-glitch/MathPath",
-          "kind": "source"
+          "label": "Mở MathPath",
+          "url": "https://mathpath.mencan308.workers.dev/",
+          "kind": "playable_link"
         }
       ],
       "media": [],
@@ -455,16 +472,16 @@
         "en": "Team lead · Voice-over · On camera"
       },
       "tagline": {
-        "vi": "Phim quảng bá · bài tập học phần",
-        "en": "Promotional film · course project"
+        "vi": "Phim quảng bá điểm đến",
+        "en": "Destination promotional film"
       },
       "headline": {
         "vi": "Quản lí dự án quảng bá điểm đến từ lúc dựng kịch bản đến ghi hình.",
         "en": "Runs a destination promo from the first script draft through the shoot."
       },
       "summary": {
-        "vi": "Phim quảng bá sản xuất theo nhóm trong học phần. Dẫn nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
-        "en": "A promo film produced as a group inside a course. Led the team, wrote the narration, recorded the voice-over and performed on camera."
+        "vi": "Phim quảng bá điểm đến sản xuất theo nhóm: dẫn nhóm, viết lời bình, lồng tiếng và diễn trước máy quay.",
+        "en": "Destination promo film produced as a team: led the group, wrote the narration, recorded voice-over and performed on camera."
       },
       "contributions": [
         {
@@ -704,8 +721,8 @@
       "status": "active_development",
       "year": 2026,
       "role": {
-        "vi": "Định hướng sáng tạo · Thiết kế hệ thống · Làm cùng AI",
-        "en": "Creative direction · Systems · Built with AI"
+        "vi": "Định hướng sáng tạo · Thiết kế hệ thống",
+        "en": "Creative direction · Systems design"
       },
       "tagline": {
         "vi": "Thế giới sinh tồn đang phát triển",
@@ -725,18 +742,23 @@
           "en": "Set the survival loop and its systems"
         },
         {
-          "vi": "Điều phối thử nghiệm và các vòng xây dựng với AI",
-          "en": "Ran test rounds and AI-assisted build cycles"
+          "vi": "Thiết kế và thử nghiệm các vòng chơi sinh tồn",
+          "en": "Designed and tested survival gameplay loops"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Đang phát triển, chưa phát hành; mã nguồn mở trên GitHub.",
-          "en": "In development, not released; the source is public on GitHub."
+          "vi": "Dự án đang phát triển với mã nguồn công khai trên GitHub.",
+          "en": "In active development with public source code on GitHub."
         },
         "basis": "owner_reported"
       },
       "links": [
+        {
+          "label": "Chơi bản web",
+          "url": "https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html",
+          "kind": "playable_link"
+        },
         {
           "label": "Repository phát triển",
           "url": "https://github.com/Khanh-glitch/Soul-of-Hero",
@@ -745,8 +767,7 @@
       ],
       "media": [],
       "related": [
-        "apex-chaos",
-        "alphabet-engine"
+        "apex-chaos"
       ],
       "source_files": [
         "game-design/soul-of-hero.json"
@@ -764,8 +785,8 @@
       "status": "active_rebuild",
       "year": 2026,
       "role": {
-        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình · Làm cùng AI",
-        "en": "Product idea · Process design · Built with AI"
+        "vi": "Ý tưởng sản phẩm · Thiết kế quy trình",
+        "en": "Product idea · Process design"
       },
       "tagline": {
         "vi": "Từ brief đến phạm vi và báo giá",
@@ -776,8 +797,8 @@
         "en": "A tool built for agency work."
       },
       "summary": {
-        "vi": "EventFlow đưa brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước bàn giao. Bản chạy được dùng cho công việc thật, chưa mở bán.",
-        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing and a review step before handover. A working build used on real jobs, not yet sold."
+        "vi": "EventFlow đưa brief sự kiện thành nhu cầu sản xuất, BOQ, định giá có kiểm soát và bước rà soát trước bàn giao.",
+        "en": "EventFlow takes an event brief to production needs, a BOQ, controlled pricing and a review step before handover."
       },
       "contributions": [
         {
@@ -785,24 +806,18 @@
           "en": "Built the process model and the user needs"
         },
         {
-          "vi": "Phát triển và thử nghiệm bản giải pháp có AI hỗ trợ",
-          "en": "Developed and tested it with AI assistance"
+          "vi": "Phát triển và thử nghiệm trên quy trình sự kiện thực tế",
+          "en": "Developed and tested on real event workflows"
         }
       ],
       "outcome": {
         "text": {
-          "vi": "Bản chạy được, dùng cho công việc thật — chưa mở bán.",
-          "en": "A working build used on real jobs — not for sale yet."
+          "vi": "Ứng dụng trực tiếp vào quy trình lập BOQ và báo giá sự kiện.",
+          "en": "Applied directly to live event BOQ and quoting workflows."
         },
         "basis": "owner_reported"
       },
-      "links": [
-        {
-          "label": "Repository EventFlow",
-          "url": "https://github.com/Khanh-glitch/eventflow-pro",
-          "kind": "source"
-        }
-      ],
+      "links": [],
       "media": [],
       "related": [
         "get-downtown-2023",
@@ -1132,8 +1147,8 @@
         "en": "Reads a sample into a motivational voice."
       },
       "summary": {
-        "vi": "Một mẫu voice-over theo hướng truyền cảm hứng. Bản gốc mở được ngay, không qua chỉnh sửa.",
-        "en": "A voice-over sample in a motivational register. The original opens directly, with nothing processed in between."
+        "vi": "Mẫu voice-over theo hướng truyền cảm hứng, thể hiện nhịp điệu và năng lượng giọng kể.",
+        "en": "A voice-over sample in a motivational register highlighting pacing and vocal energy."
       },
       "contributions": [
         {
@@ -1190,8 +1205,8 @@
         "en": "The same voice, moved into a historical, reportage register."
       },
       "summary": {
-        "vi": "Mẫu voice-over thứ hai, chất giọng lịch sử/phóng sự, đặt cạnh bản truyền cảm hứng để thấy phạm vi giọng đọc.",
-        "en": "A second voice-over sample, historical/reportage in tone, set beside the motivational one to show the range of delivery."
+        "vi": "Mẫu voice-over mang sắc thái tư liệu, phóng sự và lịch sử.",
+        "en": "A documentary and historical reportage voice-over sample."
       },
       "contributions": [
         {
@@ -1318,6 +1333,76 @@
       ],
       "source_files": [
         "learning-research/learning-and-academic-research.json"
+      ]
+    },
+    {
+      "id": "prompt-to-play-vnggames",
+      "title": {
+        "vi": "Prompt To Play · VNGGames",
+        "en": "Prompt To Play · VNGGames"
+      },
+      "section": "games-interactive",
+      "tier": "selected",
+      "kind": "game-jam",
+      "status": "contest_entry",
+      "year": 2026,
+      "role": {
+        "vi": "Âm thanh · Trình bày ý tưởng · Thiết kế màn chơi",
+        "en": "Audio · Pitch presentation · Level design"
+      },
+      "tagline": {
+        "vi": "Cuộc thi game jam VNGGames · 2026",
+        "en": "VNGGames game jam contest · 2026"
+      },
+      "headline": {
+        "vi": "Hoàn thiện nguyên mẫu puzzle-RPG từ ý tưởng đến bản chơi được trong một ngày.",
+        "en": "Built a playable puzzle-RPG prototype from first concept to pitch in twenty-four hours."
+      },
+      "summary": {
+        "vi": "Bài dự thi Prompt To Play của VNGGames (dự án nhóm CoravaMaris): thiết kế màn chơi, xử lý âm thanh và trình bày nguyên mẫu puzzle-RPG hoàn chỉnh trong 24 giờ.",
+        "en": "VNGGames Prompt To Play entry (CoravaMaris team project): designed levels, handled audio and pitched a playable puzzle-RPG prototype built in 24 hours."
+      },
+      "contributions": [
+        {
+          "vi": "Thiết kế màn chơi và nhịp giải đố puzzle-RPG",
+          "en": "Designed puzzle-RPG levels and pacing"
+        },
+        {
+          "vi": "Phụ trách âm thanh cho nguyên mẫu dự thi",
+          "en": "Produced audio for the contest prototype"
+        },
+        {
+          "vi": "Xây dựng slide và trực tiếp trình bày ý tưởng",
+          "en": "Built the deck and delivered the pitch"
+        }
+      ],
+      "outcome": {
+        "text": {
+          "vi": "Hoàn thành nguyên mẫu chơi được trong 24 giờ, đạt Top 26 cuộc thi.",
+          "en": "Shipped a playable prototype in 24 hours, placing in the Top 26."
+        },
+        "basis": "owner_reported"
+      },
+      "links": [
+        {
+          "label": "Tư liệu dự thi",
+          "url": "https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy",
+          "kind": "original"
+        }
+      ],
+      "media": [
+        {
+          "file": "portfolio/prompt-to-play-vnggames.webp",
+          "kind": "image",
+          "note": "VNGGames Prompt To Play 2026 team discussion photo (imj_3883.jpg)"
+        }
+      ],
+      "related": [
+        "apex-chaos",
+        "ragnarok-the-last-island"
+      ],
+      "source_files": [
+        "source/src/content.ts"
       ]
     }
   ],

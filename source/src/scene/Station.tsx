@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { create } from 'zustand'
@@ -7,9 +8,9 @@ import { type PanelId } from '../content'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
 import { player } from '../world'
-import { FONT, beamGeometry, beamMaterial, canvasTex, glowTexture, rbox, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, canvasTex, glowTexture, rbox } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, useWorldColliders, worldPos } from './common'
 import { openPanel } from './Player'
 import { kit, led } from './kit/materials'
@@ -36,122 +37,14 @@ const ACCENT = '#7fdcff'
 
 export const useStation = create<{ focus: ExhibitId | null; setFocus: (f: ExhibitId | null) => void }>((set) => ({ focus: null, setFocus: (focus) => set({ focus }) }))
 
-// ------------------------------------------------------------------ vẽ nội dung
-function wrap(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines: number) {
-  const words = text.split(' ')
-  let line = ''
-  let n = 0
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w
-    if (c.measureText(test).width > maxW && line) {
-      c.fillText(line, x, y + n * lh)
-      line = w
-      if (++n >= maxLines) return
-    } else line = test
-  }
-  if (line && n < maxLines) c.fillText(line, x, y + n * lh)
-}
-
-/** Landmark names are now long enough to reach the next column ("MENNIVERSE
- *  CONTROL TOWER"): shrink the type until the whole name fits the column it
- *  owns instead of letting it run over its neighbour. */
-function fitFont(c: CanvasRenderingContext2D, text: string, weight: number, size: number, maxW: number) {
-  let s = size
-  c.font = `${weight} ${s}px ${FONT}`
-  while (s > 15 && c.measureText(text).width > maxW) {
-    s -= 1
-    c.font = `${weight} ${s}px ${FONT}`
-  }
-}
-
-function panelBase(c: CanvasRenderingContext2D, W: number, H: number, accent: string, kicker: string, title: string) {
-  const g = c.createLinearGradient(0, 0, W, H)
-  g.addColorStop(0, '#05090f')
-  g.addColorStop(1, '#0a1522')
-  c.fillStyle = g
-  c.fillRect(0, 0, W, H)
-  c.strokeStyle = 'rgba(127,220,255,0.12)'
-  c.lineWidth = 1
-  for (let x = 0; x < W; x += 48) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke() }
-  c.fillStyle = accent
-  c.fillRect(0, 0, 8, H)
-  c.fillRect(W - 120, 22, 96, 3)
-  c.textAlign = 'left'
-  c.font = `600 22px ${FONT}`
-  c.fillStyle = accent
-  c.fillText(kicker, 40, 46)
-  c.font = `700 62px ${FONT}`
-  c.fillStyle = '#ffffff'
-  c.fillText(title, 40, 112)
-}
-
-// Architecture-only integration: do not republish unverified STUDIO/PANELS
-// achievements, fabricated portfolio statistics or placeholder email addresses.
-// Kiosk navigation remains interactive and reads authoritative exhibit names.
-const PAGES: Record<string, (c: CanvasRenderingContext2D, W: number, H: number) => void> = {
-  overview(c, W, H) {
-    panelBase(c, W, H, ACCENT, 'PORTFOLIO · GIỚI THIỆU', 'LÊ QUỐC KHÁNH')
-    c.fillStyle = '#c9d8ea'; c.font = `500 29px ${FONT}`
-    wrap(c, 'Chín không gian tương tác, từ sân khấu đến phim, âm nhạc, game và sản phẩm số.', 40, 175, W - 100, 43, 2)
-    c.fillStyle = '#829ab0'; c.font = `400 23px ${FONT}`
-    wrap(c, 'Chọn một công trình trên bàn điều hướng để xem vai trò và tác phẩm ở khu vực đó.', 40, 300, W - 100, 36, 2)
-  },
-  domains(c, W, H) {
-    panelBase(c, W, H, '#b66bff', 'BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực')
-    NODES.forEach((e, i) => {
-      const x = 40 + (i % 4) * 365
-      const y = 150 + Math.floor(i / 4) * 120
-      c.fillStyle = e.color; c.fillRect(x, y, 5, 84)
-      c.fillStyle = '#fff'
-      fitFont(c, e.name, 700, 26, 320)
-      c.fillText(e.name, x + 18, y + 34)
-      c.fillStyle = '#9fb4cc'; c.font = `400 17px ${FONT}`
-      c.fillText('CHỌN TRÊN BÀN ĐIỀU HƯỚNG', x + 18, y + 65)
-    })
-  },
-  projects(c, W, H) {
-    panelBase(c, W, H, '#ff8a3d', 'TÁC PHẨM VÀ TRẢI NGHIỆM', 'Chọn một công trình')
-    const targets = ['robot', 'cinema', 'stage', 'piano', 'products', 'rubik'] as ExhibitId[]
-    targets.forEach((id, i) => {
-      const e = EXHIBITS[id]; const x = 40 + (i % 3) * 485; const y = 150 + Math.floor(i / 3) * 120
-      c.fillStyle = e.color; c.fillRect(x, y, 5, 80)
-      c.fillStyle = '#fff'
-      fitFont(c, e.name, 700, 29, 440)
-      c.fillText(e.name, x + 18, y + 36)
-      c.fillStyle = '#9fb4cc'; c.font = `400 18px ${FONT}`; c.fillText('XEM TRỰC TIẾP TRONG THẾ GIỚI', x + 18, y + 66)
-    })
-  },
-  achievements(c, W, H) {
-    // Do not claim counts/awards until real source data is verified.
-    panelBase(c, W, H, '#ffd27a', 'THÔNG TIN CÓ DẪN CHỨNG', 'Mỗi tác phẩm đều có câu chuyện')
-    c.fillStyle = '#c9d8ea'; c.font = `500 28px ${FONT}`
-    wrap(c, 'Xem nội dung trước, tìm hiểu đóng góp và truy cập nguồn gốc ngay tại từng công trình.', 40, 185, W - 100, 40, 3)
-  },
-  connect(c, W, H) {
-    panelBase(c, W, H, '#6aa8ff', 'CÁC KÊNH KẾT NỐI', 'Liên hệ')
-    Object.entries(PROFILES).filter(([, p]) => p.confirmed).forEach(([slug, p], i) => {
-      const x = 40 + (i % 3) * 485; const y = 170 + Math.floor(i / 3) * 86
-      c.fillStyle = 'rgba(106,168,255,0.14)'; roundRect(c, x, y, 450, 60, 10); c.fill()
-      c.fillStyle = '#ffffff'; c.font = `700 25px ${FONT}`; c.fillText(slug.toUpperCase(), x + 18, y + 36)
-      c.fillStyle = '#829ab0'; c.font = `400 14px ${FONT}`
-      c.fillText(p.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 44), x + 145, y + 36)
-    })
-  },
-}
-
-function drawFocus(c: CanvasRenderingContext2D, W: number, H: number, id: ExhibitId | null) {
-  if (!id) {
-    panelBase(c, W, H, ACCENT, 'CONTROL TOWER', 'Chọn một công trình')
-    c.fillStyle = '#9fb4cc'; c.font = `400 25px ${FONT}`
-    wrap(c, 'Chạm một điểm sáng trên bàn điều hướng để chọn công trình; chạm lần nữa để mở hồ sơ.', 40, 175, W - 80, 38, 4)
-    return
-  }
-  const e = EXHIBITS[id]
-  panelBase(c, W, H, e.color, 'CÔNG TRÌNH TRÊN ĐẢO', e.name)
-  c.fillStyle = '#c9d8ea'; c.font = `500 26px ${FONT}`
-  wrap(c, 'Khám phá khu trưng bày tại vị trí này hoặc mở hồ sơ để xem tác phẩm liên quan.', 40, 165, W - 80, 38, 3)
-  c.fillStyle = '#839ab5'; c.font = `400 19px ${FONT}`
-  wrap(c, 'Chạm lại điểm đã chọn để mở hồ sơ.', 40, 315, W - 80, 28, 2)
+// Direction labels and controls are scene text and meshes rather than a
+// pre-painted interface texture. The atlas floor texture remains a material.
+const HALO_COPY: Record<string, [string, string]> = {
+  achievements: ['HÀNH TRÌNH & TÁC PHẨM', 'Sản xuất · Sáng tạo · Công nghệ'],
+  projects: ['TÁC PHẨM VÀ TRẢI NGHIỆM', 'Chọn một công trình'],
+  domains: ['BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực'],
+  overview: ['PORTFOLIO · GIỚI THIỆU', 'LÊ QUỐC KHÁNH'],
+  connect: ['CÁC KÊNH KẾT NỐI', 'Liên hệ'],
 }
 
 function plazaTexture() {
@@ -199,26 +92,8 @@ function plazaTexture() {
         c.lineTo(cx + (dx * (s - 0.18) - px * 0.2) * pm, cx + (dz * (s - 0.18) - pz * 0.2) * pm)
         c.stroke()
       }
-      c.save()
-      c.translate(cx + dx * 6.1 * pm, cx + dz * 6.1 * pm)
-      c.rotate(Math.atan2(dz, dx))
-      c.globalAlpha = 0.95
-      c.fillStyle = e.color
-      c.font = `700 ${0.34 * pm}px ${FONT}`
-      c.textAlign = 'center'
-      c.fillText(e.name.toUpperCase(), 0, 0.12 * pm)
-      c.restore()
     }
-    c.globalAlpha = 1
-    c.fillStyle = '#fff'
-    c.font = `800 ${0.8 * pm}px ${FONT}`
-    c.textAlign = 'center'
-    c.fillText('N', cx, cx - 7.7 * pm)
-    c.fillStyle = ACCENT
-    c.font = `600 ${0.45 * pm}px ${FONT}`
-    c.fillText('E', cx + 7.7 * pm, cx + 0.15 * pm)
-    c.fillText('S', cx, cx + 7.9 * pm)
-    c.fillText('W', cx - 7.7 * pm, cx + 0.15 * pm)
+
   })
 }
 
@@ -288,24 +163,6 @@ export function Station() {
     [],
   )
   const plaza = useMemo(plazaTexture, [])
-  // mặt trong của vòng halo nhìn từ trong ra → lật trục U để chữ đọc đúng chiều
-  const flipU = (t: THREE.Texture) => { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; return t }
-  const panelTex = useMemo(() => Object.fromEntries(Object.entries(PAGES).map(([k, fn]) => [k, { ...canvasTex(1536, 400, (c, w, h) => fn(c, w, h)) }])), [])
-  const focusTex = useMemo(() => canvasTex(1536, 400, () => {}), [])
-  useMemo(() => { Object.values(panelTex).forEach((p) => flipU(p.tex)); flipU(focusTex.tex) }, [panelTex, focusTex])
-  const outerTex = useMemo(
-    () => canvasTex(1536, 400, (c, W, H) => {
-      c.fillStyle = '#04070c'; c.fillRect(0, 0, W, H)
-      c.fillStyle = ACCENT; c.fillRect(0, H / 2 - 2, W, 4)
-      c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `800 120px ${FONT}`; c.fillText('LÊ QUỐC KHÁNH', W / 2, H / 2 - 28)
-      c.fillStyle = ACCENT; c.font = `600 34px ${FONT}`; c.fillText('MENNIVERSE CONTROL TOWER', W / 2, H / 2 + 70)
-      c.fillStyle = '#6a86a8'; c.font = `500 22px ${FONT}`; c.fillText('KHÁM PHÁ CÁC CÔNG TRÌNH', W / 2, H / 2 + 122)
-    }),
-    [],
-  )
-  const kioskTex = useMemo(() => KIOSKS.map(() => canvasTex(512, 320, () => {})), [])
-  const tagTex = useMemo(() => canvasTex(512, 96, () => {}), [])
-
   // ----- hình học tĩnh
   const G = useMemo(() => {
     const pylons: THREE.BufferGeometry[] = []
@@ -361,63 +218,6 @@ export function Station() {
   useEffect(() => {
     busRef.current = audio.createBus('station', worldPos(ex, 0, 2, 0), { ref: 4, rolloff: 1.2, maxDist: 70, reverb: 0.5, gain: 0.5 })
   }, [])
-
-  // ----- nội dung động theo focus
-  useEffect(() => {
-    drawFocus(focusTex.ctx, 1536, 400, focus)
-    focusTex.tex.needsUpdate = true
-    const c = tagTex.ctx
-    c.clearRect(0, 0, 512, 96)
-    if (focus) {
-      c.textAlign = 'center'
-      c.shadowColor = EXHIBITS[focus].color
-      c.shadowBlur = 14
-      c.fillStyle = '#fff'
-      c.font = `700 44px ${FONT}`
-      c.fillText(EXHIBITS[focus].name.toUpperCase(), 256, 58)
-    }
-    tagTex.tex.needsUpdate = true
-    kioskTex.forEach((kt, i) => {
-      const c2 = kt.ctx
-      c2.fillStyle = '#05090f'
-      c2.fillRect(0, 0, 512, 320)
-      c2.fillStyle = ACCENT
-      c2.fillRect(0, 0, 512, 34)
-      c2.fillStyle = '#04121a'
-      c2.font = `700 20px ${FONT}`
-      c2.textAlign = 'left'
-      c2.fillText(KIOSKS[i].title, 14, 24)
-      c2.fillStyle = '#c9d8ea'
-      if (i === 0) {
-        c2.font = `700 34px ${FONT}`; c2.fillStyle = '#fff'; c2.fillText('LÊ QUỐC KHÁNH', 18, 84)
-        c2.font = `600 20px ${FONT}`; c2.fillStyle = ACCENT; c2.fillText('PORTFOLIO', 18, 116)
-        c2.font = `400 17px ${FONT}`; c2.fillStyle = '#9fb4cc'; wrap(c2, 'Khám phá các tác phẩm và công trình tương tác trong không gian 3D.', 18, 144, 470, 22, 2)
-        c2.fillStyle = 'rgba(127,220,255,0.18)'; roundRect(c2, 18, 250, 476, 48, 10); c2.fill()
-        c2.fillStyle = '#fff'; c2.font = `700 20px ${FONT}`; c2.textAlign = 'center'; c2.fillText('MỞ HỒ SƠ ĐẦY ĐỦ  ▸', 256, 281)
-      } else if (i === 1) {
-        const e = focus ? EXHIBITS[focus] : null
-        c2.font = `700 28px ${FONT}`; c2.fillStyle = e?.color ?? '#fff'; c2.fillText(e ? e.name : 'Chưa chọn hạng mục', 18, 80)
-        c2.font = `400 17px ${FONT}`; c2.fillStyle = '#9fb4cc'
-        if (focus) wrap(c2, 'Khám phá tác phẩm, vai trò và tư liệu ngay tại công trình.', 18, 110, 470, 22, 3)
-        c2.fillStyle = 'rgba(255,255,255,0.08)'
-        roundRect(c2, 18, 250, 110, 48, 10); c2.fill(); roundRect(c2, 140, 250, 110, 48, 10); c2.fill()
-        c2.fillStyle = 'rgba(127,220,255,0.2)'; roundRect(c2, 262, 250, 232, 48, 10); c2.fill()
-        c2.fillStyle = '#fff'; c2.font = `700 24px ${FONT}`; c2.textAlign = 'center'; c2.fillText('◂', 73, 283); c2.fillText('▸', 195, 283)
-        c2.font = `700 18px ${FONT}`; c2.fillText('MỞ HỒ SƠ', 378, 280)
-      } else {
-        c2.font = `600 16px ${FONT}`
-        LINKS.forEach(([slug, p], j) => {
-          const x = 14 + (j % 2) * 248
-          const y = 50 + Math.floor(j / 2) * 84
-          c2.fillStyle = p.confirmed ? 'rgba(106,168,255,0.18)' : 'rgba(255,255,255,0.06)'
-          roundRect(c2, x, y, 236, 72, 10); c2.fill()
-          c2.fillStyle = '#fff'; c2.textAlign = 'left'; c2.font = `700 22px ${FONT}`; c2.fillText(slug.toUpperCase(), x + 14, y + 32)
-          c2.fillStyle = '#7f94ac'; c2.font = `400 13px ${FONT}`; c2.fillText(p.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 30), x + 14, y + 54)
-        })
-      }
-      kt.tex.needsUpdate = true
-    })
-  }, [focus, focusTex, tagTex, kioskTex])
 
   const pick = (id: ExhibitId) => {
     if (useStation.getState().focus === id) { openPanel(PANEL_OF[id]); return }
@@ -490,6 +290,15 @@ export function Station() {
         <planeGeometry args={[18.8, 18.8]} />
         <meshBasicMaterial map={plaza.tex} transparent toneMapped={false} depthWrite={false} />
       </mesh>
+      <Suspense fallback={null}>
+        {NODES.map((e) => {
+          const length = Math.hypot(e.x, e.z)
+          return <group key={e.id} position={[e.x / length * 6.1, 0.18, e.z / length * 6.1]} rotation={[-Math.PI / 2, 0, -Math.atan2(e.x, e.z)]}>
+            <Text font={SPATIAL_FONT} fontSize={0.3} maxWidth={2.6} color={e.color}>{e.name.toUpperCase()}</Text>
+          </group>
+        })}
+        {[['N', 0, -7.7], ['E', 7.7, 0], ['S', 0, 7.7], ['W', -7.7, 0]].map(([name, x, z]) => <Text key={String(name)} font={SPATIAL_FONT} position={[Number(x), 0.18, Number(z)]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.5} color={ACCENT}>{String(name)}</Text>)}
+      </Suspense>
       <mesh geometry={G.ticks} material={K.bronze} />
       <mesh ref={hlRef} visible={false}>
         <boxGeometry args={[0.28, 0.02, 4.8]} />
@@ -525,9 +334,7 @@ export function Station() {
           <ringGeometry args={[0.08, 0.1, 32]} />
           <meshBasicMaterial transparent toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
-        <sprite position={[0, 0.85, 0]} scale={[1.6, 0.3, 1]}>
-          <spriteMaterial map={tagTex.tex} transparent depthWrite={false} toneMapped={false} />
-        </sprite>
+        {focus && <Label title={EXHIBITS[focus].name} color={EXHIBITS[focus].color} position={[0, 0.85, 0]} scale={0.22} fadeNear={0} fadeFar={50} />}
         <sprite position={[0, 0.05, 0]} scale={[4.2, 4.2, 1]}>
           <spriteMaterial map={glow} color="#7fdcff" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
         </sprite>
@@ -552,17 +359,24 @@ export function Station() {
         const key = ['achievements', 'projects', 'domains', 'overview', 'focus', 'connect'][k]
         // th=0 là hướng nam (+z); OVERVIEW nằm ở phía bắc (th=π) để người đứng giữa quảng trường nhìn thẳng vào
         const thArc = 0.9
-        const map = key === 'focus' ? focusTex.tex : panelTex[key].tex
+        const copy = key === 'focus' ? ['CÔNG TRÌNH TRÊN ĐẢO', focus ? EXHIBITS[focus].name : 'Chọn một công trình'] : HALO_COPY[key]
         return (
           <group key={k}>
             <mesh position={[0, HALO_Y, 0]} rotation={[0, 0, 0]}>
               <cylinderGeometry args={[HALO_R, HALO_R, 1.4, 32, 1, true, th - thArc / 2, thArc]} />
-              <meshBasicMaterial map={map} toneMapped={false} side={THREE.BackSide} />
+              <meshStandardMaterial color="#071321" metalness={0.65} roughness={0.4} side={THREE.BackSide} />
             </mesh>
             <mesh position={[0, HALO_Y, 0]}>
               <cylinderGeometry args={[HALO_R + 0.1, HALO_R + 0.1, 1.4, 32, 1, true, th - thArc / 2, thArc]} />
-              <meshBasicMaterial map={outerTex.tex} toneMapped={false} />
+              <meshStandardMaterial color="#091421" metalness={0.6} roughness={0.45} />
             </mesh>
+            <group position={[Math.sin(th) * (HALO_R - 0.15), HALO_Y, Math.cos(th) * (HALO_R - 0.15)]} rotation={[0, th + Math.PI, 0]}>
+              <mesh position={[0, -0.55, 0]}><boxGeometry args={[3.8, 0.035, 0.05]} /><meshBasicMaterial color={ACCENT} toneMapped={false} /></mesh>
+              <Suspense fallback={null}>
+                <Text font={SPATIAL_FONT} fontSize={0.2} maxWidth={4.2} position={[0, 0.33, 0.06]} color={ACCENT} anchorX="center" anchorY="middle">{copy[0]}</Text>
+                <Text font={SPATIAL_FONT} fontSize={0.38} maxWidth={4.3} position={[0, -0.04, 0.06]} color="white" anchorX="center" anchorY="middle">{copy[1]}</Text>
+              </Suspense>
+            </group>
             <Hit
               id={`halo-${key}`}
               label={key === 'focus' ? 'Bàn điều hướng · hạng mục đang chọn' : `Station · ${key}`}
@@ -585,10 +399,24 @@ export function Station() {
           <mesh position={[0, 0.09, 0.4]} material={led(ACCENT, 1.6)}><boxGeometry args={[0.9, 0.012, 0.012]} /></mesh>
           <group position={[0, 1.04, 0.0]} rotation={[-1.0, 0, 0]}>
             <mesh position={[0, 0, -0.01]} geometry={rbox(0.7, 0.5, 0.03, 0.015)} material={K.screenGlass} />
-            <mesh position={[0, 0, 0.007]}>
-              <planeGeometry args={[0.64, 0.4]} />
-              <meshBasicMaterial map={kioskTex[i].tex} toneMapped={false} />
-            </mesh>
+            <mesh position={[0, 0, 0.007]}><boxGeometry args={[0.64, 0.4, 0.025]} /><meshBasicMaterial color="#071421" /></mesh>
+            {i === 0 && <mesh position={[0, -0.10, 0.022]}><boxGeometry args={[0.5, 0.08, 0.025]} /><meshBasicMaterial color="#16405a" /></mesh>}
+            {i === 1 && [-0.25, -0.15, 0.12].map((x, j) => <mesh key={j} position={[x, -0.12, 0.022]}><boxGeometry args={[j === 2 ? 0.28 : 0.08, 0.08, 0.025]} /><meshBasicMaterial color={j === 2 ? '#16405a' : '#223140'} /></mesh>)}
+            {i === 2 && LINKS.map(([slug], j) => <mesh key={slug} position={[-0.155 + (j % 2) * 0.31, 0.12 - Math.floor(j / 2) * 0.105, 0.022]}><boxGeometry args={[0.29, 0.085, 0.025]} /><meshBasicMaterial color="#163049" /></mesh>)}
+            <Suspense fallback={null}>
+              <Text font={SPATIAL_FONT} position={[-0.28, 0.15, 0.04]} anchorX="left" fontSize={0.028} color={ACCENT}>{k.title}</Text>
+              {i === 0 && <>
+                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.044} maxWidth={0.56} color="white">LÊ QUỐC KHÁNH</Text>
+                <Text font={SPATIAL_FONT} position={[0, -0.10, 0.04]} fontSize={0.029} color={ACCENT}>MỞ HỒ SƠ ĐẦY ĐỦ &gt;</Text>
+              </>}
+              {i === 1 && <>
+                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.038} maxWidth={0.56} color={focus ? EXHIBITS[focus].color : 'white'}>{focus ? EXHIBITS[focus].name : 'Chưa chọn hạng mục'}</Text>
+                <Text font={SPATIAL_FONT} position={[-0.25, -0.12, 0.04]} fontSize={0.04} color="white">‹</Text>
+                <Text font={SPATIAL_FONT} position={[-0.15, -0.12, 0.04]} fontSize={0.04} color="white">›</Text>
+                <Text font={SPATIAL_FONT} position={[0.12, -0.12, 0.04]} fontSize={0.025} color={ACCENT}>MỞ HỒ SƠ</Text>
+              </>}
+              {i === 2 && LINKS.map(([slug], j) => <Text key={slug} font={SPATIAL_FONT} position={[-0.155 + (j % 2) * 0.31, 0.12 - Math.floor(j / 2) * 0.105, 0.04]} fontSize={0.03} maxWidth={0.28} color="white">{slug.toUpperCase()} &gt;</Text>)}
+            </Suspense>
             {i === 0 && <Hit id="kiosk-dossier" label="DOSSIER" hint={k.hint} panel="about" maxDist={9} size={[0.64, 0.4, 0.2]} />}
             {i === 1 && (
               <>

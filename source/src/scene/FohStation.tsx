@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { FONT, canvasTex } from '../gfx'
 import { Hit } from './Hit'
-import { isFacing } from './common'
-import { EXHIBITS } from '../layout'
-import { showById, showElapsed, useShow } from '../stage/showState'
+import { showById, useShow } from '../stage/showState'
+import { SPATIAL_FONT } from './Label'
 import {
   MeshBinBuilder,
   aeroRibProfile,
@@ -42,7 +41,6 @@ export interface FohProps {
 }
 
 const FADER_COUNT = 24
-const ex = EXHIBITS.stage
 
 // ---------------------------------------------------------------------------
 // Static Industrial FOH Structure (Deck, 3-Bay Wrap Console, Racks, Canopy, Monitors)
@@ -241,293 +239,16 @@ export function buildFohArchitecture() {
   return b.build()
 }
 
-// ---------------------------------------------------------------------------
-// Live High-DPI Multi-Screen FOH Telemetry Atlas (1536 x 420 -> 3 screens)
-// Left [0..512]: 24-ch Audio VU Meter Bridge + Parametric EQ + Master L/R
-// Center [512..1024]: Live Stage DMX Moving-Head Pre-Viz + Cue Stack + SMPTE
-// Right [1024..1536]: Media Server LED Output + Run-of-Show Timeline + Intercom
-// ---------------------------------------------------------------------------
-function drawFohAtlas(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  scenes: FohSceneDef[],
-  live: FohLiveState,
-  activeShowTitle: string | null,
-  activeShowAccent: string | null,
-  activeChapters: string[] | null,
-  showEl: number,
-) {
-  const W = 1536
-  const H = 420
-  const sc = scenes[live.scene] ?? scenes[0]
-  const accent = activeShowAccent ?? sc.colors[0]
-  const accent2 = sc.colors[1] ?? '#2bd9ff'
-
-  ctx.fillStyle = '#060911'
-  ctx.fillRect(0, 0, W, H)
-
-  // Common panel border helper
-  const panelFrame = (x0: number, title: string, badge: string, col: string) => {
-    ctx.fillStyle = '#090e1a'
-    ctx.fillRect(x0 + 8, 8, 496, H - 16)
-    ctx.strokeStyle = 'rgba(130, 175, 255, 0.24)'
-    ctx.lineWidth = 2
-    ctx.strokeRect(x0 + 8, 8, 496, H - 16)
-    ctx.fillStyle = 'rgba(255,255,255,0.05)'
-    ctx.fillRect(x0 + 8, 8, 496, 40)
-    ctx.fillStyle = col
-    ctx.fillRect(x0 + 8, 8, 5, 40)
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#e8f1ff'
-    ctx.font = `700 17px ${FONT}`
-    ctx.fillText(title, x0 + 22, 34)
-    ctx.textAlign = 'right'
-    ctx.fillStyle = col
-    ctx.font = `700 14px ${FONT}`
-    ctx.fillText(badge, x0 + 492, 33)
-  }
-
-  // ==================== SCREEN 1: AUDIO MIXER / VU BRIDGE ====================
-  panelFrame(0, 'FOH AUDIO · QUANTUM 338', live.beatOn || activeShowTitle ? '48 kHz · LIVE' : '48 kHz · STANDBY', '#2bd9ff')
-
-  // 24-channel animated peak/RMS VU bars
-  const energy = live.beatOn || activeShowTitle ? 0.92 : 0.34
-  const chLabels = ['KCK', 'SNR', 'HAT', 'BAS', 'SYN', 'GTR', 'KEY', 'VOX', 'FX1', 'FX2', 'SUB', 'L-R']
-  for (let i = 0; i < 24; i++) {
-    const bx = 22 + i * 19.8
-    const by = 66
-    const bh = 186
-    const wave = 0.5 + 0.5 * Math.sin(t * (3.2 + (i % 5) * 0.9) + i * 0.72)
-    const bassBoost = i < 6 ? live.kick * 0.52 : live.kick * 0.22
-    const lvl = Math.min(0.98, (0.16 + wave * 0.52 + bassBoost) * energy)
-
-    ctx.fillStyle = '#0e1626'
-    ctx.fillRect(bx, by, 14, bh)
-    const segs = 16
-    const lit = Math.round(lvl * segs)
-    for (let s = 0; s < lit; s++) {
-      const sy = by + bh - (s + 1) * (bh / segs) + 2
-      ctx.fillStyle = s >= 14 ? '#ff385c' : s >= 11 ? '#ffd23d' : '#2bffb0'
-      ctx.fillRect(bx + 1, sy, 12, bh / segs - 3)
-    }
-    if (i % 2 === 0) {
-      ctx.textAlign = 'center'
-      ctx.fillStyle = 'rgba(180,210,255,0.65)'
-      ctx.font = `600 10px ${FONT}`
-      ctx.fillText(chLabels[i >> 1] ?? '', bx + 7, by + bh + 16)
-    }
-  }
-
-  // Parametric EQ curve plot along bottom of Screen 1
-  const eqX = 22
-  const eqY = 282
-  const eqW = 468
-  const eqH = 114
-  ctx.fillStyle = '#050912'
-  ctx.fillRect(eqX, eqY, eqW, eqH)
-  ctx.strokeStyle = 'rgba(43,217,255,0.22)'
-  ctx.strokeRect(eqX, eqY, eqW, eqH)
-  ctx.beginPath()
-  for (let x = 0; x <= eqW; x += 6) {
-    const u = x / eqW
-    const curve =
-      Math.exp(-Math.pow((u - 0.16) * 8, 2)) * (0.34 + live.kick * 0.28) -
-      Math.exp(-Math.pow((u - 0.44) * 9, 2)) * 0.18 +
-      Math.exp(-Math.pow((u - 0.74) * 7, 2)) * 0.26 +
-      Math.sin(u * 26 + t * 2.5) * 0.03 * energy
-    const py = eqY + eqH * 0.58 - curve * eqH * 0.65
-    if (x === 0) ctx.moveTo(eqX + x, py)
-    else ctx.lineTo(eqX + x, py)
-  }
-  ctx.strokeStyle = '#38e1ff'
-  ctx.lineWidth = 2.5
-  ctx.stroke()
-  ctx.textAlign = 'left'
-  ctx.fillStyle = 'rgba(155,220,255,0.75)'
-  ctx.font = `600 12px ${FONT}`
-  ctx.fillText('MASTER BUS EQ · L-ISA SPATIAL ARRAY · -0.8 dBFS PEAK', eqX + 10, eqY + 20)
-
-  // ==================== SCREEN 2: LIGHTING / DMX PRE-VIZ ====================
-  panelFrame(512, 'LIGHTING · GRANDMA3 DMX', activeShowTitle ? 'SHOW ACTIVE' : `CUE 0${live.scene + 1} · ${sc.name}`, accent)
-
-  // Live Stage Truss & 7 Moving-Head Beam Cone Pre-Viz Diagram
-  const px = 532
-  const py = 64
-  const pw = 456
-  const ph = 180
-  ctx.fillStyle = '#040710'
-  ctx.fillRect(px, py, pw, ph)
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)'
-  ctx.strokeRect(px, py, pw, ph)
-  // Stage truss bar
-  ctx.strokeStyle = '#8b99b5'
-  ctx.lineWidth = 4
-  ctx.beginPath()
-  ctx.moveTo(px + 28, py + 24)
-  ctx.lineTo(px + pw - 28, py + 24)
-  ctx.stroke()
-
-  // 7 Fixture beams fanning dynamically
-  for (let i = 0; i < 7; i++) {
-    const fx = px + 56 + i * ((pw - 112) / 6)
-    const sweep = Math.sin(t * (live.beatOn ? 1.4 : 0.6) + i * 0.9) * 62
-    const c = sc.colors[i % sc.colors.length]
-    const grad = ctx.createLinearGradient(fx, py + 24, fx + sweep, py + ph - 12)
-    grad.addColorStop(0, c)
-    grad.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = grad
-    ctx.globalAlpha = 0.25 + live.kick * 0.4
-    ctx.beginPath()
-    ctx.moveTo(fx - 4, py + 24)
-    ctx.lineTo(fx + 4, py + 24)
-    ctx.lineTo(fx + sweep + 34, py + ph - 8)
-    ctx.lineTo(fx + sweep - 34, py + ph - 8)
-    ctx.closePath()
-    ctx.fill()
-    ctx.globalAlpha = 1
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(fx - 5, py + 20, 10, 8)
-  }
-
-  // Cue Stack / SMPTE Timecode Readout
-  const tcSec = activeShowTitle ? showEl : t
-  const mm = String(Math.floor(tcSec / 60) % 60).padStart(2, '0')
-  const ss = String(Math.floor(tcSec) % 60).padStart(2, '0')
-  const ff = String(Math.floor((tcSec * 30) % 30)).padStart(2, '0')
-  ctx.fillStyle = '#0d1526'
-  ctx.fillRect(532, 256, 456, 56)
-  ctx.strokeStyle = accent
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(532, 256, 456, 56)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = 'rgba(255,255,255,0.65)'
-  ctx.font = `600 12px ${FONT}`
-  ctx.fillText('SMPTE LTC TIMECODE', 546, 276)
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `700 26px ${FONT}`
-  ctx.fillText(`01:${mm}:${ss}:${ff}`, 546, 304)
-  ctx.textAlign = 'right'
-  ctx.fillStyle = accent
-  ctx.font = `700 20px ${FONT}`
-  ctx.fillText(activeShowTitle ? activeShowTitle.slice(0, 18) : `SCENE: ${sc.name}`, 974, 294)
-
-  // 4 Scene Cue Tiles at bottom of Screen 2
-  scenes.forEach((s, i) => {
-    const cx = 532 + i * 116
-    const active = !activeShowTitle && live.scene === i
-    ctx.fillStyle = active ? s.colors[0] + '44' : '#0b1020'
-    ctx.fillRect(cx, 326, 108, 68)
-    ctx.strokeStyle = active ? s.colors[0] : 'rgba(255,255,255,0.18)'
-    ctx.lineWidth = active ? 2.5 : 1
-    ctx.strokeRect(cx, 326, 108, 68)
-    ctx.textAlign = 'left'
-    ctx.fillStyle = s.colors[0]
-    ctx.font = `700 12px ${FONT}`
-    ctx.fillText(`CUE 0${i + 1}`, cx + 10, 348)
-    ctx.fillStyle = '#fff'
-    ctx.font = `700 16px ${FONT}`
-    ctx.fillText(s.name, cx + 10, 374)
-  })
-
-  // ==================== SCREEN 3: SHOW CONTROL / MEDIA SERVER ====================
-  panelFrame(1024, 'MEDIA · RUN OF SHOW', 'DISGUISE GX3 · SYNC', accent2)
-
-  // Run-of-Show Timeline Tracks
-  const tracks = [
-    { name: 'LED WALL', col: '#ff3dcb', blocks: [0.05, 0.38, 0.72] },
-    { name: 'LX RIG', col: '#2bd9ff', blocks: [0.12, 0.46, 0.78] },
-    { name: 'AUDIO PA', col: '#5dffb0', blocks: [0.02, 0.34, 0.66] },
-    { name: 'SFX/PYRO', col: '#ffd23d', blocks: [0.24, 0.58, 0.85] },
-  ]
-  const tx = 1042
-  const ty = 66
-  const tw = 460
-  const playhead = ((t * 0.08) % 1) * (tw - 88)
-
-  tracks.forEach((tr, idx) => {
-    const ry = ty + idx * 46
-    ctx.fillStyle = '#0d1424'
-    ctx.fillRect(tx, ry, tw, 38)
-    ctx.textAlign = 'left'
-    ctx.fillStyle = tr.col
-    ctx.font = `700 12px ${FONT}`
-    ctx.fillText(tr.name, tx + 8, ry + 24)
-    tr.blocks.forEach((b0) => {
-      const bx = tx + 88 + b0 * (tw - 110)
-      ctx.fillStyle = tr.col + '40'
-      ctx.fillRect(bx, ry + 6, 86, 26)
-      ctx.strokeStyle = tr.col
-      ctx.lineWidth = 1.5
-      ctx.strokeRect(bx, ry + 6, 86, 26)
-    })
-  })
-  // Playhead cursor
-  ctx.strokeStyle = '#ffffff'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(tx + 88 + playhead, ty - 4)
-  ctx.lineTo(tx + 88 + playhead, ty + 184)
-  ctx.stroke()
-
-  // Show Chapters or Intercom Comms Status Grid
-  const chapters = activeChapters ?? ['OPENING', 'BUILD', 'PEAK DROP', 'FINALE']
-  ctx.textAlign = 'left'
-  ctx.fillStyle = 'rgba(190,220,255,0.72)'
-  ctx.font = `600 12px ${FONT}`
-  ctx.fillText('SHOW CUE CHAPTERS & CLEAR-COM INTERCOM', 1042, 276)
-  chapters.slice(0, 4).forEach((ch, i) => {
-    const cx = 1042 + i * 116
-    const cur = Math.floor((t * 0.25) % 4) === i
-    ctx.fillStyle = cur ? 'rgba(92,225,255,0.22)' : '#0b1222'
-    ctx.fillRect(cx, 288, 108, 42)
-    ctx.strokeStyle = cur ? '#5ce1ff' : 'rgba(255,255,255,0.16)'
-    ctx.strokeRect(cx, 288, 108, 42)
-    ctx.textAlign = 'center'
-    ctx.fillStyle = cur ? '#ffffff' : 'rgba(255,255,255,0.7)'
-    ctx.font = `700 12px ${FONT}`
-    ctx.fillText(ch.slice(0, 11), cx + 54, 314)
-  })
-
-  // Intercom channel status lights (authentic live production roles!)
-  const comms = ['DIR', 'STAGE MGR', 'LX OPS', 'FOH SND', 'STAGE WING']
-  comms.forEach((cName, i) => {
-    const cx = 1042 + i * 93
-    const talking = Math.sin(t * 2.1 + i * 2.4) > 0.68
-    ctx.fillStyle = talking ? 'rgba(93,255,176,0.25)' : '#0a101d'
-    ctx.fillRect(cx, 344, 86, 48)
-    ctx.strokeStyle = talking ? '#5dffb0' : 'rgba(130,170,220,0.25)'
-    ctx.strokeRect(cx, 344, 86, 48)
-    ctx.fillStyle = talking ? '#5dffb0' : '#4a6484'
-    ctx.beginPath()
-    ctx.arc(cx + 14, 368, 4, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#e6f2ff'
-    ctx.font = `700 11px ${FONT}`
-    ctx.fillText(cName, cx + 24, 372)
-  })
-}
-
 export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onFire }: FohProps) {
   const arch = useMemo(() => getArchMaterials(), [])
   const geos = useMemo(() => buildFohArchitecture(), [])
 
-  // One full-resolution CPU atlas plus three independently cropped GPU textures.
-  // Each monitor retains its original 512×420 source pixels. The older clone/repeat
-  // path uploaded the *entire* 1536×420 atlas THREE times every 18Hz update;
-  // cropping before upload saves bandwidth without lowering image resolution.
-  const screens = useMemo(() => {
-    const atlas = canvasTex(1536, 420, (ctx) => drawFohAtlas(ctx, 0, scenes, liveState, null, null, null, 0))
-    const crops = [0, 1, 2].map((i) => {
-      const crop = canvasTex(512, 420, (ctx) => {
-        ctx.drawImage(atlas.canvas, i * 512, 0, 512, 420, 0, 0, 512, 420)
-      })
-      crop.tex.colorSpace = THREE.SRGBColorSpace
-      return crop
-    })
-    return { atlas, crops, left: crops[0].tex, center: crops[1].tex, right: crops[2].tex }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const [sceneView, setSceneView] = useState(liveState.scene)
+  const [playingView, setPlayingView] = useState(liveState.beatOn)
+  const viewKey = useRef('')
+  const meterBars = useRef<(THREE.Mesh | null)[]>([])
+  const activeId = useShow(s => s.active)
+  const title = showById(activeId)?.title ?? scenes[sceneView]?.name ?? 'STANDBY'
 
   // 24 motorized backlit fader caps (12 left wing + 12 right wing) via InstancedMesh
   const faderCaps = useRef<THREE.InstancedMesh>(null)
@@ -543,7 +264,6 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
 
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const tmpCol = useMemo(() => new THREE.Color(), [])
-  const lastDraw = useRef(0)
 
   // Precompute local coordinates of 24 motorized fader tracks across left & right wing bays
   const faderSlots = useMemo(() => {
@@ -564,22 +284,17 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
   useEffect(() => {
     return () => {
       disposeBinGeos(geos)
-      screens.atlas.tex.dispose()
-      screens.left.dispose()
-      screens.center.dispose()
-      screens.right.dispose()
       padMats.forEach((m) => m.dispose())
       playMat.dispose()
       boomMat.dispose()
       canopyTrimMat.dispose()
     }
-  }, [geos, screens, padMats, playMat, boomMat, canopyTrimMat])
+  }, [geos, padMats, playMat, boomMat, canopyTrimMat])
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
     const ss = useShow.getState()
     const activeShow = showById(ss.active)
-    const showEl = activeShow ? showElapsed() : 0
     const sc = scenes[liveState.scene] ?? scenes[0]
     const accent = activeShow?.look.accent ?? sc.colors[0]
     const accent2 = activeShow?.look.colors[1] ?? sc.colors[1] ?? '#2bd9ff'
@@ -638,25 +353,13 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
       if (pipes.instanceColor) pipes.instanceColor.needsUpdate = true
     }
 
-    // Update live 3-screen FOH production atlas at 18 Hz when near stage
-    if (t - lastDraw.current > 1 / 18 && isFacing(state.camera, ex.x, ex.z, 34)) {
-      lastDraw.current = t
-      drawFohAtlas(
-        screens.atlas.ctx,
-        t,
-        scenes,
-        liveState,
-        activeShow?.title ?? null,
-        activeShow?.look.accent ?? null,
-        activeShow?.chapters ?? null,
-        showEl,
-      )
-      screens.crops.forEach((crop, i) => {
-        crop.ctx.clearRect(0, 0, 512, 420)
-        crop.ctx.drawImage(screens.atlas.canvas, i * 512, 0, 512, 420, 0, 0, 512, 420)
-        crop.tex.needsUpdate = true
-      })
-    }
+    const nextKey = `${liveState.scene}-${liveState.beatOn}`
+    if (viewKey.current !== nextKey) { viewKey.current = nextKey; setSceneView(liveState.scene); setPlayingView(liveState.beatOn) }
+    meterBars.current.forEach((bar, i) => {
+      if (!bar) return
+      const level = 0.15 + (liveState.beatOn || activeShow ? 0.55 : 0.15) * (0.5 + 0.5 * Math.sin(t * 3 + i * 0.7)) + liveState.kick * 0.2
+      bar.scale.y = Math.min(1, level)
+    })
   })
 
   const padX = [-0.72, -0.24, 0.24, 0.72]
@@ -690,30 +393,22 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
         </mesh>
       ))}
 
-      {/* 3 Live High-DPI FOH Production Screens (exact nested Y->X bezel transforms) */}
-      {/* Left Wing Screen: 24-ch Audio VU & EQ */}
+      {/* The three consoles are dimensional controls and scene indicators. */}
       <group position={[-2.393, 1.34, -0.185]} rotation={[0, 0.26, 0]}>
         <group rotation={[-0.28, 0, 0]}>
-          <mesh position={[0, 0, 0.066]}>
-            <planeGeometry args={[1.52, 0.58]} />
-            <meshBasicMaterial map={screens.left} toneMapped={false} />
-          </mesh>
+          <mesh position={[0, 0, 0.066]}><boxGeometry args={[1.52, 0.58, 0.035]} /><meshBasicMaterial color="#07121b" /></mesh>
+          <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0, 0.19, 0.09]} fontSize={0.058} color="#7fe9ff">ÂM THANH · ĐIỀU KHIỂN</Text></Suspense>
+          {Array.from({length: 12}, (_, i) => <mesh key={i} ref={(m) => { meterBars.current[i] = m }} position={[-0.62 + i * 0.112, -0.05, 0.09]}><boxGeometry args={[0.065, 0.28, 0.025]} /><meshBasicMaterial color={i % 3 === 0 ? '#ffd27a' : '#5dffb0'} /></mesh>)}
         </group>
       </group>
-      {/* Center Low-Profile Command Strip: DMX Pre-Viz & SMPTE (clears ShowSelector/Pills completely) */}
       <group position={[0, 1.2, -0.44]} rotation={[-0.42, 0, 0]}>
-        <mesh position={[0, 0, 0.062]}>
-          <planeGeometry args={[2.54, 0.31]} />
-          <meshBasicMaterial map={screens.center} toneMapped={false} />
-        </mesh>
+        <mesh position={[0, 0, 0.062]}><boxGeometry args={[2.54, 0.31, 0.035]} /><meshBasicMaterial color="#07121b" /></mesh>
+        <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0, 0.045, 0.09]} fontSize={0.075} maxWidth={2.3} color="#ffffff">{title}</Text><Text font={SPATIAL_FONT} position={[0, -0.08, 0.09]} fontSize={0.055} color="#7fe9ff">{playingView ? 'NHẠC ĐANG BẬT' : 'NHẠC ĐANG TẮT'} · CHỌN NÚT ĐỂ ĐIỀU KHIỂN</Text></Suspense>
       </group>
-      {/* Right Wing Screen: Disguise Media Server & Run-of-Show Timeline */}
       <group position={[2.393, 1.34, -0.185]} rotation={[0, -0.26, 0]}>
         <group rotation={[-0.28, 0, 0]}>
-          <mesh position={[0, 0, 0.066]}>
-            <planeGeometry args={[1.52, 0.58]} />
-            <meshBasicMaterial map={screens.right} toneMapped={false} />
-          </mesh>
+          <mesh position={[0, 0, 0.066]}><boxGeometry args={[1.52, 0.58, 0.035]} /><meshBasicMaterial color="#07121b" /></mesh>
+          <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0, 0.19, 0.09]} fontSize={0.065} color="#ffc77d">CẢNH ÁNH SÁNG</Text>{scenes.map((scene, i) => <Text key={scene.name} font={SPATIAL_FONT} position={[-0.55 + (i % 2) * 0.72, 0.04 - Math.floor(i / 2) * 0.16, 0.09]} anchorX="left" fontSize={0.068} color={sceneView === i ? scene.colors[0] : '#a3b8c9'}>{scene.name}</Text>)}</Suspense>
         </group>
       </group>
 

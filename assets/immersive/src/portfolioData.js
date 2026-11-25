@@ -10,6 +10,7 @@ export const media = {
  mathpath:{src:'portfolio/mathpath.png',color:'#24554b',credit:'Living Board · Ảnh sản phẩm do Khánh cung cấp'},
  'apex-chaos':{src:'portfolio/apex_chaos_historical.webp',position:'30% 50%',color:'#8b5e32',credit:'Ảnh bản lịch sử / Historical build artwork'},
  'live-performance':{src:'portfolio/live_performance_NHP_0440.webp',position:'50% 35%',color:'#474250',credit:'NHP_0440 · Ảnh biểu diễn gốc / Original performance photograph'},
+ 'prompt-to-play-vnggames':{src:'portfolio/prompt-to-play-vnggames.webp?v=imj3883',position:'52% 36%',color:'#c87339',credit:'VNGGames Prompt To Play · imj_3883.jpg nguyên bản / Team discussion photo'},
 };
 // Owner-supplied personal profiles. Keep the Que Quá Quao project account in
 // cockpit_content.json and the work dossier; it is not the owner's personal TikTok.
@@ -17,11 +18,12 @@ export const media = {
 export const social={...content.social,linkedin:'https://www.linkedin.com/in/quockhanh-le/',facebook:'https://www.facebook.com/menisrealforeverbae',instagram:'https://www.instagram.com/menisrealforeverbae/',tiktok:'https://www.tiktok.com/@menisrealforeverbae',discord:null};
 export const statuses={
  active_channel:['Kênh đang hoạt động','Active channel'],playable_demo:['Chơi được ngay','Playable now'],
- completed_event:['Đã diễn ra','Completed'],release_candidate_not_commercially_verified:['Bản đang hoàn thiện','Work in progress'],
- completed_course_project:['Dự án học phần','Course project'],published_music:['Đã phát hành','Published release'],
- active_development:['Đang phát triển','In development'],active_rebuild:['Đang xây dựng lại','Active rebuild'],
+ completed_event:['Đã diễn ra','Completed'],release_candidate_not_commercially_verified:['Sản phẩm thử nghiệm','Working build'],
+ completed_course_project:['Dự án sản xuất','Production project'],published_music:['Đã phát hành','Published release'],
+ active_development:['Đang phát triển','In development'],active_rebuild:['Sản phẩm vận hành','Active build'],
  published_platform_reel:['Đã đăng bản reel','Published reel'],photo_documented:['Tư liệu ảnh gốc','Original photographs'],
  completed_student_experiment:['Thử nghiệm đã thực hiện','Completed experiment'],completed_editing_work:['Tác phẩm biên tập','Completed editing work'],
  source_link_available:['Có bản gốc để nghe','Original available'],thesis_working_draft:['Khóa luận đang triển khai','Thesis working draft'],
- owner_reported_case:['Chưa mở công khai','Not yet public'],
+ owner_reported_case:['Gia sư 1:1','One-to-one tutoring'],
+ contest_entry:['Top 26 · Game jam 24h','Top 26 · 24h Game Jam'],
 };

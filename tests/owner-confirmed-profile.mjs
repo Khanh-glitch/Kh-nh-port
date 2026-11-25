@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const cockpit=JSON.parse(readFileSync('assets/immersive/portfolio/cockpit_content.json','utf8'))
+const source=readFileSync('source/src/content.ts','utf8')
+const quick=readFileSync('source/public/quick/index.html','utf8')
+assert.match(cockpit.person.education.vi,/Đã tốt nghiệp/)
+assert.match(cockpit.person.education.en,/Graduated/)
+assert.match(cockpit.person.experience.vi,/Nhân sự theo dự án/)
+assert.match(cockpit.person.experience.en,/Project-based staff/)
+assert.match(source,/ĐÃ TỐT NGHIỆP/)
+assert.match(source,/NHÂN SỰ THEO DỰ ÁN|SẢN XUẤT SỰ KIỆN/)
+assert.match(quick,/Đã tốt nghiệp UEH/)
+assert.match(quick,/Nhân sự theo dự án tại Sen Việt/)
+assert.equal(cockpit.works.find(w=>w.id==='mathpath').links.find(l=>l.kind==='playable_link').url,'https://mathpath.mencan308.workers.dev/')
+assert.match(quick,/https:\/\/mathpath\.mencan308\.workers\.dev\//)
+assert.equal(cockpit.works.find(w=>w.id==='eventflow').links.length,0)
+console.log('OWNER_CONFIRMED_PROFILE_AND_LINKS_PASS')

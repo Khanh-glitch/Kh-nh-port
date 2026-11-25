@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Sparkles } from '@react-three/drei'
+import { Sparkles, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, rbox, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, rbox } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, mats, useWorldColliders, worldPos } from './common'
 
 const ex = EXHIBITS.rubik
@@ -94,7 +94,7 @@ export function Rubik() {
   const ring3 = useRef<THREE.Mesh>(null)
   const burst = useRef<THREE.Mesh>(null)
   const light = useRef<THREE.PointLight>(null)
-  const readout = useRef<THREE.Mesh>(null)
+  const readout = useRef<THREE.Group>(null)
   const busRef = useRef<Bus | null>(null)
   const tmp = useMemo(() => ({ m4: new THREE.Matrix4(), wp: new THREE.Vector3() }), [])
 
@@ -120,50 +120,7 @@ export function Rubik() {
     busRef.current = audio.createBus('rubik', worldPos(ex, 0, CUBE_Y, 0), { ref: 4, rolloff: 1.4, maxDist: 100, reverb: 0.3, gain: 1 })
   }, [])
 
-  const ro = useMemo(() => {
-    const W = 512
-    const H = 192
-    const c = canvasTex(W, H, () => {})
-    return { ...c, W, H }
-  }, [])
-  const drawReadout = () => {
-    const { ctx, W, H, tex } = ro
-    ctx.clearRect(0, 0, W, H)
-    ctx.fillStyle = 'rgba(8,16,30,0.7)'
-    roundRect(ctx, 10, 10, W - 20, H - 20, 26)
-    ctx.fill()
-    ctx.strokeStyle = '#4dd8ff'
-    ctx.lineWidth = 3
-    ctx.shadowColor = '#4dd8ff'
-    ctx.shadowBlur = 14
-    ctx.stroke()
-    ctx.shadowBlur = 0
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#7fe9ff'
-    ctx.font = `600 24px ${FONT}`
-    const st = { idle: 'STANDBY', scramble: 'SCRAMBLING…', hold: 'ANALYZING…', solve: 'SOLVING', win: 'SOLVED ✓' }[sm.phase]
-    ctx.fillText(st, 38, 56)
-    ctx.textAlign = 'right'
-    ctx.fillStyle = '#fff'
-    ctx.font = `600 22px ${FONT}`
-    ctx.fillText(`SOLVES ${String(sm.solved).padStart(3, '0')}`, W - 38, 56)
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `700 76px ${FONT}`
-    ctx.fillText(sm.lastLabel, 38, 140)
-    // progress
-    const p = sm.total ? sm.done / sm.total : 0
-    ctx.fillStyle = 'rgba(255,255,255,0.15)'
-    roundRect(ctx, 190, 112, W - 228, 14, 7)
-    ctx.fill()
-    ctx.fillStyle = sm.phase === 'solve' || sm.phase === 'win' ? '#5dffb0' : '#ff8a3d'
-    roundRect(ctx, 190, 112, Math.max(14, (W - 228) * p), 14, 7)
-    ctx.fill()
-    ctx.fillStyle = 'rgba(255,255,255,0.6)'
-    ctx.font = `500 18px ${FONT}`
-    ctx.fillText(`${sm.done}/${sm.total} moves`, 190, 150)
-    tex.needsUpdate = true
-  }
+  const [view, setView] = useState({ phase: 'idle' as Phase, solved: 0, label: '—', done: 0, total: 0 })
 
   const genScramble = () => {
     const out: Move[] = []
@@ -258,7 +215,7 @@ export function Rubik() {
         sm.solved++
         sm.flash = 1
         sm.burstT = 0
-        sm.lastLabel = '✓'
+        sm.lastLabel = 'OK'
         if (busRef.current) audio.cubeWin(busRef.current)
       } else if (sm.phase === 'win' && sm.timer <= 0) {
         sm.phase = 'idle'
@@ -291,7 +248,7 @@ export function Rubik() {
     const key = sm.phase + sm.lastLabel + sm.done + sm.solved
     if (key !== sm.key) {
       sm.key = key
-      drawReadout()
+      setView({ phase: sm.phase, solved: sm.solved, label: sm.lastLabel, done: sm.done, total: sm.total })
     }
   })
 
@@ -339,10 +296,17 @@ export function Rubik() {
         <meshBasicMaterial color={new THREE.Color('#9ff').multiplyScalar(3)} toneMapped={false} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       <group position={[0, CUBE_Y + 3.6, 0]}>
-        <mesh ref={readout}>
-          <planeGeometry args={[3.2, 1.2]} />
-          <meshBasicMaterial map={ro.tex} transparent toneMapped={false} depthWrite={false} />
-        </mesh>
+        <group ref={readout}>
+          <mesh><boxGeometry args={[3.2, 1.2, 0.08]} /><meshStandardMaterial color="#08101e" metalness={0.7} roughness={0.35} /></mesh>
+          <mesh position={[0, -0.55, 0.06]}><boxGeometry args={[3, 0.025, 0.025]} /><meshBasicMaterial color="#4dd8ff" /></mesh>
+          <Suspense fallback={null}>
+            <Text font={SPATIAL_FONT} position={[-1.38, 0.35, 0.06]} anchorX="left" fontSize={0.13} color="#7fe9ff">{{ idle: 'STANDBY', scramble: 'SCRAMBLING…', hold: 'ANALYZING…', solve: 'SOLVING', win: 'SOLVED' }[view.phase]}</Text>
+            <Text font={SPATIAL_FONT} position={[1.36, 0.35, 0.06]} anchorX="right" fontSize={0.12} color="white">{`SOLVES ${String(view.solved).padStart(3, '0')}`}</Text>
+            <Text font={SPATIAL_FONT} position={[-1.35, -0.1, 0.06]} anchorX="left" fontSize={0.36} color="white">{view.label}</Text>
+            <Text font={SPATIAL_FONT} position={[0.4, -0.17, 0.06]} fontSize={0.15} color="#9fcbd8">{`${view.done}/${view.total} moves`}</Text>
+          </Suspense>
+          <mesh position={[0.45, -0.38, 0.07]} scale={[Math.max(0.02, view.total ? view.done / view.total : 0.02), 1, 1]}><boxGeometry args={[1.5, 0.035, 0.04]} /><meshBasicMaterial color={view.phase === 'solve' || view.phase === 'win' ? '#5dffb0' : '#ff8a3d'} /></mesh>
+        </group>
       </group>
       <Sparkles count={60} scale={[8, 7, 8]} size={5} speed={0.5} color="#7fe9ff" position={[0, CUBE_Y, 0]} />
       <pointLight ref={light} position={[0, CUBE_Y, 0]} color="#5fd8ff" intensity={160} distance={22} decay={2} />

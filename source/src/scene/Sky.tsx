@@ -109,7 +109,14 @@ export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
     let timer = 0
     let disposed = false
     let face = 0
+    let started = false
+    let prepared = false
     let longestMs = 0
+    const scheduleFace = (delay: number) => {
+      window.clearTimeout(timer)
+      if (!disposed && prepared && face < 6 && !document.hidden)
+        timer = window.setTimeout(drawFace, delay)
+    }
     const report = (status: string, done: number) => {
       ;(window as unknown as {__orbitaSkyBake?:unknown}).__orbitaSkyBake = {
         status,done,total:6,longestCpuFaceMs:Math.round(longestMs*10)/10,
@@ -118,7 +125,7 @@ export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
     }
     report('scheduled',0)
     const drawFace = () => {
-      if (disposed) return
+      if (disposed || document.hidden) return
       const started = performance.now()
       // The equivalent of THREE.CubeCamera.update(), retaining its six exact
       // face cameras and mipmap policy, but with one face per scheduling slice.
@@ -145,7 +152,7 @@ export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
       face++
       report('baking',face)
       if (face < 6) {
-        timer = window.setTimeout(drawFace,95)
+        scheduleFace(95)
         return
       }
       rt.texture.needsPMREMUpdate = true
@@ -178,15 +185,26 @@ export function Sky({onEnvironmentReady}:{onEnvironmentReady?:()=>void}={}) {
         gl.setRenderTarget(previous,previousFace,previousMip)
       }
       await pending
-      if (!disposed) timer = window.setTimeout(drawFace,0)
+      if (!disposed) { prepared = true; scheduleFace(0) }
     }
-    void prepare().catch(error => {
+    const onVisibility = () => {
       if (disposed) return
-      console.warn('[ORBITA sky preparation]',error)
-      timer = window.setTimeout(drawFace,0)
-    })
+      if (document.hidden) { window.clearTimeout(timer); return }
+      if (!started) {
+        started = true
+        void prepare().catch(error => {
+          if (disposed) return
+          console.warn('[ORBITA sky preparation]',error)
+          prepared = true
+          scheduleFace(0)
+        })
+      } else if (prepared) scheduleFace(0)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    onVisibility()
     return () => {
       disposed = true
+      document.removeEventListener('visibilitychange', onVisibility)
       window.clearTimeout(timer)
       scene.background = prevBg
       scene.environment = prevEnv

@@ -1,11 +1,12 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Suspense, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
-import { FONT, beamGeometry, beamMaterial, canvasTex, glowTexture, rand, rbox, roundRect } from '../gfx'
+import { beamGeometry, beamMaterial, canvasTex, glowTexture, rand, rbox } from '../gfx'
 import { Hit } from './Hit'
-import { Label } from './Label'
+import { Label, SPATIAL_FONT } from './Label'
 import { PadRing } from './common'
 import { collectScanCullMeshes, updateScanCullMeshes, createMaterializeUniforms, patchMaterialize } from './materialize'
 
@@ -186,9 +187,6 @@ function makeNewbotArmorTex() {
       ctx.arc(rx, ry, 5, 0, Math.PI * 2)
       ctx.fill()
     }
-    ctx.fillStyle = 'rgba(35, 32, 36, 0.75)'
-    ctx.font = `700 26px ${FONT}`
-    ctx.fillText('NB-01 // SCRAP BASIN', 38, S - 42)
   })
   return tex
 }
@@ -220,18 +218,12 @@ function makeDeckTex() {
   return tex
 }
 
-function makeHudCardTex() {
-  const W = 512
-  const H = 192
-  const c = canvasTex(W, H, () => {})
-  return { ...c, W, H }
-}
-
 const MODE_LABELS = ['IDLE · SCRAP SENTRY', 'A1 · TARGET LOCK & CLAMP', 'A2 · ARMOR CORE SURGE']
 
 function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanProgressRef, scanWorldYRef, activeRef, onRequestSummon, onFocus }: ShowcaseProps) {
   const busRef = useRef<Bus | null>(null)
   const exhibitRef = useRef<THREE.Group>(null)
+  const titleRef = useRef<THREE.Group>(null)
   const showcaseRootRef = useRef<THREE.Group>(null)
   const eyeLight = useRef<THREE.PointLight>(null)
   const eyeLightAnchor = useRef<THREE.Group>(null)
@@ -253,7 +245,7 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
   const lockBeam = useRef<THREE.Mesh>(null)
   const scanRingRef = useRef<THREE.Mesh>(null)
   const holoBeamRef = useRef<THREE.Mesh>(null)
-  const hudCardRef = useRef<THREE.Mesh>(null)
+  const hudCardRef = useRef<THREE.Group>(null)
   const burstRef = useRef<THREE.Mesh>(null)
   const weaponRingRef = useRef<THREE.Group>(null)
   const sparksRef = useRef<THREE.InstancedMesh>(null)
@@ -364,44 +356,11 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
     return { armor, dark, cavity, bronze, chrome, orange, coreCrystal, deckMat }
   }, [matUniforms])
 
-  const hud = useMemo(() => makeHudCardTex(), [])
-  const drawHud = (mode: AbilityMode, active: boolean) => {
-    const { ctx, W, H, tex } = hud
-    ctx.clearRect(0, 0, W, H)
-    ctx.fillStyle = 'rgba(12, 10, 14, 0.82)'
-    roundRect(ctx, 8, 8, W - 16, H - 16, 22)
-    ctx.fill()
-    ctx.strokeStyle = active ? '#ff941f' : '#586278'
-    ctx.lineWidth = 3
-    ctx.stroke()
-
-    ctx.fillStyle = '#ff941f'
-    ctx.font = `700 17px ${FONT}`
-    ctx.textAlign = 'left'
-    ctx.fillText('APEX CHAOS // DEMO', 30, 46)
-
-    ctx.textAlign = 'right'
-    ctx.fillStyle = active ? '#5dffb0' : '#9aa4b8'
-    ctx.fillText(active ? '● ONLINE' : '○ STANDBY', W - 30, 46)
-
-    ctx.textAlign = 'left'
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `800 44px ${FONT}`
-    ctx.fillText('NEWBOT', 30, 102)
-
-    ctx.fillStyle = 'rgba(255, 148, 31, 0.18)'
-    roundRect(ctx, 28, 122, W - 56, 42, 10)
-    ctx.fill()
-    ctx.fillStyle = '#ffd08a'
-    ctx.font = `600 20px ${FONT}`
-    ctx.fillText(active ? MODE_LABELS[mode] : 'CHỜ TRIỆU HỒI TỪ COLOSSUS', 44, 150)
-    tex.needsUpdate = true
-  }
+  const [hudView, setHudView] = useState<{ mode: AbilityMode; active: boolean }>({ mode: 0, active: false })
 
   useEffect(() => {
     const wp = new THREE.Vector3(...worldPosition)
     busRef.current = audio.createBus('apex', wp, { ref: 4.5, rolloff: 1.25, maxDist: 95, reverb: 0.35, gain: 0.9 })
-    drawHud(0, false)
     const sp = sparksRef.current
     if (sp) {
       dummy.scale.setScalar(0)
@@ -484,6 +443,11 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
     if (plinthRef.current) {
       plinthRef.current.visible = plinthReveal > 0.0001
       plinthRef.current.scale.set(plinthReveal, Math.max(plinthReveal, 0.0001), plinthReveal)
+    }
+    if (titleRef.current) {
+      const titleReveal = THREE.MathUtils.smoothstep(prog, 0.83, 0.99)
+      titleRef.current.visible = titleReveal > 0.001
+      titleRef.current.scale.setScalar(Math.max(titleReveal, 0.001))
     }
 
     // Laser fabrication ring tracking exact scan height
@@ -614,7 +578,7 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
     const hk = `${state.mode}-${isAct}`
     if (hk !== state.lastHudKey) {
       state.lastHudKey = hk
-      drawHud(state.mode, isAct)
+      setHudView({ mode: state.mode, active: isAct })
     }
     // The scan shader discards EVERY pixel above its wire-height band.
     // Defer mesh draw/first-use VBO upload until its conservative world AABB
@@ -665,7 +629,9 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
       </mesh>
       <mesh ref={holoBeamRef} position={[0, 0.42, 0]} geometry={scanBeamGeo} material={scanBeamMat} visible={false} />
 
-      <Label title="APEX CHAOS" sub="NEWBOT · Character Showcase" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+      <group ref={titleRef} visible={false}>
+        <Label title="APEX CHAOS" sub="NEWBOT · Character Showcase" color="#ff941f" position={[0, 6.1, 0]} scale={0.92} fadeNear={3} fadeFar={65} />
+      </group>
 
       {/* Materialized Game Showcase Content */}
       <group ref={exhibitRef} name="apex-exhibit-content">
@@ -741,6 +707,8 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
             <mesh ref={cheekL} position={[-0.48, -0.08, 0.28]} rotation={[0.12, 0.32, 0.18]} geometry={roundedBox(0.32, 0.44, 0.52, 0.05)} material={materials.armor} castShadow />
             <mesh ref={cheekR} position={[0.48, -0.08, 0.28]} rotation={[0.12, -0.32, -0.18]} geometry={roundedBox(0.32, 0.44, 0.52, 0.05)} material={materials.armor} castShadow />
             <mesh ref={chinRef} position={[0, -0.34, 0.38]} rotation={[0.25, 0, 0]} geometry={roundedBox(0.56, 0.24, 0.42, 0.05)} material={materials.armor} castShadow />
+
+            <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0, -0.40, 0.60]} fontSize={0.065} maxWidth={0.68} color="#273039">NB-01 // SCRAP BASIN</Text></Suspense>
 
             {/* 3 Chest Status Ticks */}
             {[-0.14, 0, 0.14].map((x, idx) => (
@@ -847,10 +815,16 @@ function ApexShowcaseImpl({ position, worldPosition, rotationY, summoned, scanPr
         </mesh>
 
         {/* Diegetic Hologram Card */}
-        <mesh ref={hudCardRef} position={[0, 4.32, -0.2]}>
-          <planeGeometry args={[2.45, 0.92]} />
-          <meshBasicMaterial map={hud.tex} transparent toneMapped={false} depthWrite={false} />
-        </mesh>
+        <group ref={hudCardRef} position={[0, 4.32, -0.2]}>
+          <mesh><boxGeometry args={[2.45, 0.92, 0.07]} /><meshStandardMaterial color="#100c13" metalness={0.65} roughness={0.4} /></mesh>
+          <mesh position={[0, -0.43, 0.05]}><boxGeometry args={[2.3, 0.025, 0.03]} /><meshBasicMaterial color="#ff941f" toneMapped={false} /></mesh>
+          <Suspense fallback={null}>
+            <Text font={SPATIAL_FONT} position={[-1.05, 0.3, 0.06]} anchorX="left" fontSize={0.11} color="#ff941f">APEX CHAOS // DEMO</Text>
+            <Text font={SPATIAL_FONT} position={[1.05, 0.3, 0.06]} anchorX="right" fontSize={0.11} color={hudView.active ? '#5dffb0' : '#9aa4b8'}>{hudView.active ? 'ONLINE' : 'STANDBY'}</Text>
+            <Text font={SPATIAL_FONT} position={[-1.05, 0.03, 0.06]} anchorX="left" fontSize={0.24} color="white">NEWBOT</Text>
+            <Text font={SPATIAL_FONT} position={[-1.05, -0.24, 0.06]} anchorX="left" fontSize={0.11} maxWidth={2.1} color="#ffd08a">{hudView.active ? MODE_LABELS[hudView.mode] : 'CHỜ TRIỆU HỒI TỪ COLOSSUS'}</Text>
+          </Suspense>
+        </group>
 
         {/* Sparks */}
         <instancedMesh ref={sparksRef} args={[undefined, undefined, 36]} frustumCulled={false}>

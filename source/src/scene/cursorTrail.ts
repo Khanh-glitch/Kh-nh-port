@@ -17,17 +17,21 @@ export class CursorTrail {
   private material: THREE.MeshBasicMaterial
 
   private readonly maxPoints = 44
-  private readonly minDistanceSq = 0.0004
-  private readonly radiusHead = 0.022
-  private readonly radiusTail = 0.001
+  private readonly minDistanceSq = 0.00035
+  private readonly radiusHead = 0.0095
+  private readonly radiusTail = 0.0008
   private readonly radialSegments = 6
+  private readonly targetColor = new THREE.Color(0xb66bff)
 
   constructor(initialColor = '#b66bff') {
     this.group = new THREE.Group()
+    this.targetColor.set(initialColor).multiplyScalar(0.95)
     this.material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(initialColor),
+      color: this.targetColor.clone(),
+      vertexColors: true,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.62,
+      toneMapped: false,
       depthWrite: false,
       depthTest: false,
       blending: THREE.AdditiveBlending,
@@ -35,16 +39,18 @@ export class CursorTrail {
   }
 
   public setColor(color: THREE.Color) {
-    this.material.color.lerp(color, 0.14)
+    this.targetColor.copy(color).multiplyScalar(0.95)
+    this.material.color.lerp(this.targetColor, 0.14)
   }
 
-  public addPoint(point: THREE.Vector3) {
+  public addPoint(point: THREE.Vector3): boolean {
     const last = this.points[this.points.length - 1]
-    if (last && point.distanceToSquared(last) < this.minDistanceSq) return
+    if (last && point.distanceToSquared(last) < this.minDistanceSq) return false
     const smoothed = last ? last.clone().lerp(point, 0.45) : point.clone()
     this.points.push(smoothed)
     while (this.points.length > this.maxPoints) this.points.shift()
     this.rebuildGeometry()
+    return true
   }
 
   public tick() {
@@ -67,6 +73,7 @@ export class CursorTrail {
     const ringPoints = this.radialSegments + 1
 
     const vertices: number[] = []
+    const colors: number[] = []
     const indices: number[] = []
 
     const up = new THREE.Vector3(0, 0, 1)
@@ -78,7 +85,8 @@ export class CursorTrail {
 
     for (let i = 0; i < pathPoints.length; i += 1) {
       const t = i / Math.max(pathPoints.length - 1, 1)
-      const radius = this.radiusTail + (this.radiusHead - this.radiusTail) * Math.pow(t, 1.4)
+      const radius = this.radiusTail + (this.radiusHead - this.radiusTail) * Math.pow(t, 1.45)
+      const glow = Math.pow(t, 1.8)
 
       curve.getTangent(t, tangent).normalize()
       normal.crossVectors(up, tangent).normalize()
@@ -92,6 +100,7 @@ export class CursorTrail {
         offset.copy(normal).multiplyScalar(cx).addScaledVector(binormal, cy)
         pos.copy(pathPoints[i]).add(offset)
         vertices.push(pos.x, pos.y, pos.z)
+        colors.push(glow, glow, glow)
       }
     }
 
@@ -105,6 +114,7 @@ export class CursorTrail {
 
     const geom = new THREE.BufferGeometry()
     geom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+    geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
     geom.setIndex(indices)
 
     if (!this.mesh) {

@@ -56,6 +56,7 @@ export function resumeGame() {
 }
 
 export function openPanel(p: PanelId) {
+  if (useSeat.getState().seated) return
   const s = useStore.getState()
   s.openPanel(p)
   audio.uiOpen()
@@ -155,7 +156,7 @@ export function Player() {
       s.setLocked(locked)
       if (locked) {
         s.setPaused(false)
-      } else if (s.phase === 'playing' && !s.panel && !s.freeMouse && !s.touch &&
+      } else if (s.phase === 'playing' && !s.panel && s.liveApp == null && !s.freeMouse && !s.touch &&
                  !useSeat.getState().seated) s.setPaused(true)
     }
     const onLockError = () => {
@@ -176,6 +177,8 @@ export function Player() {
       if (document.pointerLockElement === el) look(e.movementX, e.movementY)
     }
     const onPointerMove = (e: PointerEvent) => {
+      // A phone running an app owns the cursor: no orbit drag, no raycast hover.
+      if (useStore.getState().liveApp != null) return
       const r = el.getBoundingClientRect()
       pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       if (dragging) {
@@ -189,7 +192,7 @@ export function Player() {
     }
     const onDown = (e: PointerEvent) => {
       const s = st.getState()
-      if (s.phase !== 'playing' || s.paused) return
+      if (s.phase !== 'playing' || s.paused || s.liveApp != null) return
       if (document.pointerLockElement === el) {
         activate('click', hovered.current)
         return
@@ -207,19 +210,29 @@ export function Player() {
       }
     }
     const onUp = () => {
+      if (useStore.getState().liveApp != null) return
       if (dragging && moved < 8) activate('click', pick(true))
       dragging = false
     }
     const onKey = (e: KeyboardEvent, down: boolean) => {
       const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+      if (t && (t.isContentEditable || t.closest('input,textarea,select,button,a[href]')) && e.code !== 'Escape') {
+        if (!down) keys[e.code] = false
+        return
+      }
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
-        // Esc leaves the seat before it does anything else: the key handled by
-        // the browser would only drop the pointer lock and strand the visitor.
+        // Esc or E leaves the seat before doing anything else: neither may drop
+        // pointer lock or open a stray dossier while seated in the cinema.
         if (e.code === 'Escape' && useSeat.getState().seated) {
           seatStand()
+          return
+        }
+        if (e.code === 'KeyE' && useSeat.getState().seated) {
+          e.preventDefault()
+          if (s.panel) closePanel(true)
+          else seatStand()
           return
         }
         if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
@@ -460,7 +473,7 @@ export function Player() {
       const key = found ? found.it.id + found.it.label + (found.it.hint ?? '') : ''
       if (key !== hoverKey.current) {
         hoverKey.current = key
-        s.setHover(found ? { label: found.it.label, hint: found.it.hint, hasPanel: !!found.it.panel } : null)
+        s.setHover(found ? { label: found.it.label, hint: found.it.hint, hasPanel: !!found.it.panel, point: found.hit.point.toArray() as [number, number, number] } : null)
       }
     } else if (hoverKey.current) {
       hoverKey.current = ''
