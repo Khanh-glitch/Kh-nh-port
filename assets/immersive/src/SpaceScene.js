@@ -686,11 +686,6 @@ export default function SpaceScene() {
         let skipSpeed = 1;
         const wantsReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
         if (wantsReduced) skipSpeed = 6;
-        const skipMessage = (event) => {
-            if (event.origin !== location.origin) return;
-            if (event.data?.type === 'ORBITA_SPACE_SKIP') skipSpeed = Math.max(skipSpeed, 8);
-        };
-        window.addEventListener('message', skipMessage);
 
         const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
         // seat, dashboard and controls are admitted before the camera shows
@@ -1145,6 +1140,11 @@ export default function SpaceScene() {
         });
         const park = () => { parked = true; displays.park(); };
         window.addEventListener('ORBITA_SPACE_PARK',park);
+        function skipMessage(event) {
+            if (event.source !== window.parent || event.origin !== location.origin) return;
+            if (event.data?.type === 'ORBITA_SPACE_SKIP') skipSpeed = Math.max(skipSpeed, 8);
+        }
+        window.addEventListener('message', skipMessage);
         const retireMessage = event => {
             if (event.source === window.parent && event.origin === location.origin &&
                 event.data?.type === 'ORBITA_SPACE_RETIRE') release(true);
@@ -1160,6 +1160,7 @@ export default function SpaceScene() {
             window.removeEventListener('ORBITA_SPACE_RELEASE', onRelease);
             window.removeEventListener('ORBITA_SPACE_PARK',park);
             window.removeEventListener('message',retireMessage);
+            window.removeEventListener('message',skipMessage);
             renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
             // The ship is no longer visible once the island handoff begins.
             // Return its GPU allocation immediately, before the island's
