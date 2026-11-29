@@ -36,6 +36,97 @@
       "en": "UEH · Event & Entertainment Services Management · Graduated"
     }
   },
+  "skills": [
+    {
+      "id": "narrative",
+      "vi": "Kịch bản & dẫn chuyện",
+      "en": "Writing & narrative",
+      "works": [
+        "que-qua-quao",
+        "china-town",
+        "crowd-effect-experiment",
+        "war-remnants-documentary",
+        "veinora-interior-film",
+        "motivational-voiceover",
+        "historical-voiceover"
+      ]
+    },
+    {
+      "id": "video",
+      "vi": "Dựng & biên tập video",
+      "en": "Video editing",
+      "works": [
+        "que-qua-quao",
+        "china-town",
+        "crowd-effect-experiment",
+        "war-remnants-documentary",
+        "veinora-interior-film"
+      ]
+    },
+    {
+      "id": "stage",
+      "vi": "Vận hành sân khấu & cue",
+      "en": "Stage & cue operation",
+      "works": [
+        "mot-chut-yeu-thuong-3",
+        "get-downtown-2023",
+        "ban-giao-huong-xanh"
+      ]
+    },
+    {
+      "id": "gamedesign",
+      "vi": "Thiết kế trò chơi",
+      "en": "Game design",
+      "works": [
+        "apex-chaos",
+        "ragnarok-the-last-island",
+        "prompt-to-play-vnggames"
+      ]
+    },
+    {
+      "id": "product",
+      "vi": "Thiết kế sản phẩm số",
+      "en": "Product design",
+      "works": [
+        "mathpath",
+        "eventflow"
+      ]
+    },
+    {
+      "id": "music",
+      "vi": "Sáng tác & thu âm",
+      "en": "Songwriting & recording",
+      "works": [
+        "neu-ngay-mai",
+        "mua-ha-thu-18",
+        "live-performance",
+        "prompt-to-play-vnggames"
+      ]
+    },
+    {
+      "id": "team",
+      "vi": "Dẫn nhóm & điều phối",
+      "en": "Leading & coordinating",
+      "works": [
+        "mot-chut-yeu-thuong-3",
+        "china-town",
+        "get-downtown-2023",
+        "ban-giao-huong-xanh",
+        "war-remnants-documentary"
+      ]
+    },
+    {
+      "id": "research",
+      "vi": "Nghiên cứu & thử nghiệm",
+      "en": "Research & experimentation",
+      "works": [
+        "ragnarok-the-last-island",
+        "eventflow",
+        "crowd-effect-experiment",
+        "ai-event-visual-research"
+      ]
+    }
+  ],
   "home_order": [
     "mot-chut-yeu-thuong-3",
     "que-qua-quao",

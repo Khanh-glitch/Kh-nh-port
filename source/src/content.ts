@@ -43,7 +43,7 @@ export const STUDIO = {
  *  so the index and the panels can never drift into two different sets of
  *  numbers. Keys are exhibit ids from layout.ts. */
 export const ISLAND_FACTS: Record<string, string> = {
-  station: '19 dự án · bản đồ đảo',
+  station: 'bản đồ đảo · mục lục',
   orb: '28 ảnh biểu diễn',
   piano: '2 bài hát',
   rubik: 'UEH · 2023–2026',
@@ -66,7 +66,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     stats:[
       { k:'Video nhiều lượt xem nhất', v:'1,1M' },
       { k:'Người theo dõi', v:'4.000+' },
-      { k:'Dự án tiêu biểu', v:'19' },
+      { k:'Lĩnh vực đã làm', v:'6' },
     ],
     items:[
       { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'' },

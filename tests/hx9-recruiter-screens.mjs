@@ -71,7 +71,14 @@ assert(exhibition.includes('new THREE.CanvasTexture'))
 // The visitor explicitly requested the actual previous screen artwork, not a
 // scene-native approximation. Lock the restored painters against that version.
 const artwork=exhibition.slice(exhibition.indexOf('function rail(p, code, label, accent)'), exhibition.indexOf('function patchScreenMaterial(material, phase, index)'))
-assert.equal(createHash('sha256').update(artwork).digest('hex'), 'e7d837c758e5ed0cf9ca7186d951c5f107e2e236d95deb6ebc96bef95f5bc1ec', 'the six restored layouts changed')
+// The identity surface's "discipline radar" was redrawn. Its radius was the
+// number of works filed under each category, so it drew a capability shape out
+// of a filing system, and its centre printed a work count as if it were a score.
+// It now plots the published skill set (`content.skills`), where every vertex
+// names the works that prove it. Only that block changed; the other five
+// painters are byte-identical, which is why this baseline moves by one revision
+// and not by a rewrite.
+assert.equal(createHash('sha256').update(artwork).digest('hex'), '0a135d75f8d5926c317a56fffb204812ff91e4547fc9a8548c0a9a1576c15044', 'the six restored layouts changed')
 assert(exhibition.includes('data-language') && exhibition.includes('data-discipline'), 'accessible controls retained')
 assert(exhibition.includes('uTriadPower'),'the CRT power ramp must follow the untouched screen power-up')
 assert(exhibition.includes('previous.call(this, shader, renderer)'),

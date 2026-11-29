@@ -61,6 +61,19 @@ for (const work of content.works) {
   assert.ok(work.headline.vi.trim().endsWith('.'), `${work.id}: headline is one sentence`)
 }
 
+// ── no count on an island surface may drift from the dossier ───────────────
+// The island used to say "19 dự án" in two places while the cockpit carried
+// twenty, and the no-JS fallback copied the same stale number. A number a reader
+// can check is a promise; it is cheaper to publish a count that cannot go stale
+// than to keep four surfaces in sync by hand. So the work count is gone, and the
+// discipline count is asserted here against the data it claims to describe.
+assert.ok(!/\d+\s*dự án/i.test(island), 'the island still prints a work count that can drift')
+assert.ok(!/'Dự án tiêu biểu',\s*v:\s*'\d+'/.test(island), 'the about panel still prints a work count')
+const disciplineStat = island.match(/\{ k:'Lĩnh vực đã làm', v:'(\d+)' \}/)
+assert.ok(disciplineStat, 'the about panel lost its discipline count')
+assert.equal(Number(disciplineStat[1]), content.sections.length,
+  `the island claims ${disciplineStat[1]} disciplines; the dossier holds ${content.sections.length}`)
+
 // ── the island: rooms, not a second catalogue ──────────────────────────────
 const panels = island.slice(island.indexOf('export const PANELS'))
 const rows = [...panels.matchAll(/\{ name:'([^']*)', meta:'([^']*)', desc:'([^']*)'(, url:'([^']*)')? \}/g)]

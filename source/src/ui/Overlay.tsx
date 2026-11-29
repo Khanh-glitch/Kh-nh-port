@@ -80,6 +80,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   const [shipStalled, setShipStalled] = useState(false)
   const lastShipFrame = useRef(0)
   const [attempt, setAttempt] = useState(0)
+  const [skipRequested, setSkipRequested] = useState(false)
   const enterReadyIsland = useCallback(() => {
     // The ship is behind the handoff flash as soon as play starts. Release its
     // WebGL context immediately instead of keeping it until landing finishes.
@@ -306,6 +307,15 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     return ()=>window.removeEventListener('keydown',key,true)
   },[retiring])
 
+  // The build is a 16.5s film with no exit. A visitor who only wants the
+  // content should not have to wait for it twice. Skip is a fast-forward
+  // request, not a teleport: SpaceScene still refuses to run past any cockpit
+  // part that has not loaded, so the seat can never arrive half built.
+  const requestSkip = useCallback(() => {
+    frame.current?.contentWindow?.postMessage({ type: 'ORBITA_SPACE_SKIP' }, location.origin)
+    setSkipRequested(true)
+  }, [])
+
   const requestFallback = () => {
     manualRecovery.current = true
     if (!fallbackRequested) {
@@ -356,6 +366,28 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     aria-hidden={retiring || undefined}
     style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
+    {!retiring && !failure && !skipRequested && (
+      <button type="button" onClick={requestSkip}
+        aria-label="Bỏ qua đoạn dựng buồng lái và vào phần nội dung"
+        style={{
+          position: 'absolute', right: 20, bottom: 20, zIndex: 45,
+          display: 'inline-flex', alignItems: 'center', gap: 8,
+          minHeight: 44, padding: '0 18px', borderRadius: 999,
+          border: '1px solid rgba(255,255,255,0.4)',
+          background: 'rgba(4,9,18,0.86)', color: '#e8f2ff',
+          font: "600 13px/1 'Be Vietnam Pro',system-ui,sans-serif",
+          letterSpacing: '0.04em', cursor: 'pointer', backdropFilter: 'blur(6px)',
+        }}>
+        BỎ QUA ĐOẠN MỞ ĐẦU
+        <span aria-hidden="true" style={{ opacity: 0.55, letterSpacing: 0 }}>››</span>
+      </button>
+    )}
+    {skipRequested && !failure && (
+      <p role="status" style={{
+        position: 'absolute', right: 20, bottom: 20, zIndex: 45, margin: 0,
+        fontSize: 12, letterSpacing: '0.06em', color: 'rgba(232,242,255,0.72)',
+      }}>ĐANG TUA NHANH…</p>
+    )}
     <iframe key={attempt} ref={frame}
       src={(() => {
         const query = new URLSearchParams(window.location.search)

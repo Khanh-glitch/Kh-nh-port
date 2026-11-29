@@ -402,6 +402,7 @@ const ui = {
     d2: { vi: 'DỰ ÁN', en: 'PROJECTS' },
     d3: { vi: 'VAI TRÒ & KẾT QUẢ', en: 'ROLE & OUTCOME' },
     discipline: { vi: 'LĨNH VỰC', en: 'DISCIPLINES' },
+    skills: { vi: 'KỸ NĂNG', en: 'SKILLS' },
     contribution: { vi: 'PHẦN ĐÃ LÀM', en: 'PART DONE' },
     overview: { vi: 'TỔNG QUAN', en: 'OVERVIEW' },
     outcome: { vi: 'KẾT QUẢ', en: 'OUTCOME' },
@@ -541,90 +542,102 @@ function paintIdentity(p) {
     if (phoneTxt) {
         drawInfoPill('M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18.8 19.5 19.5 0 0 1 5.2 12.8 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', phoneTxt, ix, pillY, C.amberHi, 'rgba(255,255,255,.04)');
     }
-    // discipline radar
-    const secs = portfolio.sections;
-    const max = Math.max(...secs.map((x) => x.work_ids.length));
+    // ── capability shape ────────────────────────────────────────────────
+    // This used to be a "discipline radar" whose radius was the number of works
+    // in a category. That drew a shape out of how the portfolio was FILED, not
+    // out of what Khánh can do: six axes of unequal size that changed whenever a
+    // work was re-categorised. It read as a skill chart while measuring a
+    // filing system, and the centre printed the work count as if it were a
+    // score. Both are gone.
+    //
+    // What is drawn now is the skill set published in `content.skills`. Each
+    // skill names the works that prove it, so every vertex is backed by
+    // something a reader can open. Radius shows how much evidence exists —
+    // never a self-awarded level — and the count beside each label is that
+    // evidence, so the shape cannot flatter itself.
+    const skills = (portfolio.skills ?? []).filter(s => (s.works ?? []).length > 0);
     const activeSection = works.get(s.selected)?.section;
-    const cx = 214, cy = 576, R = 80;
-    const ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / secs.length;
-    c.save();
-    c.strokeStyle = 'rgba(150,196,224,.14)';
-    c.lineWidth = 1.2;
-    for (let k = 1; k <= 4; k++) {
+    const cx = 214, cy = 570, R = 88;
+    if (skills.length >= 3) {
+        const max = Math.max(...skills.map(x => x.works.length));
+        const ang = (i) => -Math.PI / 2 + (i * Math.PI * 2) / skills.length;
+        const val = (i) => R * (0.34 + 0.66 * (skills[i].works.length / max));
+        c.save();
+        c.strokeStyle = 'rgba(150,196,224,.12)';
+        c.lineWidth = 1.1;
+        for (let k = 1; k <= 4; k++) {
+            c.beginPath();
+            skills.forEach((_, i) => {
+                const r = (R * k) / 4, x = cx + Math.cos(ang(i)) * r, y = cy + Math.sin(ang(i)) * r;
+                i ? c.lineTo(x, y) : c.moveTo(x, y);
+            });
+            c.closePath(); c.stroke();
+        }
+        skills.forEach((_, i) => {
+            c.beginPath(); c.moveTo(cx, cy);
+            c.lineTo(cx + Math.cos(ang(i)) * R, cy + Math.sin(ang(i)) * R); c.stroke();
+        });
         c.beginPath();
-        secs.forEach((_, i) => { const r = (R * k) / 4; const x = cx + Math.cos(ang(i)) * r, y = cy + Math.sin(ang(i)) * r; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+        skills.forEach((_, i) => {
+            const x = cx + Math.cos(ang(i)) * val(i), y = cy + Math.sin(ang(i)) * val(i);
+            i ? c.lineTo(x, y) : c.moveTo(x, y);
+        });
         c.closePath();
-        c.stroke();
+        c.fillStyle = grad(c, cx - R, cy - R, cx + R, cy + R, [[0, 'rgba(255,154,60,.30)'], [1, 'rgba(143,227,255,.18)']]);
+        c.shadowColor = C.amber; c.shadowBlur = 16; c.fill(); c.shadowBlur = 0;
+        c.strokeStyle = C.amberHi; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+        skills.forEach((skill, i) => {
+            const on = skill.works.some(id => works.get(id)?.section === activeSection);
+            const col = on ? C.amberHi : C.cyan;
+            const vx = cx + Math.cos(ang(i)) * val(i), vy = cy + Math.sin(ang(i)) * val(i);
+            c.beginPath(); c.arc(vx, vy, on ? 5.5 : 3.6, 0, Math.PI * 2);
+            c.fillStyle = on ? C.amberHi : col;
+            c.shadowColor = col; c.shadowBlur = on ? 14 : 5; c.fill(); c.shadowBlur = 0;
+            // The evidence count sits on the spoke, so "how many works prove
+            // this" is readable without hovering anything.
+            c.beginPath();
+            c.arc(cx + Math.cos(ang(i)) * (R + 20), cy + Math.sin(ang(i)) * (R + 20), 12, 0, Math.PI * 2);
+            c.fillStyle = on ? C.amberHi : 'rgba(143,227,255,.16)'; c.fill();
+            c.strokeStyle = col; c.lineWidth = 1.4; c.stroke();
+            text(c, String(skill.works.length), cx + Math.cos(ang(i)) * (R + 20), cy + Math.sin(ang(i)) * (R + 20) + 4.5, 12.5, on ? '#06101a' : col, 800, 'center');
+        });
+        c.restore();
+        // Centre states what the shape measures, not how many works exist. A
+        // reader who wants the work count has it on the screen beside this.
+        text(c, String(skills.length).padStart(2, '0'), cx, cy + 2, 26, C.ink, 800, 'center');
+        text(c, tx(ui.skills), cx, cy + 20, 10, C.mute, 700, 'center', 2);
     }
-    secs.forEach((_, i) => { c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(ang(i)) * R, cy + Math.sin(ang(i)) * R); c.stroke(); });
-    const val = (i) => R * (0.2 + 0.8 * (secs[i].work_ids.length / max));
-    c.beginPath();
-    secs.forEach((_, i) => { const x = cx + Math.cos(ang(i)) * val(i), y = cy + Math.sin(ang(i)) * val(i); i ? c.lineTo(x, y) : c.moveTo(x, y); });
-    c.closePath();
-    c.fillStyle = grad(c, cx - R, cy - R, cx + R, cy + R, [[0, 'rgba(255,154,60,.42)'], [1, 'rgba(143,227,255,.22)']]);
-    c.shadowColor = C.amber;
-    c.shadowBlur = 18;
-    c.fill();
-    c.shadowBlur = 0;
-    c.strokeStyle = C.amberHi;
-    c.lineWidth = 2.6;
-    c.lineJoin = 'round';
-    c.stroke();
-    secs.forEach((sec, i) => {
-        const col = sectionColor(sec.id), on = sec.id === activeSection || s.discipline === sec.id;
-        const vx = cx + Math.cos(ang(i)) * val(i), vy = cy + Math.sin(ang(i)) * val(i);
-        c.beginPath();
-        c.arc(vx, vy, on ? 7 : 4.5, 0, Math.PI * 2);
-        c.fillStyle = col;
-        c.shadowColor = col;
-        c.shadowBlur = on ? 16 : 6;
-        c.fill();
-        c.shadowBlur = 0;
-        const bx = cx + Math.cos(ang(i)) * (R + 25), by = cy + Math.sin(ang(i)) * (R + 25);
-        c.beginPath();
-        c.arc(bx, by, 12.5, 0, Math.PI * 2);
-        c.fillStyle = on ? col : alpha(col.length === 7 ? col : '#ffffff', 0.14);
-        c.fill();
-        c.strokeStyle = col;
-        c.lineWidth = 1.5;
-        c.stroke();
-        text(c, String(i + 1), bx, by + 5, 13.5, on ? '#06101a' : col, 800, 'center');
-    });
-    c.restore();
-    text(c, String(secs.reduce((n, x) => n + x.work_ids.length, 0)), cx, cy + 9, 30, C.ink, 800, 'center');
-    text(c, tx(ui.works), cx, cy + 27, 10.5, C.mute, 700, 'center', 2);
-    // discipline list (click = filter)
+    // skill list (click filters the works that prove it)
     const lx = 438, lw = 546;
     text(c, '//', lx, 466, 14, C.amber, 800);
-    text(c, tx(ui.discipline) + ' · ' + String(secs.length).padStart(2, '0'), lx + 26, 466, 13, C.mute, 800, 'left', 3);
-    secs.forEach((sec, i) => {
-        const y = 484 + i * 36, hot = p.hot('disc:' + sec.id), on = sec.id === activeSection || s.discipline === sec.id;
-        const col = sectionColor(sec.id);
-        regions.push({ x: lx, y, w: lw, h: 32, id: 'disc:' + sec.id, kind: 'discipline', data: sec.id, cursor: 'pointer' });
+    text(c, tx(ui.skills) + ' · ' + String(skills.length).padStart(2, '0'), lx + 26, 466, 13, C.mute, 800, 'left', 3);
+    const hotSkill = skills.find(sk => sk.id === s.discipline);
+    // The list must never run into the education line at the bottom of the
+    // surface, whatever number of skills the dossier happens to hold. Row
+    // height is derived from the room available instead of a fixed band.
+    const listTop = 480, listBottom = Math.min(700, p.h - 58);
+    const rowSize = skills.length ? Math.min(30, Math.max(14, (listBottom - listTop) / skills.length)) : 30;
+    skills.forEach((sk, i) => {
+        const size = rowSize;
+        const y = listTop + i * size, hot = p.hot('skill:' + sk.id), on = sk.id === s.discipline;
+        const col = hot || on ? C.amberHi : C.cyan;
+        regions.push({ x: lx, y, w: lw, h: size - 4, id: 'skill:' + sk.id, kind: 'discipline', data: sk.id, cursor: 'pointer' });
         if (hot || on) {
-            rr(c, lx, y, lw, 32, 9);
+            rr(c, lx, y, lw, size - 4, 8);
             c.fillStyle = hot ? 'rgba(143,227,255,.12)' : 'rgba(255,154,60,.10)';
             c.fill();
             c.fillStyle = col;
-            c.fillRect(lx, y + 6, 3.5, 20);
+            c.fillRect(lx, y + 4, 3, size - 12);
         }
-        c.beginPath();
-        c.arc(lx + 28, y + 16, 11.5, 0, Math.PI * 2);
-        c.fillStyle = alpha(col, 0.16);
-        c.fill();
-        c.strokeStyle = col;
-        c.lineWidth = 1.4;
-        c.stroke();
-        text(c, String(i + 1), lx + 28, y + 21, 13, col, 800, 'center');
-        fit(c, tx(sec.label), lx + 54, y + 22, 230, 20, on ? C.ink : '#dfeaf2', 700);
-        const bx = lx + 300, bw = 180;
-        rr(c, bx, y + 12, bw, 8, 4);
-        c.fillStyle = 'rgba(255,255,255,.07)';
-        c.fill();
-        rr(c, bx, y + 12, Math.max(8, (bw * sec.work_ids.length) / max), 8, 4);
-        c.fillStyle = grad(c, bx, 0, bx + bw, 0, [[0, col], [1, mix(col, '#ffffff', 0.35)]]);
-        c.fill();
-        text(c, String(sec.work_ids.length).padStart(2, '0'), lx + lw - 14, y + 22, 19, C.amberHi, 800, 'right');
+        fit(c, tx(sk), lx + 14, y + size * 0.62, 300, Math.max(9, Math.min(15, size * 0.56)), on ? C.ink : '#dfeaf2', 700);
+        // evidence bar: same radius rule as the chart, so the two never disagree
+        const bx = lx + 330, bw = 168;
+        const maxW = Math.max(1, ...skills.map(x => x.works.length));
+        rr(c, bx, y + size * 0.45, bw, 6, 3);
+        c.fillStyle = 'rgba(255,255,255,.07)'; c.fill();
+        rr(c, bx, y + size * 0.45, Math.max(6, (bw * sk.works.length) / maxW), 6, 3);
+        c.fillStyle = grad(c, bx, 0, bx + bw, 0, [[0, C.cyan], [1, C.amberHi]]); c.fill();
+        text(c, String(sk.works.length).padStart(2, '0'), lx + lw - 12, y + size * 0.62, 16, C.amberHi, 800, 'right');
     });
     // education — anchored to the frame so short surfaces never clip it
     const eduY = Math.min(728, p.h - 30);
@@ -1624,10 +1637,16 @@ class TriadSurfaces {
         }
     }
     applyDiscipline(id) {
-        if (!sections.has(id)) return;
+        // A filter value is either a section id (six filing categories) or a
+        // skill id (eight capabilities, each naming the works that prove it).
+        // Both resolve to a list of work ids, so the screen behind the list
+        // shows evidence for the exact thing the reader just clicked.
+        const skill = (portfolio.skills ?? []).find(sk => sk.id === id);
+        const workIds = skill ? skill.works : sections.get(id)?.work_ids;
+        if (!workIds) return;
         this.touch();
         this.state.discipline = this.state.discipline === id ? null : id;
-        const first = sections.get(id)?.work_ids.find(w => portfolio.home_order.includes(w)) ?? sections.get(id)?.work_ids[0];
+        const first = workIds.find(w => portfolio.home_order.includes(w)) ?? workIds[0];
         if (this.state.discipline && first) this.select(first);
         this.mark(2, 3);
         this.onChange?.();

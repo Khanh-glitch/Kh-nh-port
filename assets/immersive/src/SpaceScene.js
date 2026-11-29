@@ -678,6 +678,20 @@ export default function SpaceScene() {
         document.addEventListener('visibilitychange', resetAssemblyClock);
         let fabricationReady = false;
         let lastCueName = '';
+        // A visitor who has seen the build once, or who simply wants the
+        // content, must not have to sit through 16.5s twice. Skip is a
+        // controlled fast-forward, never a teleport: the cue gate below still
+        // refuses to run past a part that has not loaded, so the cockpit can
+        // never arrive half built. Reduced-motion starts fast by default.
+        let skipSpeed = 1;
+        const wantsReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+        if (wantsReduced) skipSpeed = 6;
+        const skipMessage = (event) => {
+            if (event.origin !== location.origin) return;
+            if (event.data?.type === 'ORBITA_SPACE_SKIP') skipSpeed = Math.max(skipSpeed, 8);
+        };
+        window.addEventListener('message', skipMessage);
+
         const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
         // seat, dashboard and controls are admitted before the camera shows
         // the build; the remaining three land behind the scan effect.
@@ -993,7 +1007,7 @@ export default function SpaceScene() {
                 return;
             }
             if (fabricationReady) {
-                let next = cinematicTime + assemblyDt * diagnosticSpeed;
+                let next = cinematicTime + assemblyDt * diagnosticSpeed * skipSpeed;
                 // Never run past a cue whose part is still being prepared: the
                 // scan of a late part would otherwise start half finished.
                 for (const cue of hx.ASSEMBLY_CUES)
