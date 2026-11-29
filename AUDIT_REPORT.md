@@ -578,6 +578,24 @@ Và nó **không có một inbound link nào** — không từ root, không từ
 
 Ba việc đầu là **dưới 1 giờ**. Việc thứ tư là một quyết định sản phẩm, không phải một bản vá.
 
+### 7.6b Đã sửa (2026-11-29)
+
+Bốn việc dưới đây đã vào nhánh `arena/0b6d3431-kh-nh-port` và qua `verify-all` (49 test, `built:true`). Ghi lại đây để báo cáo không mô tả một trạng thái đã cũ.
+
+| Việc | Trước | Sau |
+|---|---|---|
+| `/quick/` có cửa vào | 0 inbound link | Nút **ĐỌC BẢN CHỮ · ~2 phút · không cần 3D** cạnh pill 2D (`index.html`) |
+| Cinematic có lối thoát | 16,5 s, không skip | Nút **BỎ QUA ĐOẠN MỞ ĐẦU** + `ORBITA_SPACE_SKIP`; reduced-motion khởi động 6× |
+| Con số dự án | `19` ở 2 chỗ trên đảo + fallback | Bỏ hẳn số dự án; panel hồ sơ đổi sang **6 lĩnh vực** (có test canh theo `sections.length`) |
+| "Mạng nhện" | Radar vẽ theo **số dự án mỗi mảng**, tâm in số dự án | Vẽ theo **8 kỹ năng** trong `content.skills`, mỗi đỉnh nêu số dự án chứng minh nó; click lọc ra đúng những dự án đó |
+
+Hai điểm kỹ thuật đáng ghi lại:
+
+- **Skip là fast-forward, không phải teleport.** `SpaceScene.js` vẫn giữ gate `!parts.has(cue.name) → next = min(next, cue.start)`, nên không thể tua qua một bộ phận chưa nạp. Nhờ vậy không có cửa sổ nào để buồng lái hiện ra nửa vời.
+- **Một rò rỉ đã bắt được khi tự kiểm.** Bản đầu thêm listener `message` mà không gỡ trong `release()`; đã dời vào cùng scope với `retireMessage` và gỡ cùng nó. `tests/intro-skip.mjs` khoá lại cả 7 điều kiện, gồm cả rò rỉ này.
+
+Còn lại chưa làm, đúng như bạn quyết: caption 28 ảnh (bỏ qua), và 10 dự án thiếu `outcome` (cần bạn cung cấp).
+
 ### 7.7 Câu chấm cuối, bằng góc nhìn người đọc
 
 Nếu tôi là người tuyển dụng và mở link này mà không biết gì:
