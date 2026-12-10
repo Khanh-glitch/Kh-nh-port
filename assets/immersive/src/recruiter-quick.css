@@ -95,3 +95,5 @@ body{margin:0;color:#f3e9d8;background:radial-gradient(ellipse at 67% 4%,#222822
 .mrt-doc-inline{max-height:435px;margin:14px 0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#81a9a1 #182026}
 .mrt-doc-inline :where(h1,h2,h3){font:730 17px/1.25 "Segoe UI",sans-serif}
 .mrt-doc-inline :where(p,li,th,td){font-size:14px}.mrt-doc-inline pre{overflow:auto}
+
+@media(max-width:600px){.mrt-nav-controls{display:grid;gap:3px;justify-items:end}.mrt-nav-controls .mrd-locale{min-height:28px;min-width:31px}.mrt-owner span{max-width:150px}}

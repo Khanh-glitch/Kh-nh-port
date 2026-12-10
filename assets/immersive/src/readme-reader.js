@@ -1,12 +1,14 @@
-import {file} from './recruiter-catalog.js';
+import {language,say} from './deck-locale.js';
+import {file,localWork} from './recruiter-catalog.js';
 const allowed=new Set('p hr h1 h2 h3 h4 h5 h6 a img picture source div b strong em i s del sub sup span pre code ul ol li dl dt dd blockquote details summary table thead tbody tr th td br kbd'.split(' '));
 const markedPaths=/^\.\/reader-media\/[a-f0-9]{16}\.(?:webp|jpg|jpeg|png|svg|gif)$/;
-const mediaURL=src=>markedPaths.test(src??'')?file('deck/'+src.slice(2)):null;
+const mediaURL=src=>(markedPaths.test(src??'')||/^\.\/reader-media\/ragnarok-(?:loop|engine)-(?:en|vi)\.svg$/.test(src??''))?file('deck/'+src.slice(2)):null;
 const docs=new Map();
-export function documentFor(key){
+export function documentFor(key,lang=language()){
  if(!/^(?:heroes|ripple|apex|ragnarok)$/.test(key??''))return Promise.resolve(null);
- if(!docs.has(key))docs.set(key,fetch(file('deck/full-readme-'+key+'.json')).then(r=>r.ok?r.json():null).catch(()=>null));
- return docs.get(key);
+ const revision=key+'|'+lang;
+ if(!docs.has(revision))docs.set(revision,fetch(file('deck/full-readme-'+key+(lang==='vi'?'-vi':'')+'.json')).then(r=>r.ok?r.json():null).catch(()=>null));
+ return docs.get(revision);
 }
 function safeHref(url){
  if(mediaURL(url))return mediaURL(url);
@@ -31,6 +33,7 @@ export function mountReadme(root,doc){
   }
   if(n.t==='source'){const src=mediaURL(n.src);if(src&&n.media){node.srcset=src;node.media=n.media;}}
   for(const k of n.children??[])node.append(create(k));
+  if(n.t==="pre"&&n.diagram){const src=mediaURL(n.diagram.src);if(src){const wrap=document.createDocumentFragment(),img=document.createElement("img");img.src=src;img.alt=n.diagram.alt??"";img.loading="lazy";wrap.append(img,node);return wrap;}}
   return node;
  };
  for(const n of doc.tree)root.append(create(n));
@@ -38,21 +41,23 @@ export function mountReadme(root,doc){
 const text=n=>typeof n==='string'?n:n?.t==='br'?'\n':(n?.children??[]).map(text).join('');
 const clean=s=>s.replace(/[\t\r ]+/g,' ').trim();
 const inline=new Set(['a','b','strong','em','i','s','del','sub','sup','span','code','kbd','br']);
-const allRoles={
- 'heroes-assemble':['THIẾT KẾ COMBAT · DỰNG CINEMATIC','Kiếm được tuyệt kỹ bằng đòn đánh trúng','Giữ trận đấu dễ đọc khi chiêu bùng nổ'],
- ripple:['THIẾT KẾ TƯƠNG TÁC · VẬT LÝ · ÂM THANH','Vật rơi đúng từ chỗ người chơi vừa căn','Thao tác có thể đoán trước, sóng vẫn bất ngờ'],
- 'apex-chaos':['THIẾT KẾ GAMEPLAY · HUD','Cho người chơi thấy cơ hội ngay trong trận','Sẵn sàng đổi cách đánh khi đấu trường đổi'],
- 'ragnarok-the-last-island':['THIẾT KẾ GAMEPLAY · DỰNG THẾ GIỚI','Cho thời gian trở thành tài nguyên sinh tồn','Người chơi tự tính nên mạo hiểm lúc nào'],
+const roles={
+ 'heroes-assemble':{vi:['Thiết kế chiến đấu','Dựng cinematic'],en:['Combat design','Cinematic production']},
+ ripple:{vi:['Thiết kế tương tác','Vật lý & âm thanh'],en:['Interaction design','Physics & audio']},
+ 'apex-chaos':{vi:['Định hướng sáng tạo','Thiết kế trải nghiệm'],en:['Creative direction','Experience design']},
+ 'ragnarok-the-last-island':{vi:['Định hướng sáng tạo','Thiết kế hệ thống'],en:['Creative direction','Systems design']},
 };
-export function authorNotes(w){
- const v=allRoles[w.id];return v??[w.role||'',w.points?.[0]||w.summary||'',w.outcome||''];
+export function authorRoles(w,lang=language()){
+ return roles[w.id]?.[lang]??String(localWork(w,lang).role||'').split('·').map(x=>x.trim()).filter(Boolean);
 }
+export function authorNotes(w){return [authorRoles(w).join(' · ')];}
 export function canvasReadme(invalidate){
  let key=null,doc=null,offset=0,pending=false,model=null;
  const images=new Map();
  const use=work=>{
-  if(key===work.id)return;
-  key=work.id;doc=null;offset=0;model=null;pending=!!work.readme;
+  const identity=work.id+"|"+language();
+  if(key===identity)return;
+  key=identity;doc=null;offset=0;model=null;pending=!!work.readme;
   const id=key;documentFor(work.readme).then(d=>{if(key!==id)return;doc=d;pending=false;model=null;invalidate();});
  };
  function image(n){
@@ -103,7 +108,7 @@ export function canvasReadme(invalidate){
     if(n.t==='source')continue;
     if(n.t==='hr'){rows.push({k:'rule',x,y:y+15,w:ww});y+=42;continue;}
     if(/^h[1-6]$/.test(n.t)||n.t==='summary'){y+=20;line(clean(text(n)),x,ww,n.t==='h1'?65:n.t==='h2'?53:46,'#f5f5e9',740);y+=14;continue;}
-    if(n.t==='pre'){y+=8;line(text(n),x+18,ww-32,34,'#b9dfcc',560,'monospace',true);y+=18;continue;}
+    if(n.t==='pre'){if(n.diagram)art(n.diagram,x,ww);y+=8;line(text(n),x+18,ww-32,34,'#b9dfcc',560,'monospace',true);y+=18;continue;}
     if(n.t==='table'){
      const group=[];const collect=t=>{if(t?.t==='tr')group.push(t);else for(const z of t?.children??[])collect(z);};collect(n);
      for(const row of group){
@@ -132,7 +137,7 @@ export function canvasReadme(invalidate){
   const box=(a,b,d,e,col)=>{c.fillStyle=col;c.fillRect(a,b,d,e);};
   const hit=(id,a,b,d,e)=>p.regions.push({id,kind:'deck',data:id,x:a,y:b,w:d,h:e,cursor:'pointer'});
   box(0,0,w,h,'#0d1b21');box(x,y,viewW,viewH,'#111f27');
-  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#e6f0ea';c.font='800 46px "Segoe UI",sans-serif';c.fillText(work.readme?'README':'Tư liệu',x,69);
+  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#e6f0ea';c.font='800 46px "Segoe UI",sans-serif';c.fillText(work.readme?'README':say('Tư liệu','Documents'),x,69);
   c.font='650 33px "Segoe UI",sans-serif';c.fillStyle='#adcbc7';c.fillText(work.name,x+240,66,viewW-261);
   box(x,y-2,viewW,2,'#82b7ad');
   if(doc){
@@ -149,11 +154,11 @@ export function canvasReadme(invalidate){
    c.restore();
    if(max){const rail=viewH-14,thumb=Math.max(24,rail*viewH/model.total);box(x+viewW-9,y+7,3,rail,'#456363');box(x+viewW-11,y+7+(rail-thumb)*offset/max,7,thumb,'#acd9c7');}
   }else{
-   c.font='650 38px "Segoe UI",sans-serif';c.fillStyle='#b6d6d0';c.fillText(pending?'Đang tải tài liệu…':work.readme?'Chưa tải được bản README local':'Dự án chưa có README công khai',x+20,y+81,viewW-44);
-   if(!work.readme){c.font='500 31px "Segoe UI",sans-serif';c.fillText('Xem hồ sơ và tư liệu công khai bên dưới.',x+20,y+138,viewW-44);}
+   c.font='650 38px "Segoe UI",sans-serif';c.fillStyle='#b6d6d0';c.fillText(pending?say('Đang tải tài liệu…','Loading document…'):work.readme?say('Chưa tải được bản README local','Local README could not load'):say('Dự án chưa có README công khai','No public README for this project'),x+20,y+81,viewW-44);
+   if(!work.readme){c.font='500 31px "Segoe UI",sans-serif';c.fillText(say('Xem hồ sơ và tư liệu công khai bên dưới.','Open the project dossier below.'),x+20,y+138,viewW-44);}
   }
-  box(x,h-78,295,52,p.hot('read')?'#537878':'#233d45');c.fillStyle='#edf5ed';c.font='720 33px "Segoe UI",sans-serif';c.fillText(work.readme?'Mở lớn ↗':'Hồ sơ ↗',x+18,h-42);hit('read',x,h-78,295,52);
-  if(doc){for(const [a,k,t]of [[w-258,'read-up','↑'],[w-161,'read-down','↓']]){box(a,h-78,85,52,p.hot(k)?'#537878':'#213840');c.fillStyle='#edf5ed';c.fillText(t,a+31,h-42);hit(k,a,h-78,85,52);}c.font='650 27px monospace';c.fillText('CUỘN ĐỂ ĐỌC',x+325,h-42);}
+  box(x,h-78,295,52,p.hot('read')?'#537878':'#233d45');c.fillStyle='#edf5ed';c.font='720 33px "Segoe UI",sans-serif';c.fillText(work.readme?say('Mở lớn ↗','Expand ↗'):say('Hồ sơ ↗','Dossier ↗'),x+18,h-42);hit('read',x,h-78,295,52);
+  if(doc){for(const [a,k,t]of [[w-258,'read-up','↑'],[w-161,'read-down','↓']]){box(a,h-78,85,52,p.hot(k)?'#537878':'#213840');c.fillStyle='#edf5ed';c.fillText(t,a+31,h-42);hit(k,a,h-78,85,52);}c.font='650 27px monospace';c.fillText(say('CUỘN ĐỂ ĐỌC','SCROLL TO READ'),x+325,h-42);}
  }
  function scroll(delta){
   if(!model||!Number.isFinite(delta))return false;

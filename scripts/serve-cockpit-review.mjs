@@ -81,7 +81,7 @@ async function main(){
  if(!ragnarok){
   source=replaceOnce(source," 'ragnarok-the-last-island':'deck-soul.webp'"," 'ragnarok-the-last-island':null",'paused Ragnarok poster');
   source=replaceOnce(source," const match=w.matchReady===true&&w.id==='apex-chaos';",
-   " if(w.reviewStatus==='paused')return {tag:'HỒ SƠ DỰ ÁN',heading:'Video gameplay đang tạm dừng',action:''};\n const match=w.matchReady===true&&w.id==='apex-chaos';",'paused Ragnarok status');
+   " if(w.reviewStatus==='paused')return {tag:l('HỒ SƠ DỰ ÁN','PROJECT DOSSIER'),heading:l('Video gameplay đang tạm dừng','Gameplay video paused'),action:''};\n const match=w.matchReady===true&&w.id==='apex-chaos';",'paused Ragnarok status');
  }
  js.set(cat,source);
  const ui=assets+'recruiter-ui.js';

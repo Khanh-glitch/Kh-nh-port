@@ -1,3 +1,5 @@
+import {language as deckLanguage,setLocale,observeLocale,say} from './deck-locale.js';
+import {authorRoles} from './readme-reader.js';
 /* HX-9 · TRIAD DISPLAY SYSTEM
    The six physical GLB display surfaces are CanvasTextures painted from the
    owner's own portfolio (`redesign-cockpit-display-system`): identity, selected
@@ -1365,7 +1367,7 @@ function prepareIslandLabel(language) {
  */
 class TriadSurfaces {
     state = {
-        lang: 'vi',
+        lang: recruiter?deckLanguage():'vi',
         selected: recruiter ? defaultProject : portfolio.home_order[0],
         prev: recruiter ? defaultProject : portfolio.home_order[0],
         transition: 1,
@@ -1686,6 +1688,7 @@ class TriadSurfaces {
             return true;
         }
         if (code === 'KeyL') {
+            if(recruiter){setLocale(this.state.lang==='vi'?'en':'vi');return true;}
             this.state.lang = this.state.lang === 'vi' ? 'en' : 'vi';
             this.dirtyAll();
             this.onChange?.();
@@ -1759,7 +1762,7 @@ export function createExhibition(renderer) {
     deck?.open(action);
   };
   deck?.update();
-  if(recruiter)document.body.classList.add('editorial-review');
+  if(recruiter){document.body.classList.add('editorial-review');document.documentElement.lang=deckLanguage();}
   const host = document.createElement('div');
   host.className = 'hx9-exhibition';
   host.setAttribute('data-hx9-displays', 'triad');
@@ -1916,9 +1919,10 @@ export function createExhibition(renderer) {
     const person = portfolio.person;
     if(recruiter){
        const w=workById(triad.state.selected)??deckCatalog[0];
-       panels.get(2).innerHTML="<h2>"+esc(tx(person.name))+"</h2><p>Thiết kế trải nghiệm · Sản xuất sáng tạo</p><h3>"+esc(w.name)+"</h3><p>"+esc(w.tagline)+"</p>";
-       panels.get(0).innerHTML="<h2>"+esc(w.name)+"</h2><p>"+esc(w.hook)+"</p><button data-deck=\"show\" type=\"button\">"+(w.kind==="play"?"Chơi thử":"Xem tác phẩm")+"</button><button data-deck=\"archive\" type=\"button\">Tất cả dự án</button>";
-       panels.get(3).innerHTML="<h2>Tài liệu dự án</h2><p>Cuộn trên màn để đọc README hoặc mở lớn để đọc với bàn phím.</p><button data-deck=\"read\" type=\"button\">Đọc hồ sơ</button>";
+       for(const [i,n] of [[2,say('Hồ sơ người làm','Creator profile')],[0,say('Trình chiếu dự án','Project media')],[3,say('Đọc README dự án','Project README reader')]])panels.get(i).setAttribute('aria-label',n);
+       panels.get(2).innerHTML="<h2>Lê Quốc Khánh</h2><p>"+esc(say('Thiết kế trải nghiệm · Sản xuất sáng tạo','Experience design · Creative production'))+"</p><p>"+esc(authorRoles(w).join(' · '))+"</p>";
+       panels.get(0).innerHTML="<h2>"+esc(w.name)+"</h2><button data-deck=\"show\" type=\"button\">"+esc(w.kind==="play"?say('Chơi thử','Play demo'):say('Xem tác phẩm','Open project'))+"</button><button data-deck=\"archive\" type=\"button\">"+esc(say('Tất cả dự án','All projects'))+"</button>";
+       panels.get(3).innerHTML="<h2>"+esc(say('Tài liệu dự án','Project document'))+"</h2><p>"+esc(say('Cuộn trực tiếp trên màn hoặc mở lớn.','Scroll directly on the display, or expand the document.'))+"</p><button data-deck=\"read\" type=\"button\">"+esc(say('Mở rộng README','Expand README'))+"</button>";
        return;
     }
     const identity = panels.get(2);
@@ -1992,6 +1996,12 @@ export function createExhibition(renderer) {
     window.dispatchEvent(new Event('orbita-hx9-enter'));
   };
 
+  const unbindLocale=recruiter?observeLocale(locale=>{
+    document.documentElement.lang=locale;triad.state.lang=locale;triad.dirtyAll();triad.onChange?.();
+    const chip=document.querySelector('.ex-read-exit');
+    if(chip){chip.firstChild.textContent=say('ĐÓNG ×','CLOSE ×');chip.setAttribute('aria-label',say('Đóng màn hình đọc, quay lại buồng lái (Esc)','Close reading view and return to cockpit (Esc)'));}
+    if(introCompleted&&(mode==='dock'||mode==='all'))showHand(mode==='dock'?'dock':'reading');
+  }):null;
   host.addEventListener('click', event => {
     const action=event.target?.closest?.('[data-deck]');
     if(action){deck?.open(action.dataset.deck);return;}
@@ -2268,12 +2278,14 @@ export function createExhibition(renderer) {
     liftOut();
   };
   const onKey = event => {
+    if(recruiter&&!parked&&!disposed&&introCompleted&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!document.querySelector('dialog[open]')&&!event.target?.closest?.('input,textarea,select,[contenteditable=true]')&&(mode===3||(pointer.inside&&pick(pointer.x,pointer.y)?.index===3))){
+      const steps={PageUp:-440,PageDown:440,ArrowUp:-92,ArrowDown:92,Home:-1e8,End:1e8};if(steps[event.code]&&triad.deckPainter.scrollRead(steps[event.code])){event.preventDefault();return;}
+    }
     if (parked || disposed || !introCompleted || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target?.isContentEditable || target?.closest?.('input,textarea,select,button,a,[role="button"]')) return;
     // Enter / E / Escape belong to the ship entry and the reading-view camera.
     if (event.code === 'Enter' || event.code === 'KeyE' || event.code === 'Escape') return;
-    if (recruiter&&mode===3&&['PageUp','PageDown','ArrowUp','ArrowDown'].includes(event.code)&&triad.deckPainter.scrollRead((event.code.endsWith('Up')?-1:1)*(event.code.startsWith('Page')?440:90))){event.preventDefault();return;}
     if (mode === 0 && triad.lite?.key(event.code, true)) { event.preventDefault(); triad.mark(0); return; }
     if (triad.key(event.code)) event.preventDefault();
   };
@@ -2478,7 +2490,7 @@ export function createExhibition(renderer) {
       guideMaterials.length=0;
       handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
     }
-    deck?.dispose();
+    unbindLocale?.();deck?.dispose();
     triad.dispose();
     if (window.__orbitaProbe) { delete window.__orbitaProbeLiteState; delete window.__orbitaProbeLiteRegions; delete window.__orbitaProbeLiteTexture; delete window.__orbitaProbeLiteOnGlass; }
     surfaces.clear();

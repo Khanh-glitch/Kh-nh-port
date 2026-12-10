@@ -95,3 +95,9 @@
 .mrd-document a{color:#abdfcf}.mrd-document details{border-top:1px solid #64a29e62;padding:.65em 0}
 .mrd-document td img{max-width:100%}.mrd-document td{vertical-align:top}
 .mrd-document summary{cursor:pointer}.mrd-document p{line-height:1.62}
+
+.mrd-locales{display:inline-flex;gap:2px;align-items:center;white-space:nowrap}
+.mrd-locale{color:#b9d6db;background:#172d38;border:1px solid #6d96a77b;border-radius:2px;min-width:36px;min-height:37px;font:740 12px/1 "Segoe UI",sans-serif}
+.mrd-locale[aria-pressed=true]{color:#0c1d25;background:#d2e8e7;border-color:#d2e8e7}
+.mrd-locale:focus-visible{outline:2px solid #e8ffff;outline-offset:2px}
+@media(max-width:420px){.mrd-dock .mrd-kicker,.mrd-dock .mrd-current{display:none}}

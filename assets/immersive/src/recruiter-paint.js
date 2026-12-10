@@ -1,4 +1,5 @@
-import {canvasReadme,authorNotes} from './readme-reader.js';
+import {language,say} from './deck-locale.js';
+import {canvasReadme,authorRoles} from './readme-reader.js';
 import {labels,file,projectEvidence,projectStage} from './recruiter-catalog.js';
 const ink='#f4f7f4', muted='#c0d5df', metal='#9cbdcc';
 const mono='"JetBrains Mono Variable",monospace';
@@ -69,33 +70,34 @@ export function createDeckPainter(invalidate) {
   fill(c,text,x+24,y+h*.68,h*.57,hot||primary?'#15292e':paper,display,740,w-48);
   p.regions.push({id,kind:'deck',data:id,x,y,w,h,cursor:'pointer'});
  }
- function jacket(p,work,i,total){
-  const {c,w,h}=p,[role,decision,payoff]=authorNotes(work),tone=work.color;
+ function jacket(p,work){
+  const {c,w,h}=p, tone=work.color;
   backing(c,w,h);
-  const accent=c.createRadialGradient(119,140,12,126,146,425);
-  accent.addColorStop(0,tone+'29');accent.addColorStop(1,tone+'00');
-  rect(c,0,0,w,h,accent);
-  const cx=96,cy=74,r=259,avatar=current('portrait.webp');
-  // A true quarter-disc, not a framed card: one short compass arc leads into the signature line.
-  c.save();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+r,cy);c.arc(cx,cy,r,0,Math.PI/2);c.closePath();c.clip();
-  if(avatar)crop(c,avatar,cx,cy,r,r,.44,.28);else rect(c,cx,cy,r,r,'#243f44');
-  c.restore();
-  c.save();c.lineWidth=9;c.lineCap='round';c.strokeStyle=tone+'b3';
-  c.beginPath();c.arc(cx,cy,278,.075,1.18);c.stroke();
-  const end=[cx+278*Math.cos(1.18),cy+278*Math.sin(1.18)];
-  c.strokeStyle=tone+'66';c.lineWidth=4;c.beginPath();c.moveTo(...end);c.lineTo(end[0]+59,end[1]+46);c.lineTo(end[0]+153,end[1]+46);c.stroke();
-  c.fillStyle=tone;c.beginPath();c.arc(end[0]+154,end[1]+46,8,0,Math.PI*2);c.fill();c.restore();
-  kit(c,'01 / NHÀ SÁNG TẠO',403,103,tone,31,w-474);
-  fill(c,'Lê Quốc Khánh',400,184,73,paper,display,800,w-480);
-  const num=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
-  kit(c,num,404,245,washed,34,w-480);
-  const x=94,available=w-2*x;
-  const roleLines=wrap(c,role.toUpperCase(),x,443,available,39,44,2,tone,display,755);
-  if(decision){
-   const y=485+roleLines;
-   wrap(c,decision,x,y,available,70,75,2,paper,display,790);
+  const ox=76,oy=63,r=596,faceX=254,faceY=269,faceR=174;
+  const q=c.createLinearGradient(ox,oy,ox+r*.83,oy+r);q.addColorStop(0,'#243f46');q.addColorStop(.7,'#1b333c');q.addColorStop(1,'#152830');
+  c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+r,oy);c.arc(ox,oy,r,0,Math.PI*.5);c.closePath();c.fillStyle=q;c.fill();
+  c.strokeStyle='#85a4a4';c.lineWidth=3;c.beginPath();c.arc(ox,oy,r,0,Math.PI*.5);c.stroke();
+  const person=current('portrait.webp');
+  c.save();c.beginPath();c.arc(faceX,faceY,faceR,0,2*Math.PI);c.clip();
+  if(person)crop(c,person,faceX-faceR,faceY-faceR,faceR*2,faceR*2,.5,.32);
+  else rect(c,faceX-faceR,faceY-faceR,faceR*2,faceR*2,'#365059');
+  c.restore();c.strokeStyle='#b8d3ca';c.lineWidth=4;c.beginPath();c.arc(faceX,faceY,faceR+1,0,2*Math.PI);c.stroke();
+  kit(c,say('CÁ NHÂN','CREATOR'),448,113,'#a9c9c4',37,205);
+  fill(c,'Lê Quốc',445,185,77,paper,display,760,204);
+  fill(c,'Khánh',445,252,83,paper,display,780,194);
+  fill(c,say('Thiết kế trải nghiệm','Experience design'),114,504,54,paper,display,690,372);
+  fill(c,say('Sản xuất sáng tạo','Creative production'),114,571,49,washed,display,620,285);
+  // Only the project-role band travels on the outer arc; the profile is pixel-identical between selections.
+  const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,p.appear??1);
+  const shift=(1-t)*(.20);
+  c.save();c.strokeStyle=tone;c.lineWidth=9;c.lineCap='round';c.beginPath();c.arc(ox,oy,r+16,.238+shift,.64+shift);c.stroke();
+  const theta=.64+shift,px=ox+(r+16)*Math.cos(theta),py=oy+(r+16)*Math.sin(theta);
+  c.fillStyle=tone;c.beginPath();c.arc(px,py,9,0,Math.PI*2);c.fill();c.restore();
+  const x=594, span=w-x-60, region=authorRoles(work);
+  kit(c,say('VAI TRÒ DỰ ÁN','PROJECT ROLE'),x,485,tone,37,span);
+  for(const [n,info] of region.slice(0,3).entries()){
+   const y=553+n*57;fill(c,info,x,y,55,paper,display,760,span);
   }
-  if(payoff&&roleLines<70){wrap(c,payoff,x+10,688,available-10,39,42,2,washed,display,620);}
  }
  function screening(p,work){
   const {c,w,h}=p,stage=projectStage(work),film=active===work.id&&vid?.readyState>=2?vid:null,img=current(work.image);
@@ -105,16 +107,16 @@ export function createDeckPainter(invalidate) {
    c.drawImage(film,(w-fw)/2,(screenH-fh)/2,fw,fh);
    rect(c,0,screenH,w,82,'#101c22');rect(c,0,screenH,w,2,'#a4bcb962');
    if(vid.duration>0&&Number.isFinite(vid.duration))rect(c,0,screenH,w*Math.min(1,vid.currentTime/vid.duration),3,work.color);
-   action(p,'show',playing?'Tạm dừng Ⅱ':'Phát tiếp ▶',45,h-65,214,54,true);
-   if(!work.silent)action(p,'sound',film.muted?'Bật âm':'Tắt âm',276,h-65,184,54);
-   action(p,'expand','Xem lớn ↗',w-268,h-65,215,54);
+   action(p,'show',playing?say('Tạm dừng Ⅱ','Pause Ⅱ'):say('Phát tiếp ▶','Resume ▶'),45,h-65,214,54,true);
+   if(!work.silent)action(p,'sound',film.muted?say('Bật âm','Unmute'):say('Tắt âm','Mute'),276,h-65,184,54);
+   action(p,'expand',say('Xem lớn ↗','Expand ↗'),w-268,h-65,215,54);
    return;
   }
   if(img){crop(c,img,0,0,w,h,.5,work.id==='ripple'?.53:.47);bottomScrim(c,0,0,w,h,.25,'#071218f6');}
   else backing(c,w,h);
   rect(c,50,48,8,8,work.color);kit(c,stage.tag,80,61,paper,30,w-120);
   if(!img){fill(c,work.name,55,h*.53,117,paper,display,740,w-108);rect(c,56,h*.62,104,4,work.color);}
-  const heading=work.id==='ripple'&&work.kind==='play'?'Thả vật, thử gợn sóng':stage.heading;
+  const heading=work.id==='ripple'&&work.kind==='play'?say('Thả vật, thử gợn sóng','Drop a toy. Make a wave.'):stage.heading;
   fill(c,heading,53,h-(stage.action?127:79),60,paper,display,740,w-105);
   if(stage.action)action(p,'show',stage.action,53,h-98,work.matchReady?617:416,67,true);
  }

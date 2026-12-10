@@ -10,7 +10,7 @@ for(const asset of ['seat','dashboard','controls','structure','shell','glass'])s
 same(src+'SpaceScene.js');
 for(const n of ['App.js','displays.js'])same(src+n);
 const strip=s=>s.toString('utf8').replace('  // A project dialog consumes Escape before the untouched flight controls.\n  if(document.querySelector(\'dialog[open]\'))return;\n','');
-assert.equal(strip(file(src+'readingView.js')),blob(src+'readingView.js').toString('utf8'),'camera FOV, poses, kinematics, and timing must remain the original');
+assert.equal(strip(file(src+'readingView.js')).replace("   chip.textContent=document.documentElement.lang==='en'?'CLOSE ×':'ĐÓNG ×';","   chip.textContent='ĐÓNG ×';").replace("   chip.setAttribute('aria-label',document.documentElement.lang==='en'?'Close reading view and return to cockpit (Esc)':'Đóng màn hình đọc, quay lại buồng lái (Esc)');","   chip.setAttribute('aria-label','Đóng màn hình đọc, quay lại buồng lái (Esc)');"),blob(src+'readingView.js').toString('utf8'),'camera FOV, poses, kinematics, and timing must remain the original');
 const actual=file(embedded).toString('utf8'),old=blob(embedded).toString('utf8');
 const map=s=>JSON.parse(s.match(/<script type="importmap"[^>]*>\s*([\s\S]*?)<\/script>/)[1]).imports;
 for(const [k,v] of Object.entries(map(old)))if(/(?:SpaceScene|App|displays|flight|exitRules)$/.test(k))assert.equal(map(actual)[k],v,'embedded '+k);
