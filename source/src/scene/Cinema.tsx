@@ -13,10 +13,12 @@ import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
+import { CinemaExteriorBanner } from './cinema/ExteriorBanner'
 import { SEATS, DEFAULT_SEAT, SCREEN_LOCAL, SCREEN_HALF_W, SCREEN_HALF_H } from './cinema/seats'
 import { film } from './cinema/ambientFilm'
 import { aimOnPicture, tileRect, PICK_W, PICK_H } from './cinema/pickList'
 import { screenPlan } from './cinema/screenPlan'
+import { EDITING_TRAILERS, driveFilmUrl, nativeEditingFilm } from './cinema/editing-program'
 import { create } from 'zustand'
 
 const ex = EXHIBITS.cinema
@@ -24,7 +26,13 @@ const ex = EXHIBITS.cinema
 // Segments are byte ranges of one fragmented MP4 (video/audio copied losslessly).
 // Keeping each below the Pages limit avoids degrading the source web quality.
 const socialParts = (name: string) => [0, 1, 2].map(i => `./portfolio/films/${name}/part-0${i}`)
-const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string }[] = [
+const cinemaLang = (vi: string, en: string) => {
+  try { return (new URLSearchParams(location.search).get('lang') || localStorage.getItem('menniverse.cockpit.locale')) === 'en' ? en : vi }
+  catch { return vi }
+}
+const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string; featured?: boolean; codec?: string }[] = [
+  ...EDITING_TRAILERS.map(f => ({ id: f.driveId, label: f.screenTitle, src: nativeEditingFilm(f.driveId), featured: true, codec: f.codec })),
+
   { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
   { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
   { id: '13TybcMrggmZG2K5MpHREdY54WGSyWRh3', label: 'CORAVAMARIS · PROJECT FILM', src: './portfolio/films/coravamaris.mp4', projectRole: 'Dự án: Audio · Pitch · Level Design' },
@@ -155,9 +163,15 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
     return { video, texture }
   }, [])
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
+  const ready = useFilmFrame(s => s.ready)
+  const [aspect, setAspect] = useState(16 / 9)
   useEffect(() => {
     const film = index === null ? null : PROJECT_FILMS[index]
     if (!film?.src || phase !== 'idle') return
+    if (film.codec && !media.video.canPlayType('video/mp4; codecs="' + film.codec + '"')) {
+      onFail(cinemaLang('Định dạng gốc không phát được trên trình duyệt này','The original format cannot play in this browser'))
+      return
+    }
     audio.prepare()
     audio.setMuted(useStore.getState().muted)
     const bus = audio.createBus('cinema-film', worldPos(ex, 0, 2.95, -5.8), { ref: 4, rolloff: 1.4, maxDist: 75, reverb: 0.45, gain: 0.9 })
@@ -218,16 +232,28 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
   useEffect(() => {
     const video = media.video
     useFilmFrame.setState({ ready: false })
-    const frame = () => useFilmFrame.setState({ ready: true })
+    const frame = () => {
+      if (!video.videoWidth || !video.videoHeight) return
+      setAspect(video.videoWidth / video.videoHeight)
+      useFilmFrame.setState({ ready: true })
+    }
+    const metadata = () => {
+      if (index !== null && PROJECT_FILMS[index]?.featured && !video.videoWidth) {
+        video.pause()
+        onFail(cinemaLang('Không đọc được hình của phim','The film picture could not be decoded'))
+      }
+    }
     const failed = () => {
       useFilmFrame.setState({ ready: false })
       if (index === null || !PROJECT_FILMS[index]?.src) return
       onFail('Phim không tải được trên đường truyền này.')
     }
+    video.addEventListener('loadedmetadata', metadata)
     video.addEventListener('loadeddata', frame)
     video.addEventListener('playing', frame)
     video.addEventListener('error', failed)
     return () => {
+      video.removeEventListener('loadedmetadata', metadata)
       video.removeEventListener('loadeddata', frame)
       video.removeEventListener('playing', frame)
       video.removeEventListener('error', failed)
@@ -235,14 +261,19 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
   }, [index, media, onFail])
   useEffect(() => () => media.texture.dispose(), [media])
   const film = index === null ? null : PROJECT_FILMS[index]
-  if (!film?.src || phase !== 'idle') return null
-  return <mesh position={[0, 2.95, -5.94]}>
-    <planeGeometry args={[8.3, 3.64]} />
-    <meshBasicMaterial map={media.texture} toneMapped={false} />
-  </mesh>
+  if (!film?.src || phase !== 'idle' || !ready) return null
+  const h = film.featured ? Math.min(3.64, 8.3 / aspect) : 3.64
+  const w = film.featured ? Math.min(8.3, 3.64 * aspect) : 8.3
+  return <group>
+    {film.featured && <mesh position={[0, 2.95, -5.96]}><planeGeometry args={[8.3, 3.64]} /><meshBasicMaterial color="#000000" /></mesh>}
+    <mesh position={[0, 2.95, -5.94]}>
+      <planeGeometry args={[w, h]} />
+      <meshBasicMaterial map={media.texture} toneMapped={false} />
+    </mesh>
+  </group>
 }
 
-function CinemaVideo({ index, onClose, onNext }: { index: number | null; onClose: () => void; onNext: () => void }) {
+function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | null; onClose: () => void; onNext: () => void; forceEmbed: boolean }) {
   const { gl, camera, scene } = useThree()
   const occlusion = useMemo(() => new DomOcclusion(), [])
   const worldCorners = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector3()), [])
@@ -258,9 +289,9 @@ function CinemaVideo({ index, onClose, onNext }: { index: number | null; onClose
     if (video) video.muted = muted
   }, [muted, layer, index])
   useEffect(() => {
-    if (index === null || phase !== 'idle' || PROJECT_FILMS[index].src) return
+    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed)) return
     const film = PROJECT_FILMS[index]
-    const frame = film.src ? document.createElement('video') : document.createElement('iframe')
+    const frame = film.src && !forceEmbed ? document.createElement('video') : document.createElement('iframe')
     if (frame instanceof HTMLVideoElement) {
       frame.src = film.src!
       frame.controls = true
@@ -271,28 +302,52 @@ function CinemaVideo({ index, onClose, onNext }: { index: number | null; onClose
       frame.onended = onNext
       void frame.play().catch(() => { frame.muted = true; void frame.play().catch(() => {}) })
     } else {
-      frame.src = `https://drive.google.com/file/d/${film.id}/preview?autoplay=1`
-      frame.allow = 'autoplay; fullscreen'
+      frame.src = driveFilmUrl(film.id, 'preview')
+      frame.allow = 'fullscreen'
+      frame.referrerPolicy = 'strict-origin-when-cross-origin'
+      // Embedded playback has its own play/audio button. While seated, release
+      // pointer lock so the visitor can use the original player's controls.
+      if (film.featured && useSeat.getState().seated && document.pointerLockElement) document.exitPointerLock()
     }
     frame.title = film.label
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#000;object-fit:contain'
     frame.style.pointerEvents = 'auto'
     layer.style.pointerEvents = 'auto'
+    layer.style.background = film.featured ? '#000' : ''
+    if (film.featured) {
+      frame.style.width = '78.1%'
+      frame.style.marginInline = 'auto'
+      frame.style.display = 'block'
+    }
     layer.appendChild(frame)
     const nextButton = document.createElement('button')
-    nextButton.textContent = 'PHIM TIẾP ▶'
-    nextButton.style.cssText = 'position:absolute;right:18px;top:18px;z-index:2;padding:12px 18px;color:white;background:#111c;border:1px solid white;border-radius:8px;cursor:pointer;font:600 22px sans-serif'
-    nextButton.onclick = onNext
+    nextButton.textContent = film.featured ? cinemaLang('Trở lại','Back') : cinemaLang('Phim tiếp','Next film')
+    const controlStyle = 'position:absolute;right:12px;z-index:2;padding:10px 12px;color:white;background:#171f2d;border:1px solid #899aa9;border-radius:6px;cursor:pointer;font:600 21px sans-serif'
+    nextButton.style.cssText = controlStyle + ';top:18px'
+    nextButton.onclick = () => {
+      if (!film.featured) { onNext(); return }
+      if (useSeat.getState().seated && !useStore.getState().touch && !document.pointerLockElement) {
+        try { void Promise.resolve(canvasRef.el?.requestPointerLock()).catch(() => {}) } catch { /* browser may decline */ }
+      }
+      onClose()
+    }
+    const original = document.createElement('a')
+    original.textContent=cinemaLang('Bản gốc ↗','Original ↗')
+    original.href=driveFilmUrl(film.id)
+    original.target='_blank'; original.rel='noopener noreferrer'
+    original.style.cssText=controlStyle+';bottom:18px;text-decoration:none'
     layer.appendChild(nextButton)
+    if (film.featured) layer.appendChild(original)
     gl.domElement.parentElement?.appendChild(layer)
     return () => {
+      original.remove()
       if (frame instanceof HTMLVideoElement) { frame.onended = null; frame.pause(); frame.removeAttribute('src'); frame.load() }
       nextButton.remove(); frame.remove(); layer.remove()
     }
-  }, [index, phase, layer, gl, onNext])
+  }, [index, phase, layer, gl, onNext, onClose, forceEmbed])
   const points = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
   useFrame(() => {
-    if (index === null || phase !== 'idle' || PROJECT_FILMS[index].src || !layer.parentElement) return
+    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed) || !layer.parentElement) return
     const dx = camera.position.x - ex.x, dz = camera.position.z - ex.z
     const localZ = dx * Math.sin(ex.rotY) + dz * Math.cos(ex.rotY)
     if (Math.hypot(dx, dz) > 38) { onClose(); return }
@@ -315,41 +370,6 @@ function CinemaVideo({ index, onClose, onNext }: { index: number | null; onClose
     occlusion.update(layer, camera, scene, worldCorners, performance.now() / 1000)
   })
   return null
-}
-
-// Silent exterior teaser, decoded only when the visitor is near the cinema.
-function CinemaTeaser() {
-  const teaser = useMemo(() => {
-    const video = document.createElement('video')
-    video.muted = true
-    video.loop = true
-    video.playsInline = true
-    video.preload = 'none'
-    const texture = new THREE.VideoTexture(video)
-    texture.colorSpace = THREE.SRGBColorSpace
-    return { video, texture, loaded: false, lastCheck: 0 }
-  }, [])
-  useFrame(({ camera, clock }) => {
-    if (clock.elapsedTime - teaser.lastCheck < 1) return
-    teaser.lastCheck = clock.elapsedTime
-    const near = useReality.getState().phase === 'idle' && Math.hypot(camera.position.x - ex.x, camera.position.z - ex.z) < 24
-    if (!near) { if (!teaser.video.paused) teaser.video.pause(); return }
-    if (!teaser.loaded) {
-      teaser.loaded = true
-      teaser.video.src = PROJECT_FILMS[0].src!
-    }
-    if (teaser.video.paused) void teaser.video.play().catch(() => {})
-  })
-  useEffect(() => () => {
-    teaser.video.pause()
-    teaser.video.removeAttribute('src')
-    teaser.video.load()
-    teaser.texture.dispose()
-  }, [teaser])
-  return <mesh position={[0, 0, 0.06]}>
-    <planeGeometry args={[1, 0.5625]} />
-    <meshBasicMaterial map={teaser.texture} toneMapped={false} />
-  </mesh>
 }
 
 /** How far from the room's centre the projector is still readable on screen.
@@ -474,6 +494,7 @@ export const seatStand = () => {
 export function Cinema() {
   const busRef = useRef<Bus | null>(null)
   const [projectFilm, setProjectFilm] = useState<number | null>(null)
+  const [embedFailed, setEmbedFailed] = useState(false)
   const seated = useSeat((s) => s.seated)
   const chooser = useSeat((s) => s.chooser)
   const [inside, setInside] = useState(false)
@@ -490,10 +511,20 @@ export function Cinema() {
   useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
   // A film that cannot be played must not leave the room dark and silent: drop
   // it and let the screen fall back to the list, with the reason said out loud.
-  const filmFailed = useCallback((why: string) => {
-    toast(why + ' · màn hình trở lại danh sách', 4200)
+  const showList = useCallback(() => {
+    setEmbedFailed(false)
     setProjectFilm(null)
+    if (useSeat.getState().seated) useSeat.setState({ chooser: true })
   }, [])
+  const filmFailed = useCallback((why: string) => {
+    if (projectFilm !== null && PROJECT_FILMS[projectFilm]?.featured) {
+      toast(cinemaLang('Mở bản gốc trong rạp','Opening the original in the cinema'), 4200)
+      setEmbedFailed(true)
+      return
+    }
+    toast(why + ' · ' + cinemaLang('trở về danh sách','back to the programme'), 4200)
+    showList()
+  }, [projectFilm, showList])
   // Entering a cinema and seeing chairs and a screen is still not knowing that
   // the chairs are the way in. Said once per entry, and only when standing.
   const invited = useRef(false)
@@ -502,11 +533,16 @@ export function Cinema() {
     if (invited.current || useSeat.getState().seated) return
     if (useReality.getState().phase !== 'idle') return
     invited.current = true
-    toast('Chạm vào một ghế để ngồi · màn hình sẽ hiện sáu phim', 4200)
+    toast(cinemaLang('Chọn ghế để xem tám phim','Choose a seat to see eight films'), 4200)
   }, [inside])
   // Opening the list stops whatever was on: the room comes back up and the
   // choice happens in front of a dark screen, not over a running film.
-  useEffect(() => { if (chooser) setProjectFilm(null) }, [chooser])
+  useEffect(() => { if (chooser) showList() }, [chooser, showList])
+  const wasSeated = useRef(seated)
+  useEffect(() => {
+    if (wasSeated.current && !seated) showList()
+    wasSeated.current = seated
+  }, [seated, showList])
   // Diagnostic only: do not read Cinema screen pixels to update a distant
   // room light during HEX. The full 1024x450 film keeps drawing, unchanged.
   // A/B ONLY: keep the real 1024×450 cinema pixels and exact CanvasTexture,
@@ -583,6 +619,7 @@ export function Cinema() {
   const pickFilm = useCallback((index: number) => {
     aimRow.current = -1
     useSeat.setState({ chooser: false })
+    setEmbedFailed(false)
     setProjectFilm(index)
     st.reel = index
     st.reelT = 0
@@ -593,8 +630,8 @@ export function Cinema() {
   useEffect(() => {
     const onPick = (event: Event) => {
       const index = (event as CustomEvent).detail
-      if (typeof index === 'number' && useSeat.getState().seated && useSeat.getState().chooser)
-        pickFilm(Math.max(0, Math.min(PROJECT_FILMS.length - 1, index)))
+      if (Number.isInteger(index) && index >= 0 && index < PROJECT_FILMS.length && useSeat.getState().seated && useSeat.getState().chooser)
+        pickFilm(index)
     }
     window.addEventListener('orbita-seat-pick', onPick)
     return () => window.removeEventListener('orbita-seat-pick', onPick)
@@ -602,15 +639,19 @@ export function Cinema() {
   // A seated visitor who finishes a film gets the list back; everyone else
   // keeps the old behaviour of moving on to the next film.
   const filmEnded = useCallback(() => {
-    if (useSeat.getState().seated) {
-      setProjectFilm(null)
-      useSeat.setState({ chooser: true })
+    if (useSeat.getState().seated || (projectFilm !== null && PROJECT_FILMS[projectFilm]?.featured)) {
+      showList()
       return
     }
     advanceFilm()
-  }, [advanceFilm])
+  }, [advanceFilm, projectFilm, showList])
   const next = () => {
+    if (useSeat.getState().seated && projectFilm !== null && PROJECT_FILMS[projectFilm]?.featured) {
+      showList()
+      return
+    }
     const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
+    setEmbedFailed(false)
     setProjectFilm(nextFilm)
     // The film plays on the room's own screen, not in a DOM overlay, so there
     // is nothing to click inside it: the pointer stays locked and the cursor
@@ -656,9 +697,8 @@ export function Cinema() {
     const doorOffset = insideRef.current && !approachingDoor ? 0 : 1.65
     if (leftDoor.current) leftDoor.current.position.x = THREE.MathUtils.damp(leftDoor.current.position.x, -0.82 - doorOffset, 3, dt)
     if (rightDoor.current) rightDoor.current.position.x = THREE.MathUtils.damp(rightDoor.current.position.x, 0.82 + doorOffset, 3, dt)
-    // Never start a film behind the chooser, and never over an occupied seat.
-    if (projectFilm === null && realityPhase === 'idle' && !useSeat.getState().seated &&
-        Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < 24) setProjectFilm(0)
+    // Proximity alone never starts a feature film or its sound.
+    if (projectFilm !== null && Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) > 32) showList()
     if (!st.scoreOn && projectFilm === null && audio.started && busRef.current) {
       st.scoreOn = true
       audio.startScore(busRef.current)
@@ -674,7 +714,7 @@ export function Cinema() {
     const plan = screenPlan({
       realityPhase,
       filmIndex: projectFilm,
-      filmSrc: projectFilm !== null && !!PROJECT_FILMS[projectFilm]?.src,
+      filmSrc: projectFilm !== null && !!PROJECT_FILMS[projectFilm]?.src && !embedFailed,
       filmReady: useFilmFrame.getState().ready,
       seated: seatNow.seated,
       chooser: seatNow.chooser,
@@ -774,8 +814,8 @@ export function Cinema() {
 
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
-      <LocalCinemaFilm index={projectFilm} onNext={filmEnded} onFail={filmFailed} />
-      <CinemaVideo index={projectFilm} onClose={() => setProjectFilm(null)} onNext={filmEnded} />
+      <LocalCinemaFilm index={embedFailed ? null : projectFilm} onNext={filmEnded} onFail={filmFailed} />
+      <CinemaVideo index={projectFilm} onClose={showList} onNext={filmEnded} forceEmbed={embedFailed} />
       <PadRing radius={10.2} color={ex.color} />
       <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
@@ -788,7 +828,7 @@ export function Cinema() {
         bulbs={bulbs}
         bulbCount={bulbPos.length}
         posters={posters}
-        teaser={<CinemaTeaser />}
+        teaser={<CinemaExteriorBanner />}
         screenTex={screenTex.tex}
         beamGeo={beamGeo}
         beamMat={beamMat}
@@ -796,8 +836,8 @@ export function Cinema() {
       {projectFilm === null && inside && <group position={[SCREEN_LOCAL[0], SCREEN_LOCAL[1], SCREEN_LOCAL[2] + 0.07]}>
         <mesh position={[0, 0, -0.07]}><boxGeometry args={[8.25, 3.63, 0.05]} /><meshBasicMaterial color="#080c16" /></mesh>
         <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-3.65, 1.35, 0.05]} anchorX="left" fontSize={0.28} color="#ff8a8a">{seated && chooser ? 'CHỌN PHIM' : 'SÁU PHIM ĐANG CHIẾU'}</Text>
-          <Text font={SPATIAL_FONT} position={[0, -1.65, 0.05]} fontSize={0.15} color="#d7e3f0">{seated && chooser ? 'NGẮM VÀ CHỌN · PHÍM 1–6 · E / ESC ĐỨNG DẬY' : 'CHẠM VÀO MỘT GHẾ ĐỂ NGỒI'}</Text>
+          <Text font={SPATIAL_FONT} position={[-3.65, 1.35, 0.05]} anchorX="left" fontSize={0.28} color="#ff8a8a">{seated && chooser ? cinemaLang('CHỌN PHIM','CHOOSE A FILM') : cinemaLang('CHƯƠNG TRÌNH CHIẾU','SCREENING PROGRAMME')}</Text>
+          <Text font={SPATIAL_FONT} position={[0, -1.65, 0.05]} fontSize={0.15} color="#d7e3f0">{seated && chooser ? cinemaLang('NGẮM VÀ CHỌN · PHÍM 1–8 · E / ESC ĐỨNG DẬY','AIM TO SELECT · KEYS 1–8 · E / ESC TO STAND') : cinemaLang('CHỌN GHẾ ĐỂ XEM','CHOOSE A SEAT TO WATCH')}</Text>
           {PROJECT_FILMS.map((filmEntry, i) => {
             const r = tileRect(i, PROJECT_FILMS.length)
             const x = ((r.x + r.w / 2) / PICK_W - 0.5) * SCREEN_HALF_W * 2
@@ -806,9 +846,10 @@ export function Cinema() {
             const h = r.h / PICK_H * SCREEN_HALF_H * 2
             const active = seated && chooser && aimedTile === i
             return <group key={filmEntry.id} position={[x, y, 0.04]}>
-              <mesh><boxGeometry args={[w * 0.96, h * 0.9, active ? 0.16 : 0.07]} /><meshStandardMaterial color={active ? '#552336' : '#172332'} emissive={active ? '#742638' : '#000000'} emissiveIntensity={0.5} /></mesh>
+              <mesh><boxGeometry args={[w * 0.96, h * 0.9, active ? 0.16 : 0.07]} /><meshStandardMaterial color={active ? '#552336' : filmEntry.featured ? '#342530' : '#172332'} emissive={active ? '#742638' : filmEntry.featured ? '#482433' : '#000000'} emissiveIntensity={0.5} /></mesh>
               <Text font={SPATIAL_FONT} position={[-w * 0.4, h * 0.2, 0.10]} anchorX="left" fontSize={0.14} color="#ff9494">{String(i + 1).padStart(2, '0')}</Text>
-              <Text font={SPATIAL_FONT} position={[0, -0.03, 0.10]} fontSize={0.17} maxWidth={w * 0.8} textAlign="center" color="white">{filmEntry.label}</Text>
+              <Text font={SPATIAL_FONT} position={[0, -0.03, 0.10]} fontSize={filmEntry.featured ? 0.24 : 0.17} maxWidth={w * 0.8} textAlign="center" color="white">{filmEntry.label}</Text>
+              {filmEntry.featured && <Text font={SPATIAL_FONT} position={[w * .38, h * .22, .10]} anchorX="right" fontSize={.125} color="#ffd0a5">{cinemaLang('TUYỂN CHỌN','FEATURED')}</Text>}
             </group>
           })}
         </Suspense>
@@ -836,7 +877,7 @@ export function Cinema() {
       <Hit
         id="cinema-screen"
         label="Mini Cinema · Màn hình"
-        hint={seated && chooser ? 'Chiếu dòng đang ngắm' : 'Đổi phim'}
+        hint={seated && chooser ? cinemaLang('Chiếu dòng đang ngắm','Watch the selected film') : cinemaLang('Chọn phim','Choose film')}
         panel="cinema"
         maxDist={40}
         size={[8.4, 3.8, 0.3]}
@@ -854,7 +895,7 @@ export function Cinema() {
       />
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}
         size={[2.4, 1.2, 0.5]} position={[-3.4, 2.3, 6.5]}
-        onClick={() => openExternal(`https://drive.google.com/file/d/${PROJECT_FILMS[projectFilm ?? 0].id}/view`)} />
+        onClick={() => openExternal(driveFilmUrl(PROJECT_FILMS[projectFilm ?? 0].id))} />
       {/* The screen changes the film; the sign opens the dossier. Both used to
           do the same thing, so the one object that looked like an entrance was
           not an entrance. */}

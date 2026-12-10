@@ -34,7 +34,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    chip.type='button';
    chip.className='ex-read-exit';
    chip.textContent='ĐÓNG ✕';
-   chip.setAttribute('aria-label','Đóng màn hình đọc, quay lại buồng lái (Esc)');
+   chip.setAttribute('aria-label',document.documentElement.lang==='en'?'Close reading view and return to cockpit (Esc)':'Đóng màn hình đọc, quay lại buồng lái (Esc)');
    chip.style.cssText='position:fixed;top:18px;right:18px;z-index:60;display:none;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.5);background:rgba(6,9,20,0.86);color:#fff;font:700 13px/1 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;letter-spacing:0.14em;cursor:pointer;backdrop-filter:blur(6px)';
    const hint=document.createElement('span');
    hint.textContent='ESC';
@@ -60,6 +60,8 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    else if(d==='dock'){pair=null;setMode('dock');}
  };
  const key=e=>{
+  // A project dialog consumes Escape before the untouched flight controls.
+  if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
   else if(e.code==='Escape'){e.preventDefault();setMode('dock');}

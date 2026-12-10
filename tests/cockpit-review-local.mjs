@@ -1,0 +1,63 @@
+
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {readFileSync} from 'node:fs';
+import {bytesFor} from '../scripts/serve-cockpit-review.mjs';
+import {oversizedPagesAssets} from '../scripts/pages-asset-limit.mjs';
+const r=(area,n)=>bytesFor(area,n);
+assert.deepEqual(r(undefined,8),{start:0,end:7,status:200});
+assert.deepEqual(r('bytes=0-0',8),{start:0,end:0,status:206});
+assert.deepEqual(r('bytes=4-',8),{start:4,end:7,status:206});
+assert.deepEqual(r('bytes=-2',8),{start:6,end:7,status:206});
+assert.deepEqual(r('bytes=-20',8),{start:0,end:7,status:206});
+assert.deepEqual(r('bytes=5-20',8),{start:5,end:7,status:206});
+for(const invalid of ['bytes=8-','bytes=6-4','bytes=1-3,5-7','bytes=-0','bytes=-','bytes=9007199254740992-','xrange=1-2'])assert.equal(r(invalid,8),null,invalid);
+assert.deepEqual(oversizedPagesAssets('dist-pages'),[]);
+for(const p of ['recruiter-catalog.js','recruiter-ui.js','recruiter-quick.js','exhibition.js']){
+ const shipped=readFileSync('dist-pages/assets/immersive/src/'+p,'utf8');
+ assert.doesNotMatch(shipped,/(?:127\.0\.0\.1:4219|\/__review\/media\/|28148bd1c93f7880)/,p);
+}
+console.log('PASS byte-range validation, <=25 MiB production asset limit, and no local masters/fixture address in distributed production modules');
+if(!process.argv[2])process.exit(0);
+const port=Number(process.argv[2]);
+assert.ok(Number.isInteger(port)&&port>=1024&&port<=65535);
+const origin='http://127.0.0.1:'+port;
+const get=(p,opts)=>fetch(origin+p,{redirect:'error',signal:AbortSignal.timeout(11000),...opts});
+const manifest=await(await get('/__review/manifest.json')).json();
+const h=manifest.media.heroes;
+assert.equal(h.sha256,'28148bd1c93f78806a0d05cd86e508d4baad3e46a6c59df39815d1c1bc31dab1');
+assert.equal(h.bytes,101948151);
+assert.equal(h.seconds,118.8);
+assert.equal(manifest.complete,true);
+assert.equal(manifest.ragnarokStatus,process.argv.includes('--paused')?'paused':'verified');
+assert.equal(Boolean(manifest.media.ragnarok),manifest.ragnarokStatus==='verified');
+for(const [id,m] of Object.entries(manifest.media)){
+ const head=await get(m.url,{method:'HEAD'});
+ assert.equal(head.status,200);
+ assert.equal(head.headers.get('content-length'),String(m.bytes));
+ assert.equal(head.headers.get('content-type'),'video/mp4');
+ assert.equal(head.headers.get('etag'),'"sha256-'+m.sha256+'"');
+ assert.equal(head.headers.get('cross-origin-resource-policy'),'same-origin');
+ const first=await get(m.url,{headers:{range:'bytes=0-39'}});
+ assert.equal(first.status,206);assert.equal(first.headers.get('content-range'),'bytes 0-39/'+m.bytes);
+ assert.match(Buffer.from(await first.arrayBuffer()).subarray(4,8).toString('ascii'),/^ftyp$/);
+ const tail=await get(m.url,{headers:{range:'bytes=-13'}});
+ assert.equal(tail.status,206);assert.equal(tail.headers.get('content-range'),'bytes '+(m.bytes-13)+'-'+(m.bytes-1)+'/'+m.bytes);
+ assert.equal((await tail.arrayBuffer()).byteLength,13);
+ const invalid=await get(m.url,{headers:{range:'bytes='+m.bytes+'-'}});
+ assert.equal(invalid.status,416);
+ console.log('PASS exact pinned '+id+' with start/end seeks: '+m.bytes+' bytes / '+m.seconds+'s / '+m.sha256);
+}
+assert.equal((await get('/__review/media/unspecified.mp4')).status,404);
+for(const name of ['deck-heroes-duel.mp4','deck-soul.mp4'])assert.equal((await get('/assets/immersive/portfolio/'+name)).status,404);
+assert.equal((await get('/__review/manifest.json',{method:'POST'})).status,405);
+const raw=(path,host)=>new Promise((resolve,reject)=>http.get({host:'127.0.0.1',port,path,headers:{Host:host}},res=>{res.resume();resolve(res.statusCode);}).on('error',reject));
+assert.equal(await raw('/','unrelated.example'),421);
+assert.equal(await raw('/%2e%2e/package.json',new URL(origin).host),403);
+assert.equal(await raw('/.git/config',new URL(origin).host),403);
+assert.equal(await raw('/assets/%5c..%5cUsers',new URL(origin).host),403);
+const c=await(await get('/assets/immersive/src/recruiter-catalog.js')).text();
+assert.match(c,/(?:deck-heroes-cinematic\.mp4)/);
+assert.ok(c.includes(h.url)&&c.includes('http://127.0.0.1:4219/?play=portfolio-duel'));
+assert.equal(c.includes('deck-soul.mp4'),false,'no superseded Ragnarok in any local playlist');
+console.log('PASS local reviewer-only routing, guarded paths and Host, no stale Ragnarok, separate cinematic and real local APEX URL');

@@ -73,8 +73,8 @@ try{
   if(!mounted)throw Error('Public page did not mount spaceship-first entry')
   const entryCount=await page.locator('[data-orbita-space-entry="true"]').count()
   if(entryCount!==1)throw Error('Multiple or missing spaceship-first entries')
-  await page.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
-  shipFrame=page.frameLocator('iframe[title*="spaceship cockpit"]')
+  await page.waitForSelector('iframe[src*="assets/immersive/index.html"]',{timeout:90000})
+  shipFrame=page.frameLocator('iframe[src*="assets/immersive/index.html"]')
   await shipFrame.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
   const earlyUI=await shipFrame.locator('body').evaluate(body=>({
     status:body.querySelectorAll('.hx9-status').length,
@@ -125,9 +125,9 @@ try{
   })))
   results.screens=displayAudit
   if(displayAudit.length!==3||displayAudit.some(x=>!x.visible)||
-    !displayAudit[0].text.includes('LÊ QUỐC KHÁNH')||
-    !displayAudit[1].text.includes('Que Quá Quao')||
-    !displayAudit[2].text.includes('KHÁM PHÁ'))
+    !displayAudit[0].text.toLocaleUpperCase().includes('LÊ QUỐC KHÁNH')||
+    !displayAudit[1].text.toLocaleLowerCase().includes('heroes assemble')||
+    !/readme/i.test(displayAudit[2].label||''))
     throw Error('The three physical recruiter displays did not present real portfolio content: '+JSON.stringify(displayAudit))
   const shipBody=await shipFrame.locator('body').innerText()
   if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
@@ -160,8 +160,8 @@ try{
   await mobilePage.addInitScript(shipProbe)
   await mobilePage.goto('http://127.0.0.1:4173/?hx9DiagnosticSpeed=6',{waitUntil:'domcontentloaded',timeout:90000})
   await mobilePage.waitForSelector('[data-orbita-space-entry="true"]',{timeout:90000})
-  await mobilePage.waitForSelector('iframe[title*="spaceship cockpit"]',{timeout:90000})
-  const mobileShip=mobilePage.frameLocator('iframe[title*="spaceship cockpit"]')
+  await mobilePage.waitForSelector('iframe[src*="assets/immersive/index.html"]',{timeout:90000})
+  const mobileShip=mobilePage.frameLocator('iframe[src*="assets/immersive/index.html"]')
   await mobileShip.locator('.space-host canvas').waitFor({state:'visible',timeout:45000})
   const mobileEarly=await mobileShip.locator('body').evaluate(body=>({
     status:body.querySelectorAll('.hx9-status').length,
@@ -179,7 +179,7 @@ try{
       gate:window.__orbitaEntryGate??null,
       firstPaint:window.__orbitaEntryFirstPaintAudit??null,
       island:window.__orbitaIslandFirstPaint??null,
-      iframes:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+      iframes:document.querySelectorAll('iframe[src*="assets/immersive/index.html"]').length,
     })).catch(e=>({probeError:String(e)}))
     const ship=mobilePage.frames().find(x=>x.url().includes('/assets/immersive/index.html'))
     if(ship)results.mobileShipDiagnostic=await ship.evaluate(()=>({
@@ -216,9 +216,9 @@ try{
   })))
   results.mobileScreens=mobileScreens
   if(mobileScreens.length!==3||mobileScreens.some(x=>!x.visible)||
-    !mobileScreens[0].text.includes('LÊ QUỐC KHÁNH')||
-    !mobileScreens[1].text.includes('Que Quá Quao')||
-    !mobileScreens[2].text.includes('KHÁM PHÁ'))
+    !mobileScreens[0].text.toLocaleUpperCase().includes('LÊ QUỐC KHÁNH')||
+    !mobileScreens[1].text.toLocaleLowerCase().includes('heroes assemble')||
+    !/readme/i.test(mobileScreens[2].label||''))
     throw Error('Portrait recruiter displays failed: '+JSON.stringify(mobileScreens))
   await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
   await mobilePage.close()
@@ -232,7 +232,7 @@ try{
       firstPaint:window.__orbitaEntryFirstPaintAudit??null,
       island:window.__orbitaIslandFirstPaint??null,
       entryCount:document.querySelectorAll('[data-orbita-space-entry="true"]').length,
-      shipFrames:document.querySelectorAll('iframe[title*="spaceship cockpit"]').length,
+      shipFrames:document.querySelectorAll('iframe[src*="assets/immersive/index.html"]').length,
     }))}catch(e){results.parentDiagnosticError=String(e)}
     try{
       const f=page.frames().find(x=>x.url().includes('/assets/immersive/index.html'))

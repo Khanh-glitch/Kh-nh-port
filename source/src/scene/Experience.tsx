@@ -30,6 +30,7 @@ import { campusVideo } from '../reality/kit'
 import { FONT } from '../gfx'
 import { EXHIBITS } from '../layout'
 import { SPATIAL_FONT } from './Label'
+import { isLiveSdfText } from './prewarm-materials'
 
 function Lights({ shadowEdge = 2048 }: { shadowEdge?: 2048 | 1024 }) {
   const light = useRef<THREE.DirectionalLight>(null)
@@ -498,7 +499,9 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           while(stack.length && visited++<128 && performance.now()-began<3){
             const node=stack.pop()!
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
-            if((node as THREE.Mesh).material)queue.push(node)
+            // Text prepares its own atlas/outline when genuinely rendered; do not
+            // trigger its lazy material getter from this isolated shader pass.
+            if(!isLiveSdfText(node) && (node as THREE.Mesh).material)queue.push(node)
           }
           if(stack.length){scheduleBatch(discover);return}
           report.totalObjects=queue.length

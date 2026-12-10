@@ -125,8 +125,10 @@ jobs:
             git commit -m 'build(entry): pin browser-tested actual ship and island HTML'
             git push origin "HEAD:$TARGET"
           fi
-      - uses: actions/upload-artifact@v4
+      - name: Attach optional browser evidence (PR diagnostic is posted above)
+        uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: ship-first-no-visual-loss-screenshots-and-gate
           path: |

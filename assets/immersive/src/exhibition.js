@@ -1,3 +1,5 @@
+import {language as deckLanguage,setLocale,observeLocale,say} from './deck-locale.js';
+import {authorRoles} from './readme-reader.js';
 /* HX-9 · TRIAD DISPLAY SYSTEM
    The six physical GLB display surfaces are CanvasTextures painted from the
    owner's own portfolio (`redesign-cockpit-display-system`): identity, selected
@@ -13,6 +15,9 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
+import { makeCatalog,opening } from './recruiter-catalog.js';
+import { createDeckPainter } from './recruiter-paint.js';
+import { createDeckUI } from './recruiter-ui.js';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -304,6 +309,10 @@ const apex = mediaUrl('apex-chaos.webp');
 const livePerformance = mediaUrl('live-performance.webp');
 const promptToPlay = mediaUrl('prompt-to-play-vnggames.webp?v=imj3883');
 const portfolio = content;
+const deckCatalog = makeCatalog(portfolio,{apexDuel:false});
+const recruiter = new URL(location.href).searchParams.get("legacy") !== "1";
+const defaultProject=opening(deckCatalog);
+const workById = id => deckCatalog.find(w=>w.id===id);
 const works = new Map(portfolio.works.map((w) => [w.id, w]));
 const sections = new Map(portfolio.sections.map((s) => [s.id, s]));
 /** Original owner-supplied artwork / photography (re-encoded to WebP, never altered). */
@@ -1358,9 +1367,9 @@ function prepareIslandLabel(language) {
  */
 class TriadSurfaces {
     state = {
-        lang: 'vi',
-        selected: portfolio.home_order[0],
-        prev: portfolio.home_order[0],
+        lang: recruiter?deckLanguage():'vi',
+        selected: recruiter ? defaultProject : portfolio.home_order[0],
+        prev: recruiter ? defaultProject : portfolio.home_order[0],
         transition: 1,
         discipline: null,
         hover: null,
@@ -1374,6 +1383,8 @@ class TriadSurfaces {
     };
     onChange;
     onLaunch;
+    onDeck;
+    deckPainter = createDeckPainter(()=>this.mark(0,2,3));
     surfaces = new Map();
     images = new Map();
     soft = new Map();
@@ -1449,7 +1460,7 @@ class TriadSurfaces {
             material.emissive?.setRGB(0, 0, 0);
         const fx = patchScreenMaterial(material, (index * 0.173) % 1, index);
         this.surfaces.set(index, { index, w, h, scale, canvas, c, texture, backdrop, regions: [], dirty: true, paint, fx });
-        if (index === 0) {
+        if (index === 0 && !recruiter) {
             this.lite = createPortfolioSurface(canvas, { reduced: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true, invalidate: () => this.mark(0) });
             this.lite.focus(!document.hidden);
             const surface = this.surfaces.get(0);
@@ -1506,7 +1517,10 @@ class TriadSurfaces {
             s.c.save();
             if (s.scale !== 1)
                 s.c.scale(s.scale, s.scale);
-            (takeover ? paintDestination : s.paint)(p);
+            if(recruiter && TRIAD_ORDER.includes(s.index)) {
+                const active=workById(st.selected)??deckCatalog[0];
+                this.deckPainter(p,active,deckCatalog.indexOf(active),deckCatalog.length);
+            }else (takeover ? paintDestination : s.paint)(p);
             s.c.restore();
             // Crossfade from whatever the glass was showing, so the takeover and
             // the return never cut. Repainting is requested until it settles.
@@ -1573,14 +1587,18 @@ class TriadSurfaces {
     }
     leave() { this.setHover(null); }
     select(id, quiet = false) {
-        if (!works.has(id) || id === this.state.selected)
+        if (!(recruiter ? workById(id) : works.has(id)) || id === this.state.selected)
             return;
+        if(recruiter){
+            this.deckPainter.stop();
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches) for(const i of TRIAD_ORDER)this.snapshot(i);
+        }
         this.state.prev = this.state.selected;
         this.state.selected = id;
         this.state.transition = 0;
         if (!quiet)
             this.touch();
-        this.mark(0, 3);
+        this.mark(0, 2, 3);
         this.onChange?.();
     }
     click(index, u, v, focused) {
@@ -1595,6 +1613,9 @@ class TriadSurfaces {
         // Never open its links while the new selection is taking over.
         if (this.state.transition < 1 && (r.kind === 'link' || r.kind === 'channel')) return 'none';
         switch (r.kind) {
+            case 'deck':
+                this.onDeck?.(r.data);
+                return 'consumed';
             case 'work':
                 this.select(r.data);
                 return 'consumed';
@@ -1667,6 +1688,7 @@ class TriadSurfaces {
             return true;
         }
         if (code === 'KeyL') {
+            if(recruiter){setLocale(this.state.lang==='vi'?'en':'vi');return true;}
             this.state.lang = this.state.lang === 'vi' ? 'en' : 'vi';
             this.dirtyAll();
             this.onChange?.();
@@ -1695,6 +1717,7 @@ class TriadSurfaces {
             st.transition = Math.min(1, st.transition + dt / 0.6);
             this.mark(0, 3);
         }
+        if(recruiter)return;
         const now = performance.now() / 1000;
         if (st.focused !== 'dock' && st.focused !== 'all') {
             this.lastAuto = now;
@@ -1729,6 +1752,18 @@ export function createExhibition(renderer) {
   const surfaces = new Map(); // screen index → { mesh, fx }
   const interactive = [];
   const canvas = renderer?.domElement ?? null;
+  const deck = recruiter ? createDeckUI(deckCatalog,()=>workById(triad.state.selected),id=>triad.select(id),()=>window.dispatchEvent(new Event("orbita-hx9-enter")),()=>triad.deckPainter.pause()) : null;
+  triad.onDeck = action=>{
+    const w=workById(triad.state.selected);
+    if(action==="show"&&w?.kind==="video")return triad.deckPainter.toggle(w,()=>deck?.open("show"));
+    if(action==="editing-alt"&&w?.editing){triad.select(w.editing.other);return;}
+    if(action==="read-up"||action==="read-down"){triad.deckPainter.scrollRead(action==="read-up"?-390:390);return;}
+    if(action==="sound"){triad.deckPainter.toggleSound();return;}
+    if(action==="expand"){triad.deckPainter.stop();deck?.open("show");return;}
+    deck?.open(action);
+  };
+  deck?.update();
+  if(recruiter){document.body.classList.add('editorial-review');document.documentElement.lang=deckLanguage();}
   const host = document.createElement('div');
   host.className = 'hx9-exhibition';
   host.setAttribute('data-hx9-displays', 'triad');
@@ -1840,6 +1875,8 @@ export function createExhibition(renderer) {
       handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
         : kind==='dock' ? (en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM')
         : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
+      if(recruiter&&en&&kind==='dock'&&!touch)handGuideText.text='PRESS E OR PICK A PANEL';
+      if(recruiter&&kind==='dock')handGuideSub.text=en?'RIGHT SCREEN: SCROLL README':'MÀN PHẢI: CUỘN README';
       handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
       handGuide.visible=true;guideTarget=1;
     }
@@ -1882,6 +1919,14 @@ export function createExhibition(renderer) {
   function syncA11y() {
     if (disposed) return;
     const person = portfolio.person;
+    if(recruiter){
+       const w=workById(triad.state.selected)??deckCatalog[0];
+       for(const [i,n] of [[2,say('Hồ sơ người làm','Creator profile')],[0,say('Trình chiếu dự án','Project media')],[3,say('Đọc README dự án','Project README reader')]])panels.get(i).setAttribute('aria-label',n);
+       panels.get(2).innerHTML="<h2>Lê Quốc Khánh</h2><p>"+esc(say('Thiết kế trải nghiệm · Sản xuất sáng tạo','Experience design · Creative production'))+"</p><p>"+esc(authorRoles(w).join(' · '))+"</p>";
+       panels.get(0).innerHTML="<h2>"+esc(w.name)+"</h2><button data-deck=\"show\" type=\"button\">"+esc(w.kind==="play"?say('Chơi thử','Play demo'):say('Xem tác phẩm','Open project'))+"</button><button data-deck=\"archive\" type=\"button\">"+esc(say('Tất cả dự án','All projects'))+"</button>";
+       panels.get(3).innerHTML="<h2>"+esc(say('Tài liệu dự án','Project document'))+"</h2><p>"+esc(say('Cuộn trực tiếp trên màn hoặc mở lớn.','Scroll directly on the display, or expand the document.'))+"</p><button data-deck=\"read\" type=\"button\">"+esc(say('Mở rộng README','Expand README'))+"</button>";
+       return;
+    }
     const identity = panels.get(2);
     if (identity) {
       identity.innerHTML = [
@@ -1940,6 +1985,7 @@ export function createExhibition(renderer) {
     }
   }
   triad.onChange = () => {
+    deck?.update();
     if (triad.state.selected !== selected) {
       selected = triad.state.selected;
       const work = works.get(selected);
@@ -1952,7 +1998,15 @@ export function createExhibition(renderer) {
     window.dispatchEvent(new Event('orbita-hx9-enter'));
   };
 
+  const unbindLocale=recruiter?observeLocale(locale=>{
+    document.documentElement.lang=locale;triad.state.lang=locale;triad.dirtyAll();triad.onChange?.();
+    const chip=document.querySelector('.ex-read-exit');
+    if(chip){chip.firstChild.textContent=say('ĐÓNG ×','CLOSE ×');chip.setAttribute('aria-label',say('Đóng màn hình đọc, quay lại buồng lái (Esc)','Close reading view and return to cockpit (Esc)'));}
+    if(introCompleted&&(mode==='dock'||mode==='all'))showHand(mode==='dock'?'dock':'reading');
+  }):null;
   host.addEventListener('click', event => {
+    const action=event.target?.closest?.('[data-deck]');
+    if(action){deck?.open(action.dataset.deck);return;}
     const liteNav = event.target?.closest?.('[data-lite-nav]');
     if (liteNav && triad.lite) { triad.lite.go(liteNav.dataset.liteNav); triad.mark(0); focusScreen(0); return; }
     if (event.target?.closest?.('[data-lite-project-detail]')) { triad.lite?.command('project-detail'); triad.mark(0); focusScreen(0); return; }
@@ -2089,11 +2143,25 @@ export function createExhibition(renderer) {
     // Cockpit view: the pointer is not a tool here, so it is not shown and it
     // does not move the eye. E is what opens the displays.
     if (mode === 'dock') {
+      if (recruiter) {
+        const hit = pointer.inside && pick(pointer.x, pointer.y);
+        const result = hit ? triad.pointer(hit.index, hit.u, hit.v, false) : null;
+        if (!hit) triad.leave();
+        if (canvas) canvas.style.cursor = result?.cursor ?? 'default';
+        return;
+      }
       if (canvas) canvas.style.cursor = 'none';
       triad.leave();
       return;
     }
     if (!pointer.inside) return;
+    // Hold the current optical alignment on the short approach from glass to its key.
+    // The key stays usable from the general view; hovering it never demands a change of camera.
+    const key=bezelPoints.get(mode);
+    const dx=key?pointer.x-key.x:0;
+    if(key&&dx>=(key.flip?-112:-30)&&dx<=(key.flip?30:112)&&pointer.y>=key.y-25&&pointer.y<=key.y+108){
+      triad.leave();canvas.style.cursor='default';return;
+    }
     const hit = pick(pointer.x, pointer.y);
     if (hit) {
       const result = triad.pointer(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -2127,8 +2195,8 @@ export function createExhibition(renderer) {
   }
 
   /* ── input ────────────────────────────────────────────────────────────── */
-  let litePointerId = null, suppressLiteClickUntil = 0;
-  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
+  let litePointerId = null, suppressLiteClickUntil = 0, readTouch=null;
+  const onPointerMove = event => { if(readTouch?.id===event.pointerId){triad.deckPainter.scrollRead((readTouch.y-event.clientY)*2.8);readTouch.y=event.clientY;return;} pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
     if (litePointerId === event.pointerId && triad.lite) {
       pointer.armed = false;
       const hit = pick(event.clientX, event.clientY);
@@ -2138,6 +2206,7 @@ export function createExhibition(renderer) {
     }
   };
   const onPointerDown = event => {
+    if(recruiter&&introCompleted&&event.pointerType==="touch"&&pick(event.clientX,event.clientY)?.index===3&&triad.deckPainter.scrollRead(0)){readTouch={id:event.pointerId,y:event.clientY};return;}
     if (parked || disposed || !introCompleted || mode !== 0 || event.button !== 0 || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
     litePointerId = event.pointerId; pointer.armed = false;
@@ -2146,6 +2215,7 @@ export function createExhibition(renderer) {
     event.preventDefault();
   };
   const onPointerUp = event => {
+    if(readTouch?.id===event.pointerId){readTouch=null;return;}
     if (litePointerId !== event.pointerId || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY);
     if (hit?.index === 0 && event.type !== 'pointercancel') triad.lite.pointer('up', hit.u, hit.v);
@@ -2154,18 +2224,29 @@ export function createExhibition(renderer) {
     try { canvas?.releasePointerCapture(event.pointerId); } catch (_) { /* already released */ }
   };
   const onWheel = event => {
+    if(recruiter&&!parked&&!disposed&&introCompleted&&pick(event.clientX,event.clientY)?.index===3){
+      const unit=event.deltaMode===1?32:event.deltaMode===2?440:1.6;
+      if(triad.deckPainter.scrollRead(event.deltaY*unit)){event.preventDefault();return;}
+    }
     if (parked || disposed || !introCompleted || mode !== 0 || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
     const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 730 : 1;
     triad.lite.wheel(event.deltaY * factor); triad.mark(0); event.preventDefault();
   };
-  const onPointerLeave = () => {
+  const onPointerLeave = event => {
+    // The visible physical bezel key is a sibling of the renderer. Reaching
+    // it is still an interaction with this panel, not an exit gesture.
+    if (event.relatedTarget?.closest?.('.mrd-bezel-switch')) {
+      pointer.inside=false;pointer.dirty=false;pointer.armed=false;
+      triad.leave();
+      return;
+    }
     pointer.inside = false; pointer.dirty = true;
     if (litePointerId !== null) { triad.lite?.pointer('cancel', 0, 0); litePointerId = null; }
     pairKey = '';
     // Leaving the canvas is one of the two ways out of a display.
     if (introCompleted && mode !== 'dock') liftOut();
-    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+    if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
   };
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
@@ -2175,8 +2256,17 @@ export function createExhibition(renderer) {
     // reading view (phones have no E) and any other tap is the launch prompt the
     // canopy is already showing. Enter and J launch too.
     if (mode === 'dock') {
-      if (hit && [0, 2, 3].includes(hit.index)) { focusScreen(hit.index); return; }
-      if (gate.ready) window.dispatchEvent(new Event('orbita-hx9-enter'));
+      if (hit && [0, 2, 3].includes(hit.index)) {
+        if (recruiter) {
+          // Printed controls are real from the seat; only plain glass reframes.
+          triad.flush();
+          const region = triad.regionAt(hit.index, hit.u, hit.v);
+          if (region?.kind === 'deck') { activate(hit); return; }
+        }
+        focusScreen(hit.index);
+        return;
+      }
+      if (!recruiter && gate.ready) window.dispatchEvent(new Event('orbita-hx9-enter'));
       return;
     }
     if (hit) { activate(hit); return; }
@@ -2190,6 +2280,9 @@ export function createExhibition(renderer) {
     liftOut();
   };
   const onKey = event => {
+    if(recruiter&&!parked&&!disposed&&introCompleted&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!document.querySelector('dialog[open]')&&!event.target?.closest?.('input,textarea,select,[contenteditable=true]')&&(mode===3||(pointer.inside&&pick(pointer.x,pointer.y)?.index===3))){
+      const steps={PageUp:-440,PageDown:440,ArrowUp:-92,ArrowDown:92,Home:-1e8,End:1e8};if(steps[event.code]&&triad.deckPainter.scrollRead(steps[event.code])){event.preventDefault();return;}
+    }
     if (parked || disposed || !introCompleted || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target?.isContentEditable || target?.closest?.('input,textarea,select,button,a,[role="button"]')) return;
@@ -2208,7 +2301,7 @@ export function createExhibition(renderer) {
     pointer.dirty = true;
     pointer.armed = false;
     pointer.anchorY = pointer.y;
-    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+    if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
     if (mode === 'dock' || mode === 'all') showHand(mode === 'dock' ? 'dock' : 'reading');
     else hideHand(true);
   };
@@ -2284,6 +2377,7 @@ export function createExhibition(renderer) {
     }
     // The screens are black until the fabrication build powers them on, so no
     // canvas work is spent while the ship is still being assembled.
+    deck?.visible(introCompleted && !parked);
     if (!lit && !introCompleted) return;
     // The ZIP's idle autoplay belongs to a settled dock, never to the build
     // cinematic: keep the featured work stable until the cockpit is ready.
@@ -2303,10 +2397,39 @@ export function createExhibition(renderer) {
     triad.flush();
   }
   const guideEye = new THREE.Vector3(), guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2();
+  // Real upper-right keys from dashboard.glb (nodes 132, 42, 168).
+  // These coordinates are in their sibling screen's local space, including
+  // its -0.001 m inset. They remain attached as the viewer leans in or out.
+  const bezelKeys=new Map([[2,[.069,.094,.021]],[0,[.18,.134,.0245]],[3,[.069,.094,.021]]]);
+  const bezelAnchor=new THREE.Vector3(), bezelTangent=new THREE.Vector3(), bezelEye=new THREE.Vector3();
+  const bezelPoints=new Map();
+  function projectBezel(camera,width,height) {
+    if(!deck||!canvas)return;
+    bezelPoints.clear();
+    if(width<290||height<240){deck.displaySwitches(null);return;}
+    const clip=canvas.getBoundingClientRect(), vw=clip.width, vh=clip.height;
+    if(!vw||!vh){deck.displaySwitches(null);return;}
+    for(const [index,a] of bezelKeys){
+      const mesh=surfaces.get(index)?.mesh;
+      if(!mesh?.visible)continue;
+      bezelAnchor.fromArray(a).applyMatrix4(mesh.matrixWorld);
+      if(bezelEye.copy(bezelAnchor).applyMatrix4(camera.matrixWorldInverse).z>=-.05)continue;
+      bezelAnchor.project(camera);
+      bezelTangent.set(a[0]+.028,a[1],a[2]).applyMatrix4(mesh.matrixWorld).project(camera);
+      const x=clip.left+(bezelAnchor.x+1)*vw*.5,y=clip.top+(1-bezelAnchor.y)*vh*.5;
+      if(bezelAnchor.z< -1||bezelAnchor.z>1||x<clip.left+11||x>clip.right-11||y<clip.top+11||y>clip.bottom-11)continue;
+      const dx=(bezelTangent.x-bezelAnchor.x)*vw,dy=(bezelAnchor.y-bezelTangent.y)*vh;
+      if(dx<.5)continue;
+      const angle=THREE.MathUtils.clamp(Math.atan2(dy,dx)*180/Math.PI,-11,11);
+      bezelPoints.set(index,{x,y,angle,flip:x>clip.right-113});
+    }
+    deck.displaySwitches(bezelPoints);
+  }
   function project(camera, width, height) {
     if (disposed) return;
     cameraRef = camera;
     if (parked || !introCompleted) return;
+    projectBezel(camera,width,height);
     if (handGuide?.visible) {
       // Keep a real cabin anchor, with a narrower, higher installation on
       // portrait screens so the hologram stays in view above the instruments.
@@ -2335,6 +2458,8 @@ export function createExhibition(renderer) {
   }
   function park() {
     parked = true;
+    deck?.visible(false);
+    if(recruiter)triad.deckPainter.stop();
     hideHand(true);
     triad.leave();
     triad.lite?.focus(false);
@@ -2367,6 +2492,7 @@ export function createExhibition(renderer) {
       guideMaterials.length=0;
       handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
     }
+    unbindLocale?.();deck?.dispose();
     triad.dispose();
     if (window.__orbitaProbe) { delete window.__orbitaProbeLiteState; delete window.__orbitaProbeLiteRegions; delete window.__orbitaProbeLiteTexture; delete window.__orbitaProbeLiteOnGlass; }
     surfaces.clear();

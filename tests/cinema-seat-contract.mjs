@@ -3,7 +3,7 @@ import {createRequire} from 'node:module'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-const require=createRequire(import.meta.url), esbuild=require('../source/node_modules/esbuild')
+const require=createRequire(import.meta.url), esbuild=require(process.env.MENNIVERSE_TEST_NODE_MODULES ? join(process.env.MENNIVERSE_TEST_NODE_MODULES,'esbuild') : '../source/node_modules/esbuild')
 const dir=mkdtempSync(join(tmpdir(),'hx9-cinema-'))
 try {
  // Both halves are pure maths, so the whole sitting story can be checked
@@ -15,9 +15,10 @@ try {
   picker:'source/src/scene/cinema/pickList.ts',
  })) {
   files[name]=join(dir,name+'.mjs')
-  await esbuild.build({entryPoints:[entry],outfile:files[name],bundle:true,format:'esm',banner:{js:''}})
+  await esbuild.build({entryPoints:[entry],outfile:files[name],bundle:true,nodePaths:process.env.MENNIVERSE_TEST_NODE_MODULES?[process.env.MENNIVERSE_TEST_NODE_MODULES]:[],format:'esm',banner:{js:''}})
  }
- const F=(n)=>import('file://'+files[n])
+ const {pathToFileURL}=await import('node:url')
+ const F=(n)=>import(pathToFileURL(files[n]))
  const {EXHIBITS}=await F('layout')
  const {SEATS,DEFAULT_SEAT,SCREEN_LOCAL,SCREEN_HALF_W,SCREEN_HALF_H,SEAT_EYE_ABOVE_TIER}=await F('seats')
  // The room is a rotated group; seats speak the room's own space, the camera
@@ -112,13 +113,21 @@ try {
  // aim. These are the rules the owner asked for, asserted against the file
  // that has to keep them.
  const {readFileSync}=await import('node:fs')
- const cinema=readFileSync('source/src/scene/Cinema.tsx','utf8')
- assert.match(cinema, /projectFilm === null && realityPhase === 'idle' && !useSeat\.getState\(\)\.seated/,
-  'no film may start on its own while someone is seated')
+ const cinema=readFileSync('source/src/scene/Cinema.tsx','utf8').replace(/\r\n/g,'\n')
+ assert.doesNotMatch(cinema, /setProjectFilm\(0\)/, 'approaching the room must not start the first featured film')
+ assert.match(cinema, /useSeat\.getState\(\)\.seated && useSeat\.getState\(\)\.chooser/,
+  'keyboard films require a visitor in the seated chooser')
+ assert.deepEqual(gridLayout(8),{cols:3,rows:3},'two wide featured tiles and six narrower catalogue tiles')
+ for(let i=0;i<8;i++){
+   const a=tileRect(i,8),px=a.x+a.w*.5,py=a.y+a.h*.5
+   assert.equal(pickTileAt(px/PICK_W,py/PICK_H,8),i)
+   assert.ok(a.y>=GRID_TOP&&a.y+a.h<=GRID_BOTTOM)
+   if(i<2)assert.ok(a.w>tileRect(2,8).w&&a.y<tileRect(2,8).y)
+ }
  assert.match(cinema, /seatNow\.seated && seatNow\.chooser/,
   'the list is painted only when the visitor is seated and choosing')
- assert.match(cinema, /setProjectFilm\(null\)\n\s*useSeat\.setState\(\{ chooser: true \}\)/,
-  'a film that ends gives the list back to a seated visitor')
+ assert.match(cinema, /setProjectFilm\(null\)\n\s*if \(useSeat\.getState\(\)\.seated\) useSeat\.setState\(\{ chooser: true \}\)/,
+  'a dedicated close action gives the list back to a seated visitor')
  assert.match(cinema, /if \(seat\.seated && seat\.chooser\) \{[\s\S]{0,220}if \(aimRow\.current >= 0\) pickFilm/,
   'a press on the picture starts exactly the row under the crosshair')
  assert.match(cinema, /if \(!document\.pointerLockElement && !st\.touch\)/,

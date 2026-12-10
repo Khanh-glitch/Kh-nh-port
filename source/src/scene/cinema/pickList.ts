@@ -18,11 +18,21 @@ export function gridLayout(count: number): { cols: number; rows: number } {
   if (count <= 3) return { cols: count, rows: 1 }
   if (count === 4) return { cols: 2, rows: 2 }
   if (count <= 6) return { cols: 3, rows: 2 }
+  if (count === 8) return { cols: 3, rows: 3 } // two featured, six catalogue
   const cols = 3
   return { cols, rows: Math.ceil(count / cols) }
 }
 
 export function tileRect(index: number, count: number): { x: number; y: number; w: number; h: number; col: number; row: number } {
+  if (count === 8) {
+    const column = index < 2 ? 2 : 3
+    const col = (index < 2 ? index : index - 2) % column
+    const row = index < 2 ? 0 : 1 + Math.floor((index - 2) / column)
+    const w = (GRID_RIGHT - GRID_LEFT - (column - 1) * GRID_GAP_X) / column
+    const featuredH = 92
+    const h = row === 0 ? featuredH : (GRID_BOTTOM - GRID_TOP - featuredH - 2 * GRID_GAP_Y) / 2
+    return { x: GRID_LEFT + col * (w + GRID_GAP_X), y: row === 0 ? GRID_TOP : GRID_TOP + featuredH + GRID_GAP_Y + (row - 1) * (h + GRID_GAP_Y), w, h, col, row }
+  }
   const { cols, rows } = gridLayout(count)
   const col = index % cols
   const row = Math.floor(index / cols)

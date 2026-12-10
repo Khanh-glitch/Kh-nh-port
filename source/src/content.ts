@@ -11,7 +11,7 @@
  */
 export type PanelId =
   | 'about' | 'orb' | 'piano' | 'rubik' | 'robot' | 'apex'
-  | 'ragnarok' | 'cinema' | 'stage' | 'products' | 'beacon' | 'vng'
+  | 'ragnarok' | 'heroes' | 'ripple' | 'cinema' | 'stage' | 'products' | 'beacon' | 'vng'
 
 export interface PanelItem {
   name: string
@@ -47,9 +47,9 @@ export const ISLAND_FACTS: Record<string, string> = {
   orb: '28 ảnh biểu diễn',
   piano: '2 bài hát',
   rubik: 'UEH · 2023–2026',
-  robot: '2 bệ máy game',
+  robot: '4 bệ máy game',
   stage: '3 chương trình',
-  cinema: '6 phim',
+  cinema: '8 phim · 2 trailer tuyển chọn',
   products: '5 sản phẩm',
   beacon: '3 kênh · 6 mạng xã hội',
 }
@@ -129,14 +129,16 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'robot',
     kicker:'BỆ MÁY GAME',
     title:'Game & cuộc thi',
-    subtitle:'APEX CHAOS, Ragnarok: The Last Island và Prompt To Play (VNGGames).',
+    subtitle:'Bốn thế giới game bên Colossus và bài dự thi Prompt To Play (VNGGames).',
     body:[],
     stats:[
-      { k:'Tựa game', v:'03' },
+      { k:'Bệ mô hình', v:'04' },
     ],
     items:[
       { name:'APEX CHAOS', meta:'BẢN CHƠI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
-      { name:'Ragnarok: The Last Island', meta:'MÃ NGUỒN', desc:'', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
+      { name:'Ragnarok: The Last Island', meta:'HỒ SƠ', desc:'', url:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
+      { name:'HEROES ASSEMBLE', meta:'HỒ SƠ', desc:'Mô hình Khan trích trực tiếp từ game.', url:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE' },
+      { name:'RIPPLE', meta:'CHƠI TRÊN WEB', desc:'Vịt cao su và vòng sóng trên mặt nước.', url:'https://ripple-five-xi.vercel.app/' },
       { name:'Prompt To Play', meta:'BÀI DỰ THI · VNGGAMES', desc:'' },
     ],
     accent:'#ff8a3d',
@@ -150,7 +152,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     stats:[],
     items:[
       { name:'Chơi bản công khai', meta:'ITCH.IO', desc:'', url:'https://realbae.itch.io/apex-chaos' },
-      { name:'Mã nguồn', meta:'GITHUB', desc:'', url:'https://github.com/Khanh-glitch/APEX-CHAOS' },
+      { name:'Hồ sơ dự án', meta:'GITHUB', desc:'', url:'https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE' },
     ],
     accent:'#ff941f',
     action:{ label:'CHƠI APEX CHAOS', url:'https://realbae.itch.io/apex-chaos' },
@@ -163,19 +165,47 @@ export const PANELS: Record<PanelId, PanelContent> = {
     body:[],
     stats:[],
     items:[
-      { name:'Mã nguồn', meta:'GITHUB', desc:'', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
+      { name:'Hồ sơ dự án', meta:'GITHUB', desc:'', url:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
     ],
     accent:'#5dffb0',
-    action:{ label:'XEM MÃ NGUỒN', url:'https://github.com/Khanh-glitch/Soul-of-Hero' },
+    action:{ label:'XEM HỒ SƠ', url:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
+  },
+  heroes: {
+    id:'heroes',
+    kicker:'BỆ MÁY · 03',
+    title:'HEROES ASSEMBLE',
+    subtitle:'Thành Cát Tư Hãn trong thế đứng chiến đấu, cầm cung và mang loan đao từ bản game.',
+    body:[],
+    stats:[],
+    items:[
+      { name:'Hồ sơ dự án', meta:'TRAILER & HỆ THỐNG', desc:'Ảnh, trailer và phần giới thiệu trò chơi.', url:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE' },
+    ],
+    accent:'#62ead4',
+    action:{ label:'XEM HEROES ASSEMBLE', url:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE' },
+  },
+  ripple: {
+    id:'ripple',
+    kicker:'BỆ MÁY · 04',
+    title:'RIPPLE',
+    subtitle:'Vịt cao su nguyên mẫu từ game. Chạm vào mô hình để thấy vòng sóng lan trên mặt nước.',
+    body:[],
+    stats:[],
+    items:[
+      { name:'Chơi ngay', meta:'BẢN WEB', desc:'Thả vật, tạo sóng và điều khiển những gì nổi trên mặt nước.', url:'https://ripple-five-xi.vercel.app/' },
+    ],
+    accent:'#fbd563',
+    action:{ label:'CHƠI RIPPLE', url:'https://ripple-five-xi.vercel.app/' },
   },
   cinema: {
     id:'cinema',
     kicker:'RẠP PHIM',
     title:'Phim & nội dung',
-    subtitle:'Tuyển tập sáu tác phẩm phim ngắn, phim tài liệu và nội dung xã hội.',
+    subtitle:'Hai trailer gameplay tuyển chọn, cùng sáu phim ngắn, phim tài liệu và nội dung xã hội.',
     body:[],
     stats:[],
     items:[
+      { name:'Heroes Assemble · Cinematic Game Trailer (Demo)', meta:'01 · TRAILER TUYỂN CHỌN', desc:'' },
+      { name:'SCAMMAZE · Cinematic Gameplay Trailer', meta:'02 · TRAILER TUYỂN CHỌN', desc:'' },
       { name:'China Town', meta:'PHIM', desc:'' },
       { name:'Crowd Effect Experiment', meta:'PHIM', desc:'' },
       { name:'Thanh Âm Của Hòa Bình', meta:'PHIM', desc:'' },
@@ -228,7 +258,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'MENNIVERSE', meta:'TRẢI NGHIỆM TRỰC TIẾP · PAGES.DEV', desc:'', url:'https://menniverse.pages.dev/' },
       { name:'APEX CHAOS', meta:'CHƠI TRỰC TIẾP · PAGES.DEV', desc:'', url:'https://apex-chaos.pages.dev/' },
-      { name:'Ragnarok: The Last Island', meta:'CHƠI TRỰC TIẾP TRÊN WEB', desc:'', url:'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
+      { name:'Ragnarok: The Last Island', meta:'HỒ SƠ CÔNG KHAI', desc:'', url:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
       { name:'EventFlow Pro', meta:'CÔNG CỤ SỰ KIỆN', desc:'' },
       { name:'MathPath', meta:'HỌC TOÁN TRỰC TUYẾN', desc:'', url:'https://mathpath.mencan308.workers.dev/' },
     ],

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { remapPlainDrawableMaterials } from '../scene/prewarm-materials'
 import { audio } from '../audio'
 import { setInteractiveFilter, player } from '../world'
 import { useStore, toast } from '../store'
@@ -606,7 +607,7 @@ export function RealityHost() {
           }
           return copy
         }
-        o.material=Array.isArray(o.material)?o.material.map(isolated):isolated(o.material)
+        remapPlainDrawableMaterials(o,isolated)
       }else if(job.stage==='patch'){
         const o=job.stack.pop()
         if(!o){
