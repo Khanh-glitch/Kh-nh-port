@@ -52,13 +52,14 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  const assetModal=el('dialog','mrd-dialog mrd-image-dialog');assetModal.setAttribute('aria-label','Ảnh phóng to');document.body.append(assetModal);
  let zoomFocus=null;
  assetModal.addEventListener('click',e=>{if(e.target===assetModal)assetModal.close();});
- assetModal.addEventListener('close',()=>{assetModal.replaceChildren();if(zoomFocus?.isConnected)zoomFocus.focus({preventScroll:true});zoomFocus=null;});
+ assetModal.addEventListener('close',()=>{if(assetModal.open)return;assetModal.replaceChildren();if(zoomFocus?.isConnected)zoomFocus.focus({preventScroll:true});zoomFocus=null;});
  for(const t of ['keydown','keyup'])assetModal.addEventListener(t,e=>e.stopPropagation());
  let revision=0,prevFocus=null,scope='all',find='',timer=0;
  function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');}
  function close(){if(panel.open)panel.close();}
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
- panel.addEventListener('close',()=>{revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
+ // Native close is dispatched asynchronously; a newly reopened catalogue owns its contents.
+ panel.addEventListener('close',()=>{if(panel.open)return;revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
  for(const typ of ['keydown','keyup'])panel.addEventListener(typ,e=>e.stopPropagation());
  function open(mode,opener=null){
   const w=getWork();if(!w)return;
