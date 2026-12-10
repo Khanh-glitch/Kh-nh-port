@@ -13,17 +13,15 @@ import { ApexShowcase } from './ApexShowcase'
 import { RagnarokShowcase } from './RagnarokShowcase'
 import { NativeGameShowcase, type NativeExhibit } from './NativeGameShowcase'
 import { ShowcaseWarmup } from './ShowcaseWarmup'
-import { openPanel } from './Player'
 import { addCollider } from '../world'
 
 const ex = EXHIBITS.robot
 const SC = 0.78
 
-const APEX_POS: [number, number, number] = [-8.5, 0, 6.8]
-const RAG_POS: [number, number, number] = [8.5, 0, 6.8]
-const HEROES_POS: [number, number, number] = [-15.9, 0, 10.2]
-const RIPPLE_POS: [number, number, number] = [15.9, 0, 10.2]
-const CONSOLE_POS: [number, number, number] = [0, 0, 9.8]
+const APEX_POS: [number, number, number] = [-7.4, 0, 4.2]
+const RAG_POS: [number, number, number] = [7.4, 0, 4.2]
+const HEROES_POS: [number, number, number] = [-6.4, 0, 12.8]
+const RIPPLE_POS: [number, number, number] = [6.4, 0, 12.8]
 
 type ArenaMode = 'dormant' | 'summon_apex' | 'summon_rag' | 'summon_heroes' | 'summon_ripple' | 'active' | 'retracting'
 
@@ -143,18 +141,6 @@ export function Robot() {
   const [ragSummoned, setRagSummoned] = useState(false)
   const [arenaModeUi, setArenaModeUi] = useState<ArenaMode>('dormant')
 
-  // Console button materials & press animation
-  const btnMats = useMemo(
-    () => [
-      new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff941f').multiplyScalar(1.8), toneMapped: false }),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color('#38d9ff').multiplyScalar(2.4), toneMapped: false }),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color('#5dffb0').multiplyScalar(1.8), toneMapped: false }),
-    ],
-    [],
-  )
-  const btnPress = useRef([0, 0, 0]).current
-  const btnRefs = useRef<(THREE.Mesh | null)[]>([])
-
   const coldProbe = useRef({
     running: false, started: 0, lastPostClickFrameAt: 0, firstBeamFrameAtMs: null as number | null, frames: 0, maxFrameMs: 0, frameMsSum: 0,
     warmStatusAtClick: '',
@@ -260,7 +246,6 @@ export function Robot() {
     { type: 'circle', x: -2.1, z: 0.5, r: 1.9 },
     { type: 'circle', x: 2.1, z: 0.5, r: 1.9 },
     { type: 'circle', x: 0, z: -2, r: 1.5 },
-    { type: 'box', x: CONSOLE_POS[0], z: CONSOLE_POS[2], hw: 1.65, hd: 0.72 },
   ])
 
   useEffect(() => {
@@ -421,12 +406,6 @@ export function Robot() {
     toast('Colossus: Thu hồi các thế giới game…')
   }
 
-  const toggleMainSummon = () => {
-    btnPress[1] = 1
-    if (st.mode === 'dormant') startSummonAll()
-    else if (st.mode === 'active') startRetract()
-  }
-
   const onColossusClick = () => {
     const now = performance.now() / 1000
     if (st.mode === 'dormant') {
@@ -434,6 +413,7 @@ export function Robot() {
       startSummonAll()
       return
     }
+    if(st.mode==='active'){startRetract();return}
     if (now - st.wave < 4.4) return
     st.wave = now
     const bus = busRef.current
@@ -807,16 +787,6 @@ export function Robot() {
       conduitR.current.color.set('#5dffb0').multiplyScalar(lit ? 2.4 + Math.sin(t * 6) * 0.4 : 0.45)
     }
 
-    // Console button feedback
-    for (let i = 0; i < 3; i++) {
-      btnPress[i] = Math.max(0, btnPress[i] - dt * 4)
-      const m = btnRefs.current[i]
-      if (m) m.position.y = 0.06 - 0.035 * btnPress[i]
-    }
-    btnMats[0].color.set('#ff941f').multiplyScalar(apexActive.current ? 2.6 : 1.0)
-    btnMats[1].color.set(st.mode === 'active' ? '#ff6a5a' : '#38d9ff').multiplyScalar(2.2 + Math.sin(t * 3) * 0.4)
-    btnMats[2].color.set('#5dffb0').multiplyScalar(ragActive.current ? 2.6 : 1.0)
-
     if (eyes.current) {
       const blink = Math.sin(t * 0.7) > 0.985 ? 0.1 : 1
       const flash = waving || showLasers ? 1 : 0
@@ -1004,60 +974,11 @@ export function Robot() {
         summoned={rippleSummoned} scanProgressRef={rippleProgress} scanWorldYRef={rippleScanY}
         activeRef={rippleActive} loadedRef={rippleLoaded} onRequestSummon={requestRipple} onFocus={focusRipple} />
 
-      {/* Center Control Console Pylon */}
-      <group position={CONSOLE_POS}>
-        <mesh position={[0, 0.52, 0]} geometry={roundedBox(3.1, 1.04, 1.15, 0.1)} material={mats.darkMetal} castShadow receiveShadow />
-        {arenaModeUi === 'dormant' && (
-          <mesh position={[0, 1.7, 0]} rotation={[0.4, 0.7, 0]}>
-            <octahedronGeometry args={[0.16, 0]} />
-            <meshBasicMaterial color={new THREE.Color('#38d9ff').multiplyScalar(2.4)} toneMapped={false} />
-          </mesh>
-        )}
-        <group position={[0, 1.08, 0]} rotation={[0.32, 0, 0]}>
-          <mesh geometry={roundedBox(2.95, 0.12, 1.05, 0.05)} material={mats.lacquer} />
-          <group position={[0, 0.075, -0.22]} rotation={[-Math.PI / 2, 0, 0]}>
-            <mesh><boxGeometry args={[2.6, 0.5, 0.035]} /><meshBasicMaterial color="#070b14" /></mesh>
-            <Suspense fallback={null}>
-              <Text font={SPATIAL_FONT} position={[0, 0.13, 0.03]} fontSize={0.07} color="#7fe9ff">COLOSSUS // GAME PROJECTOR</Text>
-              <Text font={SPATIAL_FONT} position={[0, 0.0, 0.03]} fontSize={0.09} maxWidth={2.4} color="white">{consoleLine}</Text>
-              <Text font={SPATIAL_FONT} position={[0, -0.15, 0.03]} fontSize={0.057} maxWidth={2.4} color="#b8c9d6">APEX CHAOS  ·  TRIỆU HỒI / THU HỒI  ·  RAGNAROK</Text>
-            </Suspense>
-          </group>
-          {/* 3 Tactile Glowing Console Buttons */}
-          {[
-            { x: -0.92, id: 'console-apex', label: 'Bệ 01 · APEX CHAOS', hint: apexSummoned ? 'Mở hồ sơ APEX CHAOS' : 'Triệu hồi APEX CHAOS', panel: 'apex' as const, fn: () => { btnPress[0] = 1; if (!apexActive.current) startSummonAll('apex'); else openPanel('apex') } },
-            { x: 0, id: 'console-summon', label: 'Colossus · Laser Summoner', hint: arenaModeUi === 'active' ? 'Thu hồi mô hình' : 'Triệu hồi cả 4 game bằng laser', panel: 'robot' as const, fn: toggleMainSummon },
-            { x: 0.92, id: 'console-rag', label: 'Bệ 02 · RAGNAROK', hint: ragSummoned ? 'Mở hồ sơ Ragnarok' : 'Triệu hồi Ragnarok', panel: 'ragnarok' as const, fn: () => { btnPress[2] = 1; if (!ragActive.current) startSummonAll('rag'); else openPanel('ragnarok') } },
-          ].map((b, i) => (
-            <group key={b.id} position={[b.x, 0.08, 0.25]}>
-              <mesh ref={(r) => { btnRefs.current[i] = r }} position={[0, 0.06, 0]} geometry={roundedBox(0.68, 0.1, 0.36, 0.04)} material={btnMats[i]} />
-              <Hit id={b.id} label={b.label} hint={b.hint} panel={b.panel} maxDist={9} size={[0.76, 0.45, 0.45]} position={[0, 0.08, 0]} onClick={b.fn} />
-            </group>
-          ))}
-        </group>
-      </group>
-
-      {/* Extra selections fitted to the original console face. */}
-      <group position={CONSOLE_POS}>
-        {([
-          { kind: 'heroes', x: -0.62, color: '#62ead4', text: '03 HEROES', ready: heroesSummoned, activate: requestHeroes },
-          { kind: 'ripple', x: 0.62, color: '#fbd563', text: '04 RIPPLE', ready: rippleSummoned, activate: requestRipple },
-        ] as const).map(b => <group key={b.kind} position={[b.x, 0.71, 0.592]}>
-          <mesh geometry={roundedBox(1.06, 0.32, 0.078, 0.035)} material={mats.lacquer} />
-          <Suspense fallback={null}>
-            <Text font={SPATIAL_FONT} position={[0, 0, 0.043]} fontSize={0.108} color={b.color}>{b.text}</Text>
-          </Suspense>
-          <Hit id={'console-' + b.kind} label={b.text} hint={b.ready ? 'Mở hồ sơ trò chơi' : 'Triệu hồi bằng laser'}
-            panel={b.kind} maxDist={9} size={[1.12, 0.39, 0.22]} position={[0, 0, 0.055]}
-            onClick={() => b.ready ? openPanel(b.kind) : b.activate()} />
-        </group>)}
-      </group>
-
       {/* Main Colossus Hitbox */}
       <Hit
         id="robot"
         label="Colossus · Game Fabricator"
-        hint={arenaModeUi === 'dormant' ? 'Kích hoạt triệu hồi game bằng laser' : 'Vẫy chào'}
+        hint={arenaModeUi === 'dormant' ? 'Kích hoạt triệu hồi game bằng laser' : 'Thu hồi các mô hình game'}
         panel="robot"
         maxDist={75}
         size={[9, 12.8, 5.4]}

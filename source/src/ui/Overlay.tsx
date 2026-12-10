@@ -78,6 +78,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   }, [])
   const warpStarted = useRef(false)
   const engaged = useRef(false)
+  const warpComplete = useRef(false)
   const islandRequestedAt = useRef(0)
   const spacePainted = useRef(false)
   const fallbackReported = useRef(false)
@@ -109,7 +110,6 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   const [attempt, setAttempt] = useState(0)
   const released = useRef(false)
   const releaseTimer = useRef(0)
-  const [handoffPending, setHandoffPending] = useState(false)
   const [islandContextLost, setIslandContextLost] = useState(false)
   const markReleased = useCallback(() => {
     if (released.current) return
@@ -117,17 +117,21 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     window.clearTimeout(releaseTimer.current)
     ;(window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased=true
     window.dispatchEvent(new Event('orbita-ship-gpu-released'))
+    if (useStore.getState().phase !== 'intro') onRetired?.()
     if (!islandMounted.current) {
       islandMounted.current=true
       onSpaceUnavailable()
     }
-  }, [onSpaceUnavailable])
+  }, [onSpaceUnavailable,onRetired])
   const enterReadyIsland = useCallback(() => {
-    if (warpStarted.current) return
-    onSpaceUnavailable()
-    return
+    if (warpStarted.current ||
+      (window as unknown as {__orbitaIslandFirstPaint?:{status:string}}).__orbitaIslandFirstPaint?.status !== 'ready' ||
+      (window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost) return
     warpStarted.current = true
-    setHandoffPending(true)
+    // The destination is already painted at visible quality. Reveal it now;
+    // resource retirement is cleanup, never a new loading stage.
+    onWarpReveal?.()
+    startGame()
     setShipStalled(false)
     early?.hide()
     frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
@@ -139,7 +143,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       if (old) old.src='about:blank'
       requestAnimationFrame(()=>requestAnimationFrame(markReleased))
     }, 8000)
-  }, [early,markReleased])
+  }, [early,markReleased,onWarpReveal])
   useEffect(() => {
     const lost=()=>setIslandContextLost(true)
     window.addEventListener('orbita-island-context-lost',lost)
@@ -230,9 +234,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         prepareIsland()
         void audio.start()
       }
-      if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
-          engaged.current && entry.current.ready && !warpStarted.current) {
-        enterReadyIsland()
+      if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' && engaged.current && !warpStarted.current) {
+        warpComplete.current = true
+        if (entry.current.ready) enterReadyIsland()
       }
     }
     window.addEventListener('message', onMessage)
@@ -266,14 +270,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const shipRendered = spacePainted.current
       const islandRendered = (window as unknown as {__orbitaIslandFirstPaint?:{status?:string}})
         .__orbitaIslandFirstPaint?.status === 'ready'
-      if (islandRendered) setIslandReady(true)
-      const prepared=(window as unknown as {__orbitaIslandFirstPaint?:{status?:string}}).__orbitaIslandFirstPaint?.status==='preparing-visible-quality'
-      const ready = shipRendered && !failureRef.current
-      if (warpStarted.current && released.current && islandRendered && !(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost && useStore.getState().phase==='intro') {
-        onWarpReveal?.()
-        startGame()
-        onRetired?.()
-      }
+      setIslandReady(islandRendered)
+      const ready = shipRendered && islandRendered && !failureRef.current &&
+        !(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost
+      if (warpComplete.current && ready && !warpStarted.current) enterReadyIsland()
       entry.current.ready = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
@@ -301,7 +301,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       // or an ETA. Zero remaining distance requires the real ready frame.
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
-      const progress=0
+      const progress=ready?100:Math.floor(completedProgress.current)
       const language=entryLanguageRef.current
       const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
         islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island')
@@ -388,11 +388,15 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       islandRequestedAt.current = performance.now()
       // Give the error/retry UI two actual paints before allocating the
       // secondary island GPU context. This is scheduling, not fake progress.
-      enterReadyIsland()
+      requestAnimationFrame(() => requestAnimationFrame(onSpaceUnavailable))
       return
     }
     if (islandReady) { enterReadyIsland() }
   }
+
+  useEffect(() => {
+    if (fallbackRequested && islandReady) enterReadyIsland()
+  }, [fallbackRequested,islandReady,enterReadyIsland])
 
   const openBasicPortfolio = () => {
     const fallback = document.getElementById('orbita-fallback')
@@ -425,6 +429,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     entry.current.ready = false
     completedProgress.current = 0
     engaged.current = false
+    warpComplete.current = false
     islandRequestedAt.current = 0
     warpStarted.current = false
     early?.reset()
@@ -435,9 +440,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     aria-hidden={retiring || undefined}
     style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className={'absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white'+(early?' orbita-early-owned':'')}>
-    {(handoffPending || islandContextLost) && !retiring && (
+    {islandContextLost && !retiring && (
       <div role="status" style={{position:'absolute',inset:0,zIndex:65,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,background:'#02040a',pointerEvents:'auto',color:'#e5f3ff'}}>
-        <p style={{fontSize:14}}>{islandContextLost ? t('Kết nối đồ họa của đảo bị mất.','The island graphics context was lost.') : t('Đang hoàn tất tiếp đất…','Completing landing…')}</p>
+        <p style={{fontSize:14}}>{t('Kết nối đồ họa của đảo bị mất.','The island graphics context was lost.')}</p>
         {(islandContextLost || islandTrouble) && <><button onClick={()=>location.reload()} style={BTN_PRIMARY}>{t('THỬ LẠI','RETRY')}</button><button onClick={openBasicPortfolio} style={BTN}>{t('HỒ SƠ CƠ BẢN','BASIC PORTFOLIO')}</button></>}
       </div>
     )}

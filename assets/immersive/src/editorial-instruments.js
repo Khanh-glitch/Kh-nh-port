@@ -1,7 +1,7 @@
-import {file,localWork} from './recruiter-catalog.js';
+import {file,localWork} from './recruiter-catalog.js?v=1210-audience1';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say} from './deck-locale.js';
-import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js?v=1210-orbit5';
+import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js?v=1210-audience1';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const button=(cls,txt,action)=>{const n=el('button',cls,txt);n.type='button';n.addEventListener('click',action);return n;};
 const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
@@ -62,9 +62,8 @@ export function mountRadialProfile(panel,work,person,focus,state,localPoint){
  const w=localWork(work),lang=language(),h=panelHead(say('01 / NGƯỜI SÁNG TẠO','01 / CREATOR'),focus,2);
  const modes=[
   {key:'me',short:say('TÔI','ME'),title:say('Thông tin cá nhân','Profile'),items:[
-   {label:'MEN LEE',body:loc(person?.role)||say('Thiết kế trải nghiệm · Sản xuất sáng tạo','Experience design · Creative production')},
    {label:'UEH',body:loc(person?.education)||say('Đã tốt nghiệp','Graduate')},
-   {label:say('Kinh nghiệm','Experience'),body:loc(person?.experience)||loc(person?.intro)},
+   {label:'Sen Việt',body:loc(person?.experience)||loc(person?.intro)},
    {label:say('Liên hệ','Contact'),body:loc(person?.location),contact:true}]},
   {key:'role',short:say('VAI TRÒ','ROLE'),title:say('Vai trò trong dự án','Project role'),items:authorRoles(w,lang).map(label=>({label,body:w.role||w.summary||''}))},
   {key:'flow',short:say('QUY TRÌNH','FLOW'),title:say('Quá trình thực hiện','Project workflow'),items:workflowItems(w,lang)}
@@ -189,10 +188,21 @@ export function mountEditorialReadme(panel,work,focus){
  function references(){
   if(!live())return;body.replaceChildren();
   const art=w.cover||w.jacket||w.image;if(art){const im=el('img','ed-ref-image');im.src=file(art);im.alt=w.name;im.loading='lazy';body.append(im);}
-  body.append(el('h3',null,w.name));if(w.summary)body.append(el('p','ed-ref-copy',w.summary));
+  body.append(el('div','ed-kicker',say('HỒ SƠ SÁNG TẠO','CREATIVE DOSSIER')),el('h3',null,w.name));
+  if(w.hook||w.tagline)body.append(el('p','ed-ref-lead',w.hook||w.tagline));
+  if(w.summary)body.append(el('p','ed-ref-copy',w.summary));
+  if(w.role){body.append(el('h4',null,say('Vai trò của tôi','My contribution')),el('p','ed-ref-copy',w.role));}
+  const steps=workflowItems(w,language());
+  if(steps.length){body.append(el('h4',null,say('Từ ý tưởng đến thực hiện','From intent to delivery')));const flow=el('ol','ed-dossier-flow');for(const [i,step] of steps.entries()){const li=el('li');li.append(el('span','ed-kicker',String(i+1).padStart(2,'0')+' / '+step.label),el('p','ed-ref-copy',step.body));flow.append(li);}body.append(flow);}
+  if(w.outcome)body.append(el('h4',null,say('Kết quả','Outcome')));
   if(w.outcome)body.append(el('p','ed-ref-result',w.outcome));
+  for(const section of w.dossier?.sections??[]){
+   const block=el('section','ed-dossier-section');if(section.title)block.append(el('h4',null,section.title));
+   if(section.body)block.append(el('p','ed-ref-copy',section.body));
+   if(section.image){const figure=el('figure');const image=el('img','ed-ref-image');image.src=file(section.image);image.alt=section.caption||section.title||w.name;image.loading='lazy';figure.append(image);if(section.caption)figure.append(el('figcaption',null,section.caption));block.append(figure);}body.append(block);
+  }
   const links=el('div','ed-refs'),seen=new Set();
-  for(const l of w.links??[]){if(seen.has(l.url))continue;seen.add(l.url);const a=sourceLink(loc(l.label)||say('Tư liệu','Reference'),l.url);if(a)links.append(a);}body.append(links);
+  for(const l of [...(w.links??[]),{url:w.source,label:w.sourceLabel},{url:w.target,label:say('Trải nghiệm dự án','Experience the project')}]){if(!l.url||seen.has(l.url))continue;seen.add(l.url);const a=sourceLink(loc(l.label)||say('Tư liệu','Reference'),l.url);if(a)links.append(a);}body.append(links);
  }
  if(!w.readme){references();return;}
  body.append(el('p','ed-kicker',say('Đang tải hồ sơ…','Loading dossier…')));

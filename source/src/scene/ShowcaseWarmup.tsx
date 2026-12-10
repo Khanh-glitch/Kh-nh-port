@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useStore } from '../store'
 import { cloneDrawableForPrewarm, isLiveSdfText } from './prewarm-materials'
 
 /**
@@ -137,6 +138,14 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
     // unmount, or the landing scene's own phase cancellation aborts the wait.
     const waitForLandingPreflight = async () => {
       while(!interrupted()){
+        // Entry first finalizes HEX base materials and compiles the actual
+        // composer variants. Never race that owner or warm soon-obsolete
+        // unpatched programs just because LandingGpuPreflight is disabled.
+        const entry=(window as unknown as {__orbitaIslandFirstPaint?:{status:string}}).__orbitaIslandFirstPaint
+        if(entry?.status!=='ready'){
+          await new Promise<void>(resolve=>window.setTimeout(resolve,80))
+          continue
+        }
         const landing=(window as unknown as {
           __orbitaLandingPrewarm?:{status:string}
         }).__orbitaLandingPrewarm
@@ -181,7 +190,10 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         const adaptiveBudget = Math.min(100, Math.max(50, median * 1.35))
         info.measuredMedianFrameMs = Math.round(median)
         info.adaptiveFrameBudgetMs = Math.round(adaptiveBudget)
-        const healthyPaint = document.visibilityState === 'visible' && !pendingInput &&
+        const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
+        const cockpitOwnsFrame=useStore.getState().phase==='intro'
+        const cockpitHealthy=!cockpitOwnsFrame || !!health && performance.now()-health.at<3000 && health.averageMs<20 && health.maxMs<40
+        const healthyPaint = cockpitHealthy && document.visibilityState === 'visible' && !pendingInput &&
           recentFrameMs.length >= 4 && frameMs > 0 && frameMs <= adaptiveBudget
         if (priority === 'laser') {
           healthyLaserPaints = healthyPaint ? healthyLaserPaints + 1 : 0

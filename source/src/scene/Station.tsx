@@ -40,11 +40,11 @@ export const useStation = create<{ focus: ExhibitId | null; setFocus: (f: Exhibi
 // Direction labels and controls are scene text and meshes rather than a
 // pre-painted interface texture. The atlas floor texture remains a material.
 const HALO_COPY: Record<string, [string, string]> = {
-  achievements: ['HÀNH TRÌNH & TÁC PHẨM', 'Sản xuất · Sáng tạo · Công nghệ'],
-  projects: ['TÁC PHẨM VÀ TRẢI NGHIỆM', 'Chọn một công trình'],
-  domains: ['BẢN ĐỒ CÔNG TRÌNH', 'Khám phá các khu vực'],
-  overview: ['PORTFOLIO · GIỚI THIỆU', 'LÊ QUỐC KHÁNH'],
-  connect: ['CÁC KÊNH KẾT NỐI', 'Liên hệ'],
+  achievements: ['UX CREATOR', 'Ý tưởng → trải nghiệm'],
+  projects: ['GAME PRODUCT', 'Chơi · Phản hồi · Lặp lại'],
+  domains: ['VIDEO EDITOR', 'Nhịp dựng kể câu chuyện'],
+  overview: ['LÊ QUỐC KHÁNH', 'Sáng tạo có thể trải nghiệm'],
+  connect: ['CÙNG LÀM ĐIỀU TIẾP THEO', 'Kết nối với Khánh'],
 }
 
 function plazaTexture() {
@@ -114,9 +114,9 @@ function lectern(W: number, D: number, hf: number, hb: number) {
 }
 
 const KIOSKS = [
-  { id: 'dossier', th: Math.PI / 2, title: 'DOSSIER', hint: 'Mở hồ sơ tổng quan' },
-  { id: 'directory', th: Math.PI / 2 + TAU / 3, title: 'DIRECTORY', hint: 'Duyệt các hạng mục' },
-  { id: 'network', th: Math.PI / 2 + (2 * TAU) / 3, title: 'NETWORK', hint: 'Mở liên kết' },
+  { id: 'dossier', th: Math.PI / 2, title: 'CREATOR / HỒ SƠ', hint: 'Học vấn · Thực hành · Định hướng' },
+  { id: 'directory', th: Math.PI / 2 + TAU / 3, title: 'EXPLORE / KHÁM PHÁ', hint: 'Chọn một trải nghiệm trên đảo' },
+  { id: 'network', th: Math.PI / 2 + (2 * TAU) / 3, title: 'CONNECT / KẾT NỐI', hint: 'Liên hệ và xem tác phẩm gốc' },
 ]
 const LINKS = Object.entries(PROFILES).filter(([,p]) => p.confirmed)
 
@@ -278,7 +278,7 @@ export function Station() {
   return (
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={10.3} color={ex.color} />
-      <Label title="MENNIVERSE CONTROL TOWER" sub="Index · Explore · Navigate" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
+      <Label title="MENNIVERSE CONTROL TOWER" sub="UX Creator · Game Product · Video Editor" color={ex.color} position={[0, 15.4, 0]} scale={1.7} fadeFar={130} />
 
       {/* ---- quảng trường ---- */}
       <mesh geometry={G.plazaDisc} material={K.titanium} receiveShadow />
@@ -379,13 +379,13 @@ export function Station() {
             </group>
             <Hit
               id={`halo-${key}`}
-              label={key === 'focus' ? 'Bàn điều hướng · hạng mục đang chọn' : `Station · ${key}`}
-              hint={key === 'focus' ? 'Mở hồ sơ hạng mục' : 'Mở hồ sơ tổng quan'}
+              label={copy[0]}
+              hint={key==='projects'?'Khám phá bốn dự án game':key==='domains'?'Mở chương trình phim':key==='connect'?'Mở kênh liên hệ':'Mở hồ sơ chi tiết'}
               maxDist={40}
               size={[5.2, 1.4, 0.4]}
               position={[Math.sin(th) * (HALO_R - 0.1), HALO_Y, Math.cos(th) * (HALO_R - 0.1)]}
               rotation={[0, th, 0]}
-              onClick={() => { const f = useStation.getState().focus; openPanel(key === 'focus' && f ? PANEL_OF[f] : 'about') }}
+              onClick={() => { const f = useStation.getState().focus; openPanel(key==='projects'?'robot':key==='domains'?'cinema':key==='connect'?'beacon':key==='achievements'?'products':key==='focus'&&f?PANEL_OF[f]:'about') }}
             />
           </group>
         )
@@ -410,7 +410,7 @@ export function Station() {
                 <Text font={SPATIAL_FONT} position={[0, -0.10, 0.04]} fontSize={0.029} color={ACCENT}>MỞ HỒ SƠ ĐẦY ĐỦ &gt;</Text>
               </>}
               {i === 1 && <>
-                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.038} maxWidth={0.56} color={focus ? EXHIBITS[focus].color : 'white'}>{focus ? EXHIBITS[focus].name : 'Chưa chọn hạng mục'}</Text>
+                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.038} maxWidth={0.56} color={focus ? EXHIBITS[focus].color : 'white'}>{focus ? EXHIBITS[focus].name : 'Chạm bản đồ để bắt đầu'}</Text>
                 <Text font={SPATIAL_FONT} position={[-0.25, -0.12, 0.04]} fontSize={0.04} color="white">‹</Text>
                 <Text font={SPATIAL_FONT} position={[-0.15, -0.12, 0.04]} fontSize={0.04} color="white">›</Text>
                 <Text font={SPATIAL_FONT} position={[0.12, -0.12, 0.04]} fontSize={0.025} color={ACCENT}>MỞ HỒ SƠ</Text>

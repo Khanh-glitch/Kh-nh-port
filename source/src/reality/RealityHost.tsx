@@ -2,14 +2,14 @@
 // Bảo toàn nguyên vẹn Grand Piano (tách clone vật liệu dùng chung trước khi vá thế giới gốc),
 // chuẩn bị tài nguyên GPU phân bổ đều theo từng khung hình (không khựng khi lại gần đàn lần đầu),
 // và chuyển bài mượt mà ngay bên trong không gian UEH (Mưa Mùa Hạ <-> Hoa Phượng Trong Gió).
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { remapPlainDrawableMaterials } from '../scene/prewarm-materials'
 import { audio } from '../audio'
 import { setInteractiveFilter, player } from '../world'
 import { useStore, toast } from '../store'
-import { FRONT_MAX, RW, ease, frontReached, patchOld, patchNew } from './mask'
+import { FRONT_MAX, RW, ease, frontReached, frontThreshold, patchOld, patchNew } from './mask'
 import { CENTER } from './site'
 import { HexLattice, Ignition, StaffWall } from './Front'
 import { Sheets } from './Sheets'
@@ -33,6 +33,8 @@ interface Managed {
   hid: boolean
   castOrig: boolean
   inten: number
+  centerAt?: number
+  sweptAt?: number
 }
 
 function underKeep(o: THREE.Object3D | null) {
@@ -44,7 +46,10 @@ function underKeep(o: THREE.Object3D | null) {
 const GRADE_BLOSSOM = { sun: '#ffca82', sunI: 1.18, sky: '#a9c7e6', gnd: '#6b4e38', hemiI: 1.48, amb: '#ffd8a8', ambI: 1.85, env: 0.92 }
 const GRADE_RAIN = { sun: '#c9d7ea', sunI: 0.82, sky: '#8fa6c4', gnd: '#484c54', hemiI: 1.55, amb: '#c4d2e6', ambI: 2.05, env: 0.85 }
 
-export function RealityHost() {
+export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
+  const [worldReady,setWorldReady]=useState(false)
+  const preparedCallback=useRef(onPrepared)
+  preparedCallback.current=onPrepared
   const { scene, camera, gl } = useThree()
   const ueh = useRef<THREE.Group>(null)
   const hostRoot = useRef<THREE.Group>(null)
@@ -318,7 +323,7 @@ export function RealityHost() {
       hexCull.length = 0
       hexFarSkies.length = 0
     }
-  }, [scene])
+  }, [scene,worldReady])
 
   // DIAGNOSTIC ONLY: source shaders must be precompiled for the SAME
   // output color space the postprocessing composer uses at real first draw.
@@ -469,7 +474,7 @@ export function RealityHost() {
         status:'disposed',queue:[],scene:null,target:null,camera:null,mat:null,
       })
     }
-  },[gl,scene,camera,hexInstanceBufferWarm])
+  },[gl,scene,camera,hexInstanceBufferWarm,worldReady])
 
   useFrame((_state,rawDt)=>{
     if(!hexInstanceBufferWarm)return
@@ -665,6 +670,7 @@ export function RealityHost() {
           S.warmTextureTotal=S.warmTex.length
           S.warmStarted=true
           S.warmSetupComplete=true
+          preparedCallback.current?.()
           S.warmSetup=null
           ;(window as unknown as {__orbitaHexWarmSetup?:unknown}).__orbitaHexWarmSetup={
             phase:'ready',remaining:0,finished:true,
@@ -717,6 +723,14 @@ export function RealityHost() {
     const job = S.snapshotScan
     if (!job) return
     const slice = performance.now()
+    const remember=(m:Managed)=>{
+      // Cache exactly the old CPU visibility thresholds inside this bounded
+      // traversal; fragment-level HEX clipping remains the visual authority.
+      const dxz=Math.hypot(m.c.x-CENTER.x,m.c.z-CENTER.z)
+      m.centerAt=frontThreshold(dxz,m.c.y)
+      m.sweptAt=m.far?306:frontThreshold(dxz+m.r*1.25+4,m.c.y+m.r*1.25)
+      job.managed.push(m)
+    }
     let visited = 0
     while (job.stack.length && (visited === 0 || performance.now() - slice < 1.5)) {
       const o = job.stack.pop()!
@@ -729,13 +743,13 @@ export function RealityHost() {
       if (any.isLight) {
         if (any instanceof THREE.PointLight || any instanceof THREE.SpotLight) {
           const p = new THREE.Vector3().setFromMatrixPosition(any.matrixWorld)
-          job.managed.push({o,kind:'light',c:p,r:0,far:false,hid:false,castOrig:false,inten:any.intensity})
+          remember({o,kind:'light',c:p,r:0,far:false,hid:false,castOrig:false,inten:any.intensity})
         } else if (any instanceof THREE.DirectionalLight || any instanceof THREE.HemisphereLight || any instanceof THREE.AmbientLight) {
           const l = any as THREE.Light
           job.lights.push({o:l,color:l.color.clone(),gcolor:l instanceof THREE.HemisphereLight?l.groundColor.clone():undefined,inten:l.intensity})
         }
       } else if (any.isSprite) {
-        job.managed.push({o,kind:'sprite',c:new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),r:0,far:false,hid:false,castOrig:false,inten:0})
+        remember({o,kind:'sprite',c:new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),r:0,far:false,hid:false,castOrig:false,inten:0})
       } else if ((any.isMesh || any.isPoints || any.isLine) && o.visible && any.geometry) {
         const g = any.geometry
         const im = o as THREE.InstancedMesh
@@ -747,7 +761,7 @@ export function RealityHost() {
           const sc = new THREE.Vector3().setFromMatrixScale(o.matrixWorld)
           const r = bs.radius * Math.max(sc.x,sc.y,sc.z)
           const d3 = c.distanceTo(CENTER)
-          job.managed.push({o,kind:'mesh',c,r,far:d3>120||r>200,hid:false,castOrig:(o as THREE.Mesh).castShadow,inten:0})
+          remember({o,kind:'mesh',c,r,far:d3>120||r>200,hid:false,castOrig:(o as THREE.Mesh).castShadow,inten:0})
         }
       }
       for (let i = o.children.length - 1; i >= 0; i--) job.stack.push(o.children[i])
@@ -934,10 +948,11 @@ export function RealityHost() {
       for(const material of owned)material.dispose()
       owned.length=0
     }
-  },[scene,hexShadowProgramWarm])
+  },[scene,hexShadowProgramWarm,worldReady])
 
   // Hàng đợi chuẩn bị tài nguyên UEH phân bổ đều (texture + shader) để KHÔNG khựng khi lại gần đàn lần đầu
   useEffect(() => {
+    if (!worldReady) return
     beginWarmSetup()
     music.preload('mua-ha')
     if (camera instanceof THREE.PerspectiveCamera) S.baseFov = camera.fov
@@ -949,7 +964,7 @@ export function RealityHost() {
       setInteractiveFilter(null)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [worldReady])
 
   // phím R: thu hồi thực tại
   useEffect(() => {
@@ -1313,16 +1328,15 @@ export function RealityHost() {
     if (on) {
       for (const m of S.managed) {
         if (m.kind === 'light') {
-          const xc = frontReached(Math.hypot(m.c.x - CENTER.x, m.c.z - CENTER.z), m.c.y)
+          const xc = (rt.front - m.centerAt!)
           ;(m.o as THREE.PointLight).intensity = m.inten * (1 - ease.smooth(-8, 10, xc))
           continue
         }
-        const dxz = Math.hypot(m.c.x - CENTER.x, m.c.z - CENTER.z)
-        const xc = frontReached(dxz, m.c.y)
+        const xc = rt.front - m.centerAt!
         let swept: boolean
         if (m.kind === 'sprite') swept = xc > 0
         else {
-          const x = m.far ? rt.front - 306 : frontReached(dxz + m.r * 1.25 + 4, m.c.y + m.r * 1.25)
+          const x = rt.front - m.sweptAt!
           swept = x > 0
           const noCast = m.far ? false : xc > 0
           ;(m.o as THREE.Mesh).castShadow = m.castOrig && !noCast
@@ -1421,7 +1435,7 @@ export function RealityHost() {
   return (
     <group ref={hostRoot} userData={{ rwKeep: true }}>
       <group ref={ueh} visible={false}>
-        <UEHWorld />
+        <UEHWorld onPrepared={() => setWorldReady(true)} />
       </group>
       <HexLattice />
       <StaffWall />

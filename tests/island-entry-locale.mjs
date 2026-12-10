@@ -15,7 +15,7 @@ for(const [query,stored,expected] of [
 ]) assert.equal(exports.resolveIslandEntryLanguage(query,stored),expected)
 const html=read('../index.html'), tag='<script id="orbita-embedded-map" type="application/json">'
 const start=html.indexOf(tag)+tag.length, modules=JSON.parse(html.slice(start,html.indexOf('</script>',start)))
-const js=Buffer.from(modules['orbita/ui/Overlay'].split(',')[1],'base64').toString('utf8')
+const js=Buffer.from(modules['orbita/ui/Overlay'].split(',')[1],'base64').toString('utf8').replace(/\\u([0-9a-f]{4})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)))
 for(const label of ['VÀO ĐẢO NGAY','ENTER THE ISLAND NOW','THỬ LẠI BẢN 3D','RETRY 3D','THỬ VÀO ĐẢO 3D','TRY THE 3D ISLAND','ĐANG DỰNG ĐẢO','PREPARING THE ISLAND'])
   assert.ok(js.includes(label),label)
 assert.ok(js.includes('event.source !== frame.current?.contentWindow'))

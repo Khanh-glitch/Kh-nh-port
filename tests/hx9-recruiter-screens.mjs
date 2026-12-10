@@ -14,7 +14,7 @@ const sheets=readFileSync('source/src/reality/Sheets.tsx','utf8')
 
 assert.equal(content.person.name.vi,'LÊ QUỐC KHÁNH')
 assert.equal(content.person.name.en,'MEN LEE')
-assert.equal(content.person.role.vi,'Game Design · Sản xuất sự kiện')
+assert.equal(content.person.role.vi,'UX Creator · Game Product · Video Editor')
 assert.equal(content.works.length,20)
 assert.equal(content.sections.length,6)
 assert.equal(content.home_order.length,6)

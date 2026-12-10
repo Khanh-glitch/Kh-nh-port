@@ -15,10 +15,10 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
-import { makeCatalog,opening } from './recruiter-catalog.js';
+import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-audience1';
 import { createDeckPainter } from './recruiter-paint.js';
-import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit6';
+import { createDeckUI } from './recruiter-ui.js?v=1210-audience1';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-entry7';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1849,7 +1849,7 @@ export function createExhibition(renderer) {
     rim.position.set(-.133,0,.001);group.add(rim);guideMaterials.push([rimMat,.75]);
     const makeText = (size,color,x,y,width) => {
       const text = new SpatialText();
-      text.font = new URL('fonts/BeVietnamPro-Regular.ttf', document.baseURI).href;
+      text.font = new URL('fonts/MenniSpatial-Regular.ttf', document.baseURI).href;
       text.fontSize=size; text.maxWidth=width; text.anchorX='left';text.anchorY='middle';
       text.color=color; text.position.set(x,y,.003);
       text.material.transparent=true; text.material.opacity=0; text.material.depthWrite=false;
@@ -1878,6 +1878,29 @@ export function createExhibition(renderer) {
     if (disposed || parked || !introCompleted) return;
     const touch=window.matchMedia?.('(pointer: coarse)').matches === true;
     const en=lang()==='en';
+    if(spatialRecruiter){
+      if(!ensureHandGuide())return;
+      const pages=en?[
+       ['HI','WELCOME ABOARD','Explore my work here. The island is optional.'],
+       ['01','THREE SCREENS, ONE STORY','Profile · Project · Dossier. Use bezel keys 01–03.'],
+       ['‹ ›','PICK YOUR NEXT PROJECT','Orange arrow keys work from every screen.'],
+       ['%','THE ISLAND WARMS UP HERE','The yellow strip shows real readiness. H: replay guide.']
+      ]:[
+       ['CHÀO','MỪNG BẠN GHÉ THĂM','Xem hồ sơ ngay tại đây. Đảo là chuyến khám phá thêm.'],
+       ['01','BA MÀN HÌNH, MỘT CÂU CHUYỆN','Cá nhân · Tác phẩm · Hồ sơ. Nút viền 01–03 đổi màn.'],
+       ['‹ ›','ĐỔI DỰ ÁN TỪ BẤT KỲ MÀN NÀO','Dùng hai nút mũi tên màu cam ở viền dưới.'],
+       ['%','ĐẢO ĐANG CHUẨN BỊ ÊM PHÍA SAU','Thanh vàng báo tiến độ thật. Nhấn H xem lại hướng dẫn.']
+      ];
+      let page=0;
+      const advance=()=>{if(disposed||parked)return;const [key,title,sub]=pages[page];
+       handGuideKey.text=key;handGuideKey.fontSize=key.length>3?.007:.012;
+       handGuideHeading.text=en?'MENNIVERSE / QUICK START':'MENNIVERSE / LÀM QUEN';
+       handGuideText.fontSize=.0105;handGuideText.text=title;handGuideSub.fontSize=.008;handGuideSub.text=sub;
+       for(const t of [handGuideKey,handGuideHeading,handGuideText,handGuideSub])t.sync();
+       hand.textContent=title+'. '+sub;handGuide.visible=true;guideTarget=1;
+       clearTimeout(handTimer);handTimer=window.setTimeout(()=>{if(++page<pages.length)advance();else{try{sessionStorage.setItem('menniverse-cabin-guide','seen');}catch{}hideHand();}},7500);
+      };advance();return;
+    }
     hand.textContent=touch
       ? (en ? 'Tap a display to read it.' : 'Chạm vào màn hình để xem.')
       : tx(kind === 'dock' ? ui.handDock : ui.handReading);
@@ -1900,6 +1923,8 @@ export function createExhibition(renderer) {
     clearTimeout(handTimer);
     if (kind !== 'dock') handTimer=window.setTimeout(hideHand,12000);
   }
+  const replayGuide=e=>{if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))showHand('dock');};
+  window.addEventListener('keydown',replayGuide);
   document.body.append(host);
 
   const reducedQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -2336,7 +2361,7 @@ export function createExhibition(renderer) {
     pointer.anchorY = pointer.y;
     if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
     if (!spatialRecruiter&&(mode === 'dock' || mode === 'all')) showHand(mode === 'dock' ? 'dock' : 'reading');
-    else hideHand(true);
+    else if(!spatialRecruiter)hideHand(true);
   };
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerdown', onPointerDown);
@@ -2385,7 +2410,7 @@ export function createExhibition(renderer) {
     if (disposed || parked) return;
     const wasComplete = introCompleted;
     introCompleted = introDone === true;
-    if (!spatialRecruiter&&!wasComplete && introCompleted) showHand(mode === 'dock' ? 'dock' : 'reading');
+    if(!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
@@ -2537,6 +2562,7 @@ export function createExhibition(renderer) {
         else { object.geometry?.dispose?.(); object.material?.dispose?.(); }
       });
       guideMaterials.length=0;
+      window.removeEventListener('keydown',replayGuide);
       handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
     }
     unbindLocale?.();spatial?.dispose();deck?.dispose();

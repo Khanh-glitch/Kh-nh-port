@@ -45,7 +45,7 @@ export const APPS: {
   { name:'Ragnarok',sub:'The Last Island · VEYRA',color:'#ffb84d',tag:'WEB THẬT · GITHUB PAGES',
     headline:'THẾ GIỚI SINH TỒN',
     facts:['VEYRA · hòn đảo sinh tồn','Bản web 1 file · chơi ngay','Soul-of-Hero · GitHub Pages'],
-    live: 'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
+    live: 'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
   { name:'APEX CHAOS',sub:'Game đấu trường trình duyệt',color:'#9a6bff',tag:'WEB THẬT · PAGES.DEV',
     headline:'GAME TRÌNH DUYỆT',
     facts:['Hệ thống đấu trường 2D','Đa nhân vật & chiến đấu','apex-chaos.pages.dev'],

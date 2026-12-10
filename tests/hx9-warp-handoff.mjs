@@ -13,9 +13,9 @@ assert(app.includes('cancelAnimationFrame(frame)'))
 assert(app.includes('flight.reduced?250:1900'))
 assert(app.includes('flight.reduced?20:520'))
 assert.match(html,/:not\(\.space-host\):not\(\.vignette\):not\(\.flash\)/)
-// The island draws on demand while the intro is up and returns to a free
-// running loop afterwards; the exact ternary has been simplified since.
-assert.match(exp,/frameloop=\{phase === 'intro' \? 'demand' : 'always'\}/)
+// Only the bounded scheduler may advance the hidden island. Invalidations
+// cannot accidentally start a competing loop; playing restores full speed.
+assert.match(exp,/frameloop=\{phase === 'intro' \? 'never' : 'always'\}/)
 assert.match(exp,/gl\.info\.render\.frame/)
 assert.match(exp,/onReady\(\)/)
 assert.match(overlay,/onWarpReveal\?\.\(\)/)

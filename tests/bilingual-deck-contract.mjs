@@ -30,7 +30,7 @@ for(const id of ['heroes','ripple','apex','ragnarok']){
 }
 const data=JSON.parse(readFileSync('assets/immersive/portfolio/cockpit_content.json','utf8'));
 const c=makeCatalog(data),h=c.find(x=>x.id==='heroes-assemble'),r=c.find(x=>x.id==='ripple');
-A.equal(c.length,22);A.equal(localWork(h,'en').name,h.name);A.equal(localWork(r,'en').name,r.name);
+A.equal(c.length,26);A.equal(localWork(h,'en').name,h.name);A.equal(localWork(r,'en').name,r.name);
 A.deepEqual(authorRoles(h,'en'),['Combat design','Cinematic production']);A.deepEqual(authorRoles(r,'vi'),['Thiết kế tương tác','Vật lý & âm thanh']);
 A.equal(projectStage(h,'en').action,'Watch video →');A.equal(projectStage(r,'vi').action,'Chơi thử ngay →');
-console.log('BILINGUAL_DECK_PASS: all 4 translated trees/local images/links/diacritics, exact code, both diagrams, 22 fixed project titles');
+console.log('BILINGUAL_DECK_PASS: all 4 translated trees/local images/links/diacritics, exact code, both diagrams, 26 fixed project titles');

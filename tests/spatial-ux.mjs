@@ -36,5 +36,5 @@ for (const path of ['Label.tsx', 'Products.tsx', 'Robot.tsx', 'Rubik.tsx', 'FohS
 const station = readFileSync('source/src/scene/Station.tsx', 'utf8')
 assert.doesNotMatch(station, /fillText\(/, 'tower directions and kiosks use spatial text')
 const cinema = readFileSync('source/src/scene/Cinema.tsx', 'utf8')
-assert.match(cinema, /tileRect\(i, PROJECT_FILMS.length\)/, 'spatial film tiles share the picking geometry')
+assert.match(cinema, /drawPickList\(ctx,/, 'programme is projected onto the actual cinema screen'); assert.match(cinema,/aimOnPicture\(/,'screen picking still shares the physical picture coordinates')
 assert.ok(readFileSync('assets/immersive/fonts/BeVietnamPro-Regular.ttf').equals(readFileSync('source/public/assets/immersive/fonts/BeVietnamPro-Regular.ttf')), 'preview and public builds use the same font')

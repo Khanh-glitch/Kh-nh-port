@@ -4,7 +4,7 @@ import { Text } from '@react-three/drei'
 import * as THREE from 'three'
 
 /** Local OFL font with Vietnamese glyphs; no runtime dependency on a font CDN. */
-export const SPATIAL_FONT = new URL('assets/immersive/fonts/BeVietnamPro-Regular.ttf', document.baseURI).href
+export const SPATIAL_FONT = new URL('assets/immersive/fonts/MenniSpatial-Regular.ttf', document.baseURI).href
 
 interface Props {
   title: string

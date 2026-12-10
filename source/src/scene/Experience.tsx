@@ -295,7 +295,7 @@ function LandingGpuPreflight() {
 // actual scene and user state mounted. R3F's setFrameloop resets its Clock;
 // preserve elapsed time explicitly so returning doesn't jump animations or
 // feed a background-sized delta into physics.
-function TabVisibilityRender({ mode }: { mode: 'demand' | 'always' }) {
+function TabVisibilityRender({ mode }: { mode: 'never' | 'always' }) {
   const { clock, setFrameloop, invalidate } = useThree()
   const probe = useRef({state:'active', mode, frames:0, elapsed:0, resumedAtElapsed:0})
   const probing = new URLSearchParams(window.location.search).get('tabVisibilityProbe') === '1'
@@ -334,43 +334,43 @@ function TabVisibilityRender({ mode }: { mode: 'demand' | 'always' }) {
 }
 
 function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
-  const invalidate = useThree(state => state.invalidate)
+  const { advance, clock, gl } = useThree()
   useEffect(() => {
-    if (!preparing) {
-      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
-        .__orbitaHiddenRenderBudget = {status:'suspended'}
-      return
-    }
-    let cancelled = false
-    let handle = 0
-    let ticks = 0
-    let last = 0
-    let maxDelay = 0
+    const report = {status: preparing ? 'preparing' : 'suspended', framesRequested: 0,
+      gpuBackpressure: 0, cadenceMs: 90, maxCpuMs: 0}
+    ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown}).__orbitaHiddenRenderBudget = report
+    if (!preparing) return
+    let cancelled = false, handle = 0, last = performance.now()
+    const gpu = gl.getContext() as WebGL2RenderingContext
+    let fence: WebGLSync | null = null
     const tick = () => {
       if (cancelled) return
       const now = performance.now()
-      if (document.hidden) {
-        last = 0
-        handle = window.setTimeout(tick, 500)
-        return
+      if (!document.hidden && !gpu.isContextLost()) {
+        // Never queue a second hidden frame behind unfinished GPU work.
+        const pending = fence && gpu.clientWaitSync(fence, 0, 0) === gpu.TIMEOUT_EXPIRED
+        const input = (navigator as Navigator & {scheduling?:{isInputPending?:()=>boolean}}).scheduling?.isInputPending?.()
+        if (pending || input) report.gpuBackpressure++
+        else {
+          if (fence) { gpu.deleteSync(fence); fence = null }
+          const began = performance.now()
+          // 'never' mode is intentional: Troika/Suspense invalidations cannot
+          // silently turn preparation into a second unrestricted render loop.
+          advance(clock.elapsedTime + Math.min((now-last)/1000, .1), true)
+          report.maxCpuMs = Math.max(report.maxCpuMs, performance.now()-began)
+          report.framesRequested++
+          fence = gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE, 0)
+          gpu.flush()
+        }
       }
-      if (last) maxDelay = Math.max(maxDelay, now - last)
       last = now
-      invalidate()
-      ticks++
-      // One hidden island render every ~90 ms instead of ~16.7 ms.
-      // If the browser is already missing deadlines, leave longer gaps for HX-9.
       const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-      const delay = health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 190 : maxDelay > 140 ? 135 : 82
-      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
-        .__orbitaHiddenRenderBudget = {status:'preparing',framesRequested:ticks,
-          cadenceMs:delay,lastRequestedAt:Math.round(now)}
-      handle = window.setTimeout(tick, delay)
-      if (ticks % 20 === 0) maxDelay = 0
+      report.cadenceMs = health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 190 : 90
+      handle = window.setTimeout(tick, document.hidden ? 500 : report.cadenceMs)
     }
     handle = window.setTimeout(tick, 0)
-    return () => { cancelled = true; window.clearTimeout(handle) }
-  },[preparing,invalidate])
+    return () => { cancelled = true; window.clearTimeout(handle); if (fence) gpu.deleteSync(fence) }
+  }, [preparing, advance, clock, gl])
   return null
 }
 
@@ -390,10 +390,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
     if(new URLSearchParams(location.search).get('entryAsyncCompile')==='0')return
     const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:'',preparedObjects:0,totalObjects:0}
     ;(window as unknown as {__orbitaEntryShaders?:typeof report}).__orbitaEntryShaders=report
-    if(!gl.extensions.has('KHR_parallel_shader_compile')){
-      report.status='unsupported'
-      return
-    }
+    const parallel=gl.extensions.has('KHR_parallel_shader_compile')
     let disposed=false
     let timeout=0
     let nextBatch=0
@@ -424,9 +421,10 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         original.call(gl,object,view)
         return
       }
-      const setup=(window as unknown as {__orbitaHexShaderPrep?:{setupStatus:string}})
-        .__orbitaHexShaderPrep?.setupStatus
-      if(!settledRef.current || setup!=='ready')return
+      // In particular, do not render pre-HEX materials and then patch them
+      // after landing: Three retains both program variants per material.
+      // This gate also applies on GPUs without parallel shader compilation.
+      if(!settledRef.current)return
       if(report.status==='waiting-for-scene'){
         report.status='compiling'
         const start=performance.now()
@@ -454,7 +452,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           const batch=new THREE.Group()
           const began=performance.now()
           const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-          const batchLimit=health && performance.now()-health.at<3000 && health.averageMs>27 ? 8 : 24
+          const batchLimit=!parallel ? 4 : health && performance.now()-health.at<3000 && health.averageMs>27 ? 8 : 24
           while(cursor<queue.length && batch.children.length<batchLimit &&
               performance.now()-began<3){
             const node=queue[cursor++]
@@ -501,6 +499,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           let visited=0
           while(stack.length && visited++<128 && performance.now()-began<3){
             const node=stack.pop()!
+            if (!node.visible) continue
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
             // Text prepares its own atlas/outline when genuinely rendered; do not
             // trigger its lazy material getter from this isolated shader pass.
@@ -575,11 +574,22 @@ function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
  * framebuffer is ready. Render at the actual visitor DPR while still
  * hidden, then suspend the island renderer to return GPU time to HX-9.
  */
-function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
-  const {gl}=useThree()
+function IslandVisibleQualityGate({onReady,onPending}:{onReady:()=>void;onPending:()=>void}) {
+  const {gl,size,viewport}=useThree()
+  const pendingCallback=useRef(onPending)
+  pendingCallback.current=onPending
+  const fence=useRef<WebGLSync|null>(null)
+  const gpu=gl.getContext() as WebGL2RenderingContext
   const complete=useRef(false)
   const stable=useRef(0)
   const lastFrame=useRef(0)
+  useLayoutEffect(()=>{
+    complete.current=false
+    stable.current=0
+    ;(window as unknown as {__orbitaIslandFirstPaint?:unknown}).__orbitaIslandFirstPaint={status:'preparing-visible-quality'}
+    pendingCallback.current()
+    return ()=>{if(fence.current){gpu.deleteSync(fence.current);fence.current=null}}
+  },[size.width,size.height,viewport.dpr,gpu])
   useFrame(state=>{
     if(complete.current)return
     const rendered=gl.info.render.frame
@@ -599,6 +609,15 @@ function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
       shaderPrograms:gl.info.programs?.length??0,
     }
     if(stable.current<3)return
+    if(!fence.current){
+      fence.current=gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE,0)
+      gpu.flush()
+      return
+    }
+    const result=gpu.clientWaitSync(fence.current,0,0)
+    if(result!==gpu.ALREADY_SIGNALED && result!==gpu.CONDITION_SATISFIED)return
+    gpu.deleteSync(fence.current)
+    fence.current=null
     complete.current=true
     diag.__orbitaIslandFirstPaint={
       status:'ready',frames:rendered,dpr,
@@ -1522,38 +1541,13 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
-  const directIsland = new URLSearchParams(location.search).get('world')==='island'
-  const [shipGpuReleased, setShipGpuReleased] = useState(() => directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
-  useEffect(() => {
-    const sync=()=>setShipGpuReleased(directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
-    window.addEventListener('orbita-ship-gpu-released',sync)
-    sync()
-    return ()=>window.removeEventListener('orbita-ship-gpu-released',sync)
-  }, [])
   const [exhibitsReady, setExhibitsReady] = useState(false)
   const [skyReady, setSkyReady] = useState(false)
-  // The campus replaces the island outright. Two exhibits kept showing through
-  // it — the performance photos around the orb and the event photos on the main
-  // stage's wings, both of them transparent plates the campus geometry could not
-  // occlude. Their whole subtree leaves the draw list while the campus is up; it
-  // comes back on retract, so nothing is unmounted or rebuilt.
-  const realityPhase = useReality((s) => s.phase)
-  const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
+  // HEX owns per-fragment clipping. Never hide the exhibit parent at the
+  // first sweep frame: each old surface must survive until the front reaches it.
   const quality = useStore((s) => s.quality)
   const phase = useStore((s) => s.phase)
-  // Do not instantiate the hidden alternate reality during the landing peak.
   const [realityReady,setRealityReady]=useState(false)
-  useEffect(()=>{
-    if(!directIsland||phase!=='playing')return
-    let timer=0
-    const wait=()=>{
-      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
-      if(landing?.active===false)setRealityReady(true)
-      else timer=window.setTimeout(wait,250)
-    }
-    timer=window.setTimeout(wait,1500)
-    return ()=>window.clearTimeout(timer)
-  },[directIsland,phase])
   const low = quality !== 'high'
   const performanceMode = quality === 'performance'
   const rung: PerfRung = useSyncExternalStore(
@@ -1605,10 +1599,10 @@ export function Experience() {
   return (
     <Canvas
       // Prepare at DPR 0.5 first, then render at the original visible DPR
-      // before READY. Once confirmed, demand mode releases hidden GPU time
+      // before READY. Once confirmed, manual mode releases hidden GPU time
       // to HX-9, with no visible-resolution framebuffer jump on reveal.
-      frameloop={phase === 'intro' ? 'demand' : 'always'}
-      dpr={!directIsland && phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
+      frameloop={phase === 'intro' ? 'never' : 'always'}
+      dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
@@ -1617,14 +1611,20 @@ export function Experience() {
           ;(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost=true
           window.dispatchEvent(new Event('orbita-island-context-lost'))
         }, {once:true})
+        ;(window as unknown as {__orbitaRendererInfo?:()=>unknown}).__orbitaRendererInfo=()=>({
+          geometries:gl.info.memory.geometries,textures:gl.info.memory.textures,
+          programs:gl.info.programs?.length??0,drawCalls:gl.info.render.calls,
+          width:gl.domElement.width,height:gl.domElement.height,
+          contextLost:gl.getContext().isContextLost(),
+        })
         const query=new URLSearchParams(window.location.search)
         gl.debug.checkShaderErrors = query.get('shaderDebug')==='1' ||
           (query.get('entryAsyncCompile')==='0' && query.get('shaderDebug')!=='0')
       }}
     >
-      <TabVisibilityRender mode={phase === 'intro' ? 'demand' : 'always'} />
-      {(!directIsland || new URLSearchParams(location.search).get('entryAsyncCompile')==='1') && <IslandShaderPreparation settled={exhibitsReady && skyReady} />}
-      <HiddenIslandScheduler preparing={phase === 'intro' && (!islandPrepared || (shipGpuReleased && !islandVisibleQualityReady))} />
+      <TabVisibilityRender mode={phase === 'intro' ? 'never' : 'always'} />
+      <IslandShaderPreparation settled={exhibitsReady && skyReady && realityReady} />
+      <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
       <Suspense fallback={null}>
@@ -1637,13 +1637,13 @@ export function Experience() {
           <LandingGpuPreflight />}
         <Phenomena />
         <Platform />
-        <group visible={!campusUp}>
+        <group>
           <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         </group>
         <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
-        {exhibitsReady && (!directIsland || realityReady) && <RealityHost />}
+        {exhibitsReady && <RealityHost onPrepared={() => setRealityReady(true)} />}
         <FloatingPanel />
         <SpatialHint />
         <SpatialWelcome />
@@ -1652,10 +1652,10 @@ export function Experience() {
         <HexStageVideoLink />
         {officialYoutubeMode && <HexPlayerControls />}
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
-        {exhibitsReady && skyReady &&
+        {exhibitsReady && skyReady && realityReady &&
           <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
-        {islandPrepared && shipGpuReleased && !islandVisibleQualityReady &&
-          <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
+        {islandPrepared &&
+          <IslandVisibleQualityGate onPending={() => setIslandVisibleQualityReady(false)} onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>
     </Canvas>
   )

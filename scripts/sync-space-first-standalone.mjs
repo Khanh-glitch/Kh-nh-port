@@ -16,6 +16,10 @@ const script='<script id="orbita-embedded-map" type="application/json">'
 const rootPath=resolve(root,'index.html')
 const frozenPath=resolve(root,'tests/integration-original-modules.json')
 let html=readFileSync(rootPath,'utf8')
+const shellTag='<script id="orbita-early-entry-runtime">'
+const shellStart=html.indexOf(shellTag),shellEnd=html.indexOf('</script>',shellStart)
+assert(shellStart>=0&&shellEnd>shellStart,'Early cockpit shell missing')
+html=html.slice(0,shellStart+shellTag.length)+'\n'+readFileSync(resolve(root,'source/entry/cockpit-shell.js'),'utf8')+html.slice(shellEnd)
 const begin=html.indexOf(script),end=html.indexOf('</script>',begin+script.length)
 assert(begin>=0&&end>begin,'Missing original production ESM map')
 const original=JSON.parse(html.slice(begin+script.length,end))
@@ -136,7 +140,7 @@ const at=html.indexOf(bootstrapAnchor)
 assert(at>=0,'Original CDN error/retry module bootstrap missing')
 const tail=html.slice(at)
 const legacyCheck="document.querySelector('#root canvas')) {"
-const nextCheck="document.querySelector('[data-orbita-space-entry=\"true\"]')) {"
+const nextCheck="document.querySelector('[data-orbita-space-entry=\"true\"],[data-orbita-island-entry=\"true\"]')) {"
 assert(tail.includes(legacyCheck)||tail.includes(nextCheck),
   'Unexpected legacy boot condition; refuse to replace startup blindly')
 if(tail.includes(legacyCheck)){
@@ -179,7 +183,7 @@ if(legacyShip){
   for(const key of authoredShipModules){
     const spec=existingShipMap[key]
     const local=authoredFiles[key]
-    const actualLocal=local && (spec===local || (key==='ship/exhibition' && spec?.match(/^\.\/src\/exhibition\.js\?deck=\d+$/)))
+    const actualLocal=local && (spec===local || (key==='ship/exhibition' && spec?.match(/^\.\/src\/exhibition\.js\?deck=\d+(?:-[a-z0-9]+)?$/)))
     assert(spec?.startsWith('data:text/javascript;base64,') ||
       (actualLocal && existsSync(resolve(dirname(shipPath),local))),
       'Authored cockpit module missing '+key)

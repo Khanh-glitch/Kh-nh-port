@@ -59,7 +59,7 @@ try {
  assert.ok(Math.abs(pxPerM[0]/pxPerM[1]-1)<0.05,'picture pixels stay square within 5%')
  assert.deepEqual(gridLayout(6),{cols:3,rows:2},'six films lay out as a 3x2 grid')
  assert.deepEqual(gridLayout(4),{cols:2,rows:2},'four films lay out as a 2x2 grid')
- assert.ok(GRID_TOP>=120 && GRID_BOTTOM<=PICK_H-42,'the grid sits cleanly between header and key hint')
+ assert.ok(GRID_TOP>=104 && GRID_BOTTOM<=PICK_H-42,'the grid sits cleanly between header and key hint')
  for (let i=0;i<6;i++){
   const r=tileRect(i,6)
   assert.ok(r.x>=56 && r.x+r.w<=PICK_W-56 && r.y>=GRID_TOP && r.y+r.h<=GRID_BOTTOM,'card '+i+' fits inside grid bounds')
@@ -117,19 +117,19 @@ try {
  assert.doesNotMatch(cinema, /setProjectFilm\(0\)/, 'approaching the room must not start the first featured film')
  assert.match(cinema, /useSeat\.getState\(\)\.seated && useSeat\.getState\(\)\.chooser/,
   'keyboard films require a visitor in the seated chooser')
- assert.deepEqual(gridLayout(8),{cols:3,rows:3},'two wide featured tiles and six narrower catalogue tiles')
+ assert.deepEqual(gridLayout(8),{cols:4,rows:2},'eight poster cards in two legible rows')
  for(let i=0;i<8;i++){
    const a=tileRect(i,8),px=a.x+a.w*.5,py=a.y+a.h*.5
    assert.equal(pickTileAt(px/PICK_W,py/PICK_H,8),i)
    assert.ok(a.y>=GRID_TOP&&a.y+a.h<=GRID_BOTTOM)
-   if(i<2)assert.ok(a.w>tileRect(2,8).w&&a.y<tileRect(2,8).y)
+   assert.ok(a.w>200 && a.h>130,'all eight films retain legible hit areas')
  }
  assert.match(cinema, /seatNow\.seated && seatNow\.chooser/,
   'the list is painted only when the visitor is seated and choosing')
  assert.match(cinema, /setProjectFilm\(null\)\n\s*if \(useSeat\.getState\(\)\.seated\) useSeat\.setState\(\{ chooser: true \}\)/,
   'a dedicated close action gives the list back to a seated visitor')
- assert.match(cinema, /if \(seat\.seated && seat\.chooser\) \{[\s\S]{0,220}if \(aimRow\.current >= 0\) pickFilm/,
-  'a press on the picture starts exactly the row under the crosshair')
+ assert.match(cinema,/const action=projectorAction\(projectFilm,seat.seated,seat.chooser,aimRow.current\)/,'picking uses current film/seat state')
+ assert.match(cinema,/if\(action==='pick'\)pickFilm\(aimRow.current\)/,'a press starts exactly the aimed card')
  assert.match(cinema, /if \(!document\.pointerLockElement && !st\.touch\)/,
   'sitting keeps the pointer locked: there is no cursor in the cinema')
  const player=readFileSync('source/src/scene/Player.tsx','utf8')

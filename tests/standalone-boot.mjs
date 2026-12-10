@@ -173,8 +173,8 @@ assert.match(
 )
 assert.match(
   html,
-  /body\.orbita-boot-failed #orbita-fallback\{display:block\}/,
-  'nothing would ever reveal the fallback after a failed boot',
+  /body\.orbita-basic-portfolio #orbita-fallback\{display:block\}/,
+  'Explicit recovery must still be able to reveal the accessible portfolio',
 )
 assert.equal(byId.get('orbita-fallback-note').hidden, true, 'the failure note is visible before anything failed')
 

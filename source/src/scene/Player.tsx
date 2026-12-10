@@ -1,3 +1,4 @@
+import {SEATS} from './cinema/seats'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { orbKeyAction, useOrbVisit } from './orbVisit'
@@ -7,7 +8,7 @@ import { passesInteractiveFilter, player, input, getTargets, getInteractive, can
 import { DISC_R, EYE, EXHIBIT_LIST, EXHIBITS } from '../layout'
 import { audio } from '../audio'
 import type { PanelId } from '../content'
-import { useSeat, seatWorld, seatBlend, seatStand } from './Cinema'
+import { useSeat, seatWorld, seatBlend, seatStand, seatSit } from './Cinema'
 import { panelKeyAction } from '../ui/panelKeys'
 
 export function requestLock() {
@@ -86,6 +87,7 @@ export function Player() {
   const vel = useRef(new THREE.Vector3()).current
   const bob = useRef(0)
   const seatWas = useRef(false)
+  const seatIdWas = useRef(-1)
   const lastStep = useRef(0)
   const trans = useRef({ active: false, t: 0, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion(), lastPhase: 'intro' }).current
   const tmpQ = useMemo(() => new THREE.Quaternion(), [])
@@ -228,6 +230,9 @@ export function Player() {
         if (e.code === 'Escape' && useSeat.getState().seated) {
           seatStand()
           return
+        }
+        if(!e.repeat&&useSeat.getState().seated&&['BracketLeft','BracketRight'].includes(e.code)){
+          e.preventDefault();const seat=useSeat.getState().seat;seatSit((seat+(e.code==='BracketRight'?1:-1)+SEATS.length)%SEATS.length);return
         }
         if (e.code === 'KeyE' && useSeat.getState().seated) {
           e.preventDefault()
@@ -430,7 +435,8 @@ export function Player() {
 
     // The first seated frame is the eye that gets left behind: the camera then
     // travels from there to the seat over a beat, so sitting down is visible.
-    if (seated !== seatWas.current) {
+    if (seated !== seatWas.current || seated && seatIdWas.current !== useSeat.getState().seat) {
+      seatIdWas.current=useSeat.getState().seat
       seatBlend.fromP.copy(camera.position)
       seatBlend.fromQ.copy(camera.quaternion)
       seatBlend.t = 0

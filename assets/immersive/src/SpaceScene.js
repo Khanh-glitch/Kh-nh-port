@@ -5,6 +5,7 @@ import { onFrame, VIEW_CENTER_Y } from 'ship/lib/flight';
 import { batchStaticPart, uploadPart } from 'ship/prepareModel';
 import { createDisplays } from 'ship/displays';
 import { createReadingView } from 'ship/readingView';
+import {installCabinInstruments} from 'ship/cabinInstruments';
 /* ────────────────────────────────────────────────────────────────────────────
    Deep-space view outside the canopy.
    • nebula: fbm shader baked once into a cubemap (zero per-frame cost)
@@ -690,6 +691,12 @@ export default function SpaceScene() {
         const q = new THREE.Quaternion();
         const p3 = new THREE.Vector3();
         const tmp = new THREE.Vector3();
+        // Bound outstanding work in BOTH contexts. Otherwise the visible ship
+        // can enqueue frames faster than the GPU drains them and starve the
+        // island's completion fence indefinitely. Never lower draw quality.
+        const frameGpu = renderer.getContext();
+        let frameFence = null;
+        let deferredGpuFrames = 0;
         let realRenderedFrames = 0;
         let lastProgressSent = 0;
         let lastRenderAt=0,healthSum=0,healthMax=0,healthCount=0;
@@ -838,12 +845,13 @@ export default function SpaceScene() {
                         for (const mat of mats) if ('envMap' in mat && !mat.envMap) mat.envMap = cockpitEnvironment.texture;
                         if (o.userData.hx9Screen !== undefined && o.isMesh && o.material && !Array.isArray(o.material)) {
                             o.material = o.material.clone();
-                            screens.push({ mesh:o, index:Number(o.userData.hx9Screen), base:o.material.color.clone() });
+                            screens.push({ mesh:o, index:Number(o.userData.hx9Screen), base:o.material.color.clone().multiplyScalar(Number(o.userData.hx9Screen)===4?.12:1) });
                             o.material.color.setRGB(0,0,0);
                         }
                         const actual = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
                         for (const mat of actual) if (!patched.has(mat)) { patched.add(mat); hx.patchFabrication(mat, uniforms); }
                     });
+                    if(name==='dashboard') cabinInstruments=installCabinInstruments(result);
                     cockpitRoot.add(part);
                     part.updateWorldMatrix(true, true);
                     const bounds = new THREE.Box3().setFromObject(part);
@@ -902,6 +910,7 @@ export default function SpaceScene() {
         // The original physical display meshes now show project photography,
         // readable credits and destination readiness. The floodlight stays a light.
         const interactiveScreens = [];
+        let cabinInstruments=null;
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
         const onScreenClick = event => {
@@ -909,6 +918,8 @@ export default function SpaceScene() {
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
+            const key=screenRaycaster.intersectObjects(cabinInstruments?.keys??[],false)[0];
+            if(key){cabinInstruments.activate(key.object);return;}
             const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
@@ -1068,6 +1079,12 @@ export default function SpaceScene() {
         const off = onFrame((f, dt) => {
             if (rendererFailed || parked || document.hidden)
                 return;
+            if (frameFence) {
+                const result = frameGpu.clientWaitSync(frameFence, 0, 0);
+                if (result === frameGpu.TIMEOUT_EXPIRED) { deferredGpuFrames++; return; }
+                frameGpu.deleteSync(frameFence);
+                frameFence = null;
+            }
             const t = f.time;
             const rush = smooth(1.3, 9, f.speed);
             sky.rotation.set(f.pitch, f.yaw, 0);
@@ -1112,6 +1129,8 @@ export default function SpaceScene() {
             pivot.worldToLocal(camObj);
             try {
                 renderer.render(scene, camera);
+                frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
+                frameGpu.flush();
                 displays.project(camera,size.w,size.h,introCompleted,f.warp);
             }
             catch (error) {
@@ -1141,7 +1160,7 @@ export default function SpaceScene() {
                 lastProgressSent = progressNow;
                 if(healthCount){window.parent.postMessage({type:'ORBITA_SPACE_FRAME_HEALTH',averageMs:healthSum/healthCount,maxMs:healthMax,samples:healthCount},location.origin);healthSum=0;healthMax=0;healthCount=0;}
                 window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_PROGRESS', renderedFrames: realRenderedFrames,
-                    loadedParts: parts.size, assemblyTime: cinematicTime }, window.location.origin);
+                    loadedParts: parts.size, assemblyTime: cinematicTime, deferredGpuFrames }, window.location.origin);
             }
             if (!startModel && realRenderedFrames >= 2) {
                 startModel = true;
@@ -1191,10 +1210,12 @@ export default function SpaceScene() {
             // The ship is no longer visible once the island handoff begins.
             // Return its GPU allocation immediately, before the island's
             // landing frame can compete with it; CPU cleanup remains sliced.
+            if (frameFence) { frameGpu.deleteSync(frameFence); frameFence = null; }
             renderer.forceContextLoss();
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
+            cabinInstruments?.dispose();
             displays.dispose();
             readingView.dispose();
             const resources = new Set(disposables);

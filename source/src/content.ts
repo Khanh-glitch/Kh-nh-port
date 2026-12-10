@@ -34,7 +34,7 @@ export interface PanelContent {
 export const STUDIO = {
   name: 'LÊ QUỐC KHÁNH',
   person: 'LÊ QUỐC KHÁNH',
-  role: 'Game Design · Sản xuất sự kiện',
+  role: 'UX Creator · Game Product · Video Editor',
   email: 'mencan308@gmail.com',
   phone: '+84 328 494 207',
   city: 'TP. Hồ Chí Minh, Việt Nam',
@@ -43,7 +43,7 @@ export const STUDIO = {
  *  so the index and the panels can never drift into two different sets of
  *  numbers. Keys are exhibit ids from layout.ts. */
 export const ISLAND_FACTS: Record<string, string> = {
-  station: '19 dự án · bản đồ đảo',
+  station: '3 góc nhìn · bản đồ trải nghiệm',
   orb: '28 ảnh biểu diễn',
   piano: '2 bài hát',
   rubik: 'UEH · 2023–2026',
@@ -59,19 +59,22 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'about',
     kicker:'HỒ SƠ',
     title:'LÊ QUỐC KHÁNH',
-    subtitle:'Game Design · Sản xuất sự kiện',
+    subtitle:'UX Creator · Game Product · Video Editor',
     body:[
-      'Mang ý tưởng từ nháp đến với trải nghiệm thực tế.',
+      'Kết nối ý tưởng, hình ảnh và tương tác thành những dự án có thể xem, chơi và khám phá.',
+      'Từ Que Quá Quao đến RIPPLE, từ trailer Heroes Assemble đến Một Chút Yêu Thương: mỗi dự án là một cách thử nghiệm nhịp kể chuyện, phản hồi và sự tham gia của người xem.',
+      'Đã tốt nghiệp UEH ngành Quản trị dịch vụ sự kiện và giải trí. Hiện là nhân sự theo dự án tại Sen Việt.',
+      'Cockpit là hồ sơ tuyển dụng đầy đủ. Hòn đảo này là phần khám phá thêm: chọn Robot để xem game, Cinema để xem phim, hoặc ghé khu sản phẩm để tiếp tục tìm hiểu.',
     ],
     stats:[
-      { k:'Video nhiều lượt xem nhất', v:'1,1M' },
-      { k:'Người theo dõi', v:'4.000+' },
-      { k:'Dự án tiêu biểu', v:'19' },
+      { k:'Góc nhìn chính', v:'UX Creator' },
+      { k:'Học vấn', v:'UEH' },
+      { k:'Thực hành', v:'Sen Việt' },
     ],
     items:[
-      { name:'MENNIVERSE · hồ sơ 3D', meta:'HỒ SƠ 3D', desc:'' },
-      { name:'APEX CHAOS', meta:'BẢN CHƠI CÔNG KHAI', desc:'', url:'https://realbae.itch.io/apex-chaos' },
-      { name:'EventFlow', meta:'ĐANG PHÁT TRIỂN LẠI', desc:'' },
+      { name:'UX Creator', meta:'NỘI DUNG · TƯƠNG TÁC · TRẢI NGHIỆM', desc:'Que Quá Quao → RIPPLE → Heroes Assemble Cinematic Trailer → Một Chút Yêu Thương.' },
+      { name:'Game Product', meta:'GAMEPLAY · HỆ THỐNG · PHẢN HỒI', desc:'RIPPLE → Heroes Assemble → RAGNAROK: The Last Island → Apex Chaos.' },
+      { name:'Video Editor', meta:'TRAILER · CONCEPT FILM · STORYTELLING', desc:'Heroes Assemble và SCAMMAZE Cinematic Trailer, VEINORA, BigBass Splash Ads và Thanh Âm Của Hòa Bình.' },
     ],
     accent:'#7fdcff',
   },

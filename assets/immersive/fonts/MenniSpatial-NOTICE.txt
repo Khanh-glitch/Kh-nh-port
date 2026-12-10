@@ -1,0 +1,12 @@
+Menni Spatial is a local composite spatial-text font derived from:
+- Be Vietnam Pro Regular (see BeVietnamPro-OFL.txt).
+- DejaVu Sans (see DejaVu-LICENSE.txt).
+
+All Be Vietnam Pro codepoints retain their original glyph outlines, advances,
+vertical metrics and Vietnamese shaping. Only missing codepoints are supplied
+from DejaVu Sans. The derived font has been renamed to respect the original
+font's reserved-name terms. Both original licences remain in this directory.
+
+Reproduce with FontTools and tools/fonts/build-spatial-font.py, passing a
+licensed DejaVuSans.ttf. This removes the need to fetch a Unicode resolver
+from a public CDN for mathematical symbols and arrows in 3D scene text.
