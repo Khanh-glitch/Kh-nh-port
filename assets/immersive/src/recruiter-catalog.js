@@ -26,8 +26,8 @@ const images = {
  'ragnarok-the-last-island':'deck-soul.webp'
 };
 const games = {
- 'apex-chaos': {kind:'play', target:'https://apex-chaos.pages.dev/', readme:'apex',showcase:'https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE'},
- 'ragnarok-the-last-island': {kind:'video', clip:'deck-soul.mp4',silent:true,readme:'ragnarok',showcase:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND'}
+ 'apex-chaos': {kind:'play',jacket:'theatre-apex-cover.webp', target:'https://apex-chaos.pages.dev/', readme:'apex',showcase:'https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE'},
+ 'ragnarok-the-last-island': {kind:'video', clip:'deck-soul.mp4',silent:true,readme:'ragnarok',jacket:'theatre-ragnarok-cover.webp',showcase:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND'}
 };
 const newWorks = [
  {id:'heroes-assemble', name:'Heroes Assemble', type:'games-interactive', color:'#a5d99f', year:'2026',
@@ -37,7 +37,7 @@ const newWorks = [
   points:['Thiết kế chuỗi đánh xác nhận đòn trúng để mở cửa sổ dùng tuyệt kỹ.',
   'Dựng góc máy và hiệu ứng để cú ra chiêu đọc được mà không tách rời trận đấu.',
   'Thử lại các nhịp đánh, góc quay và khả năng nhìn rõ hiệu ứng trên từng cảnh.'],
-  image:'deck-heroes-duel.webp', clip:'deck-heroes-duel.mp4', silent:true, kind:'video', readme:'heroes',showcase:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE',
+  image:'deck-heroes-duel.webp', jacket:'theatre-heroes-cover.webp', clip:'deck-heroes-duel.mp4', silent:true, kind:'video', readme:'heroes',showcase:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE',
   source:'https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view', sourceLabel:'Xem trailer đầy đủ' },
  {id:'ripple', name:'RIPPLE', type:'games-interactive', color:'#8fd7ff', year:'2026',
   tagline:'Puzzle vật lý · Chơi trên trình duyệt', hook:'Một lần chạm. Cả mặt nước lên tiếng',

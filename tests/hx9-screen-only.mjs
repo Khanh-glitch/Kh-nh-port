@@ -1,0 +1,23 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const live='535b79fa2dbe6563319bbb231259e2b84c78639c';
+const blob=f=>execFileSync('git',['cat-file','blob',live+':'+f],{maxBuffer:55*1024*1024});
+const file=f=>readFileSync(f);
+const same=f=>assert.ok(file(f).equals(blob(f)),f+' changed from original HX-9');
+const src='assets/immersive/src/',embedded='assets/immersive/index.html';
+for(const asset of ['seat','dashboard','controls','structure','shell','glass'])same('assets/immersive/model/'+asset+'.glb');
+same(src+'SpaceScene.js');
+for(const n of ['App.js','displays.js'])same(src+n);
+const strip=s=>s.toString('utf8').replace('  // A project dialog consumes Escape before the untouched flight controls.\n  if(document.querySelector(\'dialog[open]\'))return;\n','');
+assert.equal(strip(file(src+'readingView.js')),blob(src+'readingView.js').toString('utf8'),'camera FOV, poses, kinematics, and timing must remain the original');
+const actual=file(embedded).toString('utf8'),old=blob(embedded).toString('utf8');
+const map=s=>JSON.parse(s.match(/<script type="importmap"[^>]*>\s*([\s\S]*?)<\/script>/)[1]).imports;
+for(const [k,v] of Object.entries(map(old)))if(/(?:SpaceScene|App|displays|flight|exitRules)$/.test(k))assert.equal(map(actual)[k],v,'embedded '+k);
+const ex=file(src+'exhibition.js').toString('utf8'),original=blob(src+'exhibition.js').toString('utf8');
+function span(t,a,b){const x=t.indexOf(a),y=t.indexOf(b,x+1);assert.ok(x>=0&&y>x,a);return t.slice(x,y);}
+assert.equal(span(ex,'const TEXTURE_SCALE','const AUTOPLAY_EVERY'),span(original,'const TEXTURE_SCALE','const AUTOPLAY_EVERY'),'original canvas footprint and resolutions');
+assert.equal(span(ex,'  function pick(clientX, clientY)','  // Where each display'),span(original,'  function pick(clientX, clientY)','  // Where each display'),'native glass hit testing and rays');
+assert.equal(span(ex,'    const text=makeText(', '  function syncA11y()'),span(original,'    const text=makeText(', '  function syncA11y()'),'unchanged hologram positioned on cabin outside three screens');
+assert.ok(!actual.includes('./src/flight-theatre.js'),'changed 3D stage cannot be loaded');
+console.log('HX9_SCREEN_ONLY_PASS: six original model bytes, space scene, input ray geometry, glass resolution and live camera/kinematics');

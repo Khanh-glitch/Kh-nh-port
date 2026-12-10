@@ -1758,6 +1758,7 @@ export function createExhibition(renderer) {
     deck?.open(action);
   };
   deck?.update();
+  if(recruiter)document.body.classList.add('editorial-review');
   const host = document.createElement('div');
   host.className = 'hx9-exhibition';
   host.setAttribute('data-hx9-displays', 'triad');
@@ -1837,8 +1838,8 @@ export function createExhibition(renderer) {
     key.anchorX='center';
     const heading=makeText(.0075,0x70cce9,-.100,.025,.25);
     heading.text='HX-9  /  HƯỚNG DẪN'; heading.sync();
-    const text=makeText(.0120,0xe4faff,-.100,.006,.218);
-    const sub=makeText(.0085,0x9ed6e7,-.100,-.015,.217);
+    const text=makeText(.0135,0xe4faff,-.100,.006,.255);
+    const sub=makeText(.009,0x9ed6e7,-.100,-.015,.255);
     group.traverse(object=>object.layers.set(1));
     group.visible=false;
     handAnchor.add(group);
@@ -1864,10 +1865,10 @@ export function createExhibition(renderer) {
       if(en && !touch && kind!=='dock') handGuideKey.text='UP';
       handGuideHeading.text=en ? 'HX-9  /  GUIDE' : 'HX-9  /  HƯỚNG DẪN';
       handGuideText.text=touch ? (en?'TAP A DISPLAY':'CHẠM VÀO MÀN HÌNH')
-        : kind==='dock' ? (en?'E / VIEW DISPLAYS':'E / XEM BA MÀN')
+        : kind==='dock' ? (en?'PRESS E OR CHOOSE A DISPLAY':'NHẤN E HOẶC CHỌN MÀN')
         : (en?'MOVE TO A DISPLAY':'RÊ CHUỘT ĐỂ CHỌN MÀN');
       handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
-        : kind==='dock' ? (recruiter?(en?'PROJECT KEYS ON BEZELS':'ĐỔI DỰ ÁN Ở VIỀN MÀN'):(en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM'))
+        : kind==='dock' ? (en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM')
         : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
       handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
       handGuide.visible=true;guideTarget=1;
@@ -2128,6 +2129,13 @@ export function createExhibition(renderer) {
     // Cockpit view: the pointer is not a tool here, so it is not shown and it
     // does not move the eye. E is what opens the displays.
     if (mode === 'dock') {
+      if (recruiter) {
+        const hit = pointer.inside && pick(pointer.x, pointer.y);
+        const result = hit ? triad.pointer(hit.index, hit.u, hit.v, false) : null;
+        if (!hit) triad.leave();
+        if (canvas) canvas.style.cursor = result?.cursor ?? 'default';
+        return;
+      }
       if (canvas) canvas.style.cursor = 'none';
       triad.leave();
       return;
@@ -2218,7 +2226,7 @@ export function createExhibition(renderer) {
     pairKey = '';
     // Leaving the canvas is one of the two ways out of a display.
     if (introCompleted && mode !== 'dock') liftOut();
-    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+    if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
   };
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
@@ -2228,8 +2236,17 @@ export function createExhibition(renderer) {
     // reading view (phones have no E) and any other tap is the launch prompt the
     // canopy is already showing. Enter and J launch too.
     if (mode === 'dock') {
-      if (hit && [0, 2, 3].includes(hit.index)) { focusScreen(hit.index); return; }
-      if (gate.ready) window.dispatchEvent(new Event('orbita-hx9-enter'));
+      if (hit && [0, 2, 3].includes(hit.index)) {
+        if (recruiter) {
+          // Printed controls are real from the seat; only plain glass reframes.
+          triad.flush();
+          const region = triad.regionAt(hit.index, hit.u, hit.v);
+          if (region?.kind === 'deck') { activate(hit); return; }
+        }
+        focusScreen(hit.index);
+        return;
+      }
+      if (!recruiter && gate.ready) window.dispatchEvent(new Event('orbita-hx9-enter'));
       return;
     }
     if (hit) { activate(hit); return; }
@@ -2261,7 +2278,7 @@ export function createExhibition(renderer) {
     pointer.dirty = true;
     pointer.armed = false;
     pointer.anchorY = pointer.y;
-    if (canvas) canvas.style.cursor = mode === 'dock' ? 'none' : 'default';
+    if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
     if (mode === 'dock' || mode === 'all') showHand(mode === 'dock' ? 'dock' : 'reading');
     else hideHand(true);
   };

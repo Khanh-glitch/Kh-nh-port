@@ -5,11 +5,11 @@ const safe=(s)=>{try{const u=new URL(s,location.href);return u.protocol==='https
 function link(title,url,cls='mrd-button'){
  const a=el('a',cls,title+' ↗');a.href=safe(url)??'#';a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-export function poster(w,{eager=false}={}) {
+export function poster(w,{eager=false,art=null}={}) {
  const a=el('div','mrd-poster');a.style.setProperty('--tone',w.color);
  const initial=w.name.split(/\s+/).map(x=>x.match(/\p{L}/u)?.[0]??'').filter(Boolean).slice(0,3).join('').toUpperCase();
  a.append(el('span',null,initial));
- if(w.image){const i=el('img');i.alt='';i.loading=eager?'eager':'lazy';i.decoding='async';i.dataset.pending="1";i.onload=()=>{delete i.dataset.pending;};i.onerror=()=>i.remove();i.src=file(w.image);if(i.complete&&i.naturalWidth)delete i.dataset.pending;a.append(i);}
+ if(art||w.image){const i=el('img');i.alt='';i.loading=eager?'eager':'lazy';i.decoding='async';i.dataset.pending="1";i.onload=()=>{delete i.dataset.pending;};i.onerror=()=>i.remove();i.src=file(art||w.image);if(i.complete&&i.naturalWidth)delete i.dataset.pending;a.append(i);}
  return a;
 }
 function blocks(root,w,blocks){
@@ -55,6 +55,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  assetModal.addEventListener('close',()=>{if(assetModal.open)return;assetModal.replaceChildren();if(zoomFocus?.isConnected)zoomFocus.focus({preventScroll:true});zoomFocus=null;});
  for(const t of ['keydown','keyup'])assetModal.addEventListener(t,e=>e.stopPropagation());
  let revision=0,prevFocus=null,scope='all',find='',timer=0;
+ const overlayState=open=>{if(parent!==window)parent.postMessage({type:'MENNIVERSE_DECK_MODAL',open},location.origin);};
  function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');}
  // Release video buffers/audio or a running game before clearing its panel.
  function stopPanelMedia(){
@@ -65,7 +66,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  panel.addEventListener('cancel',event=>{event.preventDefault();close();});
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
  // Native close is dispatched asynchronously; a newly reopened catalogue owns its contents.
- panel.addEventListener('close',()=>{if(panel.open)return;stopPanelMedia();revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
+ panel.addEventListener('close',()=>{if(panel.open)return;stopPanelMedia();revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';overlayState(false);(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
  for(const typ of ['keydown','keyup'])panel.addEventListener(typ,e=>e.stopPropagation());
  function open(mode,opener=null){
   const w=getWork();if(!w)return;
@@ -79,7 +80,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   const title=el('h2',null,mode==='archive'?'Tất cả dự án':w.name);title.id='mrd-dialog-title';heading.append(title);
   const quit=button('Đóng ×',close);quit.autofocus=mode!=='archive';top.append(heading,quit);panel.append(top);
   if(mode==='archive')buildArchive();else if(mode==='read')buildRead(w,now);else buildMedia(w);
-  if(!panel.open)panel.showModal();
+  if(!panel.open){panel.showModal();overlayState(true);}
   panel.querySelector(mode==='archive'&&!matchMedia('(pointer:coarse)').matches?'input':'.mrd-dialog-head button')?.focus({preventScroll:true});
  }
  function buildArchive(){
@@ -89,10 +90,12 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   function render(){
    const query=normalize(find.trim());const results=catalog.filter(v=>(scope==='all'||scope===v.type)&&(!query||normalize(v.name+' '+v.tagline+' '+v.role).includes(query)));
    summary.textContent=results.length+' / '+catalog.length+' dự án';list.replaceChildren();
-   for(const w of results){
+   for(const [position,w] of results.entries()){
+    const art=w.cover||w.jacket||null;
     const card=button('',()=>{choose(w.id);close();},'mrd-card');card.style.setProperty('--tone',w.color);
+    card.dataset.work=w.id; if(w.cover)card.classList.add('mrd-card-original');
     if(w.id===getWork()?.id)card.setAttribute('aria-current','true');
-    card.append(poster(w),el('span','mrd-kicker',labels[w.type]??'Tác phẩm'),el('strong',null,w.name));list.append(card);
+    card.append(poster(w,{art,eager:Boolean(art)||position<6}),el('span','mrd-kicker',labels[w.type]??'Tác phẩm'),el('strong',null,w.name));list.append(card);
    }
    if(!results.length)list.append(el('p','mrd-empty','Không tìm thấy dự án. Thử tên khác hoặc bỏ bộ lọc.'));
   }
@@ -157,5 +160,5 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   if(bezel.hidden===!!count)bezel.hidden=!count;
   if(all.hidden===!count)all.hidden=!!count;
  }
- return {open,update,displaySwitches,visible:on=>{if(dock.hidden===on)dock.hidden=!on;if(!on)displaySwitches(null);},dispose:()=>{clearTimeout(timer);close();panel.remove();assetModal.remove();dock.remove();bezel.remove();stylesheet.remove();}};
+ return {open,update,displaySwitches,visible:on=>{if(dock.hidden===on)dock.hidden=!on;if(!on)displaySwitches(null);},dispose:()=>{clearTimeout(timer);close();overlayState(false);panel.remove();assetModal.remove();dock.remove();bezel.remove();stylesheet.remove();}};
 }

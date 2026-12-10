@@ -76,3 +76,14 @@
 @media(pointer:coarse){.mrd-bezel-switch{height:44px;margin-top:-22px;transform-origin:13px 22px;}.mrd-bezel-switch.mrd-bezel-flip{transform-origin:103px 22px;}}
 
 @media(prefers-reduced-motion:reduce){.mrd-bezel-switch,.mrd-dialog *, .mrd-dock *{transition:none!important;scroll-behavior:auto!important;}}
+
+/* A consistent reading layer; original bezel, materials and hull are untouched. */
+.editorial-review .mrd-dialog{--edge:#a2c8d34f;--ink:#f1f5ee;--mute:#b9cfd0;border-radius:5px;background:linear-gradient(150deg,#182527,#0b161c 55%);}
+.editorial-review .mrd-dialog-head{background:#142229f5;}
+.editorial-review .mrd-dialog-head h2{font-family:'Segoe UI',system-ui,sans-serif;font-weight:760;letter-spacing:-.028em;}
+.editorial-review .mrd-card-original .mrd-poster img{object-fit:contain;background:#173335;}
+.editorial-review .mrd-card{background:#132229;border-radius:3px;}
+.editorial-review .mrd-card:hover,.editorial-review .mrd-card[aria-current=true]{background:#1d343b;border-color:#afd3db;}
+.editorial-review .mrd-search{background:#0b1b22;}
+.editorial-review .mrd-poster{border-radius:1px;}
+.editorial-review .mrd-button,.editorial-review .mrd-filter{border-radius:2px;}
