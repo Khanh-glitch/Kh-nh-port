@@ -1522,6 +1522,13 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
+  const [shipGpuReleased, setShipGpuReleased] = useState(() => (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
+  useEffect(() => {
+    const sync=()=>setShipGpuReleased((window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
+    window.addEventListener('orbita-ship-gpu-released',sync)
+    sync()
+    return ()=>window.removeEventListener('orbita-ship-gpu-released',sync)
+  }, [])
   const [exhibitsReady, setExhibitsReady] = useState(false)
   const [skyReady, setSkyReady] = useState(false)
   // The campus replaces the island outright. Two exhibits kept showing through
@@ -1587,11 +1594,15 @@ export function Experience() {
       // before READY. Once confirmed, demand mode releases hidden GPU time
       // to HX-9, with no visible-resolution framebuffer jump on reveal.
       frameloop={phase === 'intro' ? 'demand' : 'always'}
-      dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
+      dpr={phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
       onCreated={({gl}) => {
+        gl.domElement.addEventListener('webglcontextlost', () => {
+          ;(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost=true
+          window.dispatchEvent(new Event('orbita-island-context-lost'))
+        }, {once:true})
         const query=new URLSearchParams(window.location.search)
         gl.debug.checkShaderErrors = query.get('shaderDebug')==='1' ||
           (query.get('entryAsyncCompile')==='0' && query.get('shaderDebug')!=='0')
@@ -1599,7 +1610,7 @@ export function Experience() {
     >
       <TabVisibilityRender mode={phase === 'intro' ? 'demand' : 'always'} />
       <IslandShaderPreparation settled={exhibitsReady && skyReady} />
-      <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
+      <HiddenIslandScheduler preparing={phase === 'intro' && (!islandPrepared || (shipGpuReleased && !islandVisibleQualityReady))} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
       <Suspense fallback={null}>
@@ -1629,7 +1640,7 @@ export function Experience() {
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
         {exhibitsReady && skyReady &&
           <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
-        {islandPrepared && !islandVisibleQualityReady &&
+        {islandPrepared && shipGpuReleased && !islandVisibleQualityReady &&
           <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>
     </Canvas>

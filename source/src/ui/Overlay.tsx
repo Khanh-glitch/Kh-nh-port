@@ -106,14 +106,42 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   const [shipStalled, setShipStalled] = useState(false)
   const lastShipFrame = useRef(0)
   const [attempt, setAttempt] = useState(0)
+  const released = useRef(false)
+  const releaseTimer = useRef(0)
+  const [handoffPending, setHandoffPending] = useState(false)
+  const [islandContextLost, setIslandContextLost] = useState(false)
+  const markReleased = useCallback(() => {
+    if (released.current) return
+    released.current = true
+    window.clearTimeout(releaseTimer.current)
+    ;(window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased=true
+    window.dispatchEvent(new Event('orbita-ship-gpu-released'))
+    if (!islandMounted.current) {
+      islandMounted.current=true
+      onSpaceUnavailable()
+    }
+  }, [onSpaceUnavailable])
   const enterReadyIsland = useCallback(() => {
-    // The ship is behind the handoff flash as soon as play starts. Release its
-    // WebGL context immediately instead of keeping it until landing finishes.
-    frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    if (warpStarted.current) return
+    warpStarted.current = true
+    setHandoffPending(true)
+    setShipStalled(false)
     early?.hide()
-    onWarpReveal?.()
-    startGame()
-  }, [onWarpReveal])
+    frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    // A dead iframe cannot acknowledge. Destroy its browsing context before
+    // authorizing the full-size island renderer; never overlap GPU ownership.
+    releaseTimer.current=window.setTimeout(() => {
+      if (released.current) return
+      const old=frame.current
+      if (old) old.src='about:blank'
+      requestAnimationFrame(()=>requestAnimationFrame(markReleased))
+    }, 8000)
+  }, [early,markReleased])
+  useEffect(() => {
+    const lost=()=>setIslandContextLost(true)
+    window.addEventListener('orbita-island-context-lost',lost)
+    return ()=>{window.removeEventListener('orbita-island-context-lost',lost);window.clearTimeout(releaseTimer.current)}
+  }, [])
 
   useEffect(() => {
     const origin = window.location.origin
@@ -165,8 +193,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         }
         return
       }
-      if (data?.type === 'ORBITA_SPACE_RELEASED' && useStore.getState().phase==='playing') {
-        onRetired?.()
+      if (data?.type === 'ORBITA_SPACE_RELEASED' && warpStarted.current) {
+        markReleased()
         return
       }
       if (data?.type === 'ORBITA_SPACE_FRAME_HEALTH' &&
@@ -201,7 +229,6 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       }
       if (data?.type === 'ORBITA_SPACE_WARP_COMPLETE' &&
           engaged.current && entry.current.ready && !warpStarted.current) {
-        warpStarted.current = true
         enterReadyIsland()
       }
     }
@@ -237,7 +264,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const islandRendered = (window as unknown as {__orbitaIslandFirstPaint?:{status?:string}})
         .__orbitaIslandFirstPaint?.status === 'ready'
       if (islandRendered) setIslandReady(true)
-      const ready = islandRendered && shipRendered && !failureRef.current
+      const prepared=(window as unknown as {__orbitaIslandFirstPaint?:{status?:string}}).__orbitaIslandFirstPaint?.status==='preparing-visible-quality'
+      const ready = (prepared || islandRendered) && shipRendered && !failureRef.current
+      if (warpStarted.current && released.current && islandRendered && !(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost && useStore.getState().phase==='intro') {
+        onWarpReveal?.()
+        startGame()
+        onRetired?.()
+      }
       entry.current.ready = ready
       const status = failureRef.current ? 'ship-failed'
         : ready ? 'ready'
@@ -265,14 +298,14 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       // or an ETA. Zero remaining distance requires the real ready frame.
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
-      const progress=ready?100:completedProgress.current
+      const progress=islandRendered?100:completedProgress.current
       const language=entryLanguageRef.current
       const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
         islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island')
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
-        shipRendered, islandReady: islandRendered,
+        shipRendered, islandReady: islandRendered, launchReady: ready, shipGpuReleased: released.current,
         loadingIsMeasured: true,
         shader: (window as unknown as {__orbitaHexShaderPrep?:{status?:string}})
           .__orbitaHexShaderPrep?.status ?? 'not-started',
@@ -317,7 +350,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       window.removeEventListener('message', onMessage)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [attempt, onSpacePresented, enterReadyIsland, failSpace, onRetired, retiring])
+  }, [attempt, onSpacePresented, enterReadyIsland, failSpace, onRetired, retiring, markReleased, onWarpReveal])
 
   useEffect(()=>{
     if(!retiring)return
@@ -352,7 +385,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       islandRequestedAt.current = performance.now()
       // Give the error/retry UI two actual paints before allocating the
       // secondary island GPU context. This is scheduling, not fake progress.
-      requestAnimationFrame(() => requestAnimationFrame(onSpaceUnavailable))
+      enterReadyIsland()
       return
     }
     if (islandReady) { enterReadyIsland() }
@@ -369,6 +402,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   }
 
   const retryShip = () => {
+    if (islandMounted.current || warpStarted.current) { location.reload(); return }
     failureRef.current = null
     setFailure(null)
     setIslandTrouble(false)
@@ -398,6 +432,12 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     aria-hidden={retiring || undefined}
     style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className={'absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white'+(early?' orbita-early-owned':'')}>
+    {(handoffPending || islandContextLost) && !retiring && (
+      <div role="status" style={{position:'absolute',inset:0,zIndex:65,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,background:'#02040a',pointerEvents:'auto',color:'#e5f3ff'}}>
+        <p style={{fontSize:14}}>{islandContextLost ? t('Kết nối đồ họa của đảo bị mất.','The island graphics context was lost.') : t('Đang hoàn tất tiếp đất…','Completing landing…')}</p>
+        {(islandContextLost || islandTrouble) && <><button onClick={()=>location.reload()} style={BTN_PRIMARY}>{t('THỬ LẠI','RETRY')}</button><button onClick={openBasicPortfolio} style={BTN}>{t('HỒ SƠ CƠ BẢN','BASIC PORTFOLIO')}</button></>}
+      </div>
+    )}
     {!early && <iframe key={attempt} ref={frame}
       src={(() => {
         const query = new URLSearchParams(window.location.search)
