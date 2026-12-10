@@ -37,7 +37,7 @@ const newWorks = [
   points:['Lúc thả, vật bắt đầu rơi từ đúng vị trí đã thấy khi giữ để thao tác có thể dự đoán.',
   'Giữ chuyển động mặt nước và những lớp âm nhỏ để người chơi nghe, thấy được hệ quả.',
   'Tách trải nghiệm giữ–căn–thả khỏi phần trang trí: người chơi phải hiểu thao tác ngay lượt đầu.'],
-  image:'deck-ripple.webp', kind:'play', target:'https://ripple-five-xi.vercel.app/', readme:'ripple',
+  image:'deck-ripple.webp', cover:'deck-ripple-readme-cover.webp', kind:'play', target:'https://ripple-five-xi.vercel.app/', readme:'ripple',
   source:'https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md',sourceLabel:'README gốc' }
 ];
 export function makeCatalog(content, release={}) {

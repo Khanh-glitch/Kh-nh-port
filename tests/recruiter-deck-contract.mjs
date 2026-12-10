@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {makeCatalog,opening} from '../assets/immersive/src/recruiter-catalog.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'));
@@ -12,6 +13,14 @@ assert.equal(open('for=short'),'ripple');assert.equal(open('for=cinematic'),'her
 assert.equal(open('for=vng&project=mathpath'),'mathpath');
 assert.equal(w('heroes-assemble').kind,'video');assert.equal(w('ragnarok-the-last-island').kind,'video');
 assert.equal(w('ripple').kind,'play');assert.equal(w('apex-chaos').kind,'play');
+assert.equal(w('ripple').image,'deck-ripple.webp','center keeps the native playable poster');
+assert.equal(w('ripple').cover,'deck-ripple-readme-cover.webp');
+const rippleCover=readFileSync(new URL('../assets/immersive/portfolio/'+w('ripple').cover,import.meta.url));
+assert.equal(createHash('sha256').update(rippleCover).digest('hex'),'781b86865edd002a2d681fcbed79d7e93453e760d09bb543b282932b7bfa5196','use original public README cover, not a reconstructed or cropped asset');
+const bezelUI=read('assets/immersive/src/recruiter-ui.js'), exhibit=read('assets/immersive/src/exhibition.js');
+assert.ok(bezelUI.includes('[[2,\'trái\'],[0,\'giữa\'],[3,\'phải\']]'));
+assert.ok(bezelUI.includes("open('archive',key)"));
+assert.ok(exhibit.includes('bezelKeys=new Map([[2,[.069,.094,.021]],[0,[.18,.134,.0245]],[3,[.069,.094,.021]]])'));
 const privateOrigin=/https?:\/\/(?:www\.)?github\.com\/Khanh-glitch\/(?:APEX-CHAOS|Heroes-Assemble|Soul-of-Hero)(?=$|[/?#'"&<>\s])/i;
 const oldRPG=/https?:\/\/(?:soul-of-hero\.vercel\.app|khanh-glitch\.github\.io\/Soul-of-Hero\/)/i;
 for(const n of ['index.html','source/public/quick/index.html','assets/immersive/index.html','assets/immersive/portfolio/cockpit_content.json','assets/immersive/src/cockpit-public-content.js','assets/immersive/portfolio/deck/readme-heroes.json','assets/immersive/portfolio/deck/readme-apex.json','assets/immersive/portfolio/deck/readme-ragnarok.json']){

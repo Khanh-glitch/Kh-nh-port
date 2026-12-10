@@ -57,3 +57,20 @@
 .mrd-poster img[data-pending]{opacity:0}.mrd-open{display:none}@media(max-width:580px){.mrd-open{display:inline-flex}.mrd-dock .mrd-current{display:none}}
 
 .mrd-image-zoom{padding:0;border:0;background:transparent;cursor:zoom-in;display:block;width:100%;margin:9px 0}.mrd-image-dialog{padding:12px;max-width:min(1150px,calc(100vw - 26px))}.mrd-image-dialog button{display:flex;margin-left:auto;margin-bottom:10px}.mrd-image-full{display:block;max-width:100%;max-height:78dvh;object-fit:contain;margin:auto}
+
+/* Project controls ride the three native dashboard keycaps; the small plaque intentionally inherits the ship's hard surfaces. */
+.mrd-bezel-layer{position:fixed;inset:0;z-index:47;pointer-events:none;--switch-light:#bdefff;--switch-text:#f0fcff;}
+.mrd-bezel-layer[hidden],.mrd-bezel-switch[hidden],.mrd-dock [hidden]{display:none!important;}
+.mrd-bezel-switch{position:absolute;left:0;top:0;width:116px;height:40px;margin:-20px 0 0 -13px;padding:0;transform-origin:13px 20px;display:flex;align-items:center;gap:4px;color:var(--switch-text);background:none;border:0;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.mrd-bezel-switch.mrd-bezel-flip{margin-left:-103px;transform-origin:103px 20px;flex-direction:row-reverse;}
+.mrd-bezel-cap{position:relative;flex:0 0 26px;height:14px;box-sizing:border-box;border:1px solid #bfe9f3c9;border-bottom-color:#4b7a8c;border-radius:2px;background:linear-gradient(180deg,#8ec8dc 0%,#24475a 37%,#102b3c 65%,#437387 100%);box-shadow:0 0 5px #81d7ffa8,0 1px 2px #02090d,inset 0 1px 1px #e1f8fa;}
+.mrd-bezel-cap::after{content:'';position:absolute;inset:4px 7px 4px 7px;background:var(--switch-light);box-shadow:0 0 5px var(--switch-light);border-radius:1px;}
+.mrd-bezel-engraving{display:inline-block;flex:none;box-sizing:border-box;padding:4px 6px;border:1px solid #a3c8d053;border-top-color:#abccd29f;border-bottom-color:#1e3240;border-radius:2px;color:inherit;background:linear-gradient(#355062,#142c3c 46%,#101e28);box-shadow:0 1px 3px #01080c;text-shadow:0 1px 2px #001219;font:750 10.5px/1.18 'Segoe UI',system-ui,sans-serif;letter-spacing:.035em;white-space:nowrap;text-transform:uppercase;}
+.mrd-bezel-switch:hover .mrd-bezel-engraving,.mrd-bezel-switch:focus-visible .mrd-bezel-engraving{background:linear-gradient(#466a7b,#173743);border-color:var(--switch-light);}
+.mrd-bezel-switch:hover .mrd-bezel-cap::after,.mrd-bezel-switch:focus-visible .mrd-bezel-cap::after{background:white;box-shadow:0 0 9px #bcf5ff;}
+.mrd-bezel-switch:focus-visible{outline:none;}.mrd-bezel-switch:focus-visible .mrd-bezel-engraving{outline:2px solid #b8f1ff;outline-offset:3px;}
+.mrd-dock{--edge:#8cbdcc64;right:auto;left:12px;bottom:max(10px,env(safe-area-inset-bottom));transform:none;padding:5px 6px 5px 11px;border-radius:4px;gap:7px;background:linear-gradient(#2a4253ef,#0d1922ee 66%);box-shadow:inset 0 1px 0 #a1cede52,0 4px 13px #02070d9e;}
+.mrd-dock .mrd-current{min-width:0;padding-inline:4px;font:650 12px/1.25 'Segoe UI',sans-serif;}.mrd-dock .mrd-kicker{font-size:9px;letter-spacing:.08em;}.mrd-dock .mrd-launch,.mrd-dock .mrd-open,.mrd-dock .mrd-project-fallback{min-height:38px;border-radius:3px;}
+.mrd-dock .mrd-launch{color:#ecfbff;background:linear-gradient(#315363,#142d3b);border-color:#8ab8c8b0;box-shadow:inset 0 1px 0 #bfdfed5a;}.mrd-dock .mrd-launch:hover{background:linear-gradient(#386782,#1a3a4d);}
+@media(max-width:420px){.mrd-dock{left:8px;max-width:calc(100vw - 16px);}.mrd-dock .mrd-launch{display:inline-flex;padding-inline:8px;}.mrd-dock .mrd-open{display:none;}}
+@media(pointer:coarse){.mrd-bezel-switch{height:44px;margin-top:-22px;transform-origin:13px 22px;}.mrd-bezel-switch.mrd-bezel-flip{transform-origin:103px 22px;}}

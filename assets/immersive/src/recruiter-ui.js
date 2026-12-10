@@ -5,11 +5,11 @@ const safe=(s)=>{try{const u=new URL(s,location.href);return u.protocol==='https
 function link(title,url,cls='mrd-button'){
  const a=el('a',cls,title+' ↗');a.href=safe(url)??'#';a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-export function poster(w) {
+export function poster(w,{eager=false}={}) {
  const a=el('div','mrd-poster');a.style.setProperty('--tone',w.color);
  const initial=w.name.split(/\s+/).map(x=>x.match(/\p{L}/u)?.[0]??'').filter(Boolean).slice(0,3).join('').toUpperCase();
  a.append(el('span',null,initial));
- if(w.image){const i=el('img');i.alt='';i.loading='lazy';i.decoding='async';i.dataset.pending="1";i.onload=()=>{delete i.dataset.pending;};i.onerror=()=>i.remove();i.src=file(w.image);if(i.complete&&i.naturalWidth)delete i.dataset.pending;a.append(i);}
+ if(w.image){const i=el('img');i.alt='';i.loading=eager?'eager':'lazy';i.decoding='async';i.dataset.pending="1";i.onload=()=>{delete i.dataset.pending;};i.onerror=()=>i.remove();i.src=file(w.image);if(i.complete&&i.naturalWidth)delete i.dataset.pending;a.append(i);}
  return a;
 }
 function blocks(root,w,blocks){
@@ -32,32 +32,39 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./recruiter-deck.css',import.meta.url);document.head.append(stylesheet);
  const dock=el('nav','mrd-dock');dock.hidden=true;dock.setAttribute('aria-label','Điều khiển trưng bày');
  const byId=id=>catalog.find(w=>w.id===id);
- const prev=()=>move(-1),next=()=>move(1);
- const name=el('strong','mrd-current'); name.setAttribute('aria-live','polite');
- const back=button('‹',prev,'mrd-arrow');back.setAttribute('aria-label','Dự án trước');
- const forward=button('›',next,'mrd-arrow');forward.setAttribute('aria-label','Dự án tiếp');
- const all=button('Tất cả '+catalog.length+' dự án',()=>open('archive'));
+ const name=el('strong','mrd-current');name.setAttribute('aria-live','polite');
+ const all=button('Đổi dự án',()=>open('archive'),'mrd-button mrd-project-fallback');all.setAttribute('aria-haspopup','dialog');
  const quick=button('Mở tác phẩm',()=>open('show'),'mrd-open');
  const explore=button('Khám phá đảo',launch,'mrd-launch');
- dock.append(el('span','mrd-kicker','HX–9 / TRƯNG BÀY'),back,name,forward,all,quick,explore);
+ dock.append(el('span','mrd-kicker','HX‑9 / ĐANG XEM'),name,all,quick,explore);
  document.body.append(dock);
- const panel=el('dialog','mrd-dialog');panel.setAttribute('aria-labelledby','mrd-dialog-title'); document.body.append(panel);
+ const panel=el('dialog','mrd-dialog');panel.id='mrd-catalogue-dialog';panel.setAttribute('aria-labelledby','mrd-dialog-title');document.body.append(panel);
+ all.setAttribute('aria-controls',panel.id);
+ const bezel=el('div','mrd-bezel-layer');bezel.hidden=true;
+ const bezelSwitches=new Map();
+ for(const [index,loc] of [[2,'trái'],[0,'giữa'],[3,'phải']]) {
+  const key=button('',()=>open('archive',key),'mrd-bezel-switch');key.dataset.bezelScreen=String(index);key.hidden=true;
+  key.setAttribute('aria-label','Đổi dự án · màn '+loc);key.setAttribute('aria-haspopup','dialog');key.setAttribute('aria-controls',panel.id);
+  key.append(el('span','mrd-bezel-cap'),el('span','mrd-bezel-engraving','Đổi dự án'));
+  bezelSwitches.set(index,key);bezel.append(key);
+ }
+ document.body.append(bezel);
  const assetModal=el('dialog','mrd-dialog mrd-image-dialog');assetModal.setAttribute('aria-label','Ảnh phóng to');document.body.append(assetModal);
  let zoomFocus=null;
  assetModal.addEventListener('click',e=>{if(e.target===assetModal)assetModal.close();});
  assetModal.addEventListener('close',()=>{assetModal.replaceChildren();if(zoomFocus?.isConnected)zoomFocus.focus({preventScroll:true});zoomFocus=null;});
  for(const t of ['keydown','keyup'])assetModal.addEventListener(t,e=>e.stopPropagation());
  let revision=0,prevFocus=null,scope='all',find='',timer=0;
- function move(n){const i=catalog.indexOf(getWork());choose(catalog[(Math.max(0,i)+n+catalog.length)%catalog.length].id);}
  function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');}
  function close(){if(panel.open)panel.close();}
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
  panel.addEventListener('close',()=>{revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
  for(const typ of ['keydown','keyup'])panel.addEventListener(typ,e=>e.stopPropagation());
- function open(mode){
+ function open(mode,opener=null){
   const w=getWork();if(!w)return;
-  if(!panel.open)prevFocus=document.activeElement;
+  if(!panel.open)prevFocus=opener??document.activeElement;
   beforeOverlay();
+  if(mode==='archive'){scope='all';find='';}
   revision++;const now=revision;clearTimeout(timer);
   panel.replaceChildren();panel.dataset.mode=mode;panel.style.setProperty('--tone',w.color);
   const top=el('header','mrd-dialog-head');const heading=el('div');
@@ -129,5 +136,19 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
     if(w.source&&safe(w.source))stage.append(link(w.sourceLabel??'Mở tác phẩm',w.source));panel.append(stage);
   }
  }
- return {open,update,visible:on=>{dock.hidden=!on;},dispose:()=>{clearTimeout(timer);close();panel.remove();assetModal.remove();dock.remove();stylesheet.remove();}};
+ function displaySwitches(points){
+  let count=0;
+  for(const [index,key] of bezelSwitches){
+   const p=points?.get(index);
+   if(key.hidden===!!p)key.hidden=!p;
+   if(!p)continue;
+   count++;
+   const transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0) rotate('+p.angle.toFixed(2)+'deg)';
+   if(key.style.transform!==transform)key.style.transform=transform;
+   key.classList.toggle('mrd-bezel-flip',p.flip);
+  }
+  if(bezel.hidden===!!count)bezel.hidden=!count;
+  if(all.hidden===!count)all.hidden=!!count;
+ }
+ return {open,update,displaySwitches,visible:on=>{if(dock.hidden===on)dock.hidden=!on;if(!on)displaySwitches(null);},dispose:()=>{clearTimeout(timer);close();panel.remove();assetModal.remove();dock.remove();bezel.remove();stylesheet.remove();}};
 }

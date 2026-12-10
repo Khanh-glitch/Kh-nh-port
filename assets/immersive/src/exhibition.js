@@ -1867,7 +1867,7 @@ export function createExhibition(renderer) {
         : kind==='dock' ? (en?'PRESS E OR CHOOSE A DISPLAY':'NHẤN E HOẶC CHỌN MÀN')
         : (en?'MOVE TO A DISPLAY':'RÊ CHUỘT ĐỂ CHỌN MÀN');
       handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
-        : kind==='dock' ? (en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM')
+        : kind==='dock' ? (recruiter?(en?'CHANGE PROJECT ON ANY SCREEN BEZEL':'ĐỔI DỰ ÁN TRÊN VIỀN MỖI MÀN'):(en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM'))
         : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
       handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
       handGuide.visible=true;guideTarget=1;
@@ -1915,7 +1915,7 @@ export function createExhibition(renderer) {
        const w=workById(triad.state.selected)??deckCatalog[0];
        panels.get(2).innerHTML="<h2>"+esc(tx(person.name))+"</h2><p>Thiết kế trải nghiệm · Sản xuất sáng tạo</p><h3>"+esc(w.name)+"</h3><p>"+esc(w.tagline)+"</p>";
        panels.get(0).innerHTML="<h2>"+esc(w.name)+"</h2><p>"+esc(w.hook)+"</p><button data-deck=\"show\" type=\"button\">"+(w.kind==="play"?"Chơi thử":"Xem tác phẩm")+"</button><button data-deck=\"archive\" type=\"button\">Tất cả dự án</button>";
-       panels.get(3).innerHTML="<h2>Hồ sơ tác phẩm</h2><p>"+esc(w.role)+"</p><button data-deck=\"read\" type=\"button\">Đọc hồ sơ</button>";
+       panels.get(3).innerHTML="<h2>Phần việc của Khánh</h2><p>"+esc(w.role)+"</p><button data-deck=\"read\" type=\"button\">Đọc hồ sơ</button>";
        return;
     }
     const identity = panels.get(2);
@@ -2198,7 +2198,14 @@ export function createExhibition(renderer) {
     const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 730 : 1;
     triad.lite.wheel(event.deltaY * factor); triad.mark(0); event.preventDefault();
   };
-  const onPointerLeave = () => {
+  const onPointerLeave = event => {
+    // The visible physical bezel key is a sibling of the renderer. Reaching
+    // it is still an interaction with this panel, not an exit gesture.
+    if (event.relatedTarget?.closest?.('.mrd-bezel-switch')) {
+      pointer.inside=false;pointer.dirty=false;pointer.armed=false;
+      triad.leave();
+      return;
+    }
     pointer.inside = false; pointer.dirty = true;
     if (litePointerId !== null) { triad.lite?.pointer('cancel', 0, 0); litePointerId = null; }
     pairKey = '';
@@ -2343,10 +2350,39 @@ export function createExhibition(renderer) {
     triad.flush();
   }
   const guideEye = new THREE.Vector3(), guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2();
+  // Real upper-right keys from dashboard.glb (nodes 132, 42, 168).
+  // These coordinates are in their sibling screen's local space, including
+  // its -0.001 m inset. They remain attached as the viewer leans in or out.
+  const bezelKeys=new Map([[2,[.069,.094,.021]],[0,[.18,.134,.0245]],[3,[.069,.094,.021]]]);
+  const bezelAnchor=new THREE.Vector3(), bezelTangent=new THREE.Vector3(), bezelEye=new THREE.Vector3();
+  const bezelPoints=new Map();
+  function projectBezel(camera,width,height) {
+    if(!deck||!canvas)return;
+    if(width<290||height<240){deck.displaySwitches(null);return;}
+    const clip=canvas.getBoundingClientRect(), vw=clip.width, vh=clip.height;
+    if(!vw||!vh){deck.displaySwitches(null);return;}
+    bezelPoints.clear();
+    for(const [index,a] of bezelKeys){
+      const mesh=surfaces.get(index)?.mesh;
+      if(!mesh?.visible)continue;
+      bezelAnchor.fromArray(a).applyMatrix4(mesh.matrixWorld);
+      if(bezelEye.copy(bezelAnchor).applyMatrix4(camera.matrixWorldInverse).z>=-.05)continue;
+      bezelAnchor.project(camera);
+      bezelTangent.set(a[0]+.028,a[1],a[2]).applyMatrix4(mesh.matrixWorld).project(camera);
+      const x=clip.left+(bezelAnchor.x+1)*vw*.5,y=clip.top+(1-bezelAnchor.y)*vh*.5;
+      if(bezelAnchor.z< -1||bezelAnchor.z>1||x<clip.left+11||x>clip.right-11||y<clip.top+11||y>clip.bottom-11)continue;
+      const dx=(bezelTangent.x-bezelAnchor.x)*vw,dy=(bezelAnchor.y-bezelTangent.y)*vh;
+      if(dx<.5)continue;
+      const angle=THREE.MathUtils.clamp(Math.atan2(dy,dx)*180/Math.PI,-11,11);
+      bezelPoints.set(index,{x,y,angle,flip:x>clip.right-113});
+    }
+    deck.displaySwitches(bezelPoints);
+  }
   function project(camera, width, height) {
     if (disposed) return;
     cameraRef = camera;
     if (parked || !introCompleted) return;
+    projectBezel(camera,width,height);
     if (handGuide?.visible) {
       // Keep a real cabin anchor, with a narrower, higher installation on
       // portrait screens so the hologram stays in view above the instruments.

@@ -15,3 +15,9 @@ The three HX-9 display meshes stay on the existing WebGL pipeline. A work switch
 
 
 APEX CHAOS has a separate, private delivery change. Quick entry is gated until the live APEX URL with `?play=portfolio-duel` is confirmed to open Newbot vs. Hunter. During review, the existing public APEX URL still plays in its default mode. Release order: deploy and test the APEX change after approval, then turn on the shared portfolio release flag and check the live route again. Keep the showcase repo docs and images only.
+
+## Reviewer refinement: hardware project controls
+
+- The upper-right cap on each physical dashboard monitor opens the same 22-project catalogue. The projected targets use the original dashboard GLB bezel positions; entering a cap does not trigger the pointer-exit gesture. The overview and each focused display use the same control, with keyboard focus restored after close. The 2D layout has a plain equivalent.
+- The three panes now separate identity and cover (left), play or watch (center), and concrete contributions plus the full project dossier (right). RIPPLE’s left artwork is the unmodified first README image, [Stillwater chapter cover](https://github.com/Khanh-glitch/RIPPLE/blob/main/docs/showcase/portrait/cover.webp). The center retains the existing live-play poster.
+- Preview acceptance: desktop 1536 × 940 in Edge, real pointer clicks on each original cap in cockpit overview and each focused view; 22 projects, synchronized selection and restored keyboard focus. 2D preview tested by touch at 390 × 844.
