@@ -92,7 +92,7 @@ export function createDeckPainter(invalidate) {
   const x=94,available=w-2*x;
   const roleLines=wrap(c,role.toUpperCase(),x,443,available,39,44,2,tone,display,755);
   if(decision){
-   const y=449+roleLines;
+   const y=485+roleLines;
    wrap(c,decision,x,y,available,70,75,2,paper,display,790);
   }
   if(payoff&&roleLines<70){wrap(c,payoff,x+10,688,available-10,39,42,2,washed,display,620);}
