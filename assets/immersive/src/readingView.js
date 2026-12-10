@@ -60,6 +60,8 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    else if(d==='dock'){pair=null;setMode('dock');}
  };
  const key=e=>{
+  // Let native modal Escape close media/README/catalogue before any flight shortcut.
+  if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
   else if(e.code==='Escape'){e.preventDefault();setMode('dock');}

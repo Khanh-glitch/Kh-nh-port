@@ -56,15 +56,21 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  for(const t of ['keydown','keyup'])assetModal.addEventListener(t,e=>e.stopPropagation());
  let revision=0,prevFocus=null,scope='all',find='',timer=0;
  function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');}
- function close(){if(panel.open)panel.close();}
+ // Release video buffers/audio or a running game before clearing its panel.
+ function stopPanelMedia(){
+  for(const v of panel.querySelectorAll('video.mrd-video')){v.pause();v.removeAttribute('src');v.load();v.remove();}
+  for(const f of panel.querySelectorAll('iframe.mrd-player'))f.remove();
+ }
+ function close(){if(panel.open){stopPanelMedia();panel.close();}}
+ panel.addEventListener('cancel',event=>{event.preventDefault();close();});
  panel.addEventListener('click',e=>{if(e.target===panel)close();});
  // Native close is dispatched asynchronously; a newly reopened catalogue owns its contents.
- panel.addEventListener('close',()=>{if(panel.open)return;revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
+ panel.addEventListener('close',()=>{if(panel.open)return;stopPanelMedia();revision++;clearTimeout(timer);panel.replaceChildren();panel.dataset.mode='';(prevFocus instanceof HTMLElement&&prevFocus.isConnected?prevFocus:document.querySelector(".mrd-quick-nav button")??all).focus({preventScroll:true});});
  for(const typ of ['keydown','keyup'])panel.addEventListener(typ,e=>e.stopPropagation());
  function open(mode,opener=null){
   const w=getWork();if(!w)return;
   if(!panel.open)prevFocus=opener??document.activeElement;
-  beforeOverlay();
+  beforeOverlay();stopPanelMedia();
   if(mode==='archive'){scope='all';find='';}
   revision++;const now=revision;clearTimeout(timer);
   panel.replaceChildren();panel.dataset.mode=mode;panel.style.setProperty('--tone',w.color);
@@ -130,7 +136,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
     frame.src=w.target;panel.append(frame);
     const row=el('div','mrd-actions');row.append(el('p',null,w.matchReady?'Nhấn Start trong game để vào trận Newbot vs Hunter.':'Chạm trong game để bắt đầu. Nếu game không tải trong khung, mở bản chơi riêng.'),link('Mở game ở tab mới',w.target));panel.append(row);
   }else if(w.clip){
-    const v=el('video','mrd-video');v.src=file(w.clip);v.playsInline=true;v.controls=true;v.preload='metadata';
+    const v=el('video','mrd-video');v.src=file(w.clip);v.playsInline=true;v.controls=true;v.defaultMuted=true;v.muted=true;v.preload='metadata';
     if(w.image)v.poster=file(w.image);panel.append(v);void v.play().catch(()=>{});
   }else {
     const stage=el('div','mrd-media-still');stage.append(poster(w),el('p',null,w.summary||w.tagline));
