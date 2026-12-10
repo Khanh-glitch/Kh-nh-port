@@ -49,7 +49,7 @@ export const ISLAND_FACTS: Record<string, string> = {
   rubik: 'UEH · 2023–2026',
   robot: '4 bệ máy game',
   stage: '3 chương trình',
-  cinema: '6 phim',
+  cinema: '8 phim · 2 trailer tuyển chọn',
   products: '5 sản phẩm',
   beacon: '3 kênh · 6 mạng xã hội',
 }
@@ -200,10 +200,12 @@ export const PANELS: Record<PanelId, PanelContent> = {
     id:'cinema',
     kicker:'RẠP PHIM',
     title:'Phim & nội dung',
-    subtitle:'Tuyển tập sáu tác phẩm phim ngắn, phim tài liệu và nội dung xã hội.',
+    subtitle:'Hai trailer gameplay tuyển chọn, cùng sáu phim ngắn, phim tài liệu và nội dung xã hội.',
     body:[],
     stats:[],
     items:[
+      { name:'Heroes Assemble · Cinematic Game Trailer (Demo)', meta:'01 · TRAILER TUYỂN CHỌN', desc:'' },
+      { name:'SCAMMAZE · Cinematic Gameplay Trailer', meta:'02 · TRAILER TUYỂN CHỌN', desc:'' },
       { name:'China Town', meta:'PHIM', desc:'' },
       { name:'Crowd Effect Experiment', meta:'PHIM', desc:'' },
       { name:'Thanh Âm Của Hòa Bình', meta:'PHIM', desc:'' },
@@ -256,7 +258,7 @@ export const PANELS: Record<PanelId, PanelContent> = {
     items:[
       { name:'MENNIVERSE', meta:'TRẢI NGHIỆM TRỰC TIẾP · PAGES.DEV', desc:'', url:'https://menniverse.pages.dev/' },
       { name:'APEX CHAOS', meta:'CHƠI TRỰC TIẾP · PAGES.DEV', desc:'', url:'https://apex-chaos.pages.dev/' },
-      { name:'Ragnarok: The Last Island', meta:'CHƠI TRỰC TIẾP TRÊN WEB', desc:'', url:'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html' },
+      { name:'Ragnarok: The Last Island', meta:'HỒ SƠ CÔNG KHAI', desc:'', url:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND' },
       { name:'EventFlow Pro', meta:'CÔNG CỤ SỰ KIỆN', desc:'' },
       { name:'MathPath', meta:'HỌC TOÁN TRỰC TUYẾN', desc:'', url:'https://mathpath.mencan308.workers.dev/' },
     ],

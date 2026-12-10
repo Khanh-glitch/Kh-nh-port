@@ -16,7 +16,7 @@ assert(begin>=0&&end>begin,'Original island map missing')
 const map=JSON.parse(html.slice(begin+tag.length,end)), before={...map}
 const frozen=JSON.parse(readFileSync(frozenPath,'utf8'))
 const must=['scene/Cinema','scene/cinema/pickList','scene/cinema/editing-program']
-const selectable=new Set([...must,'scene/cinema/ExteriorBanner','scene/Robot','scene/robot/RobotExhibits','content'])
+const selectable=new Set([...must,'scene/cinema/ExteriorBanner','scene/Robot','scene/NativeGameShowcase','scene/ShowcaseWarmup','content'])
 const paths=new Set([...must,...process.argv.slice(2)])
 assert([...paths].every(key=>selectable.has(key)), 'Unexpected island module request')
 for(const key of paths)map['orbita/'+key]??='pending'

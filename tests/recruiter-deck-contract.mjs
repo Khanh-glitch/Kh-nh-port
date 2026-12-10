@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {EDITING_TRAILERS,driveFilmUrl} from '../assets/immersive/src/editing-program.js';
 import {makeCatalog,opening,projectStage} from '../assets/immersive/src/recruiter-catalog.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'));
@@ -45,4 +46,25 @@ const readingImport=read('assets/immersive/index.html').match(/"ship\/readingVie
 assert.ok(readingImport,'active cockpit requires its standalone reading-camera import');
 assert.equal(Buffer.from(readingImport[1],'base64').toString('utf8').replace(/\r\n/g,'\n'),read('assets/immersive/src/readingView.js').replace(/\r\n/g,'\n'),'standalone reading camera must ship the current runtime, not stale inline bytes');
 assert.ok(read('assets/immersive/index.html').includes('./src/cockpit-public-content.js'));
+const editingQuery=new URLSearchParams('for=editing&lang=en');
+const editors=makeCatalog(source,{},editingQuery);
+assert.equal(editors.length,23,'the extra featured work is present only in the editing preset');
+assert.deepEqual(editors.slice(0,2).map(x=>x.id),['heroes-assemble','scammaze']);
+assert.equal(opening(editors,editingQuery),'heroes-assemble');
+assert.equal(opening(editors,new URLSearchParams('for=editing&project=scammaze')),'scammaze');
+for(const [i,work] of editors.slice(0,2).entries()){
+ const film=EDITING_TRAILERS[i];
+ assert.equal(work.kind,'trailer');
+ assert.equal(work.source,driveFilmUrl(film.driveId));
+ assert.equal(work.editing.preview,driveFilmUrl(film.driveId,'preview'));
+ assert.equal(work.clip,undefined,'public entry may not ship or point to the local master');
+ assert.equal(work.editing.other,EDITING_TRAILERS[1-i].project);
+ assert.ok(statSync('assets/immersive/portfolio/'+film.poster).size<160000);
+}
+const publicIndex=read('index.html');
+const map=JSON.parse(publicIndex.match(/<script id="orbita-embedded-map" type="application\/json">([^<]+)/)[1]);
+const standalone=map['orbita/scene/cinema/editing-program'];
+assert.equal(Buffer.from(standalone.split(',')[1],'base64').toString('utf8'),read('assets/immersive/src/editing-program.js'));
+assert.doesNotMatch(read('assets/immersive/src/editing-program.js'),/127\.0\.0\.1|\/__review\/media\//);
+assert.match(read('assets/immersive/src/recruiter-ui.js'),/if\(!v\.videoWidth\)fallback\(\)/);
 console.log('MENNIVERSE_RECRUITER_DECK_PASS 22 projects; entry presets; no original source links or protected RPG play links');

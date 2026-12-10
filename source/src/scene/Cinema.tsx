@@ -30,8 +30,8 @@ const cinemaLang = (vi: string, en: string) => {
   try { return (new URLSearchParams(location.search).get('lang') || localStorage.getItem('menniverse.cockpit.locale')) === 'en' ? en : vi }
   catch { return vi }
 }
-const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string; featured?: boolean }[] = [
-  ...EDITING_TRAILERS.map(f => ({ id: f.driveId, label: f.screenTitle, src: nativeEditingFilm(f.driveId), featured: true })),
+const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string; featured?: boolean; codec?: string }[] = [
+  ...EDITING_TRAILERS.map(f => ({ id: f.driveId, label: f.screenTitle, src: nativeEditingFilm(f.driveId), featured: true, codec: f.codec })),
 
   { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
   { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
@@ -168,6 +168,10 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
   useEffect(() => {
     const film = index === null ? null : PROJECT_FILMS[index]
     if (!film?.src || phase !== 'idle') return
+    if (film.codec && !media.video.canPlayType('video/mp4; codecs="' + film.codec + '"')) {
+      onFail(cinemaLang('Định dạng gốc không phát được trên trình duyệt này','The original format cannot play in this browser'))
+      return
+    }
     audio.prepare()
     audio.setMuted(useStore.getState().muted)
     const bus = audio.createBus('cinema-film', worldPos(ex, 0, 2.95, -5.8), { ref: 4, rolloff: 1.4, maxDist: 75, reverb: 0.45, gain: 0.9 })
@@ -229,18 +233,27 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
     const video = media.video
     useFilmFrame.setState({ ready: false })
     const frame = () => {
-      if (video.videoHeight) setAspect(video.videoWidth / video.videoHeight)
+      if (!video.videoWidth || !video.videoHeight) return
+      setAspect(video.videoWidth / video.videoHeight)
       useFilmFrame.setState({ ready: true })
+    }
+    const metadata = () => {
+      if (index !== null && PROJECT_FILMS[index]?.featured && !video.videoWidth) {
+        video.pause()
+        onFail(cinemaLang('Không đọc được hình của phim','The film picture could not be decoded'))
+      }
     }
     const failed = () => {
       useFilmFrame.setState({ ready: false })
       if (index === null || !PROJECT_FILMS[index]?.src) return
       onFail('Phim không tải được trên đường truyền này.')
     }
+    video.addEventListener('loadedmetadata', metadata)
     video.addEventListener('loadeddata', frame)
     video.addEventListener('playing', frame)
     video.addEventListener('error', failed)
     return () => {
+      video.removeEventListener('loadedmetadata', metadata)
       video.removeEventListener('loadeddata', frame)
       video.removeEventListener('playing', frame)
       video.removeEventListener('error', failed)

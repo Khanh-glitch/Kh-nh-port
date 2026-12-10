@@ -75,7 +75,7 @@ function editorialWork(base,film,slot,other){
    role,hook:heading,tagline:heading,summary:base?.summary??'Trailer gameplay của SCAMMAZE.',points:base?.points??[],
    en:{...base?.en,role:roleEn,hook:heading,tagline:heading,summary:base?.en?.summary??'The SCAMMAZE gameplay trailer.',points:base?.en?.points??[],sourceLabel:'Open original trailer'},
    source,sourceLabel:'Mở trailer gốc', image:film.poster, jacket:base?.jacket??film.poster, clip:nativeEditingFilm(film.driveId),
-   editing:{slot,id:film.driveId,preview:driveFilmUrl(film.driveId,'preview'),other:other.project,otherName:other.screenTitle}, kind:'trailer',silent:false};
+   editing:{slot,id:film.driveId,codec:film.codec,preview:driveFilmUrl(film.driveId,'preview'),other:other.project,otherName:other.screenTitle}, kind:'trailer',silent:false};
 }
 export function makeCatalog(content, release={}, query=typeof window==='undefined'?null:deckQuery()) {
  const original = content.works.map(w=>{

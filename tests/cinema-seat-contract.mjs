@@ -15,7 +15,7 @@ try {
   picker:'source/src/scene/cinema/pickList.ts',
  })) {
   files[name]=join(dir,name+'.mjs')
-  await esbuild.build({entryPoints:[entry],outfile:files[name],bundle:true,format:'esm',banner:{js:''}})
+  await esbuild.build({entryPoints:[entry],outfile:files[name],bundle:true,nodePaths:process.env.MENNIVERSE_TEST_NODE_MODULES?[process.env.MENNIVERSE_TEST_NODE_MODULES]:[],format:'esm',banner:{js:''}})
  }
  const {pathToFileURL}=await import('node:url')
  const F=(n)=>import(pathToFileURL(files[n]))
@@ -113,7 +113,7 @@ try {
  // aim. These are the rules the owner asked for, asserted against the file
  // that has to keep them.
  const {readFileSync}=await import('node:fs')
- const cinema=readFileSync('source/src/scene/Cinema.tsx','utf8')
+ const cinema=readFileSync('source/src/scene/Cinema.tsx','utf8').replace(/\r\n/g,'\n')
  assert.doesNotMatch(cinema, /setProjectFilm\(0\)/, 'approaching the room must not start the first featured film')
  assert.match(cinema, /useSeat\.getState\(\)\.seated && useSeat\.getState\(\)\.chooser/,
   'keyboard films require a visitor in the seated chooser')

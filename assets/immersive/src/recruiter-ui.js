@@ -148,14 +148,18 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   if(w.clip){
    const v=el('video','mrd-video mrd-editing-player');
    v.playsInline=true;v.controls=true;v.preload='metadata';v.poster=file(w.image);v.src=file(w.clip);
-   v.addEventListener('error',()=>{
-    if(!v.isConnected)return;
-    v.pause();v.removeAttribute('src');v.load();player();
-   },{once:true});
-   stage.append(v);
+   const fallback=()=>{
+    if(v.parentElement!==stage)return;
+    v.pause();v.remove();v.removeAttribute('src');v.load();player();
+   };
+   v.addEventListener('error',fallback,{once:true});
+   v.addEventListener('loadedmetadata',()=>{if(!v.videoWidth)fallback();},{once:true});
+   // HEVC may otherwise report successful audio-only playback with a black picture.
+   if(!v.canPlayType('video/mp4; codecs="'+w.editing.codec+'"'))player();
+   else stage.append(v);
    // This call is still part of the visitor's trusted button press. Should a
    // browser block it, native controls remain available; never unmute later.
-   void v.play().catch(()=>{});
+   if(v.parentElement===stage)void v.play().catch(()=>{});
   }else player();
   panel.append(stage,row);
  }
