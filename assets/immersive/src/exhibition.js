@@ -15,9 +15,9 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
-import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-audience1';
+import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-keys2';
 import { createDeckPainter } from './recruiter-paint.js';
-import { createDeckUI } from './recruiter-ui.js?v=1210-audience1';
+import { createDeckUI } from './recruiter-ui.js?v=1210-keys2';
 import { createSpatialDeck } from './spatial-deck.js?v=1210-entry7';
 
 // Small canvas-2D toolkit shared by every display in the triad.
@@ -1816,8 +1816,8 @@ export function createExhibition(renderer) {
     if (!handAnchor) return false;
     const group = new THREE.Group();
     group.name = 'hx9-spatial-instruction';
-    // Suspended near the windscreen, left of the canopy display. This is a
-    // cabin coordinate: it stays put when the camera turns or approaches.
+    // Real geometry parented to the cabin; frameGuide keeps it inside the
+    // active asymmetric camera frustum before each render.
     group.position.set(-.15, .10, -.20);
     const glow = new THREE.ShaderMaterial({
       uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 } },
@@ -1834,6 +1834,8 @@ export function createExhibition(renderer) {
     const haze = new THREE.Mesh(new THREE.PlaneGeometry(.37,.085),glow);
     haze.position.z=-.003;
     group.add(haze);
+    const backing=new THREE.Mesh(new THREE.PlaneGeometry(.37,.085),new THREE.MeshBasicMaterial({color:0x03121e,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    backing.position.z=-.002;group.add(backing);guideMaterials.push([backing.material,.97]);
     const strokes = new THREE.BufferGeometry();
     strokes.setAttribute('position',new THREE.Float32BufferAttribute([
       -.172,.035,0, -.101,.035,0, -.172,.035,0, -.172,.023,0,
@@ -1853,7 +1855,7 @@ export function createExhibition(renderer) {
       text.fontSize=size; text.maxWidth=width; text.anchorX='left';text.anchorY='middle';
       text.color=color; text.position.set(x,y,.003);
       text.material.transparent=true; text.material.opacity=0; text.material.depthWrite=false;
-      text.material.toneMapped=false; text.material.blending=THREE.AdditiveBlending;
+      text.material.toneMapped=false; text.material.blending=THREE.NormalBlending;
       guideMaterials.push([text.material,1]);group.add(text);return text;
     };
     const key = makeText(.017,0xa4f0ff,-.133,0,.030);
@@ -1869,7 +1871,7 @@ export function createExhibition(renderer) {
     return true;
   }
   function hideHand(immediate=false) {
-    guideTarget=0;
+    guideTarget=0;window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:[]}));
     if (immediate && handGuide) { guideOpacity=0; handGuide.visible=false; }
     clearTimeout(handTimer);
     hand.textContent='';
@@ -1882,23 +1884,23 @@ export function createExhibition(renderer) {
       if(!ensureHandGuide())return;
       const pages=en?[
        ['HI','WELCOME ABOARD','Explore my work here. The island is optional.'],
-       ['01','THREE SCREENS, ONE STORY','Profile · Project · Dossier. Use bezel keys 01–03.'],
-       ['‹ ›','PICK YOUR NEXT PROJECT','Orange arrow keys work from every screen.'],
+       ['01','THE LIT KEYS CHOOSE A SCREEN','01 mint: Profile · 02 blue: Work · 03 violet: Dossier.'],
+       ['‹ ›','WHITE ARROW KEYS: CHANGE PROJECT','The pulsing ‹ and › keys work below every screen. H: help.'],
        ['%','THE ISLAND WARMS UP HERE','The yellow strip shows real readiness. H: replay guide.']
       ]:[
        ['CHÀO','MỪNG BẠN GHÉ THĂM','Xem hồ sơ ngay tại đây. Đảo là chuyến khám phá thêm.'],
-       ['01','BA MÀN HÌNH, MỘT CÂU CHUYỆN','Cá nhân · Tác phẩm · Hồ sơ. Nút viền 01–03 đổi màn.'],
-       ['‹ ›','ĐỔI DỰ ÁN TỪ BẤT KỲ MÀN NÀO','Dùng hai nút mũi tên màu cam ở viền dưới.'],
+       ['01','NÚT SÁNG ĐỂ CHỌN MÀN HÌNH','01 xanh ngọc: Cá nhân · 02 xanh dương: Tác phẩm · 03 tím: Hồ sơ.'],
+       ['‹ ›','NÚT MŨI TÊN TRẮNG: ĐỔI DỰ ÁN','Nút ‹ và › dưới mỗi màn đang nhấp sáng. H: xem lại.'],
        ['%','ĐẢO ĐANG CHUẨN BỊ ÊM PHÍA SAU','Thanh vàng báo tiến độ thật. Nhấn H xem lại hướng dẫn.']
       ];
       let page=0;
-      const advance=()=>{if(disposed||parked)return;const [key,title,sub]=pages[page];
+      const advance=()=>{if(disposed||parked)return;const [key,title,sub]=pages[page];window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:[[],[2,0,3],['previous','next'],['island']][page]}));
        handGuideKey.text=key;handGuideKey.fontSize=key.length>3?.007:.012;
        handGuideHeading.text=en?'MENNIVERSE / QUICK START':'MENNIVERSE / LÀM QUEN';
-       handGuideText.fontSize=.0105;handGuideText.text=title;handGuideSub.fontSize=.008;handGuideSub.text=sub;
+       handGuideText.fontSize=.0105;handGuideText.text=title;handGuideSub.fontSize=.009;handGuideSub.text=sub;
        for(const t of [handGuideKey,handGuideHeading,handGuideText,handGuideSub])t.sync();
-       hand.textContent=title+'. '+sub;handGuide.visible=true;guideTarget=1;
-       clearTimeout(handTimer);handTimer=window.setTimeout(()=>{if(++page<pages.length)advance();else{try{sessionStorage.setItem('menniverse-cabin-guide','seen');}catch{}hideHand();}},7500);
+       hand.textContent=title+'. '+sub;handGuide.visible=true;guideTarget=1;guideOpacity=1;for(const [material,alpha] of guideMaterials)material.opacity=alpha;
+       clearTimeout(handTimer);handTimer=window.setTimeout(()=>{if(++page<pages.length)advance();else{try{sessionStorage.setItem('menniverse-cabin-guide-v2','seen');}catch{}hideHand();}},7500);
       };advance();return;
     }
     hand.textContent=touch
@@ -2410,7 +2412,7 @@ export function createExhibition(renderer) {
     if (disposed || parked) return;
     const wasComplete = introCompleted;
     introCompleted = introDone === true;
-    if(!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
+    if(!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide-v2')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
@@ -2456,7 +2458,7 @@ export function createExhibition(renderer) {
     }
     triad.flush();
   }
-  const guideEye = new THREE.Vector3(), guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2();
+  const guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2(), guideMin=new THREE.Vector2(),guideMax=new THREE.Vector2(),guideRotation=new THREE.Quaternion();
   // Real upper-right keys from dashboard.glb (nodes 132, 42, 168).
   // These coordinates are in their sibling screen's local space, including
   // its -0.001 m inset. They remain attached as the viewer leans in or out.
@@ -2486,6 +2488,22 @@ export function createExhibition(renderer) {
     deck.displaySwitches(bezelPoints);
   }
   let spatialFramed=false;
+  function frameGuide(camera,width,height){
+    if(disposed||parked)return;
+    if (handGuide?.visible) {
+      // Real geometry, placed inside the current frustum rather than at a
+      // fixed cabin corner that can be clipped by a reading-camera move.
+      const platePixels=Math.min(width*.78,height*2.15,980),plateHeight=platePixels*.085/.37;
+      const top=24,centerY=top+plateHeight/2;
+      const depth=.65;
+      camera.getViewBounds(depth,guideMin,guideMax);guideViewSize.subVectors(guideMax,guideMin);
+      guideCameraPoint.set((guideMin.x+guideMax.x)/2,THREE.MathUtils.lerp(guideMin.y,guideMax.y,1-centerY/height),-depth).applyMatrix4(camera.matrixWorld);
+      handAnchor.worldToLocal(guideCameraPoint);handGuide.position.copy(guideCameraPoint);
+      handAnchor.getWorldQuaternion(guideRotation).invert();camera.getWorldQuaternion(handGuide.quaternion);handGuide.quaternion.premultiply(guideRotation);
+      handGuide.scale.setScalar(guideViewSize.x*(platePixels/width)/.37);
+      if(window.__orbitaProbe){handGuide.updateWorldMatrix(true,true);window.__orbitaGuideBounds=[[-.185,-.0425],[.185,.0425]].map(([x,y])=>{const v=new THREE.Vector3(x,y,0).applyMatrix4(handGuide.matrixWorld).project(camera);return {x:v.x,y:v.y};});}
+    }
+  }
   function project(camera, width, height, _introDone, warp) {
     if (disposed) return;
     cameraRef = camera;
@@ -2501,20 +2519,6 @@ export function createExhibition(renderer) {
       }
       if(window.__orbitaProbe)measure();
     }else projectBezel(camera,width,height);
-    if (handGuide?.visible) {
-      // Keep a real cabin anchor, with a narrower, higher installation on
-      // portrait screens so the hologram stays in view above the instruments.
-      const portrait = width / Math.max(1,height) < .85;
-      handGuide.position.x = portrait ? 0 : -.15;
-      handGuide.position.y = (portrait ? .15 : .10) + (reducedQuery?.matches ? 0 : Math.sin(performance.now()*.0014)*.002);
-      camera.getWorldPosition(guideEye);
-      handGuide.lookAt(guideEye);
-      handGuide.getWorldPosition(guideCameraPoint).applyMatrix4(camera.matrixWorldInverse);
-      if (camera.isPerspectiveCamera && typeof camera.getViewSize === 'function') {
-        camera.getViewSize(Math.max(.1,-guideCameraPoint.z),guideViewSize);
-        handGuide.scale.setScalar(Math.min(1, Math.max(.25, guideViewSize.x*.80/.37)));
-      }
-    }
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
     if (!spatialRecruiter&&pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
@@ -2573,7 +2577,7 @@ export function createExhibition(renderer) {
     host.remove();
     panels.clear();
   }
-  return { prepare, attach, update, project, park, dispose, setIslandGate, setHologramAnchor };
+  return { prepare, attach, update, project, park, dispose, setIslandGate, setHologramAnchor, frameGuide };
 }
 
 

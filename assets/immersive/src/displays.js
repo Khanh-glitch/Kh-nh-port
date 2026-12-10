@@ -20,6 +20,7 @@ export function createDisplays(renderer){
   attach:screen=>exhibition.attach(screen),
   setHologramAnchor:anchor=>exhibition.setHologramAnchor(anchor),
   update:(now,introCompleted,warp,reduced)=>exhibition.update(now,introCompleted,warp,reduced),
+  frameGuide:(camera,w,h)=>exhibition.frameGuide(camera,w,h),
   project:(camera,w,h,introCompleted,warp)=>exhibition.project(camera,w,h,introCompleted,warp),
   park:()=>exhibition.park(),
   dispose:()=>{window.removeEventListener('message',receive);exhibition.dispose();},

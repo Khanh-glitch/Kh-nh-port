@@ -1,7 +1,7 @@
-import {file,localWork} from './recruiter-catalog.js?v=1210-audience1';
+import {file,localWork} from './recruiter-catalog.js?v=1210-keys2';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say} from './deck-locale.js';
-import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js?v=1210-audience1';
+import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js?v=1210-keys2';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const button=(cls,txt,action)=>{const n=el('button',cls,txt);n.type='button';n.addEventListener('click',action);return n;};
 const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};

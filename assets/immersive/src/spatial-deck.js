@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {file,localWork,projectStage,categories,orderCatalog} from './recruiter-catalog.js?v=1210-audience1';
+import {file,localWork,projectStage,categories,orderCatalog} from './recruiter-catalog.js?v=1210-keys2';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-audience1';
-import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-audience1';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-keys2';
+import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-keys2';
 
 // The live WebGL camera projects the original physical glass, not a second
 // camera, 2D canvas, captured screenshot, or independent scene.
@@ -23,8 +23,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  // Dynamic CSS used to arrive AFTER setVisible/project had exposed the DOM,
  // briefly turning the native glass into an unstyled, flat profile page.
  let stylesReady=false;
- const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-audience1',import.meta.url).href;
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-audience1',import.meta.url).href;
+ const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-keys2',import.meta.url).href;
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-keys2',import.meta.url).href;
  const loaded=link=>new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
  Promise.all([loaded(style),loaded(editorial)]).then(()=>{stylesReady=true;},()=>{
   if(!dead)window.parent.postMessage({type:'ORBITA_SPACE_RENDERER_FAILED',reason:'instrument-styles'},location.origin);

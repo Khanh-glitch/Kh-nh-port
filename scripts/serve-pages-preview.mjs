@@ -1,13 +1,16 @@
 // Small production-build preview with byte ranges for seeking local recordings.
 import http from 'node:http'
-import {createReadStream, statSync} from 'node:fs'
+import {createReadStream, statSync, readFileSync} from 'node:fs'
 import {extname, resolve, sep} from 'node:path'
 const root = resolve('dist-pages')
+const audienceRoutes=JSON.parse(readFileSync('config/audience-routes.json','utf8'))
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf','.glb':'model/gltf-binary','.gz':'application/gzip','.mp3':'audio/mpeg','.mp4':'video/mp4','.webm':'video/webm','.pdf':'application/pdf'}
 http.createServer((req,res)=>{
  try {
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end()}
   const pathname=decodeURIComponent(new URL(req.url,'http://preview').pathname)
+  const mode=audienceRoutes[pathname.replace(/\/$/,'')];
+  if(mode){const query=new URL(req.url,'http://preview').searchParams;query.set('for',mode);res.writeHead(302,{Location:'/?'+query.toString()});return res.end()}
   let file=resolve(root,'.'+pathname)
   if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403);return res.end()}
   let stat=statSync(file)

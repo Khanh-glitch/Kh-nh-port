@@ -925,6 +925,17 @@ export default function SpaceScene() {
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
             if (screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
         };
+        const onCabinHover=event=>{
+            if(!introCompleted||!cabinInstruments)return;
+            const rect=renderer.domElement.getBoundingClientRect();
+            screenPointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+            screenRaycaster.setFromCamera(screenPointer,camera);
+            const key=screenRaycaster.intersectObjects(cabinInstruments.keys,false)[0]?.object;
+            cabinInstruments.hover(key??null);renderer.domElement.style.cursor=key?'pointer':'default';
+        };
+        const leaveCabinKeys=()=>cabinInstruments?.hover(null);
+        renderer.domElement.addEventListener('pointermove',onCabinHover);
+        renderer.domElement.addEventListener('pointerleave',leaveCabinKeys);
         renderer.domElement.addEventListener('click',onScreenClick);
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
@@ -1093,6 +1104,7 @@ export default function SpaceScene() {
             const assemblyDt = document.hidden ? 0 : Math.min(1, Math.max(0, (assemblyNow - lastAssemblyFrameAt) / 1000));
             lastAssemblyFrameAt = assemblyNow;
             animateCockpit(t, dt, assemblyDt);
+            cabinInstruments?.update(performance.now(),f.reduced);
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
             if (introCompleted) {
@@ -1128,6 +1140,8 @@ export default function SpaceScene() {
             camObj.copy(camera.position);
             pivot.worldToLocal(camObj);
             try {
+                camera.updateMatrixWorld();
+                displays.frameGuide(camera,size.w,size.h);
                 renderer.render(scene, camera);
                 frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
                 frameGpu.flush();
@@ -1215,6 +1229,8 @@ export default function SpaceScene() {
             renderer.domElement.removeEventListener('click', onScreenClick);
             window.removeEventListener('resize', resize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
+            renderer.domElement.removeEventListener('pointermove',onCabinHover);
+            renderer.domElement.removeEventListener('pointerleave',leaveCabinKeys);
             cabinInstruments?.dispose();
             displays.dispose();
             readingView.dispose();

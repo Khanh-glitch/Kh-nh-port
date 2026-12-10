@@ -137,6 +137,11 @@ const headerRules = [
   '/favicon.svg\n  Cache-Control: public, max-age=604800\n',
 ]
 writeFileSync(join(out, '_headers'), headerRules.filter(Boolean).join('\n'))
+// Shareable audience entrances on every Cloudflare Pages deployment. Redirect
+// to root before loading, so assets and the early/recovery iframe resolve alike.
+const audienceRoutes=JSON.parse(readFileSync(join(root,'config/audience-routes.json'),'utf8'))
+writeFileSync(join(out,'_redirects'),Object.entries(audienceRoutes).flatMap(([path,mode])=>
+  [`${path} /?for=${mode} 302`,`${path}/ /?for=${mode} 302`]).join('\n')+'\n')
 if (compressedModels.length)
   console.log('[ORBITA Pages] Original HX-9', (originalModelBytes / 1048576).toFixed(2), 'MiB | lossless wire',
     (transmittedModelBytes / 1048576).toFixed(2), 'MiB | sidecars', compressedModels.join(','))

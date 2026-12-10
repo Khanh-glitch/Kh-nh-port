@@ -9,7 +9,9 @@ export const CABIN_KEYS = [
  [161,'‹','previous'],[162,'01',2],[163,'02',0],[164,'›','next'],
 ];
 export function installCabinInstruments(gltf){
- const keys=[],texts=[],byNode=new Map();
+ const white=new THREE.Color(0xffffff);
+ const keys=[],texts=[],byNode=new Map(),decorations=[],states=[];
+ let hovered=null,focused=null,guided=[];
  gltf.scene.traverse(o=>{const index=gltf.parser.associations.get(o)?.nodes;if(index!==undefined)byNode.set(index,o);});
  const make=(parent,copy,size,x,y,z)=>{
   const t=new Text();t.text=copy;t.font=new URL('fonts/MenniSpatial-Regular.ttf',document.baseURI).href;
@@ -21,11 +23,17 @@ export function installCabinInstruments(gltf){
   // Identity is retained by batchStaticPart's userData guard.
   mesh.userData.hx9CabinAction=action;keys.push(mesh);
   mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
-  make(mesh,label,label==='ĐẢO'?.0050:.0070,0,0,b.max.z+.00035);
+  const color=action===2?0x78f3d3:action===0?0x79d6ff:action===3?0xd7b3ff:action==='island'?0xffd279:0xe5f3fa;
+  const width=b.max.x-b.min.x,height=b.max.y-b.min.y,z=b.max.z;
+  const plate=(w,h,col,alpha,dz)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:alpha,depthWrite:false,toneMapped:false}));m.position.z=dz;m.layers.set(1);mesh.add(m);decorations.push(m);return m;};
+  const halo=plate(width*1.32,height*1.6,color,.4,z+.0003);
+  const face=plate(width*1.1,height*1.13,color,1,z+.0005);
+  const text=make(mesh,label,label==='ĐẢO'?.0058:.0085,0,0,z+.0008);text.color=0x03121d;
+  states.push({mesh,action,halo,face,color:new THREE.Color(color)});
  }
  const strip=byNode.get(233);let progressText=null,fill=null;
  if(strip){
-  progressText=make(strip,'ĐẢO KHÁM PHÁ  ·  0%',.0135,0,.010,.006);
+  progressText=make(strip,'ĐẢO KHÁM PHÁ  ·  0%',.011,0,-.014,.035);
   const mat=new THREE.MeshBasicMaterial({color:0xf7cb65,toneMapped:false});
   // Same original yellow bar. A luminous overlay reveals only measured
   // readiness; the underlying geometry and material are never replaced.
@@ -37,11 +45,22 @@ export function installCabinInstruments(gltf){
   if(progressText){progressText.text=ready?'ĐẢO SẴN SÀNG  ·  100%':'ĐẢO ĐANG CHUẨN BỊ  ·  '+pct+'%';progressText.sync();}
   if(fill)fill.scale.x=pct/100;
  };
+ const cameraMode=e=>{focused=typeof e.detail==='number'?e.detail:null;};
+ const guide=e=>{guided=Array.isArray(e.detail)?e.detail:[];};
+ window.addEventListener('orbita-camera-mode',cameraMode);
+ window.addEventListener('orbita-cabin-guide-step',guide);
  window.addEventListener('message',receive);
  if(window.__orbitaCabinReadiness)receive({source:parent,origin:location.origin,data:window.__orbitaCabinReadiness});
- return {keys,activate(mesh){const action=mesh.userData.hx9CabinAction;
+ return {keys,hover(mesh){hovered=mesh;},update(time,reduced=false){
+  for(const s of states){const over=s.mesh===hovered,active=s.action===focused,help=guided.includes(s.action);
+   const pulse=help && !reduced ? .5+.5*Math.sin(time*.006) : 1;
+   s.halo.material.opacity=over?1:help?.65+.35*pulse:active?.85:.4;
+   s.halo.scale.setScalar(over?1.18:help?1+.12*pulse:1);
+   s.face.material.color.copy(s.color);if(over)s.face.material.color.lerp(white,.65);
+  }
+ },activate(mesh){const action=mesh.userData.hx9CabinAction;
   if(action==='island')window.dispatchEvent(new Event('orbita-hx9-enter'));
   else if(typeof action==='number')window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:action}));
   else window.dispatchEvent(new CustomEvent('orbita-project-step',{detail:action}));
- },dispose(){window.removeEventListener('message',receive);for(const t of texts)t.dispose();fill?.geometry.dispose();fill?.material.dispose();}};
+ },dispose(){window.removeEventListener('message',receive);window.removeEventListener('orbita-camera-mode',cameraMode);window.removeEventListener('orbita-cabin-guide-step',guide);for(const m of decorations){m.geometry.dispose();m.material.dispose();}for(const t of texts)t.dispose();fill?.geometry.dispose();fill?.material.dispose();}};
 }

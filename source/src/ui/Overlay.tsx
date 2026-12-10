@@ -450,7 +450,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       src={(() => {
         const query = new URLSearchParams(window.location.search)
         const shipQuery = new URLSearchParams()
-        for (const key of ['hx9DiagnosticSpeed', 'shaderDebug', 'entryAsyncCompile']) {
+        for (const key of ['hx9DiagnosticSpeed', 'shaderDebug', 'entryAsyncCompile', 'for', 'project', 'lang', 'deck', 'legacy']) {
           const value = query.get(key)
           if (value !== null) shipQuery.set(key, value)
         }
