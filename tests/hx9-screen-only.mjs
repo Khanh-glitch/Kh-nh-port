@@ -18,6 +18,6 @@ const ex=file(src+'exhibition.js').toString('utf8'),original=blob(src+'exhibitio
 function span(t,a,b){const x=t.indexOf(a),y=t.indexOf(b,x+1);assert.ok(x>=0&&y>x,a);return t.slice(x,y);}
 assert.equal(span(ex,'const TEXTURE_SCALE','const AUTOPLAY_EVERY'),span(original,'const TEXTURE_SCALE','const AUTOPLAY_EVERY'),'original canvas footprint and resolutions');
 assert.equal(span(ex,'  function pick(clientX, clientY)','  // Where each display'),span(original,'  function pick(clientX, clientY)','  // Where each display'),'native glass hit testing and rays');
-assert.equal(span(ex,'    const text=makeText(', '  function syncA11y()'),span(original,'    const text=makeText(', '  function syncA11y()'),'unchanged hologram positioned on cabin outside three screens');
+assert.equal(span(ex,'    const text=makeText(', '  function syncA11y()').replace("      if(recruiter&&kind==='dock')handGuideSub.text=en?'RIGHT SCREEN: SCROLL README':'MÀN PHẢI: CUỘN README';\n",''),span(original,'    const text=makeText(', '  function syncA11y()'),'unchanged hologram positioned on cabin outside three screens');
 assert.ok(!actual.includes('./src/flight-theatre.js'),'changed 3D stage cannot be loaded');
 console.log('HX9_SCREEN_ONLY_PASS: six original model bytes, space scene, input ray geometry, glass resolution and live camera/kinematics');

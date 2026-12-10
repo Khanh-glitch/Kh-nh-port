@@ -70,29 +70,32 @@ export function createDeckPainter(invalidate) {
   p.regions.push({id,kind:'deck',data:id,x,y,w,h,cursor:'pointer'});
  }
  function jacket(p,work,i,total){
-  const {c,w,h}=p,[role,decision,payoff]=authorNotes(work),x=86,span=w-2*x;
+  const {c,w,h}=p,[role,decision,payoff]=authorNotes(work),tone=work.color;
   backing(c,w,h);
-  const tone=work.color;
-  const avatar=current('portrait.webp');
-  const cy=169, cx=244;
-  c.save();c.strokeStyle='#8bc5be50';c.lineWidth=4;
-  c.beginPath();c.ellipse(cx,cy,164,111,-.22,Math.PI*.10,Math.PI*1.19);c.stroke();
-  c.strokeStyle=tone+'93';c.beginPath();c.ellipse(cx,cy,183,127,-.22,Math.PI*1.07,Math.PI*1.60);c.stroke();
-  for(const [px,py] of [[92,191],[331,69]]){c.fillStyle=tone;c.beginPath();c.arc(px,py,7,0,2*Math.PI);c.fill();}
-  c.beginPath();c.moveTo(101,79);c.lineTo(271,79);c.lineTo(300,108);c.lineTo(300,233);c.lineTo(126,233);c.lineTo(101,207);c.closePath();
-  c.clip();if(avatar)crop(c,avatar,100,77,201,157,.50,.32);c.restore();
-  kit(c,'01 / NHÀ SÁNG TẠO',337,93,tone,30,w-411);
-  fill(c,'Lê Quốc Khánh',335,154,64,paper,display,780,w-408);
-  kit(c,String(i+1).padStart(2,'0')+' / '+total,337,211,washed,35,w-411);
-  rect(c,x,281,span,2,'#89b4b38a');
-  const fs=Math.min(39, role.length>55?36:40);
-  const roles=wrap(c,role.toUpperCase(),x,344,span,fs,46,2,tone,display,730);
-  const top=362+roles;
-  if(decision)wrap(c,decision,x,top,span,63,68,2,paper,display,760);
-  if(payoff){
-   rect(c,x,590,28,3,tone);
-   wrap(c,payoff,x+48,607,span-48,42,47,2,washed,display,620);
+  const accent=c.createRadialGradient(119,140,12,126,146,425);
+  accent.addColorStop(0,tone+'29');accent.addColorStop(1,tone+'00');
+  rect(c,0,0,w,h,accent);
+  const cx=96,cy=74,r=259,avatar=current('portrait.webp');
+  // A true quarter-disc, not a framed card: one short compass arc leads into the signature line.
+  c.save();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+r,cy);c.arc(cx,cy,r,0,Math.PI/2);c.closePath();c.clip();
+  if(avatar)crop(c,avatar,cx,cy,r,r,.44,.28);else rect(c,cx,cy,r,r,'#243f44');
+  c.restore();
+  c.save();c.lineWidth=9;c.lineCap='round';c.strokeStyle=tone+'b3';
+  c.beginPath();c.arc(cx,cy,278,.075,1.18);c.stroke();
+  const end=[cx+278*Math.cos(1.18),cy+278*Math.sin(1.18)];
+  c.strokeStyle=tone+'66';c.lineWidth=4;c.beginPath();c.moveTo(...end);c.lineTo(end[0]+59,end[1]+46);c.lineTo(end[0]+153,end[1]+46);c.stroke();
+  c.fillStyle=tone;c.beginPath();c.arc(end[0]+154,end[1]+46,8,0,Math.PI*2);c.fill();c.restore();
+  kit(c,'01 / NHÀ SÁNG TẠO',403,103,tone,31,w-474);
+  fill(c,'Lê Quốc Khánh',400,184,73,paper,display,800,w-480);
+  const num=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  kit(c,num,404,245,washed,34,w-480);
+  const x=94,available=w-2*x;
+  const roleLines=wrap(c,role.toUpperCase(),x,443,available,39,44,2,tone,display,755);
+  if(decision){
+   const y=449+roleLines;
+   wrap(c,decision,x,y,available,70,75,2,paper,display,790);
   }
+  if(payoff&&roleLines<70){wrap(c,payoff,x+10,688,available-10,39,42,2,washed,display,620);}
  }
  function screening(p,work){
   const {c,w,h}=p,stage=projectStage(work),film=active===work.id&&vid?.readyState>=2?vid:null,img=current(work.image);
