@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import {file,localWork,projectStage,categories} from './recruiter-catalog.js';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit4';
-import {matrixForQuad} from './spatial-projection.js?v=1210-spatial1';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit5';
+import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-orbit5';
 
 // The live WebGL camera projects the original physical glass, not a second
 // camera, 2D canvas, captured screenshot, or independent scene.
@@ -22,7 +22,7 @@ function heading(text){return el('div','sd-eyebrow',text);}
 export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,focus}){
  const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-spatial1',import.meta.url).href;
  document.head.append(style);
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit4',import.meta.url).href;document.head.append(editorial);
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit5',import.meta.url).href;document.head.append(editorial);
  const root=el('div','hx9-spatial-deck');root.hidden=true;root.setAttribute('aria-label','MENNIVERSE');
  const panels=new Map();
  for(const i of indexes){
@@ -38,32 +38,32 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const left=panels.get(2),main=panels.get(0),right=panels.get(3);
  const head=el('header','sd-head'),title=el('div','sd-title'),name=el('h2'),kind=heading('');
  title.append(kind,name);
- const nav=el('div','sd-nav');
- const relative=d=>{const at=catalog.findIndex(w=>w.id===getWork()?.id);if(catalog.length)choose(catalog[(Math.max(at,0)+d+catalog.length)%catalog.length].id);};
+ const nav=el('div','sd-nav');let direction=0;const projectIndex=el('span','sd-index-number');
+ const relative=d=>{const at=catalog.findIndex(w=>w.id===getWork()?.id);if(catalog.length){direction=Math.sign(d);choose(catalog[(Math.max(at,0)+d+catalog.length)%catalog.length].id);}};
  const prev=btn('‹',()=>relative(-1),'sd-nav-button'),next=btn('›',()=>relative(1),'sd-nav-button');
  const select=el('select','sd-select');
  select.addEventListener('change',()=>choose(select.value));
- nav.append(prev,select,next);head.append(title,nav);
- const stage=el('div','sd-stage');
+ const chooser=el('label','sd-catalogue-picker'),chooserLabel=el('span','sd-catalogue-label');chooser.append(projectIndex,chooserLabel,select);nav.append(prev,chooser,next);head.append(title,nav);
+ const stage=el('div','sd-stage');stage.tabIndex=0;stage.setAttribute('aria-label','Project preview');
  const foot=el('footer','sd-foot'),count=el('span','sd-count');
  const primary=btn('',primaryAction,'sd-button sd-primary'),details=btn('',()=>setStage(stageMode==='info'?'preview':'info'));
  const original=el('a','sd-button sd-source');original.target='_blank';original.rel='noopener noreferrer';
- const radialState={mode:2};let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
+ const radialState={mode:2,items:{}};let lastRadialWork=null;let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
  const focusScreen=index=>focus(viewMode===index?(index===0?'all':0):index);
  const me=btn('01',()=>focusScreen(2),'ed-command'),centre=btn('02',()=>focusScreen(0),'ed-command'),read=btn('03',()=>focusScreen(3),'ed-command');
  const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command'),enter=btn('',()=>launch(),'ed-command ed-launch');
  const direct=btn('',()=>primaryAction(),'ed-command');
  const hints=el('span','ed-key-hint');hints.setAttribute('aria-hidden','true');
- foot.append(me,centre,read,lang,count,hints,direct,enter);main.append(head,stage,foot);
- for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;});}
+ const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
+ for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
   if(!visible||dead||event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,video,iframe,[contenteditable=true]'))return;
   const target=event.target?.closest?.('.hx9-spatial-panel'),at=typeof viewMode==='number'?viewMode:target?Number(target.dataset.screen):hovered,code=event.code;
   let handled=true;
   if(code==='Digit0')focus('all');
-  else if(code==='Digit1')focusScreen(2);
-  else if(code==='Digit2')focusScreen(0);
-  else if(code==='Digit3')focusScreen(3);
+  else if(code==='Digit1')focus(2);
+  else if(code==='Digit2')focus(0);
+  else if(code==='Digit3')focus(3);
   else if(code==='BracketLeft'||code==='BracketRight')relative(code==='BracketLeft'?-1:1);
   else if(code==='KeyL')setLocale(language()==='en'?'vi':'en');
   else if(at===2&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))radialControl?.rotate(code==='ArrowUp'||code==='ArrowDown'?'mode':'item',code==='ArrowUp'||code==='ArrowLeft'?-1:1);
@@ -72,34 +72,40 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    scroll.scrollBy({top:{ArrowUp:-70,ArrowDown:70,PageUp:-scroll.clientHeight*.85,PageDown:scroll.clientHeight*.85,Home:-scroll.scrollHeight,End:scroll.scrollHeight}[code],behavior:'auto'});
   }
   else if(code==='ArrowLeft'||code==='ArrowRight')relative(code==='ArrowLeft'?-1:1);
-  else if(code==='Space'&&at!==2&&at!==3&&stageMode!=='media'&&!event.target?.closest?.('button,a,[role="button"]'))primaryAction();
+  else if(code==='KeyV'&&at!==2&&at!==3)primaryAction();
+  else if(code==='Backspace'&&stageMode!=='preview')setStage('preview');
+  else if(code==='Space'&&at!==2&&at!==3&&stageMode==='preview'&&!event.target?.closest?.('button,a,[role="button"]'))primaryAction();
   else handled=false;
   if(handled){event.preventDefault();event.stopImmediatePropagation();}
  }
  window.addEventListener('keydown',key,true);
  let swipe=null,wheelX=0,wheelTime=0,lastChange=-Infinity;
+ function localPoint(element,e){
+  const panel=element.closest('.hx9-spatial-panel'),m=projectionMatrices.get(Number(panel?.dataset.screen));
+  const point=pointOnGlass(m,e.clientX,e.clientY);if(!point)return null;
+  let n=element;while(n&&n!==panel){point.x-=n.offsetLeft;point.y-=n.offsetTop;n=n.offsetParent;}return n===panel?point:null;
+ }
+ function stagePoint(e){return localPoint(stage,e)||{x:e.clientX,y:e.clientY};}
  stage.addEventListener('pointerdown',e=>{
-  if(stageMode!=='preview'||e.button!==0||e.target.closest?.('button,a,video,iframe'))return;
-  swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
-  try{stage.setPointerCapture(e.pointerId);}catch{}
+  if(stageMode!=='preview'||e.button!==0||e.target.closest?.('button,a,video,iframe')||swipe)return;
+  const p=stagePoint(e);swipe={id:e.pointerId,x:p.x,y:p.y,lastX:p.x,lastTime:performance.now(),velocity:0};try{stage.setPointerCapture(e.pointerId);}catch{}
  });
  stage.addEventListener('pointermove',e=>{
-  if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
-  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>5){stage.dataset.gesturing='true';const scale=stage.clientWidth/Math.max(1,stage.getBoundingClientRect().width);stage.style.setProperty('--sd-drag-x',Math.max(-42,Math.min(42,dx*scale*.24))+'px');}
+  if(!swipe||swipe.id!==e.pointerId)return;const p=stagePoint(e),dx=p.x-swipe.x,dy=p.y-swipe.y,now=performance.now();
+  swipe.velocity=.55*swipe.velocity+.45*(p.x-swipe.lastX)/Math.max(8,now-swipe.lastTime);swipe.lastX=p.x;swipe.lastTime=now;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>7){stage.dataset.gesturing='true';stage.style.setProperty('--sd-drag-x',Math.max(-145,Math.min(145,dx*.32))+'px');stage.style.setProperty('--sd-drag-glow',Math.min(1,Math.abs(dx)/180));}
  });
  function endSwipe(e){
-  if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,threshold=Math.max(22,stage.getBoundingClientRect().width*.09);
-  swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');
-  if(e.type==='pointerup'&&Math.abs(dx)>threshold&&Math.abs(dx)>Math.abs(dy)*1.35)relative(dx<0?1:-1);
+  if(!swipe||swipe.id!==e.pointerId)return;const p=stagePoint(e),dx=p.x-swipe.x,dy=p.y-swipe.y,threshold=stage.clientWidth*.085,speed=performance.now()-swipe.lastTime<100?swipe.velocity:0;
+  swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');
+  if(e.type==='pointerup'&&Math.abs(dx)>Math.abs(dy)*1.25&&(Math.abs(dx)>threshold||Math.abs(dx)>22&&Math.abs(speed)>.5))relative(dx<0?1:-1);
  }
  for(const t of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(t,endSwipe);
  stage.addEventListener('wheel',e=>{
-  if(stageMode!=='preview')return;const dx=e.shiftKey?e.deltaY:e.deltaX;
-  if(!dx||!e.shiftKey&&Math.abs(dx)<=Math.abs(e.deltaY)*1.2)return;
-  e.preventDefault();const now=performance.now();if(now-wheelTime>200)wheelX=0;wheelTime=now;
-  wheelX+=dx*(e.deltaMode===1?16:e.deltaMode===2?120:1);
-  if(Math.abs(wheelX)>=65&&now-lastChange>340){relative(Math.sign(wheelX));wheelX=0;lastChange=now;}
+  if(stageMode!=='preview'||e.ctrlKey)return;e.preventDefault();const now=performance.now();if(now-wheelTime>180)wheelX=0;wheelTime=now;wheelX+=wheelPixels(e,stage.clientHeight);
+  if(Math.abs(wheelX)>=70&&now-lastChange>360){relative(Math.sign(wheelX));wheelX=0;lastChange=now;}
  },{passive:false});
+ function paintHint(){const at=typeof viewMode==='number'?viewMode:hovered;hints.textContent=at===2?say('↑↓ NHÓM · ←→ MỤC','↑↓ GROUP · ←→ ITEM'):at===3?say('CUỘN / PGUP PGDN','SCROLL / PGUP PGDN'):stageMode==='preview'?say('VUỐT / CUỘN · SPACE','SWIPE / SCROLL · SPACE'):say('V / BACKSPACE · TRỞ VỀ','V / BACKSPACE · BACK');}
  function paintGate(){
   enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đang dựng ','Preparing ')+gateState.progress+'%':say('Khám phá đảo ↗','Explore island ↗');
   enter.disabled=gateState.requested&&!gateState.ready;
@@ -110,10 +116,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function changeView(mode){viewMode=mode;paintInstruments();}
  function paintInstruments(){
-  me.textContent='01 '+say('Hồ sơ','Profile');me.title=say('Xem hồ sơ','View profile');
-  centre.textContent=viewMode===0?'▦ '+say('Ba màn','All'):'⤢ '+say('Màn chính','Focus');
-  read.textContent='03 README';lang.textContent=language()==='en'?'EN / VI':'VI / EN';
-  hints.textContent=say('←→ DỰ ÁN · 0–3 MÀN','←→ WORK · 0–3 VIEW');
+  me.textContent='01';centre.textContent='02';read.textContent='03';lang.textContent=language()==='en'?'EN':'VI';me.title=say('Hồ sơ · 1','Profile · 1');centre.title=say('Màn chính · 2','Project · 2');read.title='README · 3';lang.title=say('Đổi ngôn ngữ · L','Switch language · L');for(const b of [me,centre,read,lang])b.setAttribute('aria-label',b.title);paintHint();
   for(const [b,index] of [[me,2],[centre,0],[read,3]])b.setAttribute('aria-pressed',String(viewMode===index));
   for(const b of root.querySelectorAll('[data-editorial-focus]'))b.textContent=viewMode===Number(b.dataset.editorialFocus)?'02 ↗':'⤢';
   if(work){const inline=work.clip||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
@@ -122,7 +125,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
 
  let work=null,locale='',stageMode='preview',player=null,revision=0,visible=false,compact=null,dead=false;
  let readmeOpen=false,notice='';
- const dimensions=new Map(),geometryCache=new WeakMap(),lastTransforms=new Map();
+ const dimensions=new Map(),geometryCache=new WeakMap(),lastTransforms=new Map(),projectionMatrices=new Map();
  const v=new THREE.Vector3(),eye=new THREE.Vector3();
  function setSizes(isCompact){
   if(compact===isCompact)return;
@@ -131,7 +134,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    const wh=i===0?(compact?[672,319]:[1008,479]):[672,497];
    dimensions.set(i,wh);p.style.width=wh[0]+'px';p.style.height=wh[1]+'px';
   }
-  lastTransforms.clear();
+  lastTransforms.clear();projectionMatrices.clear();
  }
  function stopPlayer(){
   if(!player)return;
@@ -162,7 +165,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   select.setAttribute('aria-label',say('Chọn dự án','Choose project'));
   select.value=work.id;
   const i=catalog.findIndex(w=>w.id===work.id)+1;
-  count.textContent='02 / '+String(i).padStart(2,'0')+' · '+catalog.length;
+  projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');count.textContent=String(i).padStart(2,'0')+' / '+catalog.length;ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
   primary.textContent=stageMode==='media'||stageMode==='info'?say('← Tổng quan','← Overview'):
    work.editing?say('▶ Xem trailer','▶ Watch trailer'):work.kind==='play'?say('▶ Chơi thử','▶ Play demo'):work.clip?say('▶ Xem video','▶ Watch video'):sourceOf(work)?say('Mở tư liệu ↗','Open original ↗'):say('Xem hồ sơ','View dossier');
   primary.hidden=stageMode==='preview'&&!work.clip&&!work.editing&&!sourceOf(work)&&!work.image;
@@ -184,7 +187,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    const option=el('option',null,item.name);option.value=item.id;groups.get(category).append(option);
   }
  }
- function paintLeft(){radialControl=mountRadialProfile(left,work,person,focusScreen,radialState);}
+ function paintLeft(){if(lastRadialWork!==work.id){delete radialState.items.role;delete radialState.items.flow;lastRadialWork=work.id;}radialControl=mountRadialProfile(left,work,person,focusScreen,radialState,localPoint);}
  function paintRight(){mountEditorialReadme(right,work,focusScreen);}
  function infoBody(){
   const w=localWork(work),article=el('article','sd-article');article.append(heading(say('TÁC PHẨM','WORK')),el('h2',null,w.name));
@@ -230,7 +233,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function paintStage(){
   if(!work)return;
-  stage.replaceChildren();stage.dataset.mode=stageMode;
+  stage.replaceChildren();stage.dataset.mode=stageMode;stage.setAttribute('aria-label',say('Trải nghiệm dự án','Project experience'));
   if(stageMode==='info'){infoBody();return;}
   if(stageMode==='media'){mediaBody();return;}
   const w=localWork(work),s=projectStage(w);
@@ -244,7 +247,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    const go=btn(w.kind==='play'?say('▶ Chơi thử','▶ Play demo'):say('▶ Phát','▶ Play'),()=>setStage('media'),'sd-play');
    visual.append(go);
   }
-  preview.append(visual,words);stage.append(preview);
+  preview.append(visual,words);stage.append(preview);if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const x=direction*32;visual.animate?.([{opacity:.2,transform:'translateX('+x+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'});words.animate?.([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:340,delay:30,easing:'ease-out'});}direction=0;
  }
  function render(){
   if(dead)return;
@@ -266,7 +269,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function setVisible(on){
   if(dead||on===visible)return;
-  visible=on;root.hidden=!on;
+  visible=on;root.hidden=!on;if(!on){hovered=null;swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');}
   document.body.classList.toggle('spatial-deck-live',on);
   if(!on)suspend();
  }
@@ -301,7 +304,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    const iy=Math.max(0,Math.min(y1,clip.bottom)-Math.max(y0,clip.top));
    if(area<=0||pw<75||ph<35||ix*iy<.18*pw*ph){p.hidden=true;continue;}
    const [w,h]=dimensions.get(i),matrix=matrixForQuad(q,w,h);
-   if(!matrix){p.hidden=true;continue;}
+   if(!matrix){p.hidden=true;projectionMatrices.delete(i);continue;}
+   projectionMatrices.set(i,matrix);
    const transform='matrix3d('+matrix.map(n=>Number(n.toFixed(9))).join(',')+')';
    if(lastTransforms.get(i)!==transform){p.style.transform=transform;lastTransforms.set(i,transform);}
    if(p.hidden)p.hidden=false;

@@ -143,3 +143,96 @@
 .sd-stage[data-gesturing=true] .sd-preview{transition:none}
 .sd-compact .ed-key-hint{display:none}
 @media(prefers-reduced-motion:reduce){.ed-radial *,.sd-stage[data-mode=preview] .sd-preview{transition:none!important;animation:none!important}}
+
+/* Orbit V: one optical/material language on the original physical glass. */
+.sd-screen-2,.sd-screen-3{background:radial-gradient(ellipse at 4% -18%,#345258 0%,#182e36 36%,#0d1d27 65%,#0a1720 100%);box-shadow:inset 0 0 0 1px #a7c3bc72,inset 0 1px 1px #e0f7e545,inset 0 -24px 40px #050b1052}
+.ed-side-head{min-height:29px;border-bottom-color:#a4c2b949}.ed-side-head .ed-kicker{letter-spacing:.13em;font-size:13px}
+.ed-profile-top{grid-template-columns:320px minmax(0,1fr);gap:11px}
+.ed-radial{user-select:none;-webkit-user-select:none}
+.ed-bevel-rail{stroke:#b7d4ca46;stroke-width:.85;fill:none;pointer-events:none}
+.ed-major-tick{stroke:var(--sd-tone);stroke-width:1.55;opacity:.7}
+.ed-track.ed-inner{stroke-width:1.4;opacity:.8}.ed-track.ed-guide{stroke-width:.85;stroke:#9fbbb46a}
+.ed-active-arc{stroke-width:3;filter:drop-shadow(0 0 4px #c7ffeaa0)}
+.ed-avatar{box-shadow:0 0 0 3px #0b1b21,0 0 0 4px #b9d4c8a0,0 0 0 7px #83b4a92c,0 8px 18px #02090e9e}
+.ed-orbit-item{width:42px;height:42px;font-weight:760!important;font-variant-numeric:tabular-nums}
+.ed-orbit-mode{width:66px;height:39px;border-radius:20px;font-weight:720!important;letter-spacing:.015em}
+.ed-orbit-item:not([aria-pressed=true]),.ed-orbit-mode:not([aria-pressed=true]){color:#cadcd4}
+.ed-orbit-item[aria-pressed=true],.ed-orbit-mode[aria-pressed=true]{color:#09231e!important;box-shadow:inset 0 1px 0 #fff9,0 0 0 3px #a8e5c832,0 0 19px #a8e5c834,0 3px 9px #0007}
+.ed-orbit-item[data-wrap=true],.ed-orbit-mode[data-wrap=true]{transition:background .18s,border-color .18s,box-shadow .18s!important}
+.ed-radial[data-dragging=true] :is(.ed-orbit-mode,.ed-orbit-item){transition:background .12s,border-color .12s,box-shadow .12s!important}
+.ed-grip-indicator{position:absolute;left:72px;top:72px;width:6px;height:6px;border-radius:50%;background:var(--sd-tone);box-shadow:0 0 10px var(--sd-tone);opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--ed-grip-angle,45deg)) translateX(185px);transition:opacity .18s}
+.ed-grip-indicator[data-ring=mode]{transform:translate(-50%,-50%) rotate(var(--ed-grip-angle,45deg)) translateX(115px)}
+.ed-radial[data-dragging=true] .ed-grip-indicator{opacity:1}
+.ed-profile-detail{gap:7px;padding:7px 1px 0 2px}
+.ed-profile-detail h2{font:790 33px/.99 "Bricolage Grotesque Variable",Manrope,sans-serif!important;letter-spacing:-.055em}
+.ed-profile-detail .ed-alias{font-size:12px;letter-spacing:.19em;color:var(--sd-tone)}
+.ed-general{font-size:15px;line-height:1.28;color:#b6ccc4}
+.ed-detail-rule{height:1px;flex:none;margin:3px 0;background:linear-gradient(90deg,var(--sd-tone) 0 28px,#9abbb548 28px 100%)}
+.ed-profile-detail .ed-kicker{margin:0;padding:0;border:0;font-size:11px;letter-spacing:.065em}
+.ed-profile-detail h3{font:740 27px/1.08 "Bricolage Grotesque Variable",Manrope,sans-serif;letter-spacing:-.035em}
+.ed-detail-copy{font-size:18px;line-height:1.35;color:#ccded8}
+.ed-step-control{gap:6px;min-height:26px}.ed-profile-detail .ed-link{font-size:14px}
+.ed-flow-strip{border-top:0;gap:5px;padding-top:3px}.ed-flow-label{font-size:11px;letter-spacing:.1em}.ed-flow-items{scrollbar-width:none}
+.ed-flow-item{min-width:105px;background:linear-gradient(180deg,#b7d9c60a,transparent);padding:8px 9px 5px;font-size:15px!important;line-height:1.16!important}
+.ed-flow-item[aria-pressed=true]{background:linear-gradient(180deg,#8fd4ad21,transparent 90%);color:#f0faed}
+.ed-flow-item[aria-pressed=true]::before{width:34px}.ed-flow-item strong{font-weight:700}
+.ed-profile-foot{color:#91aca6;font-size:10px;letter-spacing:.07em}
+.ed-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;border:0}
+.ed-read-body{padding:5px 9px 9px 2px;overscroll-behavior:contain}
+.ed-continuous-readme{font-size:19px;line-height:1.55}.ed-continuous-readme>*+*{margin-top:16px!important}
+.ed-continuous-readme h1{font-size:38px;line-height:1.06}
+.ed-continuous-readme h2{font-size:28px;line-height:1.13;padding:14px 0 8px;border-bottom:1px solid #90b7aa60}
+.ed-continuous-readme h3{font-size:22px}
+.ed-continuous-readme [data-align=center] p,.ed-continuous-readme p[data-align=center]{text-align:center}
+.ed-continuous-readme [data-align=center] img:not(.mrd-doc-badge){margin-inline:auto}
+.ed-continuous-readme img:not(.mrd-doc-badge){border-radius:3px}
+.ed-continuous-readme table{display:table;width:100%;border-collapse:collapse;table-layout:auto}
+.ed-continuous-readme .ed-illustrated-table{table-layout:fixed}.ed-continuous-readme .ed-illustrated-table td{width:50%;vertical-align:top;padding:9px}
+.ed-continuous-readme .ed-illustrated-table img{width:100%;height:auto}
+.ed-continuous-readme .ed-table-scroll{max-width:100%;overflow:auto;overscroll-behavior:contain}
+.ed-continuous-readme .ed-table-scroll table{min-width:100%;width:max-content;max-width:100%}
+.ed-continuous-readme .ed-table-scroll td{min-width:100px;max-width:290px;vertical-align:top}
+.ed-continuous-readme :is(th,td)[data-align=center]{text-align:center}
+.ed-continuous-readme :is(th,td)[data-align=right]{text-align:right}
+.ed-continuous-readme details{border-top:1px solid #90b7a857;border-bottom:1px solid #90b7a837;padding:9px 0}
+.ed-continuous-readme summary{cursor:pointer;color:var(--sd-tone);font-weight:680}
+.ed-read-foot{justify-content:space-between;align-items:center}
+.ed-reader-status{font:620 11px/1.2 "JetBrains Mono Variable",monospace;color:#8ea9a6;letter-spacing:.08em}.ed-read-foot .ed-link{font-size:13px}
+.sd-screen-0{box-shadow:inset 0 0 0 1px #b9d5cf6b;background:#09151c}
+.sd-head{height:63px;flex-basis:63px;padding:8px 18px;gap:12px;background:linear-gradient(100deg,#20343c,#12242e 74%)}
+.sd-title h2{font-size:30px;letter-spacing:-.04em}.sd-head .sd-eyebrow{font-size:12px;letter-spacing:.13em}
+.sd-nav{gap:2px;max-width:40%}.sd-head .sd-nav-button{width:29px;height:34px;font-size:23px!important;opacity:.76}
+.sd-head .sd-nav-button:hover,.sd-head .sd-nav-button:focus-visible{opacity:1;background:#a5d9c219;color:var(--sd-tone)}
+.sd-catalogue-picker{position:relative;display:flex;align-items:baseline;gap:7px;padding:5px 9px;border-bottom:1px solid #91b7a960;cursor:pointer;min-width:92px}
+.sd-index-number{font:760 26px/1 "Bricolage Grotesque Variable",Manrope,sans-serif;color:var(--sd-tone)}
+.sd-catalogue-label{font:600 11px/1 "JetBrains Mono Variable",monospace;color:#b0c8c2;letter-spacing:.08em}
+.sd-catalogue-picker::after{content:"⌄";font-size:13px;color:#a6bfb8}
+.sd-head .sd-catalogue-picker .sd-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sd-catalogue-picker:focus-within{outline:1px solid var(--sd-tone);outline-offset:2px}
+.sd-stage:focus-visible{outline:1px solid var(--sd-tone);outline-offset:-1px}
+.sd-stage[data-mode=preview] .sd-preview-copy{padding:46px 18px 13px!important;background:linear-gradient(transparent,#07131bca 55%,#07131bee)!important}
+.sd-stage[data-mode=preview] .sd-preview-copy h3{font-size:27px!important;max-width:76%;text-shadow:0 2px 10px #000a}
+.sd-stage[data-mode=preview] .sd-preview-copy p{max-width:75%;font-size:14px!important}
+.sd-stage[data-mode=preview] .sd-visual::after{content:"";position:absolute;inset:0;border:1px solid #9bc4ba39;box-shadow:inset 0 0 45px #0003;pointer-events:none;opacity:1}
+.sd-stage[data-gesturing=true] .sd-visual::after{box-shadow:inset 0 0 0 2px var(--sd-tone);opacity:var(--sd-drag-glow,.2)}
+.sd-stage[data-mode=preview] .sd-play{left:auto!important;top:auto!important;right:18px!important;bottom:15px!important;transform:none!important;min-height:38px;padding:7px 12px;font-size:16px!important;border-radius:24px!important;background:#0a1d25e8!important;border-color:#bce6ce83;z-index:2}
+.sd-stage[data-mode=preview] .sd-play:hover,.sd-stage[data-mode=preview] .sd-play:focus-visible{background:var(--sd-tone)!important;color:#071a19!important}
+.sd-sequence{display:flex;gap:3px;height:5px;flex:0 0 5px;background:#0b1820;padding:0 11px;align-items:center}
+.sd-sequence i{height:1px;flex:1;background:#96b0ac37;transition:background .18s}.sd-sequence i[data-past=true]{background:#a1c3b16b}
+.sd-sequence i[data-active=true]{height:3px;background:var(--sd-tone);box-shadow:0 0 8px #a5d9c263}
+.sd-foot{background:linear-gradient(#1a2e36,#101f29)!important;flex-basis:43px!important;min-height:43px!important;gap:7px!important;padding:4px 11px!important}
+.ed-view-switch{display:flex;gap:1px;align-items:center;padding-right:5px;border-right:1px solid #a4c1b53c}
+.sd-foot .ed-view-switch .ed-command{width:31px;min-height:26px;padding:2px!important;font:650 13px/1 "JetBrains Mono Variable",monospace!important;border-radius:2px}
+.sd-foot .ed-view-switch .ed-command[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--sd-tone);background:#b7e2ca14!important}
+.sd-foot .ed-command{font-size:13px!important;min-height:30px}.sd-foot .ed-launch{padding-inline:11px!important;margin-left:auto;border-radius:3px}
+.sd-foot .sd-count{font-size:11px;opacity:.76}.sd-foot .ed-key-hint{font-size:10px;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+.sd-compact .sd-head{height:47px;flex-basis:47px;padding:5px 9px}.sd-compact .sd-title h2{font-size:22px}.sd-compact .sd-head .sd-eyebrow{font-size:9px}
+.sd-compact .sd-index-number{font-size:19px}.sd-compact .sd-catalogue-label{font-size:9px}.sd-compact .sd-catalogue-picker{min-width:76px;padding:3px 5px}
+.sd-compact .sd-head .sd-nav-button{width:24px;height:29px;font-size:18px!important}
+.sd-compact .sd-foot{flex-basis:34px!important;min-height:34px!important;gap:4px!important;padding:2px 6px!important}
+.sd-compact .sd-foot .ed-command{min-height:25px;font-size:10px!important}.sd-compact .sd-foot .ed-view-switch .ed-command{width:25px;font-size:10px!important;min-height:23px}
+.sd-compact .sd-stage[data-mode=preview] .sd-preview-copy{padding:24px 9px 7px!important}
+.sd-compact .sd-stage[data-mode=preview] .sd-preview-copy h3{font-size:17px!important;max-width:70%}
+.sd-compact .sd-stage[data-mode=preview] .sd-preview-copy p{font-size:10px!important}
+.sd-compact .sd-stage[data-mode=preview] .sd-play{right:9px!important;bottom:8px!important;min-height:27px;font-size:11px!important;padding:4px 7px}
+@media(prefers-reduced-motion:reduce){.sd-sequence i,.ed-grip-indicator{transition:none!important}}

@@ -18,7 +18,7 @@ import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit4';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit5';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {

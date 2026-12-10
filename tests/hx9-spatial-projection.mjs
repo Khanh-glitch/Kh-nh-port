@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {matrixForQuad} from '../assets/immersive/src/spatial-projection.js';
+import {matrixForQuad,pointOnGlass,signedAngleDelta,detent,wheelPixels} from '../assets/immersive/src/spatial-projection.js';
 import {readmeSections,workflowItems,orbitPoint,orbitSlots} from '../assets/immersive/src/editorial-instruments.js';
 import {readFileSync} from 'node:fs';
 for(const q of [
@@ -24,7 +24,7 @@ const deck=read('assets/immersive/src/spatial-deck.js');
 assert.doesNotMatch(deck,/getContext\(['"]2d|CanvasTexture|requestAnimationFrame/);
 assert.match(deck,/matrixForQuad\(q,w,h\)/);
 assert.match(deck,/video\.playsInline=true/);
-assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit4/);
+assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit5/);
 console.log('HX9_SPATIAL_PROJECTION_PASS: exact perspective corners, native controls, canvas-free recruiter triad, no hover camera');
 
 for(const key of ['heroes','ripple','apex','ragnarok'])for(const suffix of ['','-vi']){
@@ -57,3 +57,13 @@ const instruments=read('assets/immersive/src/editorial-instruments.js');
 assert.match(instruments,/mountReadme\(article,doc\)/);assert.doesNotMatch(instruments,/function index\(\)|function open\(i\)/);
 assert.match(deck,/addEventListener\('keydown',key,true\)/);assert.match(deck,/removeEventListener\('keydown',key,true\)/);
 console.log('HX9_ORBIT_IV_PASS: symmetric short arcs, complete README, contextual keyboard lifecycle');
+
+for(const q of [[{x:0,y:0},{x:600,y:25},{x:510,y:470},{x:40,y:400}],[{x:300,y:130},{x:510,y:240},{x:540,y:550},{x:180,y:480}],[{x:-150,y:50},{x:780,y:20},{x:690,y:390},{x:10,y:450}]]){
+ const m=matrixForQuad(q,672,497);
+ for(let x=0;x<=672;x+=24)for(let y=0;y<=497;y+=17){const z=m[3]*x+m[7]*y+m[15],p=pointOnGlass(m,(m[0]*x+m[4]*y+m[12])/z,(m[1]*x+m[5]*y+m[13])/z);assert.ok(Math.hypot(p.x-x,p.y-y)<1e-6);}
+}
+assert.equal(signedAngleDelta(2,358),4);assert.equal(signedAngleDelta(358,2),-4);
+assert.deepEqual(detent(83,27),{step:3,rest:2});assert.deepEqual(detent(-83,27),{step:-3,rest:-2});
+assert.equal(wheelPixels({deltaMode:1,deltaX:0,deltaY:3}),48);
+assert.match(deck,/pointOnGlass\(m,e.clientX,e.clientY\)/);
+console.log('HX9_ORBIT_V_PASS: inverse perspective, detents, wheel normalization');
