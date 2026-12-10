@@ -170,9 +170,20 @@ if(legacyShip){
   ship=ship.replace(match[0],'<script type="importmap">'+
     JSON.stringify(shipMap)+'</script>')
 }else{
-  for(const key of authoredShipModules)
-    assert(existingShipMap[key]?.startsWith('data:text/javascript;base64,'),
+  // The authored deck uses two local ESM files. Keep the other modules
+  // embedded, and validate the exact shipped path rather than any URL.
+  const authoredFiles={
+    'ship/exhibition':'./src/exhibition.js',
+    'ship/content':'./src/cockpit-public-content.js',
+  }
+  for(const key of authoredShipModules){
+    const spec=existingShipMap[key]
+    const local=authoredFiles[key]
+    const actualLocal=local && (spec===local || (key==='ship/exhibition' && spec?.match(/^\.\/src\/exhibition\.js\?deck=\d+$/)))
+    assert(spec?.startsWith('data:text/javascript;base64,') ||
+      (actualLocal && existsSync(resolve(dirname(shipPath),local))),
       'Authored cockpit module missing '+key)
+  }
   assert(existingShipMap['ship/hx9']==='./hx9.js',
     'Authored cockpit fabrication module must stay a real file beside the HTML')
 }

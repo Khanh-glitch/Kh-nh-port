@@ -126,8 +126,8 @@ try{
   results.screens=displayAudit
   if(displayAudit.length!==3||displayAudit.some(x=>!x.visible)||
     !displayAudit[0].text.includes('LÊ QUỐC KHÁNH')||
-    !displayAudit[1].text.includes('Que Quá Quao')||
-    !displayAudit[2].text.includes('KHÁM PHÁ'))
+    !displayAudit[1].text.toLocaleLowerCase().includes('heroes assemble')||
+    !/readme/i.test(displayAudit[2].label||''))
     throw Error('The three physical recruiter displays did not present real portfolio content: '+JSON.stringify(displayAudit))
   const shipBody=await shipFrame.locator('body').innerText()
   if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
@@ -217,8 +217,8 @@ try{
   results.mobileScreens=mobileScreens
   if(mobileScreens.length!==3||mobileScreens.some(x=>!x.visible)||
     !mobileScreens[0].text.includes('LÊ QUỐC KHÁNH')||
-    !mobileScreens[1].text.includes('Que Quá Quao')||
-    !mobileScreens[2].text.includes('KHÁM PHÁ'))
+    !mobileScreens[1].text.toLocaleLowerCase().includes('heroes assemble')||
+    !/readme/i.test(mobileScreens[2].label||''))
     throw Error('Portrait recruiter displays failed: '+JSON.stringify(mobileScreens))
   await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
   await mobilePage.close()
