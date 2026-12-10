@@ -1,4 +1,4 @@
-import {labels,file} from './recruiter-catalog.js';
+import {labels,file,projectEvidence} from './recruiter-catalog.js';
 const ink='#f4f7f4', muted='#c0d5df', metal='#9cbdcc';
 const mono='"JetBrains Mono Variable",monospace';
 const display='"Bricolage Grotesque Variable","Segoe UI",sans-serif';
@@ -127,7 +127,7 @@ export function createDeckPainter(invalidate) {
   kicker(c,'03 / HỒ SƠ TÁC PHẨM',47,81,A);rect(c,47,112,w-94,2,A+'50');
   fill(c,'Phần việc của Khánh',47,198,65,ink,display,750,w-94);
   const used=wrap(c,work.role||work.tagline||'',48,253,w-94,39,48,3,muted,display,630);
-  const b=253+used+38;const evidence=work.points?.[0]||work.outcome||work.summary||work.hook||'';
+  const b=253+used+38;const evidence=projectEvidence(work);
   rect(c,47,b-24,3,108,A+'ba');
   if(evidence)wrap(c,evidence,67,b,w-111,36,46,4,ink,display,570);
   cta(p,'read',work.readme?'Đọc README ↗':'Mở hồ sơ ↗',47,h-107,370,66,A);

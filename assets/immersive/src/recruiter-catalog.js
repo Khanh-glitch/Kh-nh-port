@@ -1,5 +1,6 @@
 const mediaRoot = new URL('../portfolio/', import.meta.url);
 export const file = n => new URL(n, mediaRoot).href;
+export const projectEvidence = w => w.points?.[0]||w.outcome||w.summary||w.hook||'';
 const vi = x => typeof x === 'string' ? x : x?.vi ?? x?.en ?? '';
 export const labels = {
   'games-interactive': 'Trò chơi', 'film-content': 'Video & nội dung',

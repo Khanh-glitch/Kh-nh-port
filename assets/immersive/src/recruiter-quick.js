@@ -1,4 +1,4 @@
-import {makeCatalog,opening,labels,file} from './recruiter-catalog.js';
+import {makeCatalog,opening,labels,file,projectEvidence} from './recruiter-catalog.js';
 import {createDeckUI,poster} from './recruiter-ui.js';
 const content=await fetch(file('cockpit_content.json')).then(r=>r.json());
 const list=makeCatalog(content,{apexDuel:false});let work=list.find(x=>x.id===opening(list))??list[0];
@@ -24,7 +24,7 @@ function draw(){
  if(work.cover){const art=e('img','mrd-q-cover');art.src=file(work.cover);art.alt='Bìa '+work.name+' từ README chính thức';l.append(art);}
  l.append(e('p','mrd-q-tag',work.tagline));
  const mid=e('section','mrd-quick-center');mid.append(poster(work,{eager:true}));const caption=e('div','mrd-q-caption');caption.append(e('p','mrd-kicker',work.kind==='play'?'CHƠI THỬ':work.clip?'VIDEO GAMEPLAY':'TRÌNH CHIẾU'),e('h2',null,work.hook||work.name),btn(work.kind==='play'?'Chơi thử →':'Xem tác phẩm →',()=>deck.open('show')));mid.append(caption);
- const right=e('section','mrd-quick-right');right.append(e('p','mrd-kicker','Phần việc của Khánh'),e('h2',null,work.role||work.name),e('p',null,work.points?.[0]||work.summary),btn(work.readme?'Đọc README →':'Đọc hồ sơ →',()=>deck.open('read')));
+ const right=e('section','mrd-quick-right');right.append(e('p','mrd-kicker','Phần việc của Khánh'),e('h2',null,work.role||work.name),e('p',null,projectEvidence(work)),btn(work.readme?'Đọc README →':'Đọc hồ sơ →',()=>deck.open('read')));
  grid.append(l,mid,right);root.append(top,grid);
  const row=e('footer','mrd-quick-foot');for(const cat of list.slice(0,4)){const b=btn(cat.name,()=>choose(cat.id));if(cat.id===work.id)b.setAttribute('aria-current','true');row.append(b);}row.append(btn('Duyệt tất cả',()=>deck.open('archive')));root.append(row);
 }
