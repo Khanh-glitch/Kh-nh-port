@@ -283,9 +283,9 @@
           "kind": "play"
         },
         {
-          "label": "Mã nguồn",
-          "url": "https://github.com/Khanh-glitch/APEX-CHAOS",
-          "kind": "source"
+          "label": "Hồ sơ APEX CHAOS",
+          "url": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+          "kind": "showcase"
         }
       ],
       "media": [
@@ -755,14 +755,9 @@
       },
       "links": [
         {
-          "label": "Chơi bản web",
-          "url": "https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html",
-          "kind": "playable_link"
-        },
-        {
-          "label": "Repository phát triển",
-          "url": "https://github.com/Khanh-glitch/Soul-of-Hero",
-          "kind": "source"
+          "label": "Hồ sơ Ragnarok: The Last Island",
+          "url": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+          "kind": "showcase"
         }
       ],
       "media": [],

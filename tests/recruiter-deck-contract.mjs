@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync,statSync} from 'node:fs';
+import {makeCatalog,opening} from '../assets/immersive/src/recruiter-catalog.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const source=JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'));
+const list=makeCatalog(source),w=id=>list.find(x=>x.id===id);
+assert.deepEqual(new Set(list.map(x=>x.id)),new Set([...source.works.map(x=>x.id),'heroes-assemble','ripple']));
+assert.equal(list.length,22);
+const open=s=>opening(list,new URLSearchParams(s));
+assert.equal(open(''),'heroes-assemble');assert.equal(open('for=vng'),'ripple');assert.equal(open('for=video'),'que-qua-quao');
+assert.equal(open('for=short'),'ripple');assert.equal(open('for=cinematic'),'heroes-assemble');
+assert.equal(open('for=vng&project=mathpath'),'mathpath');
+assert.equal(w('heroes-assemble').kind,'video');assert.equal(w('ragnarok-the-last-island').kind,'video');
+assert.equal(w('ripple').kind,'play');assert.equal(w('apex-chaos').kind,'play');
+const privateOrigin=/https?:\/\/(?:www\.)?github\.com\/Khanh-glitch\/(?:APEX-CHAOS|Heroes-Assemble|Soul-of-Hero)(?=$|[/?#'"&<>\s])/i;
+const oldRPG=/https?:\/\/(?:soul-of-hero\.vercel\.app|khanh-glitch\.github\.io\/Soul-of-Hero\/)/i;
+for(const n of ['index.html','source/public/quick/index.html','assets/immersive/index.html','assets/immersive/portfolio/cockpit_content.json','assets/immersive/src/cockpit-public-content.js','assets/immersive/portfolio/deck/readme-heroes.json','assets/immersive/portfolio/deck/readme-apex.json','assets/immersive/portfolio/deck/readme-ragnarok.json']){
+ const text=read(n);
+ for(const v of [text,...Array.from(text.matchAll(/data:text\/javascript;base64,([A-Za-z0-9+/=]+)/g),x=>Buffer.from(x[1],'base64').toString('utf8'))]){
+  assert.equal(privateOrigin.test(v),false,n);assert.equal(oldRPG.test(v),false,n);
+ }
+}
+assert.equal(w('heroes-assemble').clip,'deck-heroes-duel.mp4');
+for(const file of [w('heroes-assemble').clip,w('heroes-assemble').image,w('ragnarok-the-last-island').clip,w('ragnarok-the-last-island').image,'deck-heroes-cinematic.mp4','deck-ripple-30s.mp4']){
+ const asset=statSync(new URL('../assets/immersive/portfolio/'+file,import.meta.url));
+ assert.ok(asset.size>0 && asset.size<25*1024*1024,file);
+}
+assert.ok(read('assets/immersive/index.html').includes('./src/exhibition.js?deck=1210'));
+assert.ok(read('assets/immersive/index.html').includes('./src/cockpit-public-content.js'));
+console.log('MENNIVERSE_RECRUITER_DECK_PASS 22 projects; entry presets; no original source links or protected RPG play links');

@@ -1,0 +1,24 @@
+
+body{margin:0;background:radial-gradient(ellipse at 60% 15%,#1a303d,#070e16 68%);color:#eeeae2;min-height:100dvh;font:500 15px/1.5 "Segoe UI",system-ui,sans-serif;}
+.mrd-quick{--ink:#f6f0e8;--mute:#bdcbd1;--edge:#b2cad22e;max-width:1440px;padding:32px 24px 24px;margin:auto;}
+.mrd-quick-nav{padding:0 0 18px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;gap:12px;align-items:center;}
+.mrd-quick-nav div,.mrd-quick-foot{display:flex;gap:8px;flex-wrap:wrap;}
+.mrd-quick-grid{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(340px,1.74fr) minmax(215px,.71fr);align-items:stretch;gap:13px;margin-top:18px;}
+.mrd-quick-left,.mrd-quick-right,.mrd-quick-center{background:#101e29cc;border:1px solid var(--edge);border-radius:8px;min-width:0;overflow:hidden;}
+.mrd-quick-left,.mrd-quick-right{padding:20px;}
+.mrd-q-id{display:flex;gap:9px;align-items:center;border-bottom:1px solid var(--edge);padding-bottom:17px;margin-bottom:44px;}
+.mrd-q-id img{width:42px;height:42px;object-fit:cover;border-radius:50%;}
+.mrd-q-id .mrd-kicker{font-size:8px;}
+.mrd-q-id strong{font-size:14px;}
+.mrd-quick h1{font:500 clamp(33px,4.45vw,72px)/.94 Georgia,serif;letter-spacing:-.06em;margin:18px 0 14px;overflow-wrap:anywhere;}
+.mrd-q-tag{color:var(--mute);font-size:14px;}
+.mrd-quick-center .mrd-poster{border-radius:0;aspect-ratio:16/9;}
+.mrd-quick-center .mrd-poster img{object-position:50% 52%;}
+.mrd-q-caption{padding:18px 20px 20px;}
+.mrd-q-caption h2,.mrd-quick-right h2{font-size:clamp(19px,2vw,28px);line-height:1.15;margin:8px 0 14px;letter-spacing:-.035em;}
+.mrd-quick-right h2{margin-top:24px;}
+.mrd-quick-right>p:not(.mrd-kicker){color:var(--mute);margin-bottom:19px;}
+.mrd-quick-foot{justify-content:center;margin-top:20px;}
+.mrd-quick-foot button[aria-current=true]{color:var(--tone);border-color:var(--tone);}
+@media(max-width:870px){.mrd-quick-grid{grid-template-columns:1fr 1.8fr;}.mrd-quick-right{grid-column:1 / -1;}}
+@media(max-width:580px){.mrd-quick{padding:20px 12px}.mrd-quick-grid{grid-template-columns:1fr}.mrd-quick-nav{align-items:flex-start;flex-direction:column;}.mrd-q-id{margin-bottom:18px}.mrd-quick-left{padding:15px}.mrd-quick h1{font-size:43px}.mrd-quick-right{grid-column:auto}}
