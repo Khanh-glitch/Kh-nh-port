@@ -54,7 +54,7 @@ for (const film of ['social-1', 'social-2', 'social-3']) {
 }
 assert.match(cinema, /MediaSource\.isTypeSupported/)
 assert.match(cinema, /controller\.abort\(\)/)
-assert.match(cinema, /realityPhase !== 'idle'\) setProjectFilm\(null\)/)
+assert.match(cinema, /realityPhase !== 'idle'\) \{setProjectFilm\(null\);setPendingFilm\(null\)\}/)
 assert.match(cinema, /<CinemaExteriorBanner \/>/)
 assert.match(cinema, /new THREE\.VideoTexture\(video\)/)
 assert.match(cinema, /createMediaElementSource\(media\.video\)/)

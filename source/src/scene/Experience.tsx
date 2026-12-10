@@ -1636,8 +1636,8 @@ export function Experience() {
           new URLSearchParams(window.location.search).get('landingGpuPreflight') === 'on' &&
           <LandingGpuPreflight />}
         <Phenomena />
-        <Platform />
-        <group>
+        <group name="menniverse-island-source">
+          <Platform />
           <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         </group>
         <Player />

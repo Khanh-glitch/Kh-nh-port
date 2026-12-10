@@ -18,7 +18,7 @@ const read=p=>readFileSync(p,'utf8');
 const keys=read('assets/immersive/src/cabin-instruments.js');
 assert.match(keys,/parser.associations.get/);assert.match(keys,/e.source!==parent\|\|e.origin!==location.origin/);
 assert.match(keys,/Number.isFinite/);assert.doesNotMatch(keys,/CanvasTexture|fillText|setInterval/);
-assert.match(read('assets/immersive/src/exhibition.js'),/if\(spatialRecruiter\)\{\s*if\(!ensureHandGuide\(\)\)return/);
+assert.match(read('assets/immersive/src/exhibition.js'),/if\(spatialRecruiter\)\{\s*window.dispatchEvent\(new Event\('orbita-cabin-tour-request'/);
 const robot=read('source/src/scene/Robot.tsx');assert.doesNotMatch(robot,/CONSOLE_POS|btnMats|console-summon/);
 const cinema=read('source/src/scene/Cinema.tsx');assert.match(cinema,/SEATS.filter\(seat=>!seated\|\|seat.id!==seatId\).map/);assert.doesNotMatch(cinema,/!seated && SEATS/);assert.match(cinema,/const h = Math.min\(3.64, 8.3 \/ aspect\)/);assert.doesNotMatch(cinema,/78.1%/);
 assert.match(read('source/src/scene/Player.tsx'),/seatIdWas.current !== useSeat.getState\(\).seat/);

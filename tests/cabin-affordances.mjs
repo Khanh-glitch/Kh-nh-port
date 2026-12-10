@@ -9,9 +9,9 @@ for(const file of ['source/entry/cockpit-shell.js','source/src/ui/Overlay.tsx'])
 }
 const s=read('assets/immersive/src/cabin-instruments.js');
 assert.match(s,/hover\(mesh\)/);assert.match(s,/guided.includes\(s.action\)/);assert.match(s,/depthWrite:false,toneMapped:false/);assert.match(s,/text.color=0x03121d/);
-const guide=read('assets/immersive/src/exhibition.js');assert.match(guide,/THREE.NormalBlending/);assert.match(guide,/worldToLocal\(guideCameraPoint\)/);assert.match(guide,/centerY=top\+plateHeight\/2/);
-for(const [w,h] of [[1600,900],[1280,720],[640,400],[390,844],[844,390]]){
- const width=Math.min(w*.78,h*2.15,980),height=width*.085/.37,top=24;
- assert.ok(top+height<h);assert.ok(width<w);assert.ok(width/w>.35);
-}
-console.log('CABIN_AFFORDANCES_PASS: semantic high-contrast keys, per-key hover, guided pulse, viewport-safe 3D plate, 3 Cloudflare audience redirects');
+const tour=read('assets/immersive/src/cabin-tour.js');
+assert.match(tour,/Bỏ qua/);assert.match(tour,/const shades=Array.from\(\{length:4\}/);assert.match(tour,/keys\[steps\[index\]\[0\]\]/);
+assert.match(tour,/sessionStorage.setItem\('menniverse-key-tour-v3'/);assert.match(tour,/depthTest:false/);
+assert.doesNotMatch(tour,/setTimeout/,'Visitors control the pace, not an automatic timer');
+assert.match(s,/ĐẢO · /);assert.doesNotMatch(s,/ĐẢO ĐANG CHUẨN BỊ/,'Keep the small physical loading label concise');
+console.log('CABIN_AFFORDANCES_PASS: individual-key dark surround tour, skip/replay, compact readiness and 3 audience routes');

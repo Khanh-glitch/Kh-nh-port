@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {file,localWork,projectStage,categories,orderCatalog} from './recruiter-catalog.js?v=1210-keys2';
+import {file,localWork,projectStage,categories,orderCatalog} from './recruiter-catalog.js?v=1210-tour3';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-keys2';
-import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-keys2';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-tour3';
+import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-tour3';
 
 // The live WebGL camera projects the original physical glass, not a second
 // camera, 2D canvas, captured screenshot, or independent scene.
@@ -23,8 +23,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  // Dynamic CSS used to arrive AFTER setVisible/project had exposed the DOM,
  // briefly turning the native glass into an unstyled, flat profile page.
  let stylesReady=false;
- const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-keys2',import.meta.url).href;
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-keys2',import.meta.url).href;
+ const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-tour3',import.meta.url).href;
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-tour3',import.meta.url).href;
  const loaded=link=>new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
  Promise.all([loaded(style),loaded(editorial)]).then(()=>{stylesReady=true;},()=>{
   if(!dead)window.parent.postMessage({type:'ORBITA_SPACE_RENDERER_FAILED',reason:'instrument-styles'},location.origin);
@@ -68,7 +68,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
  for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
-  if(root.inert)return;
+  if(root.inert||document.documentElement.hasAttribute('data-cabin-tour'))return;
   if(!visible||dead||event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,video,iframe,[contenteditable=true]'))return;
   const target=event.target?.closest?.('.hx9-spatial-panel'),at=typeof viewMode==='number'?viewMode:target?Number(target.dataset.screen):hovered,code=event.code;
   let handled=true;
@@ -159,6 +159,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   lastTransforms.clear();projectionMatrices.clear();
  }
  function stopPlayer(){
+  stage.querySelector('.sd-drive-play-hint')?.remove();
   if(!player)return;
   if(player.tagName==='VIDEO'){player.pause();player.removeAttribute('src');player.load();}
   else if(player.tagName==='IFRAME')player.removeAttribute('src');
@@ -189,7 +190,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   const i=catalog.findIndex(w=>w.id===work.id)+1;
   projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');count.textContent=String(i).padStart(2,'0')+' / '+catalog.length;ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
   primary.textContent=stageMode==='media'||stageMode==='info'?say('← Tổng quan','← Overview'):
-   work.editing?say('▶ Xem trailer','▶ Watch trailer'):work.kind==='play'?say('▶ Chơi thử','▶ Play demo'):work.clip?say('▶ Xem video','▶ Watch video'):sourceOf(work)?say('Mở tư liệu ↗','Open original ↗'):say('Xem hồ sơ','View dossier');
+   work.editing?say('▶ Click to play · Phát phim','▶ Click to play'):work.kind==='play'?say('▶ Chơi thử','▶ Play demo'):work.clip?say('▶ Click to play · Phát video','▶ Click to play'):sourceOf(work)?say('Mở tư liệu ↗','Open original ↗'):say('Xem hồ sơ','View dossier');
   primary.hidden=stageMode==='preview'&&!work.clip&&!work.editing&&!sourceOf(work)&&!work.image;
   details.textContent=stageMode==='info'?say('Đóng hồ sơ','Close dossier'):say('Hồ sơ','Dossier');
   details.setAttribute('aria-pressed',String(stageMode==='info'));
@@ -233,10 +234,11 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   f.allow='autoplay; fullscreen; gamepad';f.setAttribute('allowfullscreen','');
   if(work.kind==='play')f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock');
   f.src=url;player=f;stage.append(f);
+  if(url.includes('drive.google.com')){const hint=el('div','sd-drive-play-hint',say('CLICK TO PLAY · Bấm ▶ trong trình phát Drive','CLICK TO PLAY · Press ▶ in the Drive player'));hint.style.cssText='position:absolute;top:8px;left:8px;max-width:75%;padding:8px 12px;color:#f1fff8;background:#071522eb;font:600 13px "Be Vietnam Pro",sans-serif;pointer-events:none;z-index:2';stage.append(hint);}
  }
  function mediaBody(){
   if(work.kind==='play'){frame(work.target,work.name);return;}
-  if(work.embed&&!work.clip){frame(work.embed+'?autoplay=1',work.name);return;}
+  if(work.embed&&!work.clip){frame(work.embed,work.name);return;}
   if(work.editing&&!work.clip){frame(work.editing.preview,work.name);return;}
   if(!work.clip){failed(say('Không có video tại chỗ.','No inline video available.'));return;}
   const current=work,video=el('video','sd-player');
@@ -267,7 +269,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   if(w.tagline&&w.tagline!==s.heading)words.append(el('p',null,w.tagline));
   if(notice){const n=el('p','sd-notice',notice);n.setAttribute('role','status');words.append(n);}
   if(w.clip||w.embed||w.editing||w.kind==='play'&&safe(w.target)){
-   const go=btn(w.kind==='play'?say('▶ Chơi thử','▶ Play demo'):say('▶ Phát','▶ Play'),()=>setStage('media'),'sd-play');
+   const go=btn(w.kind==='play'?say('▶ Chơi thử','▶ Play demo'):say('▶ Click to play','▶ Click to play'),()=>setStage('media'),'sd-play');
    visual.append(go);
   }
   preview.append(visual,words);stage.append(preview);if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const x=direction*32;visual.animate?.([{opacity:.2,transform:'translateX('+x+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'});words.animate?.([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:340,delay:30,easing:'ease-out'});}direction=0;

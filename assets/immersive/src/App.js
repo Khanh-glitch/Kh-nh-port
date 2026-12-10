@@ -111,6 +111,7 @@ export default function App() {
     // Keep ship shortcuts off native controls: Enter must activate the focused
     // button/link in the accessibility mirror instead of launching the ship.
     const onKey=e=>{
+      if(document.documentElement.hasAttribute('data-cabin-tour'))return;
       const target=e.target;
       const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select,button,a,[role="button"]');
       if(e.code!=='Enter' && e.code!=='KeyJ') return;

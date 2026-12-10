@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Text } from '@react-three/drei'
+import { PanelText } from './PanelText'
+import { IslandMiniature, MINI_Y } from './IslandMiniature'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { create } from 'zustand'
@@ -26,7 +27,7 @@ import { TAU, latheHard, merge, placed, strut, sweep, v3 } from './kit/geo'
 const ex = EXHIBITS.station
 const HOLO_R = 1.72
 const HOLO_S = HOLO_R / DISC_R
-const HOLO_Y = 1.75
+const HOLO_Y = MINI_Y
 const HALO_Y = 6.4
 const HALO_R = 6.0
 const N_PYLON = 6
@@ -239,9 +240,9 @@ export function Station() {
     holoMat.uniforms.uTime.value = t
     beamMat.uniforms.uIntensity.value = 0.45 + Math.sin(t * 1.3) * 0.08
     coneMat.opacity = 0.04 + Math.sin(t * 2.1) * 0.008
-    if (holo.current) holo.current.position.y = HOLO_Y + Math.sin(t * 0.8) * 0.025
+    if (holo.current) holo.current.position.y = HOLO_Y
     if (marker.current) {
-      marker.current.position.set(player.pos.x * HOLO_S, 0.03, player.pos.z * HOLO_S)
+      marker.current.position.set(player.pos.x * HOLO_S, 0.50, player.pos.z * HOLO_S)
       marker.current.rotation.y = player.yaw
       const s = 1 + 0.2 * Math.sin(t * 5)
       marker.current.scale.setScalar(s)
@@ -250,7 +251,7 @@ export function Station() {
     nodeRefs.current.forEach((g, i) => {
       if (!g) return
       const sel = NODES[i].id === f
-      g.scale.y = THREE.MathUtils.damp(g.scale.y, sel ? 1.5 : 1, 8, 0.016)
+      g.scale.setScalar(sel ? 1.08 : 1)
     })
     if (focusRing.current) {
       focusRing.current.visible = !!f
@@ -294,10 +295,10 @@ export function Station() {
         {NODES.map((e) => {
           const length = Math.hypot(e.x, e.z)
           return <group key={e.id} position={[e.x / length * 6.1, 0.18, e.z / length * 6.1]} rotation={[-Math.PI / 2, 0, -Math.atan2(e.x, e.z)]}>
-            <Text font={SPATIAL_FONT} fontSize={0.3} maxWidth={2.6} color={e.color}>{e.name.toUpperCase()}</Text>
+            <PanelText width={2.25} height={.65} font={SPATIAL_FONT} fontSize={0.22} color={e.color}>{e.name.toUpperCase()}</PanelText>
           </group>
         })}
-        {[['N', 0, -7.7], ['E', 7.7, 0], ['S', 0, 7.7], ['W', -7.7, 0]].map(([name, x, z]) => <Text key={String(name)} font={SPATIAL_FONT} position={[Number(x), 0.18, Number(z)]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.5} color={ACCENT}>{String(name)}</Text>)}
+        {[['N', 0, -7.7], ['E', 7.7, 0], ['S', 0, 7.7], ['W', -7.7, 0]].map(([name, x, z]) => <PanelText width={.7} height={.6} key={String(name)} font={SPATIAL_FONT} position={[Number(x), 0.18, Number(z)]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.5} color={ACCENT}>{String(name)}</PanelText>)}
       </Suspense>
       <mesh geometry={G.ticks} material={K.bronze} />
       <mesh ref={hlRef} visible={false}>
@@ -306,24 +307,27 @@ export function Station() {
       </mesh>
 
       {/* ---- bàn điều hướng ---- */}
-      <mesh geometry={G.ped} material={K.gunmetal} castShadow receiveShadow />
-      <mesh position={[0, 0.955, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* The complete original island extends 26 m below its surface. A lower
+          table leaves its uniformly-scaled underside above the glass. */}
+      <mesh geometry={G.ped} scale={[1,.58,1]} material={K.gunmetal} castShadow receiveShadow />
+      <mesh position={[0, 0.555, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.86, 64]} />
         <meshBasicMaterial map={plaza.tex} toneMapped={false} color="#9fd8ff" />
       </mesh>
-      <mesh position={[0, 0.975, 0]} rotation={[-Math.PI / 2, 0, 0]} material={K.glassSmoke}>
+      <mesh position={[0, 0.575, 0]} rotation={[-Math.PI / 2, 0, 0]} material={K.glassSmoke}>
         <circleGeometry args={[1.88, 64]} />
       </mesh>
       <group ref={holo} position={[0, HOLO_Y, 0]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} material={holoMat}>
+        <IslandMiniature />
+        <mesh position={[0,.006,0]} rotation={[-Math.PI / 2, 0, 0]} material={holoMat}>
           <circleGeometry args={[HOLO_R, 96]} />
         </mesh>
         {NODES.map((e, i) => (
           <group key={e.id} ref={(g) => { nodeRefs.current[i] = g }} position={[e.x * HOLO_S, 0, e.z * HOLO_S]}>
-            <mesh position={[0, 0.2, 0]} material={led(e.color, 1.8)}><cylinderGeometry args={[0.007, 0.007, 0.4, 6]} /></mesh>
-            <mesh position={[0, 0.42, 0]} material={led(e.color, 3)}><octahedronGeometry args={[0.04, 0]} /></mesh>
+            <mesh position={[0, .65, 0]} material={led(e.color, 1.8)}><cylinderGeometry args={[0.007, 0.007, 0.4, 6]} /></mesh>
+            <mesh position={[0, .87, 0]} material={led(e.color, 3)}><octahedronGeometry args={[0.04, 0]} /></mesh>
             <mesh rotation={[-Math.PI / 2, 0, 0]} material={led(e.color, 2)}><ringGeometry args={[0.07, 0.085, 24]} /></mesh>
-            <Hit id={`atlas-${e.id}`} label={e.name} hint="Chạm để xem · chạm lần nữa để mở hồ sơ" maxDist={14} size={[0.3, 0.7, 0.3]} position={[0, 0.3, 0]} onClick={() => pick(e.id)} />
+            <Hit id={`atlas-${e.id}`} label={e.name} hint="Chạm để xem · chạm lần nữa để mở hồ sơ" maxDist={14} size={[0.3, 0.7, 0.3]} position={[0, .75, 0]} onClick={() => pick(e.id)} />
           </group>
         ))}
         <mesh ref={marker} rotation={[0, 0, 0]}>
@@ -334,12 +338,12 @@ export function Station() {
           <ringGeometry args={[0.08, 0.1, 32]} />
           <meshBasicMaterial transparent toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
-        {focus && <Label title={EXHIBITS[focus].name} color={EXHIBITS[focus].color} position={[0, 0.85, 0]} scale={0.22} fadeNear={0} fadeFar={50} />}
+        {focus && <Label title={EXHIBITS[focus].name} color={EXHIBITS[focus].color} position={[0, 1.3, 0]} scale={0.22} fadeNear={0} fadeFar={50} />}
         <sprite position={[0, 0.05, 0]} scale={[4.2, 4.2, 1]}>
           <spriteMaterial map={glow} color="#7fdcff" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
         </sprite>
       </group>
-      <Hit id="station" label="MENNIVERSE CONTROL TOWER" hint="Mở hồ sơ tổng quan" panel="about" maxDist={60} shape="cylinder" size={[2.2, 1.1, 0]} position={[0, 0.55, 0]} />
+      <Hit id="station" label="MENNIVERSE CONTROL TOWER" hint="Mở hồ sơ tổng quan" panel="about" maxDist={60} shape="cylinder" size={[2.2, .55, 0]} position={[0, .275, 0]} />
       <mesh position={[0, 9.55, 0]} geometry={coneGeo} material={coneMat} />
 
       {/* ---- trụ cong + vòng thông tin + vương miện ---- */}
@@ -370,11 +374,12 @@ export function Station() {
               <cylinderGeometry args={[HALO_R + 0.1, HALO_R + 0.1, 1.4, 32, 1, true, th - thArc / 2, thArc]} />
               <meshStandardMaterial color="#091421" metalness={0.6} roughness={0.45} />
             </mesh>
-            <group position={[Math.sin(th) * (HALO_R - 0.15), HALO_Y, Math.cos(th) * (HALO_R - 0.15)]} rotation={[0, th + Math.PI, 0]}>
+            <group position={[Math.sin(th) * (HALO_R - 0.65), HALO_Y, Math.cos(th) * (HALO_R - 0.65)]} rotation={[0, th + Math.PI, 0]}>
+              <mesh position={[0, 0, -.035]}><boxGeometry args={[4.6,1.3,.06]} /><meshStandardMaterial color="#071321" roughness={.7}/></mesh>
               <mesh position={[0, -0.55, 0]}><boxGeometry args={[3.8, 0.035, 0.05]} /><meshBasicMaterial color={ACCENT} toneMapped={false} /></mesh>
               <Suspense fallback={null}>
-                <Text font={SPATIAL_FONT} fontSize={0.2} maxWidth={4.2} position={[0, 0.33, 0.06]} color={ACCENT} anchorX="center" anchorY="middle">{copy[0]}</Text>
-                <Text font={SPATIAL_FONT} fontSize={0.38} maxWidth={4.3} position={[0, -0.04, 0.06]} color="white" anchorX="center" anchorY="middle">{copy[1]}</Text>
+                <PanelText width={4.15} height={.26} font={SPATIAL_FONT} fontSize={0.2} position={[0, 0.33, 0.06]} color={ACCENT} anchorX="center" anchorY="middle">{copy[0]}</PanelText>
+                <PanelText width={4.15} height={.56} font={SPATIAL_FONT} fontSize={0.30} position={[0, -0.04, 0.06]} color="white" anchorX="center" anchorY="middle">{copy[1]}</PanelText>
               </Suspense>
             </group>
             <Hit
@@ -398,24 +403,24 @@ export function Station() {
           <mesh position={[0, 0.08, 0]} geometry={G.lectern} material={K.anodized} castShadow receiveShadow />
           <mesh position={[0, 0.09, 0.4]} material={led(ACCENT, 1.6)}><boxGeometry args={[0.9, 0.012, 0.012]} /></mesh>
           <group position={[0, 1.04, 0.0]} rotation={[-1.0, 0, 0]}>
-            <mesh position={[0, 0, -0.01]} geometry={rbox(0.7, 0.5, 0.03, 0.015)} material={K.screenGlass} />
-            <mesh position={[0, 0, 0.007]}><boxGeometry args={[0.64, 0.4, 0.025]} /><meshBasicMaterial color="#071421" /></mesh>
+            <mesh position={[0, 0, -0.01]} geometry={rbox(0.86, 0.62, 0.03, 0.015)} material={K.screenGlass} />
+            <mesh position={[0, 0, 0.007]}><boxGeometry args={[0.80, 0.56, 0.025]} /><meshBasicMaterial color="#071421" /></mesh>
             {i === 0 && <mesh position={[0, -0.10, 0.022]}><boxGeometry args={[0.5, 0.08, 0.025]} /><meshBasicMaterial color="#16405a" /></mesh>}
             {i === 1 && [-0.25, -0.15, 0.12].map((x, j) => <mesh key={j} position={[x, -0.12, 0.022]}><boxGeometry args={[j === 2 ? 0.28 : 0.08, 0.08, 0.025]} /><meshBasicMaterial color={j === 2 ? '#16405a' : '#223140'} /></mesh>)}
             {i === 2 && LINKS.map(([slug], j) => <mesh key={slug} position={[-0.155 + (j % 2) * 0.31, 0.12 - Math.floor(j / 2) * 0.105, 0.022]}><boxGeometry args={[0.29, 0.085, 0.025]} /><meshBasicMaterial color="#163049" /></mesh>)}
             <Suspense fallback={null}>
-              <Text font={SPATIAL_FONT} position={[-0.28, 0.15, 0.04]} anchorX="left" fontSize={0.028} color={ACCENT}>{k.title}</Text>
+              <PanelText width={.56} height={.09} font={SPATIAL_FONT} position={[0, 0.225, 0.06]} fontSize={0.03} color={ACCENT}>{k.title}</PanelText>
               {i === 0 && <>
-                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.044} maxWidth={0.56} color="white">LÊ QUỐC KHÁNH</Text>
-                <Text font={SPATIAL_FONT} position={[0, -0.10, 0.04]} fontSize={0.029} color={ACCENT}>MỞ HỒ SƠ ĐẦY ĐỦ &gt;</Text>
+                <PanelText width={.56} height={.09} font={SPATIAL_FONT} position={[0, 0.075, 0.06]} fontSize={0.044} maxWidth={0.56} color="white">LÊ QUỐC KHÁNH</PanelText>
+                <PanelText width={.56} height={.09} font={SPATIAL_FONT} position={[0, -0.10, 0.06]} fontSize={0.029} color={ACCENT}>MỞ HỒ SƠ ĐẦY ĐỦ &gt;</PanelText>
               </>}
               {i === 1 && <>
-                <Text font={SPATIAL_FONT} position={[0, 0.05, 0.04]} fontSize={0.038} maxWidth={0.56} color={focus ? EXHIBITS[focus].color : 'white'}>{focus ? EXHIBITS[focus].name : 'Chạm bản đồ để bắt đầu'}</Text>
-                <Text font={SPATIAL_FONT} position={[-0.25, -0.12, 0.04]} fontSize={0.04} color="white">‹</Text>
-                <Text font={SPATIAL_FONT} position={[-0.15, -0.12, 0.04]} fontSize={0.04} color="white">›</Text>
-                <Text font={SPATIAL_FONT} position={[0.12, -0.12, 0.04]} fontSize={0.025} color={ACCENT}>MỞ HỒ SƠ</Text>
+                <PanelText width={.56} height={.09} font={SPATIAL_FONT} position={[0, 0.075, 0.06]} fontSize={0.038} maxWidth={0.56} color={focus ? EXHIBITS[focus].color : 'white'}>{focus ? EXHIBITS[focus].name : 'Chạm bản đồ để bắt đầu'}</PanelText>
+                <PanelText font={SPATIAL_FONT} position={[-0.25, -0.12, 0.06]} width={.07} height={.07} fontSize={0.04} color="white">‹</PanelText>
+                <PanelText font={SPATIAL_FONT} position={[-0.15, -0.12, 0.06]} width={.07} height={.07} fontSize={0.04} color="white">›</PanelText>
+                <PanelText font={SPATIAL_FONT} position={[0.12, -0.12, 0.06]} width={.26} height={.07} fontSize={0.025} color={ACCENT}>MỞ HỒ SƠ</PanelText>
               </>}
-              {i === 2 && LINKS.map(([slug], j) => <Text key={slug} font={SPATIAL_FONT} position={[-0.155 + (j % 2) * 0.31, 0.12 - Math.floor(j / 2) * 0.105, 0.04]} fontSize={0.03} maxWidth={0.28} color="white">{slug.toUpperCase()} &gt;</Text>)}
+              {i === 2 && LINKS.map(([slug], j) => <PanelText width={.26} height={.065} key={slug} font={SPATIAL_FONT} position={[-0.155 + (j % 2) * 0.31, 0.12 - Math.floor(j / 2) * 0.105, 0.06]} fontSize={0.03} maxWidth={0.28} color="white">{slug.toUpperCase()} &gt;</PanelText>)}
             </Suspense>
             {i === 0 && <Hit id="kiosk-dossier" label="DOSSIER" hint={k.hint} panel="about" maxDist={9} size={[0.64, 0.4, 0.2]} />}
             {i === 1 && (

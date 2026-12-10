@@ -914,7 +914,7 @@ export default function SpaceScene() {
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
         const onScreenClick = event => {
-            if (!introCompleted || event.button !== 0) return;
+            if (!introCompleted || event.button !== 0 || cabinInstruments?.touring) return;
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
@@ -1142,6 +1142,7 @@ export default function SpaceScene() {
             try {
                 camera.updateMatrixWorld();
                 displays.frameGuide(camera,size.w,size.h);
+                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
                 renderer.render(scene, camera);
                 frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
                 frameGpu.flush();

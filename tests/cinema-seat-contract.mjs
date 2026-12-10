@@ -126,7 +126,7 @@ try {
  }
  assert.match(cinema, /seatNow\.seated && seatNow\.chooser/,
   'the list is painted only when the visitor is seated and choosing')
- assert.match(cinema, /setProjectFilm\(null\)\n\s*if \(useSeat\.getState\(\)\.seated\) useSeat\.setState\(\{ chooser: true \}\)/,
+ assert.match(cinema, /setProjectFilm\(null\)\n\s*setPendingFilm\(null\)\n\s*if \(useSeat\.getState\(\)\.seated\) useSeat\.setState\(\{ chooser: true \}\)/,
   'a dedicated close action gives the list back to a seated visitor')
  assert.match(cinema,/const action=projectorAction\(projectFilm,seat.seated,seat.chooser,aimRow.current\)/,'picking uses current film/seat state')
  assert.match(cinema,/if\(action==='pick'\)pickFilm\(aimRow.current\)/,'a press starts exactly the aimed card')

@@ -15,9 +15,9 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
-import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-keys2';
+import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-tour3';
 import { createDeckPainter } from './recruiter-paint.js';
-import { createDeckUI } from './recruiter-ui.js?v=1210-keys2';
+import { createDeckUI } from './recruiter-ui.js?v=1210-tour3';
 import { createSpatialDeck } from './spatial-deck.js?v=1210-entry7';
 
 // Small canvas-2D toolkit shared by every display in the triad.
@@ -1881,27 +1881,7 @@ export function createExhibition(renderer) {
     const touch=window.matchMedia?.('(pointer: coarse)').matches === true;
     const en=lang()==='en';
     if(spatialRecruiter){
-      if(!ensureHandGuide())return;
-      const pages=en?[
-       ['HI','WELCOME ABOARD','Explore my work here. The island is optional.'],
-       ['01','THE LIT KEYS CHOOSE A SCREEN','01 mint: Profile · 02 blue: Work · 03 violet: Dossier.'],
-       ['‹ ›','WHITE ARROW KEYS: CHANGE PROJECT','The pulsing ‹ and › keys work below every screen. H: help.'],
-       ['%','THE ISLAND WARMS UP HERE','The yellow strip shows real readiness. H: replay guide.']
-      ]:[
-       ['CHÀO','MỪNG BẠN GHÉ THĂM','Xem hồ sơ ngay tại đây. Đảo là chuyến khám phá thêm.'],
-       ['01','NÚT SÁNG ĐỂ CHỌN MÀN HÌNH','01 xanh ngọc: Cá nhân · 02 xanh dương: Tác phẩm · 03 tím: Hồ sơ.'],
-       ['‹ ›','NÚT MŨI TÊN TRẮNG: ĐỔI DỰ ÁN','Nút ‹ và › dưới mỗi màn đang nhấp sáng. H: xem lại.'],
-       ['%','ĐẢO ĐANG CHUẨN BỊ ÊM PHÍA SAU','Thanh vàng báo tiến độ thật. Nhấn H xem lại hướng dẫn.']
-      ];
-      let page=0;
-      const advance=()=>{if(disposed||parked)return;const [key,title,sub]=pages[page];window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:[[],[2,0,3],['previous','next'],['island']][page]}));
-       handGuideKey.text=key;handGuideKey.fontSize=key.length>3?.007:.012;
-       handGuideHeading.text=en?'MENNIVERSE / QUICK START':'MENNIVERSE / LÀM QUEN';
-       handGuideText.fontSize=.0105;handGuideText.text=title;handGuideSub.fontSize=.009;handGuideSub.text=sub;
-       for(const t of [handGuideKey,handGuideHeading,handGuideText,handGuideSub])t.sync();
-       hand.textContent=title+'. '+sub;handGuide.visible=true;guideTarget=1;guideOpacity=1;for(const [material,alpha] of guideMaterials)material.opacity=alpha;
-       clearTimeout(handTimer);handTimer=window.setTimeout(()=>{if(++page<pages.length)advance();else{try{sessionStorage.setItem('menniverse-cabin-guide-v2','seen');}catch{}hideHand();}},7500);
-      };advance();return;
+      window.dispatchEvent(new Event('orbita-cabin-tour-request'));return;
     }
     hand.textContent=touch
       ? (en ? 'Tap a display to read it.' : 'Chạm vào màn hình để xem.')
@@ -1925,7 +1905,7 @@ export function createExhibition(renderer) {
     clearTimeout(handTimer);
     if (kind !== 'dock') handTimer=window.setTimeout(hideHand,12000);
   }
-  const replayGuide=e=>{if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))showHand('dock');};
+  const replayGuide=e=>{if(spatialRecruiter)return;if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))showHand('dock');};
   window.addEventListener('keydown',replayGuide);
   document.body.append(host);
 
@@ -2412,7 +2392,7 @@ export function createExhibition(renderer) {
     if (disposed || parked) return;
     const wasComplete = introCompleted;
     introCompleted = introDone === true;
-    if(!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide-v2')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
+    if(!spatialRecruiter&&!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide-v2')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;

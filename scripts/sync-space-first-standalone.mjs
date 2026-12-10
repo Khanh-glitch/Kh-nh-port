@@ -52,8 +52,8 @@ const sourceRoot=resolve(root,'source/src')
 // `ui/loadReport` + `ui/LoadReport` are the report the owner opens with
 // Shift + L. All four are new, and all four are pure enough to be checked
 // without a browser.
-const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
-const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products']
+const addedModules=['scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
+const rootModules=['scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
