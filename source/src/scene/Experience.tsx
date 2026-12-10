@@ -1522,9 +1522,10 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
-  const [shipGpuReleased, setShipGpuReleased] = useState(() => (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
+  const directIsland = new URLSearchParams(location.search).get('world')==='island'
+  const [shipGpuReleased, setShipGpuReleased] = useState(() => directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
   useEffect(() => {
-    const sync=()=>setShipGpuReleased((window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
+    const sync=()=>setShipGpuReleased(directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
     window.addEventListener('orbita-ship-gpu-released',sync)
     sync()
     return ()=>window.removeEventListener('orbita-ship-gpu-released',sync)
@@ -1540,6 +1541,19 @@ export function Experience() {
   const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
   const quality = useStore((s) => s.quality)
   const phase = useStore((s) => s.phase)
+  // Do not instantiate the hidden alternate reality during the landing peak.
+  const [realityReady,setRealityReady]=useState(false)
+  useEffect(()=>{
+    if(!directIsland||phase!=='playing')return
+    let timer=0
+    const wait=()=>{
+      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
+      if(landing?.active===false)setRealityReady(true)
+      else timer=window.setTimeout(wait,250)
+    }
+    timer=window.setTimeout(wait,1500)
+    return ()=>window.clearTimeout(timer)
+  },[directIsland,phase])
   const low = quality !== 'high'
   const performanceMode = quality === 'performance'
   const rung: PerfRung = useSyncExternalStore(
@@ -1594,7 +1608,7 @@ export function Experience() {
       // before READY. Once confirmed, demand mode releases hidden GPU time
       // to HX-9, with no visible-resolution framebuffer jump on reveal.
       frameloop={phase === 'intro' ? 'demand' : 'always'}
-      dpr={phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
+      dpr={!directIsland && phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
@@ -1609,7 +1623,7 @@ export function Experience() {
       }}
     >
       <TabVisibilityRender mode={phase === 'intro' ? 'demand' : 'always'} />
-      <IslandShaderPreparation settled={exhibitsReady && skyReady} />
+      {(!directIsland || new URLSearchParams(location.search).get('entryAsyncCompile')==='1') && <IslandShaderPreparation settled={exhibitsReady && skyReady} />}
       <HiddenIslandScheduler preparing={phase === 'intro' && (!islandPrepared || (shipGpuReleased && !islandVisibleQualityReady))} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
@@ -1629,7 +1643,7 @@ export function Experience() {
         <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
-        {exhibitsReady && <RealityHost />}
+        {exhibitsReady && (!directIsland || realityReady) && <RealityHost />}
         <FloatingPanel />
         <SpatialHint />
         <SpatialWelcome />

@@ -47,6 +47,7 @@ export function resolveIslandEntryLanguage(query: string, stored: string | null)
 const entryText = (lang: IslandEntryLanguage, vi: string, en: string) => lang === 'en' ? en : vi
 
 type SpaceEntryCallbacks = {
+  directIsland?: boolean
   onSpacePresented: () => void
   onSpaceUnavailable: () => void
   onWarpReveal?: () => void
@@ -123,6 +124,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   }, [onSpaceUnavailable])
   const enterReadyIsland = useCallback(() => {
     if (warpStarted.current) return
+    onSpaceUnavailable()
+    return
     warpStarted.current = true
     setHandoffPending(true)
     setShipStalled(false)
@@ -265,7 +268,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         .__orbitaIslandFirstPaint?.status === 'ready'
       if (islandRendered) setIslandReady(true)
       const prepared=(window as unknown as {__orbitaIslandFirstPaint?:{status?:string}}).__orbitaIslandFirstPaint?.status==='preparing-visible-quality'
-      const ready = (prepared || islandRendered) && shipRendered && !failureRef.current
+      const ready = shipRendered && !failureRef.current
       if (warpStarted.current && released.current && islandRendered && !(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost && useStore.getState().phase==='intro') {
         onWarpReveal?.()
         startGame()
@@ -298,7 +301,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       // or an ETA. Zero remaining distance requires the real ready frame.
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
-      const progress=islandRendered?100:completedProgress.current
+      const progress=0
       const language=entryLanguageRef.current
       const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
         islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island')
@@ -866,7 +869,7 @@ function TouchControls() {
   )
 }
 
-export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
+export function Overlay({ onSpacePresented, onSpaceUnavailable, directIsland=false }: SpaceEntryCallbacks) {
   const [handoffFlash, setHandoffFlash] = useState(false)
   const [shipRetained,setShipRetained] = useState(true)
   const retireShip = useCallback(()=>{(window as unknown as {__orbitaEarlyShip?:{remove:()=>void}}).__orbitaEarlyShip?.remove();setShipRetained(false)},[])
@@ -883,7 +886,7 @@ export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCall
           without touching the frozen HUD module. */}
       <style>{`.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}`}</style>
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,8,0.55)_100%)]" />
-      {(phase === 'intro' || shipRetained) &&
+      {!directIsland && (phase === 'intro' || shipRetained) &&
         <Intro onSpacePresented={onSpacePresented} onSpaceUnavailable={onSpaceUnavailable}
           onWarpReveal={onWarpReveal} retiring={phase !== 'intro'} onRetired={retireShip} />}
       {phase !== 'intro' && <Hud />}
