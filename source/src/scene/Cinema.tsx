@@ -13,6 +13,7 @@ import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
+import { CinemaExteriorBanner } from './cinema/ExteriorBanner'
 import { SEATS, DEFAULT_SEAT, SCREEN_LOCAL, SCREEN_HALF_W, SCREEN_HALF_H } from './cinema/seats'
 import { film } from './cinema/ambientFilm'
 import { aimOnPicture, tileRect, PICK_W, PICK_H } from './cinema/pickList'
@@ -356,41 +357,6 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | n
     occlusion.update(layer, camera, scene, worldCorners, performance.now() / 1000)
   })
   return null
-}
-
-// Silent exterior teaser, decoded only when the visitor is near the cinema.
-function CinemaTeaser() {
-  const teaser = useMemo(() => {
-    const video = document.createElement('video')
-    video.muted = true
-    video.loop = true
-    video.playsInline = true
-    video.preload = 'none'
-    const texture = new THREE.VideoTexture(video)
-    texture.colorSpace = THREE.SRGBColorSpace
-    return { video, texture, loaded: false, lastCheck: 0 }
-  }, [])
-  useFrame(({ camera, clock }) => {
-    if (clock.elapsedTime - teaser.lastCheck < 1) return
-    teaser.lastCheck = clock.elapsedTime
-    const near = useReality.getState().phase === 'idle' && Math.hypot(camera.position.x - ex.x, camera.position.z - ex.z) < 24
-    if (!near) { if (!teaser.video.paused) teaser.video.pause(); return }
-    if (!teaser.loaded) {
-      teaser.loaded = true
-      teaser.video.src = PROJECT_FILMS[0].src!
-    }
-    if (teaser.video.paused) void teaser.video.play().catch(() => {})
-  })
-  useEffect(() => () => {
-    teaser.video.pause()
-    teaser.video.removeAttribute('src')
-    teaser.video.load()
-    teaser.texture.dispose()
-  }, [teaser])
-  return <mesh position={[0, 0, 0.06]}>
-    <planeGeometry args={[1, 0.5625]} />
-    <meshBasicMaterial map={teaser.texture} toneMapped={false} />
-  </mesh>
 }
 
 /** How far from the room's centre the projector is still readable on screen.
@@ -849,7 +815,7 @@ export function Cinema() {
         bulbs={bulbs}
         bulbCount={bulbPos.length}
         posters={posters}
-        teaser={<CinemaTeaser />}
+        teaser={<CinemaExteriorBanner />}
         screenTex={screenTex.tex}
         beamGeo={beamGeo}
         beamMat={beamMat}

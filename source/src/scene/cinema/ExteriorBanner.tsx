@@ -1,0 +1,176 @@
+import { useEffect, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { useReality } from '../../reality/state'
+
+const SOURCE = './portfolio/films/splashbass-exterior.mp4'
+const POSTER = './portfolio/films/splashbass-exterior.jpg'
+const PANEL_W = 1
+const PANEL_H = 1.5
+const RANGE = 24
+
+/** Native left lightbox, facing out from the cinema (local +Z). */
+export function CinemaExteriorBanner() {
+  const anchor = useRef<THREE.Group>(null)
+  const matte = useRef<THREE.Mesh>(null)
+  const screen = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>(null)
+  const refresh = useRef<((camera: THREE.Camera) => void) | null>(null)
+  const lastChecked = useRef(-Infinity)
+
+  useEffect(() => {
+    const video = document.createElement('video')
+    video.muted = video.defaultMuted = true
+    video.loop = true
+    video.playsInline = true
+    video.preload = 'none'
+    const videoTexture = new THREE.VideoTexture(video)
+    videoTexture.colorSpace = THREE.SRGBColorSpace
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const center = new THREE.Vector3()
+    const localCamera = new THREE.Vector3()
+    const viewProjection = new THREE.Matrix4()
+    const frustum = new THREE.Frustum()
+    const face = new THREE.Sphere(center, Math.hypot(PANEL_W, PANEL_H) / 2)
+    let poster: THREE.Texture | null = null
+    let image: HTMLImageElement | null = null
+    let closed = false
+    let videoReady = false
+    let videoFailed = false
+    let eligible = false
+    let attempted = false
+
+    function paint() {
+      const mesh = screen.current
+      if (!mesh) return
+      const moving = videoReady && !videoFailed && !motion.matches
+      const texture = moving ? videoTexture : poster
+      mesh.visible = texture !== null
+      if (matte.current) matte.current.visible = mesh.visible
+      if (!texture) return // keep the lightbox's native backing while fetching
+      const w = moving ? video.videoWidth : image?.naturalWidth
+      const h = moving ? video.videoHeight : image?.naturalHeight
+      if (!w || !h) return
+      const scale = Math.min(PANEL_W / w, PANEL_H / h)
+      mesh.scale.set(w * scale, h * scale, 1)
+      if (mesh.material.map !== texture) {
+        mesh.material.map = texture
+        mesh.material.needsUpdate = true
+      }
+    }
+
+    function stop() {
+      eligible = false
+      attempted = false
+      if (!video.paused) video.pause()
+    }
+
+    function play() {
+      if (!eligible || attempted || videoFailed) return
+      attempted = true
+      if (!video.getAttribute('src')) video.src = SOURCE
+      void video.play().catch(() => { /* keep the poster if autoplay is blocked */ })
+    }
+
+    function frameReady() {
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) return
+      videoReady = true
+      paint()
+    }
+
+    function mediaFailed() {
+      videoFailed = true
+      videoReady = false
+      stop()
+      paint()
+    }
+
+    function onPosterReady() {
+      if (closed || !image) return
+      poster = new THREE.Texture(image)
+      poster.colorSpace = THREE.SRGBColorSpace
+      poster.needsUpdate = true
+      paint()
+    }
+
+    function visibilityChanged() {
+      if (document.hidden || motion.matches) stop()
+      paint()
+    }
+
+    function retryFromGesture() {
+      if (!eligible || videoFailed || !video.paused || document.hidden || motion.matches) return
+      attempted = false
+      play()
+    }
+
+    refresh.current = (camera) => {
+      const panel = anchor.current
+      if (!panel || document.hidden || useReality.getState().phase !== 'idle') { stop(); return }
+      panel.worldToLocal(localCamera.setFromMatrixPosition(camera.matrixWorld))
+      const inFront = localCamera.z > 0.25 && localCamera.lengthSq() < RANGE * RANGE
+      if (!inFront) { stop(); return }
+      panel.getWorldPosition(center)
+      frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+      if (!frustum.intersectsSphere(face)) { stop(); return }
+
+      if (!image) {
+        image = new Image()
+        image.onload = onPosterReady
+        image.src = POSTER
+      }
+      if (motion.matches) { stop(); return }
+      eligible = true
+      play()
+    }
+
+    video.addEventListener('loadeddata', frameReady)
+    video.addEventListener('playing', frameReady)
+    video.addEventListener('error', mediaFailed)
+    document.addEventListener('visibilitychange', visibilityChanged)
+    motion.addEventListener('change', visibilityChanged)
+    window.addEventListener('pointerdown', retryFromGesture, { passive: true })
+    return () => {
+      closed = true
+      refresh.current = null
+      video.removeEventListener('loadeddata', frameReady)
+      video.removeEventListener('playing', frameReady)
+      video.removeEventListener('error', mediaFailed)
+      document.removeEventListener('visibilitychange', visibilityChanged)
+      motion.removeEventListener('change', visibilityChanged)
+      window.removeEventListener('pointerdown', retryFromGesture)
+      if (image) image.onload = null
+      stop()
+      video.removeAttribute('src')
+      video.load()
+      videoTexture.dispose()
+      poster?.dispose()
+      const mesh = screen.current
+      if (matte.current) matte.current.visible = false
+      if (mesh) {
+        mesh.visible = false
+        mesh.material.map = null
+        mesh.material.needsUpdate = true
+      }
+    }
+  }, [])
+
+  useFrame(({ camera, clock }) => {
+    if (clock.elapsedTime - lastChecked.current < 0.2) return
+    lastChecked.current = clock.elapsedTime
+    refresh.current?.(camera)
+  })
+
+  return (
+    <group ref={anchor} position={[0, 0, 0.06]}>
+      <mesh ref={matte} position={[0, 0, -0.002]} visible={false}>
+        <planeGeometry args={[PANEL_W, PANEL_H]} />
+        <meshBasicMaterial color="#0a1016" toneMapped={false} />
+      </mesh>
+      <mesh ref={screen} name="cinema-splashbass-exterior-banner" visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
