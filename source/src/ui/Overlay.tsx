@@ -38,6 +38,14 @@ function Kbd({ children }: { children: React.ReactNode }) {
   )
 }
 
+type IslandEntryLanguage = 'vi' | 'en'
+const isEntryLanguage = (v: unknown): v is IslandEntryLanguage => v === 'vi' || v === 'en'
+export function resolveIslandEntryLanguage(query: string, stored: string | null): IslandEntryLanguage {
+  const lang = new URLSearchParams(query).get('lang')
+  return isEntryLanguage(lang) ? lang : isEntryLanguage(stored) ? stored : 'vi'
+}
+const entryText = (lang: IslandEntryLanguage, vi: string, en: string) => lang === 'en' ? en : vi
+
 type SpaceEntryCallbacks = {
   onSpacePresented: () => void
   onSpaceUnavailable: () => void
@@ -49,6 +57,22 @@ type SpaceEntryCallbacks = {
 function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=false, onRetired }: SpaceEntryCallbacks) {
   const [islandReady, setIslandReady] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
+  const [entryLanguage, setEntryLanguage] = useState<IslandEntryLanguage>(() => {
+    let saved: string | null = null
+    try { saved = localStorage.getItem('menniverse.cockpit.locale') } catch { /* Storage optional. */ }
+    return resolveIslandEntryLanguage(window.location.search, saved)
+  })
+  const entryLanguageRef = useRef(entryLanguage)
+  entryLanguageRef.current = entryLanguage
+  const t = (vi: string, en: string) => entryText(entryLanguage, vi, en)
+  useEffect(() => {
+    const onLocale = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return
+      if (event.data?.type === 'MENNIVERSE_DECK_LOCALE' && isEntryLanguage(event.data.lang)) setEntryLanguage(event.data.lang)
+    }
+    window.addEventListener('message', onLocale)
+    return () => window.removeEventListener('message', onLocale)
+  }, [])
   const warpStarted = useRef(false)
   const engaged = useRef(false)
   const islandRequestedAt = useRef(0)
@@ -232,7 +256,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const measured=20*exhibitFraction+20*skyFraction+(setupReady?10:0)+35*shaderFraction+15*paintFraction
       completedProgress.current=Math.max(completedProgress.current,Math.min(99,measured))
       const progress=ready?100:completedProgress.current
-      const stage=ready?'Sẵn sàng':!shipRendered?'Đang mở buồng lái':islandRequestedAt.current?'Đang dựng hòn đảo':'Nhấn J để chuẩn bị hòn đảo'
+      const language=entryLanguageRef.current
+      const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
+        islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Nhấn J để chuẩn bị hòn đảo','Press J to prepare the island')
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -352,7 +378,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     setAttempt((n) => n + 1)
   }
 
-  return <div data-orbita-space-entry="true"
+  return <div data-orbita-space-entry="true" lang={entryLanguage}
     aria-hidden={retiring || undefined}
     style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
     className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
@@ -367,65 +393,67 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         return 'assets/immersive/index.html' + (shipQuery.size ? `?${shipQuery}` : '')
       })()}
       title="Buồng lái HX—9"
+      aria-label={t("Buồng lái HX—9", "HX—9 cockpit")}
       className="absolute inset-0 h-full w-full border-0"
       allow="autoplay"
-      onError={() => failSpace('Không tải được buồng lái không gian.')} />
+      onError={() => failSpace(t("Không tải được buồng lái không gian.", "The space cockpit could not load."))} />
     {failure && (
       <div className="absolute inset-0 z-40 flex flex-col items-center justify-center text-center"
         style={{ background: '#02040a', padding: '0 24px', gap: 10 }}>
-        <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>Buồng lái 3D gặp lỗi khi khởi động.</p>
+        <p className="text-base" style={{ color: 'rgba(255,255,255,0.9)' }}>{t("Buồng lái 3D gặp lỗi khi khởi động.", "The 3D cockpit could not start.")}</p>
         <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.7)' }}>
-          Có thể thử lại, vào trực tiếp đảo 3D hoặc xem hồ sơ cơ bản.
+          {t("Có thể thử lại, vào trực tiếp đảo 3D hoặc xem hồ sơ cơ bản.", "Try again, load the 3D island directly, or open the basic portfolio.")}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 10 }}>
           <button onClick={requestFallback}
             disabled={fallbackRequested && !islandReady}
             style={{ ...BTN_PRIMARY, opacity: fallbackRequested && !islandReady ? 0.4 : 1 }}>
-            {!fallbackRequested ? 'THỬ VÀO ĐẢO 3D'
-              : islandReady ? 'VÀO ĐẢO 3D' : 'ĐANG DỰNG ĐẢO'}
+            {!fallbackRequested ? t("THỬ VÀO ĐẢO 3D", "TRY THE 3D ISLAND")
+              : islandReady ? t("VÀO ĐẢO 3D", "ENTER THE 3D ISLAND") : t("ĐANG DỰNG ĐẢO", "PREPARING THE ISLAND")}
           </button>
           <button onClick={retryShip}
             style={{ ...BTN, border: '1px solid rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.72)' }}>
-            THỬ LẠI BẢN 3D
+            {t("THỬ LẠI BẢN 3D", "RETRY 3D")}
           </button>
-          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>XEM HỒ SƠ CƠ BẢN</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>{t("XEM HỒ SƠ CƠ BẢN", "OPEN BASIC PORTFOLIO")}</button>}
         </div>
       </div>
     )}
     {shipStalled && !failure && !retiring && (
       <div role="status" className="absolute inset-0 z-50 flex flex-col items-center justify-center text-center"
         style={{background:'#02040a',padding:'0 24px',gap:12}}>
-        <p style={{fontSize:16,color:'#e5f3ff'}}>Chưa nhận được khung hình từ buồng lái.</p>
+        <p style={{fontSize:16,color:'#e5f3ff'}}>{t("Chưa nhận được khung hình từ buồng lái.", "No recent frames from the cockpit.")}</p>
         <p style={{maxWidth:420,fontSize:13,lineHeight:1.6,color:'rgba(255,255,255,.7)'}}>
-          Trang có thể đang bị quá tải hoặc tạm dừng. Bạn có thể chờ thêm, thử lại hoặc xem hồ sơ cơ bản.
+          {t("Trang có thể đang bị quá tải hoặc tạm dừng. Bạn có thể chờ thêm, thử lại hoặc xem hồ sơ cơ bản.", "The page may be busy or paused. Keep waiting, retry, or open the basic portfolio.")}
         </p>
         <div style={{display:'flex',justifyContent:'center',gap:8,flexWrap:'wrap'}}>
-          <button onClick={retryShip} style={BTN_PRIMARY}>THỬ LẠI BẢN 3D</button>
-          <button onClick={() => { recoveryDismissedUntil.current=performance.now()+30000; setShipStalled(false) }} style={BTN}>TIẾP TỤC CHỜ</button>
-          {islandReady && <button onClick={enterReadyIsland} style={BTN}>VÀO ĐẢO 3D</button>}
-          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>HỒ SƠ CƠ BẢN</button>}
+          <button onClick={retryShip} style={BTN_PRIMARY}>{t("THỬ LẠI BẢN 3D", "RETRY 3D")}</button>
+          <button onClick={() => { recoveryDismissedUntil.current=performance.now()+30000; setShipStalled(false) }} style={BTN}>{t("TIẾP TỤC CHỜ", "KEEP WAITING")}</button>
+          {islandReady && <button onClick={enterReadyIsland} style={BTN}>{t("VÀO ĐẢO 3D", "ENTER THE 3D ISLAND")}</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={BTN}>{t("HỒ SƠ CƠ BẢN", "BASIC PORTFOLIO")}</button>}
         </div>
       </div>
     )}
     {shipWait && !shipSlow && !failure && !retiring && !spacePainted.current && (
       <button onClick={() => { manualRecovery.current = true; setShipSlow(true) }}
         style={{ ...BTN, position:'absolute', bottom:16, right:16, zIndex:40, padding:'7px 12px', fontSize:11, background:'rgba(4,9,18,.85)' }}>
-        TÙY CHỌN TẢI
+        {t("TÙY CHỌN TẢI", "LOADING OPTIONS")}
       </button>
     )}
     {shipSlow && !islandTrouble && !failure && !retiring && !spacePainted.current && (
       <div role="status" style={{ position: 'absolute', bottom: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 40, width: 'min(90vw, 520px)', padding: 14, borderRadius: 12, background: 'rgba(4,9,18,.92)', border: '1px solid rgba(127,220,255,.3)', textAlign: 'center' }}>
         <p style={{ margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: '#d7eafa' }}>
-          Buồng lái đang chuẩn bị. {shipActive ? 'Vừa nhận được khung hình mới.' : 'Chưa nhận được khung hình gần đây.'}
-          {shipParts !== null && ` Đã chuẩn bị ${shipParts}/6 phần của buồng lái.`} Có thể tiếp tục chờ, thử lại hoặc vào đảo trực tiếp.
+          {t("Buồng lái đang chuẩn bị.", "The cockpit is still preparing.")} {' '}{shipActive ? t("Vừa nhận được khung hình mới.", "A new frame just arrived.") : t("Chưa nhận được khung hình gần đây.", "No recent frame has arrived.")}
+          {shipParts !== null && t(' Đã chuẩn bị ' + shipParts + '/6 phần của buồng lái.', ' ' + shipParts + '/6 cockpit parts are ready.')}
+          {' '}{t("Có thể tiếp tục chờ, thử lại hoặc vào đảo trực tiếp.", "Keep waiting, retry, or load the island directly.")}
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button onClick={requestFallback} disabled={fallbackRequested && !islandReady} style={{ ...BTN_PRIMARY, padding: '8px 14px', opacity: fallbackRequested && !islandReady ? 0.5 : 1 }}>
-            {!fallbackRequested ? 'THỬ VÀO ĐẢO 3D' : islandReady ? 'VÀO ĐẢO 3D' : 'ĐANG DỰNG ĐẢO'}
+            {!fallbackRequested ? t("THỬ VÀO ĐẢO 3D", "TRY THE 3D ISLAND") : islandReady ? t("VÀO ĐẢO 3D", "ENTER THE 3D ISLAND") : t("ĐANG DỰNG ĐẢO", "PREPARING THE ISLAND")}
           </button>
-          <button onClick={retryShip} style={{ ...BTN, padding: '8px 14px' }}>THỬ LẠI</button>
-          {!fallbackRequested && <button onClick={() => { manualRecovery.current = false; recoveryDismissedUntil.current = performance.now() + 30000; setShipSlow(false) }} style={{ ...BTN, padding: '8px 14px' }}>TIẾP TỤC CHỜ</button>}
-          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '8px 14px' }}>HỒ SƠ CƠ BẢN</button>}
+          <button onClick={retryShip} style={{ ...BTN, padding: '8px 14px' }}>{t("THỬ LẠI", "RETRY")}</button>
+          {!fallbackRequested && <button onClick={() => { manualRecovery.current = false; recoveryDismissedUntil.current = performance.now() + 30000; setShipSlow(false) }} style={{ ...BTN, padding: '8px 14px' }}>{t("TIẾP TỤC CHỜ", "KEEP WAITING")}</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '8px 14px' }}>{t("HỒ SƠ CƠ BẢN", "BASIC PORTFOLIO")}</button>}
         </div>
       </div>
     )}
@@ -437,10 +465,10 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       <div className="absolute z-40 flex flex-col items-center" style={{ bottom: 22, left: '50%', transform: 'translateX(-50%)', gap: 6 }}>
         <button onClick={enterReadyIsland}
           style={{ ...BTN_PRIMARY, padding: '11px 20px' }}>
-          VÀO ĐẢO NGAY
+          {t("VÀO ĐẢO NGAY", "ENTER THE ISLAND NOW")}
         </button>
         <span style={{ fontSize: 11, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
-          hòn đảo đã dựng xong · bỏ qua phần còn lại của buồng lái
+          {t("hòn đảo đã dựng xong · bỏ qua phần còn lại của buồng lái", "The island is ready. You can skip the rest of the cockpit sequence.")}
         </span>
       </div>
     )}
@@ -451,13 +479,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
           width: 'min(90vw, 420px)', padding: 16, borderRadius: 14,
           border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(5,9,22,0.96)',
         }}>
-        <p>Đảo 3D chưa dựng xong.</p>
+        <p>{t("Đảo 3D chưa dựng xong.", "The 3D island is not ready yet.")}</p>
         <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 10 }}>
           <button onClick={() => window.location.reload()}
             style={{ ...BTN, padding: '9px 16px', border: '1px solid rgba(255,255,255,0.25)', color: 'rgba(255,255,255,0.75)' }}>
-            THỬ LẠI BẢN 3D
+            {t("THỬ LẠI BẢN 3D", "RETRY 3D")}
           </button>
-          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '9px 16px' }}>HỒ SƠ CƠ BẢN</button>}
+          {document.getElementById('orbita-fallback') && <button onClick={openBasicPortfolio} style={{ ...BTN, padding: '9px 16px' }}>{t("HỒ SƠ CƠ BẢN", "BASIC PORTFOLIO")}</button>}
         </div>
       </div>
     )}
