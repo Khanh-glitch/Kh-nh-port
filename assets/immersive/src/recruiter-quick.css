@@ -90,3 +90,8 @@ body{margin:0;color:#f3e9d8;background:radial-gradient(ellipse at 67% 4%,#222822
 
 .mrt-flight-footer{display:none;}
 @media(max-width:740px){.mrt-flight-footer{display:inline;padding-block:10px}.mrt-footer{flex-wrap:wrap}}
+
+.mrt-brief{padding-block:14px;border-block:1px solid var(--line);font-weight:720;line-height:1.4}
+.mrt-doc-inline{max-height:435px;margin:14px 0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#81a9a1 #182026}
+.mrt-doc-inline :where(h1,h2,h3){font:730 17px/1.25 "Segoe UI",sans-serif}
+.mrt-doc-inline :where(p,li,th,td){font-size:14px}.mrt-doc-inline pre{overflow:auto}

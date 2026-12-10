@@ -1,3 +1,4 @@
+import {documentFor,mountReadme} from './readme-reader.js';
 import {file,labels} from './recruiter-catalog.js';
 const el=(t,k,v)=>{const e=document.createElement(t);if(k)e.className=k;if(v!==undefined)e.textContent=v;return e;};
 const button=(title,handler,cls='mrd-button')=>{const e=el('button',cls,title);e.type='button';e.addEventListener('click',handler);return e;};
@@ -119,18 +120,14 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   if(sources.length){const row=el('div','mrd-actions');for(const s of sources)if(safe(s.url))row.append(link(s.label,s.url));article.append(row);}
   panel.append(article);
   if(!w.readme)return;
+  intro.remove();
   const read=el('div','mrd-document');read.append(el('p','mrd-kicker','Đang mở README…'));article.append(read);
-  fetch(file('deck/readme-'+w.readme+'.json')).then(r=>{if(!r.ok)throw Error('readme');return r.json();}).then(data=>{
+  documentFor(w.readme).then(doc=>{
    if(token!==revision||!panel.open)return;
-   read.replaceChildren();const header=el('header','mrd-read-head');header.append(el('p','mrd-kicker',data.label??'PROJECT README'));
-   const toc=el('div','mrd-filters');
-   for(const b of data.blocks.filter(b=>b.k==='h').slice(0,14)){toc.append(button(b.t,()=>{const list=[...read.querySelectorAll('h3')];list.find(h=>h.id===b.id)?.scrollIntoView({block:'start'});},'mrd-filter'));}
-   header.append(toc);read.append(header);blocks(read,w,data.blocks);
-   for(const im of read.querySelectorAll('.mrd-doc-image')){const wrap=button('' ,()=>{
-     zoomFocus=wrap;const out=im.cloneNode();out.loading='eager';out.className='mrd-image-full';
-     assetModal.replaceChildren(button('Đóng ảnh ×',()=>assetModal.close()),out);assetModal.showModal();
-   },'mrd-image-zoom');wrap.setAttribute('aria-label','Phóng to: '+(im.alt||w.name));im.replaceWith(wrap);wrap.append(im);}
-  }).catch(()=>{if(token===revision)read.replaceChildren(el('p',null,'README chưa tải được. Phần tóm tắt và liên kết gốc vẫn ở trên.'));});
+   read.replaceChildren();
+   if(doc){mountReadme(read,doc);read.append(link('README gốc',doc.source,'mrd-doc-link'));}
+   else read.append(el('p',null,'Tài liệu local chưa tải được.'));
+  });
  }
  function buildMedia(w){
   if(w.kind==='play'&&/^https:\/\//.test(w.target??'')){

@@ -1,10 +1,11 @@
+import {canvasReadme,authorNotes} from './readme-reader.js';
 import {labels,file,projectEvidence,projectStage} from './recruiter-catalog.js';
 const ink='#f4f7f4', muted='#c0d5df', metal='#9cbdcc';
 const mono='"JetBrains Mono Variable",monospace';
 const display='"Bricolage Grotesque Variable","Segoe UI",sans-serif';
 const editorial='"Fraunces Variable",Georgia,serif';
 export function createDeckPainter(invalidate) {
- const imgs = new Map();
+ const imgs = new Map(), reader=canvasReadme(invalidate);
  let vid=null,active=null,frameTicket=null,frameType=null,playing=false;
  function cancel(){if(!vid||frameTicket==null)return;if(frameType==="video")vid.cancelVideoFrameCallback?.(frameTicket);else cancelAnimationFrame(frameTicket);frameTicket=null;}
  function stop(){if(vid){cancel();vid.pause();vid.removeAttribute("src");vid.load();}vid=null;active=null;playing=false;invalidate();}
@@ -69,43 +70,29 @@ export function createDeckPainter(invalidate) {
   p.regions.push({id,kind:'deck',data:id,x,y,w,h,cursor:'pointer'});
  }
  function jacket(p,work,i,total){
-  const {c,w,h}=p;backing(c,w,h);
-  // Keep owner/title in the safe middle of the original angled glass.
-  const artY=186,captionY=h-43,m=78,x=m,wArt=w-2*m;
-  const mine=current('portrait.webp');
-  if(mine){rect(c,80,45,108,108,'#aac4bc');crop(c,mine,83,48,102,102,.5,.32);}
-  fill(c,'Lê Quốc Khánh',216,99,63,paper,display,760,w-320);
-  fill(c,'Thiết kế trải nghiệm · Sản xuất sáng tạo',216,144,37,washed,display,630,w-310);
-  rect(c,m,178,w-2*m,2,'#a3c0bd59');
-  const original=current(work.cover),visual=current(work.jacket??work.image);
-  const full=work.cover?original:['apex-chaos','ragnarok-the-last-island'].includes(work.id)?visual:null;
-  if(full){
-   // Entire official artwork, including the original type, visible. No crop or extra title.
-   const size={w:w-2*m,h:416};
-   const grad=c.createLinearGradient(0,artY,0,625);
-   grad.addColorStop(0,'#142b34');grad.addColorStop(1,'#102127');rect(c,x,artY,wArt,441,grad);
-   contain(c,full,x,artY+20,size.w,size.h);rect(c,x,642,wArt,2,'#95bac042');
-  }else if(visual){
-   crop(c,visual,0,artY,w,h-artY-69,.50,.47);
-   bottomScrim(c,0,artY,w,h-artY-69,.15,'#08171eef');
-   let size=work.name.length>26?76:work.name.length>18?92:110,lines;
-   const words=work.name.split(/\s+/);
-   for(;;){
-    c.font='700 '+size+'px '+serif; lines=[];
-    for(const word of words){const last=lines.at(-1);if(last&&c.measureText(last+' '+word).width<=wArt)lines[lines.length-1]=last+' '+word;else lines.push(word);}
-    if((lines.length<=2&&lines.every(t=>c.measureText(t).width<=wArt))||size<=40)break;
-    size-=4;
-   }
-   const baseline=h-121,leading=size*1.04;
-   lines.slice(0,2).forEach((line,row)=>fill(c,line,x,baseline-(Math.min(2,lines.length)-1-row)*leading,size,paper,serif,700,wArt));
-  }else{
-   kit(c,'DANH MỤC TRƯNG BÀY',x,artY+95,washed,29,wArt);
-   fill(c,work.name,x,artY+254,106,paper,display,740,wArt);
-   rect(c,x,artY+301,94,5,work.color);
+  const {c,w,h}=p,[role,decision,payoff]=authorNotes(work),x=86,span=w-2*x;
+  backing(c,w,h);
+  const tone=work.color;
+  const avatar=current('portrait.webp');
+  const cy=169, cx=244;
+  c.save();c.strokeStyle='#8bc5be50';c.lineWidth=4;
+  c.beginPath();c.ellipse(cx,cy,164,111,-.22,Math.PI*.10,Math.PI*1.19);c.stroke();
+  c.strokeStyle=tone+'93';c.beginPath();c.ellipse(cx,cy,183,127,-.22,Math.PI*1.07,Math.PI*1.60);c.stroke();
+  for(const [px,py] of [[92,191],[331,69]]){c.fillStyle=tone;c.beginPath();c.arc(px,py,7,0,2*Math.PI);c.fill();}
+  c.beginPath();c.moveTo(101,79);c.lineTo(271,79);c.lineTo(300,108);c.lineTo(300,233);c.lineTo(126,233);c.lineTo(101,207);c.closePath();
+  c.clip();if(avatar)crop(c,avatar,100,77,201,157,.50,.32);c.restore();
+  kit(c,'01 / NHÀ SÁNG TẠO',337,93,tone,30,w-411);
+  fill(c,'Lê Quốc Khánh',335,154,64,paper,display,780,w-408);
+  kit(c,String(i+1).padStart(2,'0')+' / '+total,337,211,washed,35,w-411);
+  rect(c,x,281,span,2,'#89b4b38a');
+  const fs=Math.min(39, role.length>55?36:40);
+  const roles=wrap(c,role.toUpperCase(),x,344,span,fs,46,2,tone,display,730);
+  const top=362+roles;
+  if(decision)wrap(c,decision,x,top,span,63,68,2,paper,display,760);
+  if(payoff){
+   rect(c,x,590,28,3,tone);
+   wrap(c,payoff,x+48,607,span-48,42,47,2,washed,display,620);
   }
-  const item=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
-  rect(c,0,h-71,w,71,'#0a161b');kit(c,item,x,captionY+14,work.color,32,196);
-  fill(c,work.tagline||labels[work.type]||'',x+205,captionY+14,36,washed,display,650,wArt-205);
  }
  function screening(p,work){
   const {c,w,h}=p,stage=projectStage(work),film=active===work.id&&vid?.readyState>=2?vid:null,img=current(work.image);
@@ -128,18 +115,6 @@ export function createDeckPainter(invalidate) {
   fill(c,heading,53,h-(stage.action?127:79),60,paper,display,740,w-105);
   if(stage.action)action(p,'show',stage.action,53,h-98,work.matchReady?617:416,67,true);
  }
- function ledger(p,work){
-  const {c,w,h}=p,m=71,ww=w-2*m,e=projectEvidence(work);
-  backing(c,w,h);
-  rect(c,0,0,12,h,'#6b9faa');kit(c,'03 / HỒ SƠ TÁC PHẨM',m,71,washed,30,ww);
-  fill(c,'Phần việc',m,180,99,paper,display,770,ww);
-  wrap(c,work.role||work.tagline||'',m,246,ww,46,56,2,washed,display,640);
-  rect(c,m,340,ww,2,'#94b8bb6c');
-  kit(c,'MỘT QUYẾT ĐỊNH THIẾT KẾ',m,400,work.color,31,ww);
-  if(e)wrap(c,e,m,475,ww,51,57,3,paper,display,590);
-  rect(c,m,h-144,ww,2,'#91bbbe46');
-  action(p,'read',work.readme?'Đọc README ↗':'Mở hồ sơ ↗',m,h-112,431,74);
- }
- const paint=(p,w,i,total)=>{if(p.index===2)jacket(p,w,i,total);else if(p.index===0)screening(p,w);else ledger(p,w);};
- return Object.assign(paint,{toggle,stop,pause,toggleSound});
+ const paint=(p,w,i,total)=>{if(p.index===2)jacket(p,w,i,total);else if(p.index===0)screening(p,w);else reader.paint(p,w);};
+ return Object.assign(paint,{toggle,stop,pause,toggleSound,scrollRead:reader.scroll});
 }

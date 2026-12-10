@@ -1753,6 +1753,7 @@ export function createExhibition(renderer) {
   triad.onDeck = action=>{
     const w=workById(triad.state.selected);
     if(action==="show"&&w?.kind==="video")return triad.deckPainter.toggle(w,()=>deck?.open("show"));
+    if(action==="read-up"||action==="read-down"){triad.deckPainter.scrollRead(action==="read-up"?-390:390);return;}
     if(action==="sound"){triad.deckPainter.toggleSound();return;}
     if(action==="expand"){triad.deckPainter.stop();deck?.open("show");return;}
     deck?.open(action);
@@ -1916,7 +1917,7 @@ export function createExhibition(renderer) {
        const w=workById(triad.state.selected)??deckCatalog[0];
        panels.get(2).innerHTML="<h2>"+esc(tx(person.name))+"</h2><p>Thiết kế trải nghiệm · Sản xuất sáng tạo</p><h3>"+esc(w.name)+"</h3><p>"+esc(w.tagline)+"</p>";
        panels.get(0).innerHTML="<h2>"+esc(w.name)+"</h2><p>"+esc(w.hook)+"</p><button data-deck=\"show\" type=\"button\">"+(w.kind==="play"?"Chơi thử":"Xem tác phẩm")+"</button><button data-deck=\"archive\" type=\"button\">Tất cả dự án</button>";
-       panels.get(3).innerHTML="<h2>Phần việc của Khánh</h2><p>"+esc(w.role)+"</p><button data-deck=\"read\" type=\"button\">Đọc hồ sơ</button>";
+       panels.get(3).innerHTML="<h2>Tài liệu dự án</h2><p>Cuộn trên màn để đọc README hoặc mở lớn để đọc với bàn phím.</p><button data-deck=\"read\" type=\"button\">Đọc hồ sơ</button>";
        return;
     }
     const identity = panels.get(2);
@@ -2181,8 +2182,8 @@ export function createExhibition(renderer) {
   }
 
   /* ── input ────────────────────────────────────────────────────────────── */
-  let litePointerId = null, suppressLiteClickUntil = 0;
-  const onPointerMove = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
+  let litePointerId = null, suppressLiteClickUntil = 0, readTouch=null;
+  const onPointerMove = event => { if(readTouch?.id===event.pointerId){triad.deckPainter.scrollRead((readTouch.y-event.clientY)*2.8);readTouch.y=event.clientY;return;} pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
     if (litePointerId === event.pointerId && triad.lite) {
       pointer.armed = false;
       const hit = pick(event.clientX, event.clientY);
@@ -2192,6 +2193,7 @@ export function createExhibition(renderer) {
     }
   };
   const onPointerDown = event => {
+    if(recruiter&&introCompleted&&event.pointerType==="touch"&&pick(event.clientX,event.clientY)?.index===3&&triad.deckPainter.scrollRead(0)){readTouch={id:event.pointerId,y:event.clientY};return;}
     if (parked || disposed || !introCompleted || mode !== 0 || event.button !== 0 || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
     litePointerId = event.pointerId; pointer.armed = false;
@@ -2200,6 +2202,7 @@ export function createExhibition(renderer) {
     event.preventDefault();
   };
   const onPointerUp = event => {
+    if(readTouch?.id===event.pointerId){readTouch=null;return;}
     if (litePointerId !== event.pointerId || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY);
     if (hit?.index === 0 && event.type !== 'pointercancel') triad.lite.pointer('up', hit.u, hit.v);
@@ -2208,6 +2211,10 @@ export function createExhibition(renderer) {
     try { canvas?.releasePointerCapture(event.pointerId); } catch (_) { /* already released */ }
   };
   const onWheel = event => {
+    if(recruiter&&!parked&&!disposed&&introCompleted&&pick(event.clientX,event.clientY)?.index===3){
+      const unit=event.deltaMode===1?32:event.deltaMode===2?440:1.6;
+      if(triad.deckPainter.scrollRead(event.deltaY*unit)){event.preventDefault();return;}
+    }
     if (parked || disposed || !introCompleted || mode !== 0 || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
     const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 730 : 1;
@@ -2265,6 +2272,7 @@ export function createExhibition(renderer) {
     if (target?.isContentEditable || target?.closest?.('input,textarea,select,button,a,[role="button"]')) return;
     // Enter / E / Escape belong to the ship entry and the reading-view camera.
     if (event.code === 'Enter' || event.code === 'KeyE' || event.code === 'Escape') return;
+    if (recruiter&&mode===3&&['PageUp','PageDown','ArrowUp','ArrowDown'].includes(event.code)&&triad.deckPainter.scrollRead((event.code.endsWith('Up')?-1:1)*(event.code.startsWith('Page')?440:90))){event.preventDefault();return;}
     if (mode === 0 && triad.lite?.key(event.code, true)) { event.preventDefault(); triad.mark(0); return; }
     if (triad.key(event.code)) event.preventDefault();
   };

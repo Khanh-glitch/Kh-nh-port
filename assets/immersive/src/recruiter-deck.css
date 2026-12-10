@@ -87,3 +87,11 @@
 .editorial-review .mrd-search{background:#0b1b22;}
 .editorial-review .mrd-poster{border-radius:1px;}
 .editorial-review .mrd-button,.editorial-review .mrd-filter{border-radius:2px;}
+
+.mrd-document [data-align=center]{text-align:center}
+.mrd-document [data-align=right]{text-align:right}
+.mrd-document img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:2px}
+.mrd-document .mrd-doc-badge{display:inline;max-width:95%;margin:2px 3px}
+.mrd-document a{color:#abdfcf}.mrd-document details{border-top:1px solid #64a29e62;padding:.65em 0}
+.mrd-document td img{max-width:100%}.mrd-document td{vertical-align:top}
+.mrd-document summary{cursor:pointer}.mrd-document p{line-height:1.62}

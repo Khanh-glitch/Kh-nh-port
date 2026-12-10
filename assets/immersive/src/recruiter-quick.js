@@ -1,3 +1,4 @@
+import {authorNotes,documentFor,mountReadme} from './readme-reader.js';
 
 import {makeCatalog,opening,labels,file,projectEvidence,projectStage} from './recruiter-catalog.js';
 import {createDeckUI,poster} from './recruiter-ui.js';
@@ -33,19 +34,10 @@ function masthead(){
  nav.append(picker,ship);h.append(who,mark,nav);return h;
 }
 function left(){
- const l=e('section','mrd-quick-left'),index=String(list.indexOf(work)+1).padStart(2,'0');
- l.dataset.original=String(Boolean(work.cover));
- l.append(e('p','mrt-chapter','01 / '+index+'—'+list.length+' · '+labels[work.type]));
- const name=e('h1','mrt-project-title',work.name);
- name.dataset.wideWord=String(Math.max(...work.name.split(/\s+/).map(s=>s.length))>8);
- l.append(name);
- if(work.cover||work.jacket||work.image){
-  const card=e('figure','mrt-cover-plate'+(work.cover?' mrt-cover-original':''));
-  const art=e('img',work.cover?'mrd-q-cover':'');
-  art.src=file(work.cover||work.jacket||work.image);art.alt=work.cover?'Bìa '+work.name+' từ README chính thức':'';
-  card.append(art);l.append(card);
- }
- l.append(e('p','mrt-project-tag',work.tagline));
+ const l=e('section','mrd-quick-left'), [role,decision,payoff]=authorNotes(work);
+ l.append(e('p','mrt-chapter','01 / PHẦN VIỆC'));
+ const name=e('h1','mrt-project-title',work.name);name.dataset.wideWord=String(Math.max(...work.name.split(/\s+/).map(s=>s.length))>8);l.append(name);
+ l.append(e('p','mrt-role',role),e('p','mrt-brief',decision));if(payoff)l.append(e('p','mrt-role',payoff));
  return l;
 }
 function stage(){
@@ -61,11 +53,10 @@ function stage(){
  return m;
 }
 function dossier(){
- const r=e('section','mrd-quick-right');
- r.append(e('p','mrt-chapter','03 / HỒ SƠ TÁC PHẨM'),e('h2','mrt-contribution-title','Phần việc của Khánh'),e('p','mrt-role',work.role||''));
- const fig=e('figure','mrt-decision');
- fig.append(e('figcaption','mrt-chapter','Một quyết định thiết kế'),e('blockquote',null,projectEvidence(work)));
- r.append(fig,btn(work.readme?'Đọc README ↗':'Mở hồ sơ ↗',()=>deck.open('read'),'mrd-button mrt-read'));
+ const r=e('section','mrd-quick-right'),panel=e('div','mrt-doc-inline mrd-document');
+ r.append(e('p','mrt-chapter',work.readme?'03 / README':'03 / TƯ LIỆU'),panel,btn(work.readme?'Mở lớn ↗':'Mở hồ sơ ↗',()=>deck.open('read'),'mrd-button mrt-read'));
+ if(work.readme){const selected=work.id;documentFor(work.readme).then(d=>{if(d&&work.id===selected)mountReadme(panel,d);});}
+ else panel.append(e('p',null,'Dự án chưa có README công khai'));
  return r;
 }
 function draw(){
