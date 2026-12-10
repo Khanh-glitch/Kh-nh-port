@@ -57,6 +57,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
  for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
+  if(root.inert)return;
   if(!visible||dead||event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,video,iframe,[contenteditable=true]'))return;
   const target=event.target?.closest?.('.hx9-spatial-panel'),at=typeof viewMode==='number'?viewMode:target?Number(target.dataset.screen):hovered,code=event.code;
   let handled=true;
@@ -107,8 +108,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  },{passive:false});
  function paintHint(){const at=typeof viewMode==='number'?viewMode:hovered;hints.textContent=at===2?say('↑↓ NHÓM · ←→ MỤC','↑↓ GROUP · ←→ ITEM'):at===3?say('CUỘN / PGUP PGDN','SCROLL / PGUP PGDN'):stageMode==='preview'?say('VUỐT / CUỘN · SPACE','SWIPE / SCROLL · SPACE'):say('V / BACKSPACE · TRỞ VỀ','V / BACKSPACE · BACK');}
  function paintGate(){
-  enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đang dựng ','Preparing ')+gateState.progress+'%':say('Khám phá đảo ↗','Explore island ↗');
-  enter.disabled=gateState.requested&&!gateState.ready;
+  enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đảo ','Island ')+gateState.progress+'% ↗':say('Khám phá đảo ↗','Explore island ↗');
+  enter.disabled=false;enter.title=gateState.ready?'':say('Nhấn một lần để vào khi sẵn sàng','Press once to enter when ready');
   enter.style.setProperty('--ed-progress',gateState.progress+'%');
  }
  function setGate(ready,progress,status){
@@ -267,7 +268,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   if(player?.tagName==='VIDEO')player.pause();
   else if(player?.tagName==='IFRAME')setStage('preview');
  }
- function setVisible(on){
+ function setVisible(on,interactive=on){
+  root.inert=!interactive;
   if(dead||on===visible)return;
   visible=on;root.hidden=!on;if(!on){hovered=null;swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');}
   document.body.classList.toggle('spatial-deck-live',on);
@@ -280,7 +282,10 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   setSizes(vw<760||vw/vh<1.05);
   for(const [i,p] of panels){
    const mesh=surfaces.get(i)?.mesh;
-   if(!mesh?.visible){p.hidden=true;continue;}
+   let shown=!!mesh;for(let n=mesh;n;n=n.parent)if(!n.visible){shown=false;break;}
+   const c=mesh?.material?.color,power=c?Math.max(c.r,c.g,c.b):1;
+   if(!shown||(root.inert&&power<.12)){p.hidden=true;continue;}
+   p.style.opacity=root.inert?String(Math.min(1,power*1.6)):'';
    let corners=geometryCache.get(mesh);
    if(!corners){
     const g=mesh.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,z=(b.min.z+b.max.z)/2;

@@ -360,7 +360,8 @@ function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
       ticks++
       // One hidden island render every ~90 ms instead of ~16.7 ms.
       // If the browser is already missing deadlines, leave longer gaps for HX-9.
-      const delay = maxDelay > 140 ? 135 : 90
+      const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
+      const delay = health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 190 : maxDelay > 140 ? 135 : 82
       ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
         .__orbitaHiddenRenderBudget = {status:'preparing',framesRequested:ticks,
           cadenceMs:delay,lastRequestedAt:Math.round(now)}
@@ -452,7 +453,9 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           if(document.hidden){scheduleBatch(submit);return}
           const batch=new THREE.Group()
           const began=performance.now()
-          while(cursor<queue.length && batch.children.length<24 &&
+          const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
+          const batchLimit=health && performance.now()-health.at<3000 && health.averageMs>27 ? 8 : 24
+          while(cursor<queue.length && batch.children.length<batchLimit &&
               performance.now()-began<3){
             const node=queue[cursor++]
             // A shallow compilation view retains the actual geometry,

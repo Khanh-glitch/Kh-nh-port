@@ -8,6 +8,7 @@ export default function App() {
   const [painted,setPainted]=useState(false);
   const [cockpitReady,setCockpitReady]=useState(false);
   const [gate,setGate]=useState(false);
+  const [pending,setPending]=useState(false);
   const [jump,setJump]=useState('idle');
   const [spooled,setSpooled]=useState(false);
   const [selection,setSelection]=useState('');
@@ -70,9 +71,10 @@ export default function App() {
 
   const engage=useCallback(()=>{
     if(!cockpitReady || window.__orbitaHx9?.complete!==true)return;
-    // The first press requests the heavy island only when it is wanted. It is
-    // not a launch and never bypasses the real island-ready gate.
-    if(!gate){ parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin); return; }
+    // Preparation starts automatically. Remember a single launch press until
+    // the real island renderer reports readiness; never reveal an empty scene.
+    if(!gate){setPending(true);parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin);return;}
+    setPending(false);
     // Leaving a zoomed screen first, so the jump is always seen from the seat.
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));
     if(jump==='idle'){
@@ -85,6 +87,8 @@ export default function App() {
       flight.warp=true;
     }
   },[cockpitReady,gate,jump]);
+
+  useEffect(()=>{if(gate&&pending&&cockpitReady)engage();},[gate,pending,cockpitReady,engage]);
 
   // Parent forwards J when keyboard focus has not yet entered the iframe.
   useEffect(()=>{
@@ -128,7 +132,7 @@ export default function App() {
   const accessibleText=gate
     ? [selection,portfolio.person.name?.vi,portfolio.person.role.vi,portfolio.person.lead.vi,
        'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo MENNIVERSE.'].filter(Boolean).join('. ')
-    : cockpitReady ? 'Buồng lái HX—9 đã sẵn sàng. Nhấn J hoặc chọn màn điều hướng để chuẩn bị đảo MENNIVERSE.' : '';
+    : cockpitReady ? 'Buồng lái HX—9 đã sẵn sàng. Đảo MENNIVERSE đang tự chuẩn bị. Nhấn J một lần để vào khi sẵn sàng.' : '';
 
   return jsxs('div',{
     className:'app hx9-app',

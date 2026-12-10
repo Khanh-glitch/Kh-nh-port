@@ -18,7 +18,7 @@ import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit5';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit6';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -2412,7 +2412,7 @@ export function createExhibition(renderer) {
     // The screens are black until the fabrication build powers them on, so no
     // canvas work is spent while the ship is still being assembled.
     deck?.visible(introCompleted && !parked && !(spatialRecruiter&&warp));
-    spatial?.setVisible(introCompleted&&!parked&&!warp);
+    spatial?.setVisible((introCompleted||lit>.12)&&!parked&&!warp,introCompleted);
     if (!lit && !introCompleted) return;
     // The ZIP's idle autoplay belongs to a settled dock, never to the build
     // cinematic: keep the featured work stable until the cockpit is ready.
@@ -2464,11 +2464,11 @@ export function createExhibition(renderer) {
   function project(camera, width, height, _introDone, warp) {
     if (disposed) return;
     cameraRef = camera;
-    if (parked || !introCompleted) return;
+    if (parked || (!introCompleted&&!spatialRecruiter)) return;
     if(spatialRecruiter){
       if(warp){spatial?.setVisible(false);return;}
       spatial?.project(camera,surfaces,width,height);
-      if(!spatialFramed&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
+      if(introCompleted&&!spatialFramed&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
         spatialFramed=true;
         // First impression is the readable exhibition, without a required E press.
         // Retain the original optical pose and damping; small screens lead with 02.

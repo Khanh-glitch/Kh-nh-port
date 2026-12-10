@@ -395,29 +395,60 @@ export default function SpaceScene() {
         const sky = new THREE.Group();
         scene.add(sky);
         const bandAxis = new THREE.Vector3(-0.5, 0.86, 0.12).normalize();
-        // nebula → cubemap (baked once)
+        // Render a tiny cubemap with the original shader first. Upgrade all six
+        // faces offscreen, one task at a time; never expose a partial cube.
         const cubeSize = Math.min(1024, renderer.capabilities.maxCubemapSize);
-        const cubeRT = track(new THREE.WebGLCubeRenderTarget(cubeSize, {
-            generateMipmaps: false,
-            minFilter: THREE.LinearFilter,
-            magFilter: THREE.LinearFilter,
+        const previewSize = Math.min(128,cubeSize);
+        const makeCubeTarget = size => new THREE.WebGLCubeRenderTarget(size,{
+            generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
+        });
+        const cubeRT = track(makeCubeTarget(previewSize));
+        const bakeScene = new THREE.Scene();
+        const bakeGeo = track(new THREE.SphereGeometry(10,48,32));
+        const bakeMat = track(new THREE.ShaderMaterial({
+            vertexShader:DIR_VERT,fragmentShader:NEBULA_FRAG,
+            uniforms:{uAxis:{value:bandAxis}},side:THREE.DoubleSide,
+            depthTest:false,depthWrite:false,
         }));
-        {
-            const bakeScene = new THREE.Scene();
-            const geo = new THREE.SphereGeometry(10, 48, 32);
-            const mat = new THREE.ShaderMaterial({
-                vertexShader: DIR_VERT,
-                fragmentShader: NEBULA_FRAG,
-                uniforms: { uAxis: { value: bandAxis } },
-                side: THREE.DoubleSide,
-                depthTest: false,
-                depthWrite: false,
-            });
-            bakeScene.add(new THREE.Mesh(geo, mat));
-            const cubeCam = new THREE.CubeCamera(0.1, 100, cubeRT);
-            cubeCam.update(renderer, bakeScene);
-            geo.dispose();
-            mat.dispose();
+        bakeScene.add(new THREE.Mesh(bakeGeo,bakeMat));
+        new THREE.CubeCamera(0.1,100,cubeRT).update(renderer,bakeScene);
+        let skyBakeTimer=0,fullCube=null,fullCam=null,bakedFace=0,skyBakeDone=cubeSize===previewSize;
+        function scheduleSkyUpgrade(delay=180){
+            if(skyBakeDone||skyBakeTimer||cancelled||rendererFailed||parked)return;
+            skyBakeTimer=setTimeout(()=>{
+                skyBakeTimer=0;
+                if(cancelled||rendererFailed||parked)return;
+                if(document.hidden){scheduleSkyUpgrade(400);return;}
+                try{
+                    if(!fullCube){
+                        fullCube=track(makeCubeTarget(cubeSize));
+                        fullCam=new THREE.CubeCamera(0.1,100,fullCube);
+                        fullCam.updateMatrixWorld(true);
+                        if(fullCam.coordinateSystem!==renderer.coordinateSystem){
+                            fullCam.coordinateSystem=renderer.coordinateSystem;fullCam.updateCoordinateSystem();
+                        }
+                    }
+                    const target=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),xr=renderer.xr.enabled;
+                    try{
+                        renderer.xr.enabled=false;
+                        renderer.setRenderTarget(fullCube,bakedFace,0);
+                        renderer.render(bakeScene,fullCam.children[bakedFace]);
+                    }finally{
+                        renderer.setRenderTarget(target,face,mip);
+                        renderer.xr.enabled=xr;
+                    }
+                    if(++bakedFace===6){
+                        skyMesh.material.uniforms.uSky.value=fullCube.texture;
+                        cubeRT.dispose();
+                        const i=disposables.indexOf(cubeRT);if(i>=0)disposables.splice(i,1);
+                        skyBakeDone=true;
+                        performance.mark('orbita:nebula-full-resolution');
+                    }else scheduleSkyUpgrade(healthCount&&healthSum/healthCount>25?240:140);
+                }catch(error){
+                    skyBakeDone=true;
+                    console.warn('HX9 optional nebula upgrade:',error);
+                }
+            },delay);
         }
         const skyMesh = new THREE.Mesh(track(new THREE.SphereGeometry(3000, 48, 32)), track(new THREE.ShaderMaterial({
             vertexShader: DIR_VERT,
@@ -661,6 +692,7 @@ export default function SpaceScene() {
         const tmp = new THREE.Vector3();
         let realRenderedFrames = 0;
         let lastProgressSent = 0;
+        let lastRenderAt=0,healthSum=0,healthMax=0,healthCount=0;
         let firstPaintAcknowledged = false;
         let rendererFailed = false;
         let cancelled = false;
@@ -678,10 +710,9 @@ export default function SpaceScene() {
         document.addEventListener('visibilitychange', resetAssemblyClock);
         let fabricationReady = false;
         let lastCueName = '';
-        const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1));
-        // seat, dashboard and controls are admitted before the camera shows
-        // the build; the remaining three land behind the scan effect.
-        const SHOW_STARTS_AFTER = 3;
+        const diagnosticSpeed = Math.max(1, Math.min(30, Number(new URLSearchParams(location.search).get('hx9DiagnosticSpeed')) || 1.45));
+        // Begin with the seat; the clock already gates every later cue on admission.
+        const SHOW_STARTS_AFTER = 1;
         let introCompleted = false;
         const parts = new Map();
         const fabrication = new Map();
@@ -703,10 +734,11 @@ export default function SpaceScene() {
                 .split(',').map(name => name.trim()).filter(Boolean)
         );
         const canInflate = typeof DecompressionStream === 'function';
+        const modelAbort=new AbortController();
         const modelDownloads = modelNames.map((name, index) => {
             const gzipped = canInflate && gzippedModels.has(name);
             const url = new URL('model/' + name + '.glb' + (gzipped ? '.gz' : ''), document.baseURI);
-            return fetch(url, { priority: index === 0 ? 'high' : 'low' }).then(response => {
+            return fetch(url, { priority: index===0?'high':index<3?'auto':'low', signal:modelAbort.signal }).then(response => {
                 if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
                 if (!gzipped || !response.body) return response.arrayBuffer();
                 return new Response(
@@ -715,7 +747,6 @@ export default function SpaceScene() {
             }).then(buffer => ({ buffer }), error => ({ error }));
         });
         const progress = text => window.dispatchEvent(new CustomEvent('orbita-hx9-progress', {detail:text}));
-        const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         // Don't keep compiling and uploading the ship in a background tab.
         // Wake pending work on visibility or disposal, never leak a waiter.
         const visibilityWaiters = new Set();
@@ -745,7 +776,6 @@ export default function SpaceScene() {
             try {
                 progress('cockpit');
                 const stages = window.__orbitaShipStages = { started: performance.now() };
-                await nextPaint();
                 hx = await import('ship/hx9');
                 await waitUntilVisible();
                 if (cancelled) return;
@@ -1039,7 +1069,6 @@ export default function SpaceScene() {
             if (rendererFailed || parked || document.hidden)
                 return;
             const t = f.time;
-            displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const rush = smooth(1.3, 9, f.speed);
             sky.rotation.set(f.pitch, f.yaw, 0);
             const shake = f.reduced ? 0 : Math.max(0, f.speed - 1.5) * 0.0007;
@@ -1047,6 +1076,7 @@ export default function SpaceScene() {
             const assemblyDt = document.hidden ? 0 : Math.min(1, Math.max(0, (assemblyNow - lastAssemblyFrameAt) / 1000));
             lastAssemblyFrameAt = assemblyNow;
             animateCockpit(t, dt, assemblyDt);
+            displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
             if (introCompleted) {
                 camera.rotation.x += (-f.lookY * .028 + Math.sin(t * 47.3) * shake)*(1-readingBlend);
@@ -1097,11 +1127,19 @@ export default function SpaceScene() {
             // readiness event. Slow hardware can take much longer than a fixed
             // timeout while still producing real frames and loading parts.
             const progressNow = performance.now();
+            if(realRenderedFrames===1){
+                performance.mark('orbita:space-first-frame');
+                window.parent.postMessage({type:'ORBITA_SPACE_FIRST_FRAME'},location.origin);
+                scheduleSkyUpgrade();
+            }
+            if(lastRenderAt){const sample=progressNow-lastRenderAt;if(sample<1000){healthSum+=sample;healthMax=Math.max(healthMax,sample);healthCount++;}}
+            lastRenderAt=progressNow;
             // Keep reporting successful renders after assembly as well. An
             // iframe renderer can stop after READY without firing iframe.onerror;
             // the parent can then offer recovery instead of leaving a dead frame.
             if (progressNow - lastProgressSent >= 1500) {
                 lastProgressSent = progressNow;
+                if(healthCount){window.parent.postMessage({type:'ORBITA_SPACE_FRAME_HEALTH',averageMs:healthSum/healthCount,maxMs:healthMax,samples:healthCount},location.origin);healthSum=0;healthMax=0;healthCount=0;}
                 window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_PROGRESS', renderedFrames: realRenderedFrames,
                     loadedParts: parts.size, assemblyTime: cinematicTime }, window.location.origin);
             }
@@ -1114,6 +1152,7 @@ export default function SpaceScene() {
                 firstPaintAcknowledged = true;
                 requestAnimationFrame(() => {
                     if (cancelled || rendererFailed) return;
+                    performance.mark('orbita:cockpit-ready');
                     progress('ready');
                     window.__orbitaSpacePainted = true;
                     window.dispatchEvent(new Event('ORBITA_SPACE_LOCAL_PAINTED'));
@@ -1139,6 +1178,8 @@ export default function SpaceScene() {
         const release = (deferred = false) => {
             if (cancelled) return;
             cancelled = true;
+            clearTimeout(skyBakeTimer);
+            modelAbort.abort();
             wakePreparation();
             document.removeEventListener('visibilitychange', wakePreparation);
             parked = true;

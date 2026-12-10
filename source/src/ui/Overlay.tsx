@@ -56,7 +56,9 @@ type SpaceEntryCallbacks = {
 
 function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=false, onRetired }: SpaceEntryCallbacks) {
   const [islandReady, setIslandReady] = useState(false)
-  const frame = useRef<HTMLIFrameElement>(null)
+  const early = (window as unknown as {__orbitaEarlyShip?: {frame:HTMLIFrameElement;replay:(fn:(event:MessageEvent)=>void)=>void;reset:()=>void;hide:()=>void;remove:()=>void}}).__orbitaEarlyShip
+  const frame = useRef<HTMLIFrameElement>(early?.frame ?? null)
+  const islandMounted = useRef(false)
   const [entryLanguage, setEntryLanguage] = useState<IslandEntryLanguage>(() => {
     let saved: string | null = null
     try { saved = localStorage.getItem('menniverse.cockpit.locale') } catch { /* Storage optional. */ }
@@ -108,6 +110,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     // The ship is behind the handoff flash as soon as play starts. Release its
     // WebGL context immediately instead of keeping it until landing finishes.
     frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    early?.hide()
     onWarpReveal?.()
     startGame()
   }, [onWarpReveal])
@@ -120,18 +123,22 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     let mostParts = 0
     let mostAssemblyTime = 0
     let islandMountRaf = 0
+    let islandIdle = 0
+    let islandTimer = 0
     let disposed = false
     const prepareIsland = () => {
-      if (disposed || fallbackReported.current || islandRequestedAt.current) return
+      if (disposed || fallbackReported.current || islandMounted.current || islandRequestedAt.current) return
       islandRequestedAt.current = performance.now()
-      // Prepare only after the visitor asks to visit the island. Keeping a
-      // second, complete 3D renderer behind an idle cockpit doubled memory use
-      // and could crash the whole browser frame, not just the ship iframe.
-      islandMountRaf = requestAnimationFrame(() => {
+      // Automatic preparation after a genuine cockpit frame; no interaction required.
+      const mount = () => {
         islandMountRaf = requestAnimationFrame(() => {
-          if (!disposed && !fallbackReported.current) onSpacePresented()
+          if (disposed || fallbackReported.current) return
+          islandMounted.current = true
+          onSpacePresented()
         })
-      })
+      }
+      if (typeof window.requestIdleCallback === 'function') islandIdle = window.requestIdleCallback(mount,{timeout:600})
+      else islandTimer = window.setTimeout(mount,32)
     }
     ;(window as unknown as {__orbitaSpaceFrameHealth?:unknown}).__orbitaSpaceFrameHealth = undefined
     const onMessage = (event: MessageEvent) => {
@@ -170,11 +177,13 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         return
       }
       if (data?.type === 'ORBITA_SPACE_FRAME_READY') {
-        if (spacePainted.current || fallbackReported.current) return
+        if (fallbackReported.current) return
+        if (spacePainted.current) { prepareIsland(); return }
         spacePainted.current = true
         lastShipFrame.current = performance.now()
         setFailure(null)
         setShipSlow(false)
+        prepareIsland()
       }
       if (data?.type === 'ORBITA_SPACE_PREPARE' && spacePainted.current && !fallbackReported.current) {
         prepareIsland()
@@ -197,6 +206,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       }
     }
     window.addEventListener('message', onMessage)
+    early?.replay(onMessage)
     // Background tabs can legitimately stop rendering. Give them a fresh
     // grace period on return rather than diagnosing suspension as a crash.
     const onVisibility = () => {
@@ -258,7 +268,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const progress=ready?100:completedProgress.current
       const language=entryLanguageRef.current
       const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
-        islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Nhấn J để chuẩn bị hòn đảo','Press J to prepare the island')
+        islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island')
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -300,6 +310,9 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     return () => {
       disposed = true
       cancelAnimationFrame(islandMountRaf)
+      if(islandIdle) window.cancelIdleCallback(islandIdle)
+      window.clearTimeout(islandTimer)
+      if(!islandMounted.current && !fallbackRequested) islandRequestedAt.current=0
       window.clearInterval(heartbeat)
       window.removeEventListener('message', onMessage)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -348,6 +361,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   const openBasicPortfolio = () => {
     const fallback = document.getElementById('orbita-fallback')
     if (!fallback) return
+    frame.current?.contentWindow?.postMessage({type:'ORBITA_SPACE_RETIRE'},location.origin)
+    early?.remove()
     document.body.classList.add('orbita-basic-portfolio')
     window.dispatchEvent(new Event('orbita-open-basic'))
     fallback.focus()
@@ -375,14 +390,15 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     engaged.current = false
     islandRequestedAt.current = 0
     warpStarted.current = false
+    early?.reset()
     setAttempt((n) => n + 1)
   }
 
   return <div data-orbita-space-entry="true" lang={entryLanguage}
     aria-hidden={retiring || undefined}
     style={retiring?{opacity:0,pointerEvents:'none'}:undefined}
-    className="absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white">
-    <iframe key={attempt} ref={frame}
+    className={'absolute inset-0 z-30 overflow-hidden bg-[#02040a] text-white'+(early?' orbita-early-owned':'')}>
+    {!early && <iframe key={attempt} ref={frame}
       src={(() => {
         const query = new URLSearchParams(window.location.search)
         const shipQuery = new URLSearchParams()
@@ -396,7 +412,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       aria-label={t("Buồng lái HX—9", "HX—9 cockpit")}
       className="absolute inset-0 h-full w-full border-0"
       allow="autoplay"
-      onError={() => failSpace(t("Không tải được buồng lái không gian.", "The space cockpit could not load."))} />
+      onError={() => failSpace(t("Không tải được buồng lái không gian.", "The space cockpit could not load."))} />}
     {failure && (
       <div className="absolute inset-0 z-40 flex flex-col items-center justify-center text-center"
         style={{ background: '#02040a', padding: '0 24px', gap: 10 }}>
@@ -813,7 +829,7 @@ function TouchControls() {
 export function Overlay({ onSpacePresented, onSpaceUnavailable }: SpaceEntryCallbacks) {
   const [handoffFlash, setHandoffFlash] = useState(false)
   const [shipRetained,setShipRetained] = useState(true)
-  const retireShip = useCallback(()=>setShipRetained(false),[])
+  const retireShip = useCallback(()=>{(window as unknown as {__orbitaEarlyShip?:{remove:()=>void}}).__orbitaEarlyShip?.remove();setShipRetained(false)},[])
   const onWarpReveal = useCallback(() => setHandoffFlash(true), [])
   const phase = useStore((s) => s.phase)
   useEffect(() => {
