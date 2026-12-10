@@ -41,5 +41,8 @@ for(const file of [w('heroes-assemble').clip,w('heroes-assemble').image,w('ragna
  assert.ok(asset.size>0 && asset.size<25*1024*1024,file);
 }
 assert.ok(read('assets/immersive/index.html').includes('./src/exhibition.js?deck=1210'));
+const readingImport=read('assets/immersive/index.html').match(/"ship\/readingView":"data:text\/javascript;base64,([A-Za-z0-9+/=]+)"/);
+assert.ok(readingImport,'active cockpit requires its standalone reading-camera import');
+assert.equal(Buffer.from(readingImport[1],'base64').toString('utf8').replace(/\r\n/g,'\n'),read('assets/immersive/src/readingView.js').replace(/\r\n/g,'\n'),'standalone reading camera must ship the current runtime, not stale inline bytes');
 assert.ok(read('assets/immersive/index.html').includes('./src/cockpit-public-content.js'));
 console.log('MENNIVERSE_RECRUITER_DECK_PASS 22 projects; entry presets; no original source links or protected RPG play links');
