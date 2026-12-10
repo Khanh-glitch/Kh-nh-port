@@ -11,6 +11,7 @@ import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, Spot, mats, useWorldColliders, worldPos } from './common'
 import { ApexShowcase } from './ApexShowcase'
 import { RagnarokShowcase } from './RagnarokShowcase'
+import { NativeGameShowcase, type NativeExhibit } from './NativeGameShowcase'
 import { ShowcaseWarmup } from './ShowcaseWarmup'
 import { openPanel } from './Player'
 import { addCollider } from '../world'
@@ -20,9 +21,11 @@ const SC = 0.78
 
 const APEX_POS: [number, number, number] = [-8.5, 0, 6.8]
 const RAG_POS: [number, number, number] = [8.5, 0, 6.8]
+const HEROES_POS: [number, number, number] = [-15.9, 0, 10.2]
+const RIPPLE_POS: [number, number, number] = [15.9, 0, 10.2]
 const CONSOLE_POS: [number, number, number] = [0, 0, 9.8]
 
-type ArenaMode = 'dormant' | 'summon_apex' | 'summon_rag' | 'active' | 'retracting'
+type ArenaMode = 'dormant' | 'summon_apex' | 'summon_rag' | 'summon_heroes' | 'summon_ripple' | 'active' | 'retracting'
 
 const accent = new THREE.MeshStandardMaterial({ color: '#ff7a1f', emissive: '#ff4d00', emissiveIntensity: 0.55, metalness: 0.5, roughness: 0.4 })
 const eyeColor = new THREE.Color('#ffa24a').multiplyScalar(3.2)
@@ -126,6 +129,13 @@ export function Robot() {
   const ragProgress = useRef(0)
   const ragScanY = useRef(-1)
   const ragActive = useRef(false)
+  const heroesProgress = useRef(0), rippleProgress = useRef(0)
+  const heroesScanY = useRef(-1), rippleScanY = useRef(-1)
+  const heroesActive = useRef(false), rippleActive = useRef(false)
+  const heroesLoaded = useRef(false), rippleLoaded = useRef(false)
+  const heroesColliderRemove = useRef<null | (() => void)>(null), rippleColliderRemove = useRef<null | (() => void)>(null)
+  const [heroesSummoned, setHeroesSummoned] = useState(false)
+  const [rippleSummoned, setRippleSummoned] = useState(false)
   // Collide with projector plinths only when they physically exist.
   const apexColliderRemove = useRef<null | (() => void)>(null)
   const ragColliderRemove = useRef<null | (() => void)>(null)
@@ -162,6 +172,7 @@ export function Robot() {
     mode: 'dormant' as ArenaMode,
     modeT: 0,
     singleOnly: false,
+    nativeWait: 0,
     wave: -100,
     yaw: 0,
     pitch: 0,
@@ -174,7 +185,7 @@ export function Robot() {
     servoAcc: 0,
     lastServo: 0,
     lastDraw: 0,
-    focusedGame: 'NONE' as 'NONE' | 'APEX CHAOS' | 'RAGNAROK',
+    focusedGame: 'NONE' as 'NONE' | 'APEX CHAOS' | 'RAGNAROK' | 'HEROES ASSEMBLE' | 'RIPPLE',
   }).current
 
   useEffect(() => {
@@ -264,6 +275,10 @@ export function Robot() {
       st.mode = 'active'
       setApexSummoned(true)
       setRagSummoned(true)
+      heroesProgress.current = rippleProgress.current = 1
+      heroesScanY.current = rippleScanY.current = 6
+      heroesActive.current = rippleActive.current = true
+      setHeroesSummoned(true); setRippleSummoned(true)
       setArenaModeUi('active')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,18 +289,33 @@ export function Robot() {
     ragColliderRemove.current?.()
     apexColliderRemove.current = null
     ragColliderRemove.current = null
+    heroesColliderRemove.current?.(); rippleColliderRemove.current?.()
+    heroesColliderRemove.current = rippleColliderRemove.current = null
   }, [])
 
   const lastConsoleMode = useRef<ArenaMode | null>(null)
   const [waveUi, setWaveUi] = useState(false)
   const lastWaveUi = useRef(false)
   const progressBar = useRef<THREE.Mesh>(null)
-  const consoleLine = arenaModeUi === 'dormant' ? 'NHẤN ĐỂ TRIỆU HỒI 2 GAME'
+  const consoleLine = arenaModeUi === 'dormant' ? 'NHẤN ĐỂ TRIỆU HỒI 4 GAME'
     : arenaModeUi === 'summon_apex' ? 'ĐANG DỰNG: APEX CHAOS…'
     : arenaModeUi === 'summon_rag' ? 'ĐANG DỰNG: RAGNAROK…'
+    : arenaModeUi === 'summon_heroes' ? 'ĐANG DỰNG: HEROES ASSEMBLE…'
+    : arenaModeUi === 'summon_ripple' ? 'ĐANG DỰNG: RIPPLE…'
     : arenaModeUi === 'retracting' ? 'ĐANG THU HỒI MÔ HÌNH…' : 'ĐÃ DỰNG XONG · CHỌN GAME'
 
-  const startSummonAll = (single?: 'apex' | 'rag') => {
+  const enterNative = (kind: NativeExhibit) => {
+    const hero = kind === 'heroes'
+    const mode = hero ? 'summon_heroes' : 'summon_ripple'
+    st.mode = mode; st.modeT = 0; st.nativeWait = 0
+    ;(hero ? heroesProgress : rippleProgress).current = 0
+    ;(hero ? heroesActive : rippleActive).current = false
+    ;(hero ? setHeroesSummoned : setRippleSummoned)(false)
+    setArenaModeUi(mode)
+  }
+
+  const startSummonAll = (single?: 'apex' | 'rag' | NativeExhibit) => {
+    if (st.mode !== 'dormant' && st.mode !== 'active') return
     // IMPORTANT: no hash-dependent work. Both URLs follow the same code path.
     {
       const warm = (window as unknown as { __orbitaColossusWarmup?: { status?: string } }).__orbitaColossusWarmup
@@ -317,6 +347,12 @@ export function Robot() {
       coldProbe.clickHandlerMs = Math.round(performance.now() - coldProbe.started)
     }
         const bus = busRef.current
+    if (single === 'heroes' || single === 'ripple') {
+      st.singleOnly = true
+      enterNative(single)
+      if (bus) { audio.servo(bus, 1.0); audio.laserSweep(bus, 2.3) }
+      recordClick(); return
+    }
     if (single === 'apex') {
       st.singleOnly = true
       st.mode = 'summon_apex'
@@ -358,6 +394,9 @@ export function Robot() {
     ragActive.current = false
     setApexSummoned(false)
     setRagSummoned(false)
+    heroesProgress.current = rippleProgress.current = 0
+    heroesActive.current = rippleActive.current = false
+    setHeroesSummoned(false); setRippleSummoned(false)
     setArenaModeUi('summon_apex')
     if (bus) {
       audio.servo(bus, 1.2)
@@ -375,9 +414,11 @@ export function Robot() {
     ragActive.current = false
     setApexSummoned(false)
     setRagSummoned(false)
+    heroesActive.current = rippleActive.current = false
+    setHeroesSummoned(false); setRippleSummoned(false)
     setArenaModeUi('retracting')
     if (busRef.current) audio.retractSweep(busRef.current)
-    toast('Colossus: Thu hồi hai thế giới game…')
+    toast('Colossus: Thu hồi các thế giới game…')
   }
 
   const toggleMainSummon = () => {
@@ -400,7 +441,7 @@ export function Robot() {
       audio.servo(bus, 1.1)
       audio.robotBoom(bus)
     }
-    audio.speak('Xin chào! Tôi là Colossus. Hãy khám phá hai thế giới game phía trước.')
+    audio.speak('Xin chào! Tôi là Colossus. Hãy khám phá các thế giới game phía trước.')
     toast('Colossus: "Xin chào!"')
   }
 
@@ -410,6 +451,12 @@ export function Robot() {
     [ex.x + APEX_POS[0], APEX_POS[1], ex.z + APEX_POS[2]], [])
   const ragWorldPos = useMemo<[number, number, number]>(() =>
     [ex.x + RAG_POS[0], RAG_POS[1], ex.z + RAG_POS[2]], [])
+  const heroesWorldPos = useMemo<[number, number, number]>(() => [ex.x + HEROES_POS[0], 0, ex.z + HEROES_POS[2]], [])
+  const rippleWorldPos = useMemo<[number, number, number]>(() => [ex.x + RIPPLE_POS[0], 0, ex.z + RIPPLE_POS[2]], [])
+  const requestHeroes = useCallback(() => startSummonAll('heroes'), [])
+  const requestRipple = useCallback(() => startSummonAll('ripple'), [])
+  const focusHeroes = useCallback(() => { st.focusedGame = 'HEROES ASSEMBLE' }, [])
+  const focusRipple = useCallback(() => { st.focusedGame = 'RIPPLE' }, [])
   const requestApex = useCallback(() => startSummonAll('apex'), [])
   const requestRag = useCallback(() => startSummonAll('rag'), [])
   const focusApex = useCallback(() => { st.focusedGame = 'APEX CHAOS' }, [])
@@ -512,6 +559,8 @@ export function Robot() {
     }
     ensurePlinth(apexProgress.current, APEX_POS, apexColliderRemove)
     ensurePlinth(ragProgress.current, RAG_POS, ragColliderRemove)
+    ensurePlinth(heroesProgress.current, HEROES_POS, heroesColliderRemove)
+    ensurePlinth(rippleProgress.current, RIPPLE_POS, rippleColliderRemove)
 
     // ----- State machine for Laser Summoning -----
     st.modeT += dt
@@ -581,10 +630,57 @@ export function Robot() {
         ragActive.current = true
         setRagSummoned(true)
         if (busRef.current) audio.materializeChime(busRef.current, 1.18)
-        st.mode = 'active'
+        if (!st.singleOnly) {
+          enterNative('heroes')
+          if (busRef.current) audio.laserSweep(busRef.current, SUMMON_DUR)
+        } else {
+          st.mode = 'active'; st.modeT = 0; setArenaModeUi('active')
+          toast('RAGNAROK đã sẵn sàng!')
+        }
+      }
+    } else if (st.mode === 'summon_heroes' || st.mode === 'summon_ripple') {
+      const hero = st.mode === 'summon_heroes'
+      const ready = hero ? heroesLoaded : rippleLoaded
+      const progress = hero ? heroesProgress : rippleProgress
+      const scanY = hero ? heroesScanY : rippleScanY
+      const geometryPosition = hero ? HEROES_POS : RIPPLE_POS
+      const next = () => {
+        if (hero && !st.singleOnly) {
+          enterNative('ripple')
+          if (busRef.current) audio.laserSweep(busRef.current, SUMMON_DUR)
+        } else {
+          st.mode = apexActive.current || ragActive.current || heroesActive.current || rippleActive.current ? 'active' : 'dormant'
+          st.modeT = 0; setArenaModeUi(st.mode)
+        }
+      }
+      if (!ready.current) {
         st.modeT = 0
-        setArenaModeUi('active')
-        toast('Triển lãm Game hoàn tất — hãy đi quanh để tương tác!')
+        st.nativeWait += dt
+        if (st.nativeWait > 6) {
+          toast(hero ? 'Mô hình HEROES ASSEMBLE chưa tải được.' : 'Mô hình RIPPLE chưa tải được.')
+          next()
+        }
+      } else {
+        const p = THREE.MathUtils.clamp(st.modeT / SUMMON_DUR, 0, 1)
+        progress.current = p
+        scanY.current = 0.35 + p * 4.5
+        const side = hero ? -1 : 1
+        targetTorsoYaw = side * 0.99; targetTorsoPitch = 0.10
+        targetHeadYaw = side * 0.16; targetHeadPitch = 0.38
+        targetArmLPitch = (hero ? -0.92 : -1.05) - Math.sin(t * 7) * 0.06
+        targetArmRPitch = (hero ? -1.05 : -0.92) + Math.sin(t * 7) * 0.06
+        targetArmLRoll = hero ? 0.35 : -0.18
+        targetArmRRoll = hero ? 0.18 : -0.35
+        showLasers = p > 0.08
+        laserColor = hero ? '#62ead4' : '#fbd563'
+        tmp.tgt.set(ex.x + geometryPosition[0] + Math.sin(t * 8) * 0.75, scanY.current, ex.z + geometryPosition[2] + Math.cos(t * 6) * 0.65)
+        if (p >= 1) {
+          ;(hero ? heroesActive : rippleActive).current = true
+          ;(hero ? setHeroesSummoned : setRippleSummoned)(true)
+          if (busRef.current) audio.materializeChime(busRef.current, hero ? 1.09 : 1.23)
+          if (st.singleOnly || !hero) toast(hero ? 'HEROES ASSEMBLE đã sẵn sàng!' : 'RIPPLE đã sẵn sàng!')
+          next()
+        }
       }
     } else if (st.mode === 'retracting') {
       const p = THREE.MathUtils.clamp(1 - st.modeT / 1.15, 0, 1)
@@ -592,13 +688,18 @@ export function Robot() {
       if (ragProgress.current > 0) ragProgress.current = Math.min(ragProgress.current, p)
       apexScanY.current = 0.35 + apexProgress.current * 4.5
       ragScanY.current = 0.35 + ragProgress.current * 4.5
+      if (heroesProgress.current > 0) heroesProgress.current = Math.min(heroesProgress.current, p)
+      if (rippleProgress.current > 0) rippleProgress.current = Math.min(rippleProgress.current, p)
+      heroesScanY.current = 0.35 + heroesProgress.current * 4.5
+      rippleScanY.current = 0.35 + rippleProgress.current * 4.5
       if (p <= 0) {
         apexProgress.current = 0
         ragProgress.current = 0
+        heroesProgress.current = rippleProgress.current = 0
         st.mode = 'dormant'
         st.modeT = 0
         setArenaModeUi('dormant')
-        toast('Hai thế giới game đã được thu hồi.')
+        toast('Các thế giới game đã được thu hồi.')
       }
     } else {
       targetTorsoYaw = targetHeadYaw * 0.28
@@ -728,8 +829,9 @@ export function Robot() {
     if (lastConsoleMode.current !== st.mode) lastConsoleMode.current = st.mode
     if (lastWaveUi.current !== waving) { lastWaveUi.current = waving; setWaveUi(waving) }
     if (progressBar.current) {
-      const progress = st.mode === 'summon_apex' ? apexProgress.current : st.mode === 'summon_rag' ? ragProgress.current : 0
-      progressBar.current.visible = st.mode === 'summon_apex' || st.mode === 'summon_rag'
+      const progress = st.mode === 'summon_apex' ? apexProgress.current : st.mode === 'summon_rag' ? ragProgress.current
+        : st.mode === 'summon_heroes' ? heroesProgress.current : st.mode === 'summon_ripple' ? rippleProgress.current : 0
+      progressBar.current.visible = st.mode.startsWith('summon_')
       progressBar.current.scale.x = Math.max(0.01, progress)
     }
   })
@@ -738,7 +840,7 @@ export function Robot() {
     <group position={[ex.x, 0, ex.z]}>
       <PadRing radius={13.8} color={ex.color} />
       <PadRing radius={10.2} color="#ffffff" y={0.08} tube={0.04} intensity={1.1} />
-      <Label title="Colossus" sub="Game Worlds · APEX · Ragnarok" color={ex.color} position={[0, 17.5, 0]} scale={1.5} fadeFar={140} />
+      <Label title="Colossus" sub="APEX · RAGNAROK · HEROES ASSEMBLE · RIPPLE" color={ex.color} position={[0, 17.5, 0]} scale={1.5} fadeFar={140} />
       <Spot position={[10, 26, 28]} target={[0, 6, 0]} color="#ffe6cc" intensity={3200} angle={0.36} distance={110} />
       <pointLight position={[0, 13, -11]} color="#ff8a3d" intensity={900} distance={50} decay={2} />
 
@@ -895,6 +997,13 @@ export function Robot() {
         onFocus={focusRag}
       />
 
+      <NativeGameShowcase kind="heroes" position={HEROES_POS} worldPosition={heroesWorldPos} rotationY={0.36}
+        summoned={heroesSummoned} scanProgressRef={heroesProgress} scanWorldYRef={heroesScanY}
+        activeRef={heroesActive} loadedRef={heroesLoaded} onRequestSummon={requestHeroes} onFocus={focusHeroes} />
+      <NativeGameShowcase kind="ripple" position={RIPPLE_POS} worldPosition={rippleWorldPos} rotationY={-0.36}
+        summoned={rippleSummoned} scanProgressRef={rippleProgress} scanWorldYRef={rippleScanY}
+        activeRef={rippleActive} loadedRef={rippleLoaded} onRequestSummon={requestRipple} onFocus={focusRipple} />
+
       {/* Center Control Console Pylon */}
       <group position={CONSOLE_POS}>
         <mesh position={[0, 0.52, 0]} geometry={roundedBox(3.1, 1.04, 1.15, 0.1)} material={mats.darkMetal} castShadow receiveShadow />
@@ -917,7 +1026,7 @@ export function Robot() {
           {/* 3 Tactile Glowing Console Buttons */}
           {[
             { x: -0.92, id: 'console-apex', label: 'Bệ 01 · APEX CHAOS', hint: apexSummoned ? 'Mở hồ sơ APEX CHAOS' : 'Triệu hồi APEX CHAOS', panel: 'apex' as const, fn: () => { btnPress[0] = 1; if (!apexActive.current) startSummonAll('apex'); else openPanel('apex') } },
-            { x: 0, id: 'console-summon', label: 'Colossus · Laser Summoner', hint: arenaModeUi === 'active' ? 'Thu hồi mô hình' : 'Triệu hồi cả 2 game bằng laser', panel: 'robot' as const, fn: toggleMainSummon },
+            { x: 0, id: 'console-summon', label: 'Colossus · Laser Summoner', hint: arenaModeUi === 'active' ? 'Thu hồi mô hình' : 'Triệu hồi cả 4 game bằng laser', panel: 'robot' as const, fn: toggleMainSummon },
             { x: 0.92, id: 'console-rag', label: 'Bệ 02 · RAGNAROK', hint: ragSummoned ? 'Mở hồ sơ Ragnarok' : 'Triệu hồi Ragnarok', panel: 'ragnarok' as const, fn: () => { btnPress[2] = 1; if (!ragActive.current) startSummonAll('rag'); else openPanel('ragnarok') } },
           ].map((b, i) => (
             <group key={b.id} position={[b.x, 0.08, 0.25]}>
@@ -926,6 +1035,22 @@ export function Robot() {
             </group>
           ))}
         </group>
+      </group>
+
+      {/* Extra selections fitted to the original console face. */}
+      <group position={CONSOLE_POS}>
+        {([
+          { kind: 'heroes', x: -0.62, color: '#62ead4', text: '03 HEROES', ready: heroesSummoned, activate: requestHeroes },
+          { kind: 'ripple', x: 0.62, color: '#fbd563', text: '04 RIPPLE', ready: rippleSummoned, activate: requestRipple },
+        ] as const).map(b => <group key={b.kind} position={[b.x, 0.71, 0.592]}>
+          <mesh geometry={roundedBox(1.06, 0.32, 0.078, 0.035)} material={mats.lacquer} />
+          <Suspense fallback={null}>
+            <Text font={SPATIAL_FONT} position={[0, 0, 0.043]} fontSize={0.108} color={b.color}>{b.text}</Text>
+          </Suspense>
+          <Hit id={'console-' + b.kind} label={b.text} hint={b.ready ? 'Mở hồ sơ trò chơi' : 'Triệu hồi bằng laser'}
+            panel={b.kind} maxDist={9} size={[1.12, 0.39, 0.22]} position={[0, 0, 0.055]}
+            onClick={() => b.ready ? openPanel(b.kind) : b.activate()} />
+        </group>)}
       </group>
 
       {/* Main Colossus Hitbox */}

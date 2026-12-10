@@ -213,7 +213,7 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         info.earlyShaderCompileStatus = 'software-skipped'
         return
       }
-      const names = ['apex-showcase-root','ragnarok-showcase-root']
+      const names = ['apex-showcase-root','ragnarok-showcase-root','heroes-showcase-root','ripple-showcase-root']
       const roots = names.map(n => scene.getObjectByName(n))
       if (roots.some(r => !r)) { info.earlyShaderCompileStatus = 'missing-roots'; return }
       const chosen = new Map<string, THREE.Mesh>()
@@ -315,7 +315,7 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         if (info.status !== 'prewarm-skipped-busy-renderer') info.status='cancelled-on-summon'
         return
       }
-      const showcaseRoots = ['apex-showcase-root', 'ragnarok-showcase-root']
+      const showcaseRoots = ['apex-showcase-root', 'ragnarok-showcase-root', 'heroes-showcase-root', 'ripple-showcase-root']
         .map(name => scene.getObjectByName(name))
       const beamNames = ['colossus-warm-beam-left', 'colossus-warm-beam-right', 'colossus-warm-beam-eye', 'colossus-warm-impact']
       const beams = beamNames.map(name => scene.getObjectByName(name)).filter((o): o is THREE.Object3D => !!o)
