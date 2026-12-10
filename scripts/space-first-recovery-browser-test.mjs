@@ -113,6 +113,9 @@ try{
     await page.screenshot({path:'browser-evidence/entry-recovery/mobile-retry-timeout.png'}).catch(()=>{})
     throw error
   }
+  // Recovery restores the cockpit first. Invite real preparation with J;
+  // the next J below may engage warp only once the island prewarm is ready.
+  await page.frameLocator('iframe[src*="assets/immersive/index.html"]').locator('body').press('KeyJ')
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready===true,
     null,{timeout:240000,polling:350})
   if(!report.failedRequests?.length)throw Error('Did not exercise a failed 3D part request')
@@ -125,7 +128,7 @@ try{
   const engagedSignal=()=>page.waitForFunction(
     ()=>window.__orbitaShipDiagnostics?.messages?.includes('ORBITA_SPACE_ENGAGE'),
     null,{timeout:20000,polling:300}).then(()=>true,()=>false)
-  await page.frameLocator('iframe[title*="spaceship cockpit"]').locator('body').press('KeyJ')
+  await page.frameLocator('iframe[src*="assets/immersive/index.html"]').locator('body').press('KeyJ')
   let engaged=await engagedSignal()
   if(!engaged){
     // Focus inside a frame is not always where a headless pointer click leaves
@@ -152,7 +155,7 @@ try{
     requestAnimationFrame(tick)
   })).catch(()=>0)
   report.fps=Number(fps.toFixed(2))
-  const detached=await page.waitForSelector('iframe[title*="spaceship cockpit"]',
+  const detached=await page.waitForSelector('iframe[src*="assets/immersive/index.html"]',
     {state:'detached',timeout:fps>=5?180000:30000}).then(()=>true,()=>false)
   if(detached){
     const island=await page.waitForFunction(()=>{
