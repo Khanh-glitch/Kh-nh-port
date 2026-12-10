@@ -1,7 +1,7 @@
-import { Component, Suspense, memo, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useFrame, useLoader } from '@react-three/fiber'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { Hit } from './Hit'
 import { Label } from './Label'
 import { PadRing } from './common'
@@ -58,17 +58,33 @@ function WaterStage({ active, tap }: {active: React.MutableRefObject<boolean>; t
   </group>
 }
 
-class ExhibitAssetBoundary extends Component<{ children: ReactNode; name: string }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(error: unknown) { console.warn('[Colossus] Native exhibit unavailable:', this.props.name, error) }
-  render() { return this.state.failed ? null : this.props.children }
+// The standalone React bridge deliberately exposes hooks, not the entire
+// React package. A rejected game asset must not stop the island's root import
+// or render. Catch loader failure at its source and retain the original room.
+const loadedModels = new Map<string, Promise<GLTF | null>>()
+function loadNativeModel(url: string) {
+  let pending = loadedModels.get(url)
+  if (!pending) {
+    pending = new GLTFLoader().loadAsync(url).catch(error => {
+      loadedModels.delete(url)
+      console.warn('[Colossus] Native exhibit unavailable:', url, error)
+      return null
+    })
+    loadedModels.set(url, pending)
+  }
+  return pending
 }
 function NativeModel({ kind, loadedRef, uniforms }: {
   kind: NativeExhibit; loadedRef: NativeProps['loadedRef']; uniforms: ReturnType<typeof createMaterializeUniforms>
 }) {
-  const source = useLoader(GLTFLoader, detail[kind].url)
+  const [source, setSource] = useState<GLTF | null>(null)
+  useEffect(() => {
+    let active = true
+    loadNativeModel(detail[kind].url).then(model => { if (active) setSource(model) })
+    return () => { active = false }
+  }, [kind])
   const model = useMemo(() => {
+    if (!source) return null
     const root = source.scene.clone(true)
     root.traverse(o => {
       const m = o as THREE.Mesh
@@ -79,12 +95,12 @@ function NativeModel({ kind, loadedRef, uniforms }: {
       m.receiveShadow = true
     })
     return root
-  }, [source.scene, kind, uniforms])
+  }, [source, kind, uniforms])
   useLayoutEffect(() => {
-    loadedRef.current = true
+    loadedRef.current = Boolean(model)
     return () => { loadedRef.current = false }
   }, [loadedRef, model])
-  return <primitive object={model} dispose={null} />
+  return model ? <primitive object={model} dispose={null} /> : null
 }
 
 function NativeGameShowcaseImpl({ kind, position, rotationY, summoned, scanProgressRef, scanWorldYRef, activeRef, onRequestSummon, onFocus, loadedRef }: NativeProps) {
@@ -160,7 +176,7 @@ function NativeGameShowcaseImpl({ kind, position, rotationY, summoned, scanProgr
     </mesh>
     <group ref={show} visible={false} name={kind + '-exhibit-content'}>
       <group ref={turn} position={[0, kind === 'ripple' ? 0.51 : 0.43, 0]} scale={data.scale}>
-        <ExhibitAssetBoundary name={data.title}><Suspense fallback={null}><NativeModel kind={kind} loadedRef={loadedRef} uniforms={uniforms} /></Suspense></ExhibitAssetBoundary>
+        <NativeModel kind={kind} loadedRef={loadedRef} uniforms={uniforms} />
       </group>
     </group>
     <group ref={title} visible={false}>

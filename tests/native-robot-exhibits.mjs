@@ -35,6 +35,8 @@ assert.match(robot, /heroesProgress\.current = rippleProgress\.current = 0/)
 assert.match(view, /createMaterializeUniforms/)
 assert.match(view, /<Hit id=\{kind \+ '-showpiece'\}/)
 assert.match(view, /new THREE\.RingGeometry\(0\.88, 1, 64\)/)
-assert.match(view, /useLoader\(GLTFLoader, detail\[kind\]\.url\)/)
+assert.match(view, /new GLTFLoader\(\)\.loadAsync\(url\)\.catch/);
+assert.match(view, /loadedModels\.delete\(url\)/);
+assert.doesNotMatch(view, /import\s*\{[^}]*\bComponent\b[^}]*\}\s*from ["']react["']/);
 assert.match(read('index.html'), /three\/examples\/jsm\/loaders\/GLTFLoader\.js/)
 console.log('PASS: exact two native GLB subsets, standalone loader mapping and additive Colossus source contracts (not visual QA)')
