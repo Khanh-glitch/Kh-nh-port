@@ -26,7 +26,8 @@ html=html.replace(pattern,(_,json)=>{
   map.imports['ship/prepareModel']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/prepareModel.js',root)).toString('base64')
   map.imports['ship/displays']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/displays.js',root)).toString('base64')
   delete map.imports['ship/Brief']
-  map.imports['ship/exhibition']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exhibition.js',root)).toString('base64')
+  // The live exhibition imports sibling ES modules; a data URL has no relative base.
+  map.imports['ship/exhibition']='./src/exhibition.js?deck=1210-'+createHash('sha256').update(readFileSync(new URL('assets/immersive/src/exhibition.js',root))).digest('hex').slice(0,12)
   map.imports['ship/spatialText']='./src/hx9-text.js'
   map.imports['ship/lite-portfolio']='./src/lite-portfolio.js?v='+createHash('sha256').update(readFileSync(new URL('assets/immersive/src/lite-portfolio.js',root))).digest('hex').slice(0,12)
   delete map.imports['ship/spatialScreens']
@@ -37,7 +38,7 @@ html=html.replace(pattern,(_,json)=>{
   map.imports['ship/exitRules']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/exitRules.js',root)).toString('base64')
   const content=JSON.parse(readFileSync(new URL('assets/immersive/portfolio/cockpit_content.json',root),'utf8'))
   if(content.works.length!==20 || content.sections.length!==6)throw Error('Incomplete cockpit content')
-  map.imports['ship/content']='data:text/javascript;base64,'+Buffer.from('export default '+JSON.stringify(content)+';').toString('base64')
+  map.imports['ship/content']='./src/cockpit-public-content.js'
   return '<script type="importmap">'+JSON.stringify(map)+'</script>'
 })
 const cssVersion=createHash('sha256').update(readFileSync(new URL('assets/immersive/src/cockpit.css',root))).digest('hex').slice(0,12)

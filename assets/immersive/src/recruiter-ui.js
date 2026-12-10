@@ -30,7 +30,7 @@ function blocks(root,w,blocks){
   }
  }
 }
-export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=>{}) {
+export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=>{}, navigation=null) {
  const stylesheet=el('link');stylesheet.rel='stylesheet';stylesheet.href=new URL('./recruiter-deck.css',import.meta.url);document.head.append(stylesheet);
  const dock=el('nav','mrd-dock');dock.hidden=true;dock.setAttribute('aria-label',say('Điều khiển trưng bày','Cockpit controls'));
  const byId=id=>catalog.find(w=>w.id===id);
@@ -40,7 +40,10 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  const quick=button(say('Mở tác phẩm','Open project'),()=>open('show'),'mrd-open');
  const langs=localeControls();
  const explore=button(say('Khám phá đảo','Explore island'),launch,'mrd-launch');
- dock.append(kicker,name,all,quick,langs.row,explore);
+ let viewMode='dock';
+ const focus=navigation?button(say('Màn chính','Main screen'),navigation.focus,'mrd-button mrd-focus'):null;
+ const viewLabel=()=>{if(focus){focus.textContent=viewMode===0?say('Ba màn','Three screens'):say('Màn chính','Main screen');focus.setAttribute('aria-label',focus.textContent);}};
+ dock.append(kicker,name,all,quick);if(focus)dock.append(focus);dock.append(langs.row,explore);
  document.body.append(dock);
  const panel=el('dialog','mrd-dialog');panel.id='mrd-catalogue-dialog';panel.setAttribute('aria-labelledby','mrd-dialog-title');document.body.append(panel);
  all.setAttribute('aria-controls',panel.id);
@@ -60,7 +63,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
  for(const t of ['keydown','keyup'])assetModal.addEventListener(t,e=>e.stopPropagation());
  let revision=0,prevFocus=null,scope='all',find='',timer=0;
  const overlayState=open=>{if(parent!==window)parent.postMessage({type:'MENNIVERSE_DECK_MODAL',open},location.origin);};
- function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');langs.update();
+ function update(){const w=getWork();name.textContent=w?.name??'';dock.style.setProperty('--tone',w?.color??'#9fdbbc');langs.update();viewLabel();
   dock.setAttribute('aria-label',say('Điều khiển trưng bày','Cockpit controls'));all.textContent=say('Đổi dự án','Change project');quick.textContent=say('Mở tác phẩm','Open project');explore.textContent=say('Khám phá đảo','Explore island');kicker.textContent=say('HX‑9 / ĐANG XEM','HX‑9 / VIEWING');
   for(const [i,key]of bezelSwitches){key.setAttribute('aria-label',say('Đổi dự án · màn '+({2:'trái',0:'giữa',3:'phải'}[i]),'Change project · '+({2:'left',0:'centre',3:'right'}[i])+' display'));key.querySelector('.mrd-bezel-engraving').textContent=say('Đổi dự án','Change project');}
  }
@@ -192,5 +195,5 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
   if(bezel.hidden===!!count)bezel.hidden=!count;
   if(all.hidden===!count)all.hidden=!!count;
  }
- return {open,update,displaySwitches,visible:on=>{if(dock.hidden===on)dock.hidden=!on;if(!on)displaySwitches(null);},dispose:()=>{clearTimeout(timer);close();overlayState(false);panel.remove();assetModal.remove();dock.remove();bezel.remove();stylesheet.remove();}};
+ return {open,update,displaySwitches,setView:mode=>{viewMode=mode;viewLabel();},visible:on=>{if(dock.hidden===on)dock.hidden=!on;if(!on)displaySwitches(null);},dispose:()=>{clearTimeout(timer);close();overlayState(false);panel.remove();assetModal.remove();dock.remove();bezel.remove();stylesheet.remove();}};
 }

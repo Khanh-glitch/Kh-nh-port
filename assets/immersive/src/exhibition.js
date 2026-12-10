@@ -17,7 +17,8 @@ import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js';
 import { createDeckPainter } from './recruiter-paint.js';
-import { createDeckUI } from './recruiter-ui.js';
+import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-spatial1';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -311,6 +312,8 @@ const promptToPlay = mediaUrl('prompt-to-play-vnggames.webp?v=imj3883');
 const portfolio = content;
 const deckCatalog = makeCatalog(portfolio,{apexDuel:false});
 const recruiter = new URL(location.href).searchParams.get("legacy") !== "1";
+// Explicit old-deck compatibility route for regression comparison, never automatic.
+const spatialRecruiter = recruiter && new URL(location.href).searchParams.get("deck") !== "canvas";
 const defaultProject=opening(deckCatalog);
 const workById = id => deckCatalog.find(w=>w.id===id);
 const works = new Map(portfolio.works.map((w) => [w.id, w]));
@@ -1395,7 +1398,7 @@ class TriadSurfaces {
     lite = null;
     liteLastPaint = 0;
     constructor() {
-        for (const [id, m] of Object.entries(media)) {
+        for (const [id, m] of Object.entries(spatialRecruiter ? {} : media)) {
             const img = new Image();
             img.decoding = 'async';
             img.onload = () => this.dirtyAll();
@@ -1429,6 +1432,18 @@ class TriadSurfaces {
         if (!size || this.surfaces.has(index))
             return null;
         const [w, h] = size;
+        if (spatialRecruiter && TRIAD_ORDER.includes(index)) {
+            // Only a one-pixel WebGL glass backing is needed during fabrication.
+            // Content is native HTML/video projected after the actual ship docks.
+            const texture = new THREE.DataTexture(new Uint8Array([9,24,32,255]),1,1,THREE.RGBAFormat);
+            texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;texture.needsUpdate=true;
+            const material=mesh.material;material.map=texture;material.color.setRGB(1,1,1);material.toneMapped=false;
+            material.polygonOffset=true;material.polygonOffsetFactor=-4;material.polygonOffsetUnits=-4;
+            material.emissive?.setRGB(0,0,0);
+            const fx=patchScreenMaterial(material,(index*.173)%1,index);
+            this.surfaces.set(index,{index,w,h,texture,regions:[],dirty:false,dom:true,fx});
+            return fx;
+        }
         const canvas = document.createElement('canvas');
         const scale = TEXTURE_SCALE[index] || TEXTURE_SCALE.default;
         canvas.width = Math.round(w * scale);
@@ -1488,7 +1503,7 @@ class TriadSurfaces {
         if (!this.fontsReady && !this.forcePaint)
             return;
         for (const s of this.surfaces.values()) {
-            if (!s.dirty)
+            if (!s.dirty || s.dom)
                 continue;
             s.dirty = false;
             s.regions = [];
@@ -1589,7 +1604,7 @@ class TriadSurfaces {
     select(id, quiet = false) {
         if (!(recruiter ? workById(id) : works.has(id)) || id === this.state.selected)
             return;
-        if(recruiter){
+        if(recruiter&&!spatialRecruiter){
             this.deckPainter.stop();
             if(!matchMedia('(prefers-reduced-motion: reduce)').matches) for(const i of TRIAD_ORDER)this.snapshot(i);
         }
@@ -1752,7 +1767,9 @@ export function createExhibition(renderer) {
   const surfaces = new Map(); // screen index → { mesh, fx }
   const interactive = [];
   const canvas = renderer?.domElement ?? null;
-  const deck = recruiter ? createDeckUI(deckCatalog,()=>workById(triad.state.selected),id=>triad.select(id),()=>window.dispatchEvent(new Event("orbita-hx9-enter")),()=>triad.deckPainter.pause()) : null;
+  let spatial=null;
+  const deck = recruiter ? createDeckUI(deckCatalog,()=>workById(triad.state.selected),id=>triad.select(id),()=>window.dispatchEvent(new Event("orbita-hx9-enter")),()=>{triad.deckPainter.pause();spatial?.suspend();},spatialRecruiter?{focus:()=>window.dispatchEvent(new CustomEvent("orbita-screen-focus-request",{detail:mode===0?"all":0}))}:null) : null;
+  if(spatialRecruiter)spatial=createSpatialDeck({catalog:deckCatalog,getWork:()=>workById(triad.state.selected),choose:id=>triad.select(id),canvas});
   triad.onDeck = action=>{
     const w=workById(triad.state.selected);
     if(action==="show"&&w?.kind==="video")return triad.deckPainter.toggle(w,()=>deck?.open("show"));
@@ -1919,6 +1936,7 @@ export function createExhibition(renderer) {
   function syncA11y() {
     if (disposed) return;
     const person = portfolio.person;
+    if(spatialRecruiter){for(const panel of panels.values())panel.hidden=true;spatial?.render();return;}
     if(recruiter){
        const w=workById(triad.state.selected)??deckCatalog[0];
        for(const [i,n] of [[2,say('Hồ sơ người làm','Creator profile')],[0,say('Trình chiếu dự án','Project media')],[3,say('Đọc README dự án','Project README reader')]])panels.get(i).setAttribute('aria-label',n);
@@ -1989,7 +2007,8 @@ export function createExhibition(renderer) {
     if (triad.state.selected !== selected) {
       selected = triad.state.selected;
       const work = works.get(selected);
-      if (work) window.dispatchEvent(new CustomEvent('orbita-exhibition-selection', { detail: { id: work.id, title: tx(work.title) } }));
+      if(spatialRecruiter){const item=workById(selected);if(item)window.dispatchEvent(new CustomEvent('orbita-exhibition-selection',{detail:{id:item.id,title:item.name}}));}
+      else if (work) window.dispatchEvent(new CustomEvent('orbita-exhibition-selection', { detail: { id: work.id, title: tx(work.title) } }));
     }
     syncA11y();
   };
@@ -2002,7 +2021,7 @@ export function createExhibition(renderer) {
     document.documentElement.lang=locale;triad.state.lang=locale;triad.dirtyAll();triad.onChange?.();
     const chip=document.querySelector('.ex-read-exit');
     if(chip){chip.firstChild.textContent=say('ĐÓNG ×','CLOSE ×');chip.setAttribute('aria-label',say('Đóng màn hình đọc, quay lại buồng lái (Esc)','Close reading view and return to cockpit (Esc)'));}
-    if(introCompleted&&(mode==='dock'||mode==='all'))showHand(mode==='dock'?'dock':'reading');
+    if(!spatialRecruiter&&introCompleted&&(mode==='dock'||mode==='all'))showHand(mode==='dock'?'dock':'reading');
   }):null;
   host.addEventListener('click', event => {
     const action=event.target?.closest?.('[data-deck]');
@@ -2139,6 +2158,7 @@ export function createExhibition(renderer) {
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request', { detail: 'all' }));
   }
   function hover() {
+    if(spatialRecruiter)return;
     if (parked || disposed || !introCompleted) { triad.leave(); return; }
     // Cockpit view: the pointer is not a tool here, so it is not shown and it
     // does not move the eye. E is what opens the displays.
@@ -2196,7 +2216,7 @@ export function createExhibition(renderer) {
 
   /* ── input ────────────────────────────────────────────────────────────── */
   let litePointerId = null, suppressLiteClickUntil = 0, readTouch=null;
-  const onPointerMove = event => { if(readTouch?.id===event.pointerId){triad.deckPainter.scrollRead((readTouch.y-event.clientY)*2.8);readTouch.y=event.clientY;return;} pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
+  const onPointerMove = event => { if(spatialRecruiter)return; if(readTouch?.id===event.pointerId){triad.deckPainter.scrollRead((readTouch.y-event.clientY)*2.8);readTouch.y=event.clientY;return;} pointer.x = event.clientX; pointer.y = event.clientY; pointer.inside = true; pointer.dirty = true; pointer.armed = true;
     if (litePointerId === event.pointerId && triad.lite) {
       pointer.armed = false;
       const hit = pick(event.clientX, event.clientY);
@@ -2206,6 +2226,7 @@ export function createExhibition(renderer) {
     }
   };
   const onPointerDown = event => {
+    if(spatialRecruiter)return;
     if(recruiter&&introCompleted&&event.pointerType==="touch"&&pick(event.clientX,event.clientY)?.index===3&&triad.deckPainter.scrollRead(0)){readTouch={id:event.pointerId,y:event.clientY};return;}
     if (parked || disposed || !introCompleted || mode !== 0 || event.button !== 0 || !triad.lite) return;
     const hit = pick(event.clientX, event.clientY); if (hit?.index !== 0) return;
@@ -2224,6 +2245,7 @@ export function createExhibition(renderer) {
     try { canvas?.releasePointerCapture(event.pointerId); } catch (_) { /* already released */ }
   };
   const onWheel = event => {
+    if(spatialRecruiter)return;
     if(recruiter&&!parked&&!disposed&&introCompleted&&pick(event.clientX,event.clientY)?.index===3){
       const unit=event.deltaMode===1?32:event.deltaMode===2?440:1.6;
       if(triad.deckPainter.scrollRead(event.deltaY*unit)){event.preventDefault();return;}
@@ -2234,6 +2256,7 @@ export function createExhibition(renderer) {
     triad.lite.wheel(event.deltaY * factor); triad.mark(0); event.preventDefault();
   };
   const onPointerLeave = event => {
+    if(spatialRecruiter)return;
     // The visible physical bezel key is a sibling of the renderer. Reaching
     // it is still an interaction with this panel, not an exit gesture.
     if (event.relatedTarget?.closest?.('.mrd-bezel-switch')) {
@@ -2251,6 +2274,7 @@ export function createExhibition(renderer) {
   const onClick = event => {
     if (parked || disposed || !introCompleted || event.button !== 0) return;
     const hit = pick(event.clientX, event.clientY);
+    if(spatialRecruiter){if(hit&&[0,2,3].includes(hit.index))focusScreen(0);return;}
     if (hit?.index === 0 && performance.now() < suppressLiteClickUntil) return;
     // Cockpit view: the pointer is hidden here, so a tap on a display opens the
     // reading view (phones have no E) and any other tap is the launch prompt the
@@ -2280,6 +2304,12 @@ export function createExhibition(renderer) {
     liftOut();
   };
   const onKey = event => {
+    if(spatialRecruiter){
+      if(parked||disposed||!introCompleted||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,button,a,video,iframe,[role="button"],.hx9-spatial-panel'))return;
+      if(event.code==='ArrowLeft'||event.code==='ArrowRight'){event.preventDefault();spatial?.relative(event.code==='ArrowLeft'?-1:1);}
+      else if(event.code==='KeyL'){event.preventDefault();setLocale(triad.state.lang==='vi'?'en':'vi');}
+      return;
+    }
     if(recruiter&&!parked&&!disposed&&introCompleted&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!document.querySelector('dialog[open]')&&!event.target?.closest?.('input,textarea,select,[contenteditable=true]')&&(mode===3||(pointer.inside&&pick(pointer.x,pointer.y)?.index===3))){
       const steps={PageUp:-440,PageDown:440,ArrowUp:-92,ArrowDown:92,Home:-1e8,End:1e8};if(steps[event.code]&&triad.deckPainter.scrollRead(steps[event.code])){event.preventDefault();return;}
     }
@@ -2292,9 +2322,10 @@ export function createExhibition(renderer) {
     if (triad.key(event.code)) event.preventDefault();
   };
   const onKeyUp = event => { if (mode === 0 && triad.lite?.key(event.code, false)) { event.preventDefault(); triad.mark(0); } };
-  const onVisibility = () => { if (!parked && !disposed) triad.lite?.focus(!document.hidden); };
+  const onVisibility = () => { if (!parked && !disposed){triad.lite?.focus(!document.hidden);if(document.hidden)spatial?.suspend();} };
   const onCameraMode = event => {
     mode = event.detail ?? 'dock';
+    deck?.setView?.(mode);
     triad.lite?.setFocused(mode === 0);
     if (mode !== 0) litePointerId = null;
     pairKey = '';
@@ -2302,7 +2333,7 @@ export function createExhibition(renderer) {
     pointer.armed = false;
     pointer.anchorY = pointer.y;
     if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
-    if (mode === 'dock' || mode === 'all') showHand(mode === 'dock' ? 'dock' : 'reading');
+    if (!spatialRecruiter&&(mode === 'dock' || mode === 'all')) showHand(mode === 'dock' ? 'dock' : 'reading');
     else hideHand(true);
   };
   canvas?.addEventListener('pointermove', onPointerMove);
@@ -2347,11 +2378,11 @@ export function createExhibition(renderer) {
     }
     return true;
   }
-  function update(now, introDone) {
+  function update(now, introDone, warp) {
     if (disposed || parked) return;
     const wasComplete = introCompleted;
     introCompleted = introDone === true;
-    if (!wasComplete && introCompleted) showHand(mode === 'dock' ? 'dock' : 'reading');
+    if (!spatialRecruiter&&!wasComplete && introCompleted) showHand(mode === 'dock' ? 'dock' : 'reading');
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
@@ -2377,7 +2408,8 @@ export function createExhibition(renderer) {
     }
     // The screens are black until the fabrication build powers them on, so no
     // canvas work is spent while the ship is still being assembled.
-    deck?.visible(introCompleted && !parked);
+    deck?.visible(introCompleted && !parked && !(spatialRecruiter&&warp));
+    spatial?.setVisible(introCompleted&&!parked&&!warp);
     if (!lit && !introCompleted) return;
     // The ZIP's idle autoplay belongs to a settled dock, never to the build
     // cinematic: keep the featured work stable until the cockpit is ready.
@@ -2425,11 +2457,22 @@ export function createExhibition(renderer) {
     }
     deck.displaySwitches(bezelPoints);
   }
-  function project(camera, width, height) {
+  let spatialFramed=false;
+  function project(camera, width, height, _introDone, warp) {
     if (disposed) return;
     cameraRef = camera;
     if (parked || !introCompleted) return;
-    projectBezel(camera,width,height);
+    if(spatialRecruiter){
+      if(warp){spatial?.setVisible(false);return;}
+      spatial?.project(camera,surfaces,width,height);
+      if(!spatialFramed&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
+        spatialFramed=true;
+        // First impression is the readable exhibition, without a required E press.
+        // Retain the original optical pose and damping; small screens lead with 02.
+        window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:width<900||width/Math.max(1,height)<1.12?0:'all'}));
+      }
+      if(window.__orbitaProbe)measure();
+    }else projectBezel(camera,width,height);
     if (handGuide?.visible) {
       // Keep a real cabin anchor, with a narrower, higher installation on
       // portrait screens so the hologram stays in view above the instruments.
@@ -2446,7 +2489,7 @@ export function createExhibition(renderer) {
     }
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
-    if (pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
+    if (!spatialRecruiter&&pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
     // Written after hover(), so the run sees the cursor the visitor would see.
     if (window.__orbitaProbe) {
       window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, armed: pointer.armed, cursor: canvas?.style.cursor ?? null };
@@ -2459,7 +2502,8 @@ export function createExhibition(renderer) {
   function park() {
     parked = true;
     deck?.visible(false);
-    if(recruiter)triad.deckPainter.stop();
+    spatial?.setVisible(false);
+    if(recruiter&&!spatialRecruiter)triad.deckPainter.stop();
     hideHand(true);
     triad.leave();
     triad.lite?.focus(false);
@@ -2492,7 +2536,7 @@ export function createExhibition(renderer) {
       guideMaterials.length=0;
       handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
     }
-    unbindLocale?.();deck?.dispose();
+    unbindLocale?.();spatial?.dispose();deck?.dispose();
     triad.dispose();
     if (window.__orbitaProbe) { delete window.__orbitaProbeLiteState; delete window.__orbitaProbeLiteRegions; delete window.__orbitaProbeLiteTexture; delete window.__orbitaProbeLiteOnGlass; }
     surfaces.clear();
