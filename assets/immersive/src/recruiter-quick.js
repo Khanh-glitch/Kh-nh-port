@@ -49,7 +49,13 @@ function stage(){
  if(s.action)m.append(poster(work,{eager:true}));else m.classList.add('mrt-no-play');
  const foot=e('div','mrt-watch'),caption=e('div');
  caption.append(e('h2',null,s.heading));foot.append(caption);
- if(s.action)foot.append(btn(s.action,()=>deck.open('show'),'mrd-button mrd-quick-primary'));
+ if(s.action&&!work.editing)foot.append(btn(s.action,()=>deck.open('show'),'mrd-button mrd-quick-primary'));
+ if(s.action&&work.editing){
+  const actions=e('div','mrd-stage-actions');
+  actions.append(btn(s.action,()=>deck.open('show'),'mrd-button mrd-quick-primary'));
+  actions.append(btn((work.editing.slot==='01'?'02':'01')+' / '+work.editing.otherName,()=>choose(work.editing.other),'mrd-button'));
+  foot.append(actions);
+ }
  m.append(foot);
  return m;
 }

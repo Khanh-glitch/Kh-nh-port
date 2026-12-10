@@ -119,6 +119,7 @@ export function createDeckPainter(invalidate) {
   const heading=work.id==='ripple'&&work.kind==='play'?say('Thả vật, thử gợn sóng','Drop a toy. Make a wave.'):stage.heading;
   fill(c,heading,53,h-(stage.action?127:79),60,paper,display,740,w-105);
   if(stage.action)action(p,'show',stage.action,53,h-98,work.matchReady?617:416,67,true);
+  if(work.editing)action(p,'editing-alt',(work.editing.slot==='01'?'02':'01')+' / '+work.editing.otherName,492,h-98,w-545,67);
  }
  const paint=(p,w,i,total)=>{if(p.index===2)jacket(p,w,i,total);else if(p.index===0)screening(p,w);else reader.paint(p,w);};
  return Object.assign(paint,{toggle,stop,pause,toggleSound,scrollRead:reader.scroll});

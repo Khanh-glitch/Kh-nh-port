@@ -1756,6 +1756,7 @@ export function createExhibition(renderer) {
   triad.onDeck = action=>{
     const w=workById(triad.state.selected);
     if(action==="show"&&w?.kind==="video")return triad.deckPainter.toggle(w,()=>deck?.open("show"));
+    if(action==="editing-alt"&&w?.editing){triad.select(w.editing.other);return;}
     if(action==="read-up"||action==="read-down"){triad.deckPainter.scrollRead(action==="read-up"?-390:390);return;}
     if(action==="sound"){triad.deckPainter.toggleSound();return;}
     if(action==="expand"){triad.deckPainter.stop();deck?.open("show");return;}

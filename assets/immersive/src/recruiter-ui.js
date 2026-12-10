@@ -135,7 +135,32 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
    else read.append(el('p',null,say('Tài liệu local chưa tải được.','Local README could not load.')));
   });
  }
+ function buildTrailer(w){
+  const stage=el('div','mrd-editing-stage');
+  const row=el('div','mrd-actions');
+  row.append(link(say('Mở bản gốc','Open original'),w.source),
+    button((w.editing.slot==='01'?'02':'01')+' / '+w.editing.otherName,()=>{choose(w.editing.other);open('show');}));
+  const player=()=>{
+   const frame=el('iframe','mrd-player mrd-editing-player');
+   frame.title=w.name+' — '+w.hook;frame.allow='fullscreen';frame.referrerPolicy='strict-origin-when-cross-origin';
+   frame.src=w.editing.preview;stage.replaceChildren(frame);
+  };
+  if(w.clip){
+   const v=el('video','mrd-video mrd-editing-player');
+   v.playsInline=true;v.controls=true;v.preload='metadata';v.poster=file(w.image);v.src=file(w.clip);
+   v.addEventListener('error',()=>{
+    if(!v.isConnected)return;
+    v.pause();v.removeAttribute('src');v.load();player();
+   },{once:true});
+   stage.append(v);
+   // This call is still part of the visitor's trusted button press. Should a
+   // browser block it, native controls remain available; never unmute later.
+   void v.play().catch(()=>{});
+  }else player();
+  panel.append(stage,row);
+ }
  function buildMedia(w){
+  if(w.editing){buildTrailer(w);return;}
   if(w.kind==='play'&&/^https:\/\//.test(w.target??'')){
     const frame=el('iframe','mrd-player');frame.title=say('Chơi thử ','Play ')+w.name;
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock');frame.allow='fullscreen; gamepad';frame.referrerPolicy='strict-origin';

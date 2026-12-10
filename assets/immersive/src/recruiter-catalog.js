@@ -1,10 +1,12 @@
 import {language,say} from './deck-locale.js';
+import {EDITING_TRAILERS,driveFilmUrl,nativeEditingFilm} from './editing-program.js';
 const mediaRoot = new URL('../portfolio/', import.meta.url);
 export const file = n => new URL(n, mediaRoot).href;
 export const projectEvidence = w => w.points?.[0]||w.outcome||w.summary||w.hook||'';
 export const projectStage = (source,locale=language()) => {
  const w=localWork(source,locale), l=(v,e)=>say(v,e,locale);
  const match=w.matchReady===true&&w.id==='apex-chaos';
+ if(w.editing)return {tag:l('PHIM TUYỂN CHỌN '+w.editing.slot+'/02','FEATURED TRAILER '+w.editing.slot+'/02'),heading:w.hook,action:l('Xem trailer ›','Watch trailer ›')};
  if(w.kind==='play')return {tag:l('CHƠI THỬ','PLAYABLE'),heading:match?l('Newbot đối đầu Hunter','Newbot vs Hunter'):w.hook||w.tagline||w.name,action:match?'Start · Newbot vs Hunter':l('Chơi thử ngay →','Play now →')};
  if(w.clip)return {tag:l('VIDEO GAMEPLAY','GAMEPLAY VIDEO'),heading:w.hook||w.tagline||w.name,action:l('Xem video →','Watch video →')};
  if(w.source)return {tag:l('TƯ LIỆU GỐC','ORIGINAL WORK'),heading:w.hook||w.tagline||w.name,action:'Mở tư liệu →'};
@@ -65,7 +67,17 @@ const newWorks = [
   image:'deck-ripple.webp', cover:'deck-ripple-readme-cover.webp', kind:'play', target:'https://ripple-five-xi.vercel.app/', readme:'ripple',
   source:'https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md',sourceLabel:'README gốc' }
 ];
-export function makeCatalog(content, release={}) {
+function editorialWork(base,film,slot,other){
+ const heading=film.title, source=driveFilmUrl(film.driveId);
+ const role=slot==='01'?'Dựng trailer · Định hướng sáng tạo':'Trailer giới thiệu';
+ const roleEn=slot==='01'?'Trailer editing · Creative direction':'Trailer showcase';
+ return {...base,id:film.project, name:base?.name??film.screenTitle, type:base?.type??'film-content', color:base?.color??'#ef927c',year:base?.year??'',
+   role,hook:heading,tagline:heading,summary:base?.summary??'Trailer gameplay của SCAMMAZE.',points:base?.points??[],
+   en:{...base?.en,role:roleEn,hook:heading,tagline:heading,summary:base?.en?.summary??'The SCAMMAZE gameplay trailer.',points:base?.en?.points??[],sourceLabel:'Open original trailer'},
+   source,sourceLabel:'Mở trailer gốc', image:film.poster, jacket:base?.jacket??film.poster, clip:nativeEditingFilm(film.driveId),
+   editing:{slot,id:film.driveId,preview:driveFilmUrl(film.driveId,'preview'),other:other.project,otherName:other.screenTitle}, kind:'trailer',silent:false};
+}
+export function makeCatalog(content, release={}, query=typeof window==='undefined'?null:deckQuery()) {
  const original = content.works.map(w=>{
    const allowed = (w.links??[]).filter(l => typeof l.url==='string' && /^https:\/\//.test(l.url) &&
        !(/github\.com\/Khanh-glitch\/(?:Soul-of-Hero|APEX-CHAOS)(?:\/|$)/i.test(l.url)) &&
@@ -80,8 +92,11 @@ export function makeCatalog(content, release={}) {
       image:images[w.id],source:film?.url??allowed[0]?.url,sourceLabel:film?'Xem tư liệu gốc':allowed[0]?.label,
       links:allowed,kind:mode.kind??'feature',...mode};
  });
- let flavor=null;
- if(typeof window!=='undefined') flavor=deckQuery().get('for');
+ const flavor=query?.get('for');
+ if(flavor==='editing'){
+  const [first,second]=EDITING_TRAILERS;
+  return [editorialWork(newWorks[0],first,'01',second),editorialWork(null,second,'02',first),...newWorks.slice(1),...original];
+ }
  return [...newWorks.map(x=>x.id==='ripple'&&flavor==='short'?{...x,kind:'video',clip:'deck-ripple-30s.mp4'}:
  x.id==='heroes-assemble'&&(flavor==='cinematic'||flavor==='trailer')?{...x,kind:'video',clip:'deck-heroes-cinematic.mp4',silent:false,hook:'Doomsday & Battle World · trích đoạn cinematic',en:{...x.en,hook:'Doomsday & Battle World · Cinematic excerpt'}}:{...x}),...original];
 }
@@ -92,7 +107,7 @@ function deckQuery() {
 }
 export const opening = (list, query=deckQuery()) => {
  const request=query.get('project');
- const priorities={vng:'ripple',product:'ripple',trailer:'heroes-assemble',cinematic:'heroes-assemble',short:'ripple',video:'que-qua-quao',music:'mua-ha-thu-18',live:'mot-chut-yeu-thuong-3'};
+ const priorities={editing:'heroes-assemble',vng:'ripple',product:'ripple',trailer:'heroes-assemble',cinematic:'heroes-assemble',short:'ripple',video:'que-qua-quao',music:'mua-ha-thu-18',live:'mot-chut-yeu-thuong-3'};
  return list.find(x=>x.id===request)?.id ?? priorities[query.get('for')] ?? 'heroes-assemble';
 };
 export function hrefFor(x) {

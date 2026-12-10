@@ -101,3 +101,9 @@
 .mrd-locale[aria-pressed=true]{color:#0c1d25;background:#d2e8e7;border-color:#d2e8e7}
 .mrd-locale:focus-visible{outline:2px solid #e8ffff;outline-offset:2px}
 @media(max-width:420px){.mrd-dock .mrd-kicker,.mrd-dock .mrd-current{display:none}}
+
+/* The editing programme is a chosen 16:9 picture, never an auto-playing hero. */
+.mrd-editing-stage{width:100%;max-width:min(960px,100%);margin-inline:auto;background:#05080c}
+.mrd-dialog .mrd-editing-player{display:block;aspect-ratio:16/9;width:100%;height:auto;min-height:0;max-height:62dvh;object-fit:contain;border:0}
+.mrd-stage-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+@media(max-width:640px){.mrd-stage-actions{justify-content:flex-start}}

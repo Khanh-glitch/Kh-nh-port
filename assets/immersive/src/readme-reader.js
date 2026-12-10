@@ -48,7 +48,7 @@ const roles={
  'ragnarok-the-last-island':{vi:['Định hướng sáng tạo','Thiết kế hệ thống'],en:['Creative direction','Systems design']},
 };
 export function authorRoles(w,lang=language()){
- return roles[w.id]?.[lang]??String(localWork(w,lang).role||'').split('·').map(x=>x.trim()).filter(Boolean);
+ return (!w.editing?roles[w.id]?.[lang]:null)??String(localWork(w,lang).role||'').split('·').map(x=>x.trim()).filter(Boolean);
 }
 export function authorNotes(w){return [authorRoles(w).join(' · ')];}
 export function canvasReadme(invalidate){
