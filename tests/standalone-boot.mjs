@@ -173,14 +173,14 @@ assert.match(
 )
 assert.match(
   html,
-  /body\.orbita-boot-failed #orbita-fallback\{display:block\}/,
+  /body\.orbita-boot-failed #orbita-fallback\{display:none\}/,
   'nothing would ever reveal the fallback after a failed boot',
 )
 assert.equal(byId.get('orbita-fallback-note').hidden, true, 'the failure note is visible before anything failed')
 
 // ── a failed boot keeps the portfolio ──────────────────────────────────────
 sandbox.window.__orbitaFailed(new Error('boom while importing'))
-assert.equal(body.hasClass('orbita-boot-failed'), true, 'a failed boot never revealed the content')
+assert.equal(body.hasClass('orbita-boot-failed'), true, 'a failed boot never entered recovery')
 const note = byId.get('orbita-fallback-note')
 assert.equal(note.hidden, false, 'a failed 3D boot never told the reader anything')
 assert.match(byId.get('orbita-fallback-error').textContent, /boom while importing/, 'the failure note has no detail')
@@ -203,7 +203,7 @@ assert.equal(second.thrown, null, 'the loader throws on a second boot')
 second.sandbox.window.__orbitaImportFailed(new Error('Failed to fetch dynamically imported module: ./vendor/react-x.js'))
 second.flush()
 assert.equal(second.reloads.length, 0, 'a local vendor failure still hops to a CDN: ' + second.reloads.join(', '))
-assert.equal(second.body.hasClass('orbita-boot-failed'), true, 'a local vendor failure shows nothing at all')
+assert.equal(second.body.hasClass('orbita-boot-failed'), true, 'a local vendor failure never entered recovery')
 assert.equal(second.byId.get('orbita-fallback-note').hidden, false, 'a local vendor failure never reached the reader')
 
 console.log('HX9_STANDALONE_BOOT_PASS')

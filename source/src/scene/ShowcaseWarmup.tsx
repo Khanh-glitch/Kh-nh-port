@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useStore } from '../store'
+import { player } from '../world'
+import { useReality } from '../reality/state'
 import { cloneDrawableForPrewarm, isLiveSdfText } from './prewarm-materials'
 
 /**
@@ -128,7 +131,8 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
     // Never let a large preflight draw race the visitor's first laser click.
     // Renderer-side geometry uploads are spread over animation frames (one
     // actual mesh per private draw), keeping source mesh/material/texture data.
-    const interrupted = () => disposed || arenaState.mode !== 'dormant'
+    let warmStarted=false
+    const interrupted = () => disposed || arenaState.mode !== 'dormant' || (warmStarted && useReality.getState().phase!=='idle')
     // First landing owns initial GPU preparation. A 3.5-second timeout used
     // to let the 131-object Colossus queue overlap a still-compiling landing
     // scene (Metal has observed >4-second waits between healthy frames).
@@ -140,10 +144,12 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         const landing=(window as unknown as {
           __orbitaLandingPrewarm?:{status:string}
         }).__orbitaLandingPrewarm
-        if(!landing || ['ready','disabled','failed','cancelled',
+        const arrival=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
+        const near=Math.hypot(player.pos.x,player.pos.z+41)<55
+        if(useStore.getState().phase==='playing'&&!arrival?.active&&near&&!document.hidden&&useReality.getState().phase==='idle'&&(!landing || ['ready','disabled','failed','cancelled',
           'skipped-busy-or-entered','skipped-software-renderer',
-          'skipped-entered','submitted-no-fence'].includes(landing.status))return
-        await new Promise<void>(resolve=>window.setTimeout(resolve,40))
+          'skipped-entered','submitted-no-fence'].includes(landing.status)))return
+        await new Promise<void>(resolve=>window.setTimeout(resolve,250))
       }
     }
     // Laser uses the earliest available paint. Showcase assets are opportunistic:
@@ -776,7 +782,7 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
     cancelTimeout = window.setTimeout(() => {
       void (async()=>{
         await waitForLandingPreflight()
-        if (!interrupted()) await warm()
+        if (!interrupted()) {warmStarted=true;await warm()}
       })()
     }, 0)
     return () => {

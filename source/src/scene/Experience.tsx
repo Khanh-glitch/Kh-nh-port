@@ -356,12 +356,13 @@ function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
       }
       if (last) maxDelay = Math.max(maxDelay, now - last)
       last = now
-      invalidate()
-      ticks++
+      const inputPending=(navigator as Navigator & {scheduling?:{isInputPending?:()=>boolean}}).scheduling?.isInputPending?.()??false
+      const owner=window as unknown as {__orbitaShipGpuReleased?:boolean;__orbitaIslandLaunchRequested?:boolean}
+      if(!inputPending||owner.__orbitaShipGpuReleased||owner.__orbitaIslandLaunchRequested){invalidate();ticks++}
       // One hidden island render every ~90 ms instead of ~16.7 ms.
       // If the browser is already missing deadlines, leave longer gaps for HX-9.
       const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-      const delay = health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 190 : maxDelay > 140 ? 135 : 82
+      const delay = owner.__orbitaShipGpuReleased?25:owner.__orbitaIslandLaunchRequested?85:health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 260 : maxDelay > 140 ? 180 : 110
       ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
         .__orbitaHiddenRenderBudget = {status:'preparing',framesRequested:ticks,
           cadenceMs:delay,lastRequestedAt:Math.round(now)}
@@ -406,7 +407,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         const run=pendingBatch
         pendingBatch=null
         run?.()
-      },0)
+      },(window as unknown as {__orbitaShipGpuReleased?:boolean;__orbitaIslandLaunchRequested?:boolean}).__orbitaShipGpuReleased?0:(window as unknown as {__orbitaIslandLaunchRequested?:boolean}).__orbitaIslandLaunchRequested?10:30)
     }
     const onVisibility=()=>{
       window.clearTimeout(nextBatch)
@@ -424,9 +425,8 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         original.call(gl,object,view)
         return
       }
-      const setup=(window as unknown as {__orbitaHexShaderPrep?:{setupStatus:string}})
-        .__orbitaHexShaderPrep?.setupStatus
-      if(!settledRef.current || setup!=='ready')return
+      // Only visible island resources can block the entry gate.
+      if(!settledRef.current)return
       if(report.status==='waiting-for-scene'){
         report.status='compiling'
         const start=performance.now()
@@ -454,7 +454,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           const batch=new THREE.Group()
           const began=performance.now()
           const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-          const batchLimit=health && performance.now()-health.at<3000 && health.averageMs>27 ? 8 : 24
+          const batchLimit=(window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased?24:health && performance.now()-health.at<3000 && health.averageMs>27 ? 4 : 8
           while(cursor<queue.length && batch.children.length<batchLimit &&
               performance.now()-began<3){
             const node=queue[cursor++]
@@ -489,6 +489,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
             window.clearTimeout(timeout)
             report.waitMs=performance.now()-start
             report.status='ready'
+            queue.length=0;stack.length=0
             invalidate()
           },failed)
         }
@@ -501,6 +502,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           let visited=0
           while(stack.length && visited++<128 && performance.now()-began<3){
             const node=stack.pop()!
+            if(!node.visible)continue
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
             // Text prepares its own atlas/outline when genuinely rendered; do not
             // trigger its lazy material getter from this isolated shader pass.
@@ -1541,19 +1543,20 @@ export function Experience() {
   const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
   const quality = useStore((s) => s.quality)
   const phase = useStore((s) => s.phase)
-  // Do not instantiate the hidden alternate reality during the landing peak.
+  // Allocate the full alternate reality only near its real piano entrance.
   const [realityReady,setRealityReady]=useState(false)
   useEffect(()=>{
-    if(!directIsland||phase!=='playing')return
+    if(realityReady||phase!=='playing')return
     let timer=0
     const wait=()=>{
       const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
-      if(landing?.active===false)setRealityReady(true)
-      else timer=window.setTimeout(wait,250)
+      const near=Math.hypot(player.pos.x-EXHIBITS.piano.x,player.pos.z-EXHIBITS.piano.z)<32
+      if(realityPhase!=='idle'||(!document.hidden&&landing?.active===false&&near))setRealityReady(true)
+      else timer=window.setTimeout(wait,200)
     }
-    timer=window.setTimeout(wait,1500)
+    wait()
     return ()=>window.clearTimeout(timer)
-  },[directIsland,phase])
+  },[phase,realityPhase,realityReady])
   const low = quality !== 'high'
   const performanceMode = quality === 'performance'
   const rung: PerfRung = useSyncExternalStore(
@@ -1643,7 +1646,7 @@ export function Experience() {
         <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
-        {exhibitsReady && (!directIsland || realityReady) && <RealityHost />}
+        {exhibitsReady && realityReady && <RealityHost />}
         <FloatingPanel />
         <SpatialHint />
         <SpatialWelcome />

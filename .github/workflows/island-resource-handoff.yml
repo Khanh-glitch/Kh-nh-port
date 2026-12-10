@@ -1,0 +1,51 @@
+name: Island resource handoff and memory smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - assets/immersive/index.html
+      - assets/immersive/src/App.js
+      - source/src/App.tsx
+      - source/src/ui/Overlay.tsx
+      - source/src/scene/**
+      - tests/island-resource-handoff.mjs
+      - scripts/island-resource-browser.mjs
+      - .github/workflows/island-resource-handoff.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/island-resource-handoff.mjs
+  browser:
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix source --no-save --package-lock=false playwright@1.56.1
+      - run: cd source && npx playwright install --with-deps chromium
+      - run: node scripts/build-pages.mjs
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist-pages >/tmp/menniverse.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS -o /dev/null http://127.0.0.1:4173/; then break; fi
+            sleep 1
+          done
+          node scripts/island-resource-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-handoff-browser-evidence
+          path: browser-evidence/island-handoff/
+          if-no-files-found: warn

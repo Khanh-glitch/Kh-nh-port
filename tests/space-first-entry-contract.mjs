@@ -72,7 +72,9 @@ test('the only 100% progress gate is real island-ready AND ship first paint',()=
   assert.doesNotMatch(originalOverlay,/XEM HỒ SƠ DẠNG DANH SÁCH/)
   assert.match(originalOverlay,/assets\/immersive\/index\.html/)
   assert.match(originalOverlay,/setFallbackRequested/)
-  assert.match(originalOverlay,/requestAnimationFrame\(onSpaceUnavailable\)/)
+  assert.match(originalOverlay,/requestAnimationFrame\(\(\)=>requestAnimationFrame/)
+  assert.match(originalOverlay,/orbita-ship-gpu-released/)
+  assert.doesNotMatch(originalOverlay,/openBasicPortfolio/)
   assert.match(overlay,/onSpaceUnavailable/)
 })
 test('legacy root ORBITA word loader is never visible before React or ship loads',()=>{
@@ -81,7 +83,7 @@ test('legacy root ORBITA word loader is never visible before React or ship loads
   assert.match(html,/id="orbita-loading"/,
     'Retain a real CDN failure/retry surface rather than hiding broken imports')
   assert.match(html,/window\.__orbitaImported = function/)
-  assert.ok(html.includes(`document.querySelector('[data-orbita-space-entry="true"]')`),
+  assert.ok(html.includes(`document.querySelector('[data-orbita-space-entry="true"],[data-orbita-island-entry="true"]')`),
     'Boot watchdog must acknowledge the actual React ship entry, not a deferred island canvas')
   assert.match(html,/window\.__orbitaFailed = fail/,
     'Keep genuine module loading failure and backup CDN entry path')

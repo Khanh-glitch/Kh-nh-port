@@ -8,7 +8,6 @@ export default function App() {
   const [painted,setPainted]=useState(false);
   const [cockpitReady,setCockpitReady]=useState(false);
   const [gate,setGate]=useState(false);
-  const [pending,setPending]=useState(false);
   const [jump,setJump]=useState('idle');
   const [spooled,setSpooled]=useState(false);
   const [selection,setSelection]=useState('');
@@ -20,7 +19,7 @@ export default function App() {
       if(e.origin!==location.origin || e.source!==parent || e.data?.type!=='ORBITA_SPACE_READY')return;
       // Once the island is really ready it stays ready: a transient message
       // must never eat a launch press.
-      setGate(prev=>prev || e.data.ready===true);
+      setGate(e.data.ready===true);
     };
     const ready=()=>setCockpitReady(true);
     window.addEventListener('orbita-hx9-progress',progress);
@@ -71,10 +70,9 @@ export default function App() {
 
   const engage=useCallback(()=>{
     if(!cockpitReady || window.__orbitaHx9?.complete!==true)return;
-    // Preparation starts automatically. Remember a single launch press until
-    // the real island renderer reports readiness; never reveal an empty scene.
-    if(!gate){setPending(true);parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin);return;}
-    setPending(false);
+    // Start the real warp immediately; flash waits for island preparation.
+    // Never navigate into a new document or reveal an empty scene.
+    if(!gate)parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin);
     // Leaving a zoomed screen first, so the jump is always seen from the seat.
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));
     if(jump==='idle'){
@@ -88,7 +86,6 @@ export default function App() {
     }
   },[cockpitReady,gate,jump]);
 
-  useEffect(()=>{if(gate&&pending&&cockpitReady)engage();},[gate,pending,cockpitReady,engage]);
 
   // Parent forwards J when keyboard focus has not yet entered the iframe.
   useEffect(()=>{

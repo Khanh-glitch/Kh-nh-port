@@ -38,27 +38,27 @@ function Arrival() {
     <p style={{fontSize:15,letterSpacing:'.08em'}}>{issue==='context'?(en?'Graphics context lost':'Mất kết nối đồ họa'):(en?'MENNIVERSE · LANDING':'MENNIVERSE · ĐANG TIẾP ĐẤT')}</p>
     <progress aria-label={en?'Building the 3D island':'Đang dựng đảo 3D'} value={progress} max={100} style={{width:'min(260px,65vw)',height:4,accentColor:'#7fdcff'}}/>
     <span style={{fontSize:12,opacity:.7}}>{progress}%</span>
-    {issue&&<><button onClick={()=>location.reload()}>{en?'RETRY':'THỬ LẠI'}</button><button onClick={()=>{document.body.classList.add('orbita-basic-portfolio');window.dispatchEvent(new Event('orbita-open-basic'))}}>{en?'BASIC PORTFOLIO':'HỒ SƠ CƠ BẢN'}</button></>}
+    {issue&&<><button onClick={()=>location.reload()}>{en?'RETRY':'THỬ LẠI'}</button></>}
   </div>
 }
 export default function App(){
   const directIsland=new URLSearchParams(location.search).get('world')==='island'
-  const [basicView,setBasicView]=useState(false)
-  const prepare=useCallback(()=>{},[])
-  const enter=useCallback(()=>{
-    const early=(window as unknown as {__orbitaEarlyShip?:{launchIsland?:()=>void}}).__orbitaEarlyShip
-    if(early?.launchIsland){early.launchIsland();return}
-    const url=new URL(location.href);url.searchParams.set('world','island');location.replace(url.href)
-  },[])
+  const [spacePresented,setSpacePresented]=useState(directIsland)
+  const [graphicsLost,setGraphicsLost]=useState(false)
+  const phase=useStore(s=>s.phase)
+  const prepare=useCallback(()=>setSpacePresented(true),[])
   useEffect(()=>{
-    const openBasic=()=>setBasicView(true)
-    window.addEventListener('orbita-open-basic',openBasic)
-    return ()=>window.removeEventListener('orbita-open-basic',openBasic)
+    const lost=()=>setGraphicsLost(true)
+    window.addEventListener('orbita-island-context-lost',lost)
+    return ()=>window.removeEventListener('orbita-island-context-lost',lost)
   },[])
-  if(basicView)return null
   return <div data-orbita-island-entry={directIsland?'true':undefined} className="relative h-full w-full overflow-hidden bg-[#02040a] font-sans">
-    <Overlay directIsland={directIsland} onSpacePresented={prepare} onSpaceUnavailable={enter}/>
-    {directIsland&&<><Experience/><RealityHud/><Arrival/></>}
+    <Overlay directIsland={directIsland} onSpacePresented={prepare} onSpaceUnavailable={prepare}/>
+    {spacePresented && <><Experience/><RealityHud/></>}
+    {directIsland&&<Arrival/>}
     <LiveApp/>
+    {graphicsLost&&phase==='playing'&&<div role="alert" style={{position:'absolute',bottom:20,left:'50%',transform:'translateX(-50%)',zIndex:110,padding:16,background:'#02040a',color:'#e5f3ff',textAlign:'center'}}>
+      <p>WebGL · MENNIVERSE</p><button onClick={()=>location.reload()}>THỬ LẠI / RETRY</button>
+    </div>}
   </div>
 }

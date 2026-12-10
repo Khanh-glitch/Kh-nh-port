@@ -106,7 +106,7 @@ export function VngGallery() {
     return tex
   }, [slideCanvas])
   const imgCache = useMemo(() => new Map<number, HTMLImageElement>(), [])
-  const inFlight = useMemo(() => new Set<number>(), [])
+  const inFlight = useMemo(() => new Map<number, HTMLImageElement>(), [])
 
   const drawSlideIfReady = useCallback((idx: number, img: HTMLImageElement) => {
     if (slide.current !== idx) return
@@ -124,16 +124,24 @@ export function VngGallery() {
       return
     }
     if (inFlight.has(norm)) return
-    inFlight.add(norm)
+    // Bound decoded-photo residency and outstanding requests; preserve original pixels.
+    if(inFlight.size>=4){
+      if(!paintWhenReady)return
+      const stale=[...inFlight.keys()].find(k=>k!==slide.current)
+      if(stale!==undefined){const old=inFlight.get(stale)!;old.onload=null;old.onerror=null;old.removeAttribute('src');inFlight.delete(stale)}
+    }
     const img = new Image()
+    inFlight.set(norm,img)
     img.decoding = 'async'
     img.onload = () => {
       inFlight.delete(norm)
-      if (imgCache.size >= 18) {
-        const oldest = imgCache.keys().next().value
-        if (oldest !== undefined && oldest !== slide.current) imgCache.delete(oldest)
-      }
+      imgCache.delete(norm)
       imgCache.set(norm, img)
+      while(imgCache.size>5){
+        const oldest=[...imgCache.keys()].find(k=>k!==slide.current)
+        if(oldest===undefined)break
+        imgCache.delete(oldest)
+      }
       if (paintWhenReady || slide.current === norm) drawSlideIfReady(norm, img)
     }
     img.onerror = () => {
@@ -161,6 +169,7 @@ export function VngGallery() {
       ;(photoScreen.material as THREE.Material).dispose()
       slideTex.dispose()
       imgCache.clear()
+      inFlight.forEach(img=>{img.onload=null;img.onerror=null;img.removeAttribute('src')})
       inFlight.clear()
     }
   }, [assets, imgCache, inFlight, loadPhoto, photoScreen, slideTex])
