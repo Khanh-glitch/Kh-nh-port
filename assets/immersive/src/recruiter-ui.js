@@ -128,7 +128,7 @@ export function createDeckUI(catalog, getWork, choose, launch, beforeOverlay=()=
     const frame=el('iframe','mrd-player');frame.title='Chơi thử '+w.name;
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock');frame.allow='fullscreen; gamepad';frame.referrerPolicy='strict-origin';
     frame.src=w.target;panel.append(frame);
-    const row=el('div','mrd-actions');row.append(el('p',null,'Chạm trong game để bắt đầu. Nếu game không tải trong khung, mở bản chơi riêng.'),link('Mở game ở tab mới',w.target));panel.append(row);
+    const row=el('div','mrd-actions');row.append(el('p',null,w.matchReady?'Nhấn Start trong game để vào trận Newbot vs Hunter.':'Chạm trong game để bắt đầu. Nếu game không tải trong khung, mở bản chơi riêng.'),link('Mở game ở tab mới',w.target));panel.append(row);
   }else if(w.clip){
     const v=el('video','mrd-video');v.src=file(w.clip);v.playsInline=true;v.controls=true;v.preload='metadata';
     if(w.image)v.poster=file(w.image);panel.append(v);void v.play().catch(()=>{});

@@ -1,6 +1,14 @@
 const mediaRoot = new URL('../portfolio/', import.meta.url);
 export const file = n => new URL(n, mediaRoot).href;
 export const projectEvidence = w => w.points?.[0]||w.outcome||w.summary||w.hook||'';
+export const projectStage = w => {
+ const match=w.matchReady===true&&w.id==='apex-chaos';
+ if(w.kind==='play')return {tag:'CHƠI THỬ',heading:match?'Newbot đối đầu Hunter':w.hook||w.tagline||w.name,action:match?'Start · Newbot vs Hunter':'Chơi thử ngay →'};
+ if(w.clip)return {tag:'VIDEO GAMEPLAY',heading:w.hook||w.tagline||w.name,action:'Xem video →'};
+ if(w.source)return {tag:'TƯ LIỆU GỐC',heading:w.hook||w.tagline||w.name,action:'Mở tư liệu →'};
+ if(w.image)return {tag:'ẢNH DỰ ÁN',heading:w.hook||w.tagline||w.name,action:'Xem ảnh →'};
+ return {tag:'HỒ SƠ CHỮ',heading:'Không có bản trình chiếu công khai',action:''};
+};
 const vi = x => typeof x === 'string' ? x : x?.vi ?? x?.en ?? '';
 export const labels = {
   'games-interactive': 'Trò chơi', 'film-content': 'Video & nội dung',

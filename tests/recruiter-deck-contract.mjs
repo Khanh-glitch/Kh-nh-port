@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {makeCatalog,opening} from '../assets/immersive/src/recruiter-catalog.js';
+import {makeCatalog,opening,projectStage} from '../assets/immersive/src/recruiter-catalog.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'));
 const list=makeCatalog(source),w=id=>list.find(x=>x.id===id);
@@ -13,6 +13,12 @@ assert.equal(open('for=short'),'ripple');assert.equal(open('for=cinematic'),'her
 assert.equal(open('for=vng&project=mathpath'),'mathpath');
 assert.equal(w('heroes-assemble').kind,'video');assert.equal(w('ragnarok-the-last-island').kind,'video');
 assert.equal(w('ripple').kind,'play');assert.equal(w('apex-chaos').kind,'play');
+assert.equal(projectStage(w('eventflow')).action,'','text-only projects must not present an empty media action');
+assert.equal(projectStage(w('live-performance')).tag,'ẢNH DỰ ÁN');
+assert.equal(projectStage(w('apex-chaos')).action,'Chơi thử ngay →','public route remains unchanged unless explicit release configuration enables the verified duel');
+const releaseApex=makeCatalog(source,{apexDuel:true}).find(x=>x.id==='apex-chaos');
+assert.equal(releaseApex.target,'https://apex-chaos.pages.dev/?play=portfolio-duel');
+assert.equal(projectStage(releaseApex).action,'Start · Newbot vs Hunter');
 assert.equal(w('ripple').image,'deck-ripple.webp','center keeps the native playable poster');
 assert.equal(w('ripple').cover,'deck-ripple-readme-cover.webp');
 const rippleCover=readFileSync(new URL('../assets/immersive/portfolio/'+w('ripple').cover,import.meta.url));

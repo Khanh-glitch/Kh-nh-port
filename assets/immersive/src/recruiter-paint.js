@@ -1,4 +1,4 @@
-import {labels,file,projectEvidence} from './recruiter-catalog.js';
+import {labels,file,projectEvidence,projectStage} from './recruiter-catalog.js';
 const ink='#f4f7f4', muted='#c0d5df', metal='#9cbdcc';
 const mono='"JetBrains Mono Variable",monospace';
 const display='"Bricolage Grotesque Variable","Segoe UI",sans-serif';
@@ -51,13 +51,13 @@ export function createDeckPainter(invalidate) {
   const bevel=c.createLinearGradient(0,y,0,y+h);bevel.addColorStop(0,hot?color:'#345066');bevel.addColorStop(.14,hot?'#b1d9e7':'#273e4f');bevel.addColorStop(1,hot?'#528499':'#0a1621');
   rect(c,x,y,w,h,bevel);rect(c,x+2,y+2,w-4,2,'#c6eaff65');rect(c,x+2,y+h-3,w-4,2,'#040911c9');
   rect(c,x+10,y+12,3,h-24,hot?'#0e2735':color);
-  fill(c,label,x+28,y+h*.66,29,hot?'#07111a':ink,display,720,w-46);
+  fill(c,label,x+28,y+h*.66,32,hot?'#07111a':ink,display,720,w-46);
   p.regions.push({id,kind:'deck',data:id,x,y,w,h,cursor:'pointer'});
  }
- function base(c,w,h,tone){
+ function base(c,w,h,tone,grid='lines'){
   const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#132734');g.addColorStop(.46,'#0b1822');g.addColorStop(1,'#050d15');rect(c,0,0,w,h,g);
   const a=c.createRadialGradient(w*.78,h*.04,0,w*.78,h*.04,w*.72);a.addColorStop(0,tone+'35');a.addColorStop(1,tone+'00');rect(c,0,0,w,h,a);
-  for(let y=64;y<h;y+=44)rect(c,0,y,w,1,'#a5dafa13');
+  if(grid==='lines')for(let y=64;y<h;y+=44)rect(c,0,y,w,1,'#a5dafa0e');
  }
  function frame(c,w,h,tone){
   const n=18,l=38,t=3;rect(c,n,n,l,t,tone+'b4');rect(c,n,n,t,l,tone+'b4');
@@ -81,11 +81,11 @@ export function createDeckPainter(invalidate) {
  }
  const kicker=(c,s,x,y,color)=>fill(c,s,x,y,23,color,mono,650,850);
  function paintLeft(p,work,i,total) {
-  const {c,w,h}=p,A=work.color; base(c,w,h,A);frame(c,w,h,A);
+  const {c,w,h}=p,A=work.color; base(c,w,h,A,'lines');frame(c,w,h,'#86afc3');
   const face=current('portrait.webp');
   rect(c,44,42,111,111,'#8ec6df4a');if(face)crop(c,face,47,45,105,105,.5,.35);
-  kicker(c,'MENNIVERSE / HX‑9',172,72,A);fill(c,'Lê Quốc Khánh',172,114,48,ink,display,750,w-213);
-  fill(c,'THIẾT KẾ TRẢI NGHIỆM · SẢN XUẤT SÁNG TẠO',172,148,24,muted,mono,650,w-215);
+  kicker(c,'01 / NHẬN DIỆN',172,72,'#9cd4eb');fill(c,'Lê Quốc Khánh',172,117,53,ink,display,750,w-213);
+  fill(c,'Thiết kế trải nghiệm · Sản xuất sáng tạo',172,151,31,muted,display,650,w-215);
   rect(c,45,180,w-90,2,A+'53');
   kicker(c,String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'   '+(labels[work.type]??'Tác phẩm').toUpperCase(),48,215,A);
   const cover=current(work.cover);
@@ -104,7 +104,7 @@ export function createDeckPainter(invalidate) {
   const line=wrap(c,work.name,66,433,w-139,fs,fs*.96,2,ink,editorial,740);
   wrap(c,work.tagline||work.hook||'',69,Math.min(621,435+line),w-150,30,38,2,muted,display,600);
   rect(c,45,669,w-90,2,A+'54');
-  kicker(c,'01 / BÌA TÁC PHẨM',45,h-31,metal);
+  rect(c,45,h-32,34,3,metal+'72');
  }
  function paintMiddle(p,work) {
   const {c,w,h}=p,A=work.color;base(c,w,h,A);
@@ -116,20 +116,20 @@ export function createDeckPainter(invalidate) {
   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#040a139c');g.addColorStop(.33,'#040a1300');g.addColorStop(.62,'#040a1328');g.addColorStop(1,'#040a13fa');rect(c,0,0,w,h,g);
   frame(c,w,h,A);
   rect(c,44,45,10,10,A);
-  kicker(c,work.kind==='play'?'02 / CHƠI THỬ':work.clip?'02 / VIDEO GAMEPLAY':'02 / TRÌNH CHIẾU',68,57,ink);
+  const stage=projectStage(work);
+  kicker(c,'02 / '+stage.tag,68,57,ink);
   if(!img)fill(c,work.name,47,331,114,ink,editorial,650,w-90);
-  const label=work.id==='apex-chaos'&&work.matchReady?'START · NEWBOT VS HUNTER':work.kind==='play'?'Chơi thử ngay  →':work.clip?'Xem video gameplay  ▶':'Xem tác phẩm  →';
-  wrap(c,work.id==='apex-chaos'&&work.matchReady?'Newbot đối đầu Hunter':work.hook||work.tagline||work.name,46,h-134,w-96,45,55,1,ink,display,680);
-  cta(p,'show',label,46,h-97,400,61,A);
+  wrap(c,stage.heading,46,h-(stage.action?134:76),w-96,48,55,1,ink,display,690);
+  if(stage.action)cta(p,'show',stage.action,46,h-97,427,61,A);
  }
  function paintRight(p,work) {
-  const {c,w,h}=p,A=work.color;base(c,w,h,A);frame(c,w,h,A);
+  const {c,w,h}=p,A=work.color;base(c,w,h,'#6d97b2','none');frame(c,w,h,'#86afc3');
   kicker(c,'03 / HỒ SƠ TÁC PHẨM',47,81,A);rect(c,47,112,w-94,2,A+'50');
-  fill(c,'Phần việc của Khánh',47,198,65,ink,display,750,w-94);
-  const used=wrap(c,work.role||work.tagline||'',48,253,w-94,39,48,3,muted,display,630);
-  const b=253+used+38;const evidence=projectEvidence(work);
+  fill(c,'Phần việc của Khánh',47,203,69,ink,display,750,w-94);
+  const used=wrap(c,work.role||work.tagline||'',48,260,w-94,41,48,3,muted,display,630);
+  const b=260+used+49;const evidence=projectEvidence(work);
   rect(c,47,b-24,3,108,A+'ba');
-  if(evidence)wrap(c,evidence,67,b,w-111,36,46,4,ink,display,570);
+  if(evidence)wrap(c,evidence,67,b,w-111,40,49,4,ink,display,570);
   cta(p,'read',work.readme?'Đọc README ↗':'Mở hồ sơ ↗',47,h-107,370,66,A);
  }
  const paint=(p,w,i,total)=>{if(p.index===2)paintLeft(p,w,i,total);else if(p.index===0)paintMiddle(p,w);else paintRight(p,w);};

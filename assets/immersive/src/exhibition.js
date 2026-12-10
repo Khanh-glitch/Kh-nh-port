@@ -1837,8 +1837,8 @@ export function createExhibition(renderer) {
     key.anchorX='center';
     const heading=makeText(.0075,0x70cce9,-.100,.025,.25);
     heading.text='HX-9  /  HƯỚNG DẪN'; heading.sync();
-    const text=makeText(.0135,0xe4faff,-.100,.006,.255);
-    const sub=makeText(.009,0x9ed6e7,-.100,-.015,.255);
+    const text=makeText(.0120,0xe4faff,-.100,.006,.218);
+    const sub=makeText(.0085,0x9ed6e7,-.100,-.015,.217);
     group.traverse(object=>object.layers.set(1));
     group.visible=false;
     handAnchor.add(group);
@@ -1864,10 +1864,10 @@ export function createExhibition(renderer) {
       if(en && !touch && kind!=='dock') handGuideKey.text='UP';
       handGuideHeading.text=en ? 'HX-9  /  GUIDE' : 'HX-9  /  HƯỚNG DẪN';
       handGuideText.text=touch ? (en?'TAP A DISPLAY':'CHẠM VÀO MÀN HÌNH')
-        : kind==='dock' ? (en?'PRESS E OR CHOOSE A DISPLAY':'NHẤN E HOẶC CHỌN MÀN')
+        : kind==='dock' ? (en?'E / VIEW DISPLAYS':'E / XEM BA MÀN')
         : (en?'MOVE TO A DISPLAY':'RÊ CHUỘT ĐỂ CHỌN MÀN');
       handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
-        : kind==='dock' ? (recruiter?(en?'CHANGE PROJECT ON ANY SCREEN BEZEL':'ĐỔI DỰ ÁN TRÊN VIỀN MỖI MÀN'):(en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM'))
+        : kind==='dock' ? (recruiter?(en?'PROJECT KEYS ON BEZELS':'ĐỔI DỰ ÁN Ở VIỀN MÀN'):(en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM'))
         : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
       handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
       handGuide.visible=true;guideTarget=1;
@@ -2133,6 +2133,12 @@ export function createExhibition(renderer) {
       return;
     }
     if (!pointer.inside) return;
+    // Hold the current optical alignment on the short approach from glass to its key.
+    // The key stays usable from the general view; hovering it never demands a change of camera.
+    const key=bezelPoints.get(mode);
+    if(key&&Math.abs(pointer.x-key.x)<(key.flip?113:115)&&pointer.y>=key.y-24&&pointer.y<=key.y+50){
+      triad.leave();canvas.style.cursor='default';return;
+    }
     const hit = pick(pointer.x, pointer.y);
     if (hit) {
       const result = triad.pointer(hit.index, hit.u, hit.v, isFocused(hit.index));
@@ -2358,10 +2364,10 @@ export function createExhibition(renderer) {
   const bezelPoints=new Map();
   function projectBezel(camera,width,height) {
     if(!deck||!canvas)return;
+    bezelPoints.clear();
     if(width<290||height<240){deck.displaySwitches(null);return;}
     const clip=canvas.getBoundingClientRect(), vw=clip.width, vh=clip.height;
     if(!vw||!vh){deck.displaySwitches(null);return;}
-    bezelPoints.clear();
     for(const [index,a] of bezelKeys){
       const mesh=surfaces.get(index)?.mesh;
       if(!mesh?.visible)continue;
