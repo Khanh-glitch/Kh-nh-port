@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {matrixForQuad} from '../assets/immersive/src/spatial-projection.js';
+import {readmeSections,workflowItems,orbitPoint} from '../assets/immersive/src/editorial-instruments.js';
 import {readFileSync} from 'node:fs';
 for(const q of [
  [{x:10,y:20},{x:610,y:20},{x:610,y:300},{x:10,y:300}],
@@ -23,5 +24,28 @@ const deck=read('assets/immersive/src/spatial-deck.js');
 assert.doesNotMatch(deck,/getContext\(['"]2d|CanvasTexture|requestAnimationFrame/);
 assert.match(deck,/matrixForQuad\(q,w,h\)/);
 assert.match(deck,/video\.playsInline=true/);
-assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-spatial1/);
+assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit3/);
 console.log('HX9_SPATIAL_PROJECTION_PASS: exact perspective corners, native controls, canvas-free recruiter triad, no hover camera');
+
+for(const key of ['heroes','ripple','apex','ragnarok'])for(const suffix of ['','-vi']){
+ const doc=JSON.parse(read('assets/immersive/portfolio/deck/full-readme-'+key+suffix+'.json'));
+ const chapters=readmeSections(doc);
+ assert.ok(chapters.length>1,key+suffix+' missing chapters');
+ assert.ok(chapters.some(c=>c.media.length),key+suffix+' missing authentic illustrations');
+ assert.ok(chapters.every(c=>c.nodes.length));
+}
+for(const a of [0,8,45,82,90]){
+ const p=orbitPoint(222,a);assert.ok(p.x>=72&&p.x<=294.000001&&p.y>=72&&p.y<=294.000001);
+}
+assert.equal(workflowItems({id:'ripple'},'en').length,3);
+assert.equal(workflowItems({id:'unknown',points:['one']},'vi')[0].body,'one');
+assert.match(ex,/recruiter && !spatialRecruiter \? createDeckUI/);
+const root=read('index.html');
+assert.match(root,/\.quick-entry\{position:fixed;left:16px;top:16px;z-index:110;display:none/);
+const rootMap=JSON.parse(root.match(/<script id="orbita-embedded-map" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const compiled=k=>Buffer.from(rootMap['orbita/'+k].split(',')[1],'base64').toString('utf8');
+assert.match(compiled('ui/Overlay'),/active && \(indexOpen \|\| touch\)/);
+assert.match(compiled('scene/Player'),/KeyU' && !e\.repeat/);
+assert.match(compiled('scene/Products'),/liveApp === i && !!a.live/);
+assert.doesNotMatch(compiled('ui/LiveApp'),/position:\s*['"]fixed/);
+console.log('HX9_EDITORIAL_INSTRUMENTS_PASS: orbit bounds, real README sections in both locales, workflow, no normal 2D overlay, on-demand island chrome');

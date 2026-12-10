@@ -84,7 +84,8 @@ export function mountRadialProfile(panel,work,person,focus,state){
  const text=el('div','ed-profile-detail'),name=el('h2',null,'Lê Quốc Khánh'),alias=el('p','ed-alias','MEN LEE'),eyebrow=el('p','ed-kicker'),itemTitle=el('h3'),body=el('p','ed-detail-copy'),contact=el('a','ed-link','mencan308@gmail.com');contact.href='mailto:mencan308@gmail.com';
  const counter=el('div','ed-step-control'),prev=button('ed-small','‹',()=>rotate('item',-1)),next=button('ed-small','›',()=>rotate('item',1)),number=el('span','ed-counter');
  prev.setAttribute('aria-label',say('Mục trước','Previous item'));next.setAttribute('aria-label',say('Mục tiếp','Next item'));counter.append(prev,number,next);
- text.append(name,alias,eyebrow,itemTitle,body,contact,counter);top.append(radial,text);
+ const general=el('p','ed-general',loc(person?.role));general.style.fontSize='15px';general.style.lineHeight='1.2';general.style.color='#b3c8c5';
+ text.append(name,alias,general,eyebrow,itemTitle,body,contact,counter);top.append(radial,text);
  const bottom=el('div','ed-flow-strip'),label=el('div','ed-flow-label'),strip=el('div','ed-flow-items');bottom.append(label,strip);
  const footer=el('footer','ed-profile-foot');footer.append(el('span',null,say('KÉO / CUỘN ĐỂ XOAY','DRAG / SCROLL TO ROTATE')),el('span',null,w.year||''));
  panel.replaceChildren(h,top,bottom,footer);
@@ -104,14 +105,15 @@ export function mountRadialProfile(panel,work,person,focus,state){
   innerButtons.forEach((b,i)=>{const offset=wrap(i-mode+1,3)-1;setPosition(b,98,45+offset*37);b.setAttribute('aria-pressed',String(i===mode));});
   const n=m.items.length;
   outerButtons.forEach((b,i)=>{let offset=wrap(i-active,n);if(offset>Math.floor(n/2))offset-=n;if(n===2&&offset===1)offset=1;const on=Math.abs(offset)<=1;b.hidden=!on;setPosition(b,158,45+offset*35);b.setAttribute('aria-pressed',String(i===active));});
-  eyebrow.textContent=m.title+' / '+(active+1);itemTitle.textContent=item.label;body.textContent=item.body;contact.hidden=!item.contact;
+  eyebrow.textContent=m.title+' / '+(active+1);itemTitle.textContent=item.label;body.textContent=item.body;contact.hidden=false;
   number.textContent=String(active+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');prev.disabled=next.disabled=n<2;
   label.textContent=say('QUÁ TRÌNH','WORKFLOW')+' / '+w.name;strip.replaceChildren();
   modes[2].items.forEach((v,i)=>{const b=button('ed-flow-item','',()=>{mode=2;active=i;update();});b.append(el('span','ed-flow-num',String(i+1).padStart(2,'0')),el('strong',null,/^\d+$/.test(v.label)?v.body:v.label));b.title=v.body;b.setAttribute('aria-pressed',String(mode===2&&i===active));strip.append(b);});
  }
  for(const [track,kind] of ringElements){
   let drag=null;
-  track.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();rotate(kind,Math.sign(e.deltaY||e.deltaX));},{passive:false});
+  let lastWheel=-Infinity;
+  track.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const now=performance.now();if(now-lastWheel<110)return;lastWheel=now;const step=Math.sign(e.deltaY||e.deltaX);if(step)rotate(kind,step);},{passive:false});
   track.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{track.setPointerCapture(e.pointerId);}catch{}});
   track.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const delta=(e.clientY-drag.y)-(e.clientX-drag.x);if(Math.abs(delta)>18){rotate(kind,Math.sign(delta));drag.x=e.clientX;drag.y=e.clientY;}});
   for(const t of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(t,()=>{drag=null;});

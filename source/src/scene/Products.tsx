@@ -4,7 +4,7 @@ import { Html, Sparkles, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
-import { openPanel } from './Player'
+import { openPanel, resumeGame } from './Player'
 import { toast, useStore } from '../store'
 import { beamGeometry, beamMaterial, rbox } from '../gfx'
 import { Hit } from './Hit'
@@ -16,8 +16,8 @@ const R = 4.7
 /**
  * The five phone screens. `live` is the app's REAL web URL, framed in place on
  * the screen itself via drei <Html transform> (coplanar with the glass). The
- * real sites load automatically when the visitor approaches Product Lab;
- * tapping enables interaction. They are not loaded during the island landing.
+ * Only the app the visitor explicitly selects is mounted. Its exit and
+ * original-source controls live in the physical phone glass.
  * `null` means no public build is available, so that phone keeps its project
  * identity card and opens the dossier instead.
  */
@@ -90,7 +90,7 @@ export function Products() {
     ;(window as unknown as {__orbitaPanelSelection?:{panel:string;index:number}})
       .__orbitaPanelSelection={panel:'products',index:i}
     const app = APPS[i]
-    if (app.live) {
+    if (app.live && !(nestedPhone && app.name === 'MENNIVERSE')) {
       setPreviewsEnabled(true)
       // The phone shows the app's REAL web interface on its own screen (drei
       // <Html transform> coplanar with the glass), not an overlay.
@@ -190,7 +190,7 @@ export function Products() {
       <group ref={ring} position={[0, 4.0, 0]}>
         {APPS.map((a, i) => {
           const ang = (i / APPS.length) * Math.PI * 2
-          const showWeb = phase === 'playing' && previewsEnabled && !!a.live && (!nestedPhone || liveApp === i)
+          const showWeb = phase === 'playing' && liveApp === i && !!a.live && !(nestedPhone && a.name === 'MENNIVERSE')
           const frameUrl = a.name === 'MENNIVERSE' && a.live ? `${a.live}?orbita-phone=1` : a.live
           return (
             <group key={a.name} position={[Math.sin(ang) * R, 0, Math.cos(ang) * R]} rotation={[0, ang, 0]}>
@@ -214,7 +214,14 @@ export function Products() {
                 </group>}
                 {showWeb && frameUrl && (
                   <Html ref={(el) => { screens.current[i] = el }} transform pointerEvents={liveApp === i ? 'auto' : 'none'} position={[0, 0, 0.098]} scale={0.00394} zIndexRange={[45, 0]} style={{ width: 360, height: 740, borderRadius: 12, overflow: 'hidden', background: '#000', visibility: 'hidden' }}>
-                    <iframe src={frameUrl} title={a.name} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" style={{ width: '100%', height: '100%', border: 0, display: 'block' }} />
+                    <div style={{display:'flex',flexDirection:'column',width:'100%',height:'100%',background:'#07121b'}}>
+                      <div style={{display:'flex',alignItems:'center',gap:7,padding:'0 8px',height:38,flex:'0 0 38px',background:'#10232c',borderBottom:'1px solid #8db8bf55',color:'#dceee8',font:'700 12px system-ui'}}>
+                        <span style={{flex:1,minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{a.name}</span>
+                        <a href={a.live!} target="_blank" rel="noopener noreferrer" aria-label="Mở bản gốc" style={{color:'#9fe1bf',textDecoration:'none',padding:8}}>↗</a>
+                        <button type="button" aria-label="Đóng ứng dụng" onClick={()=>{useStore.getState().setLiveApp(null);resumeGame()}} style={{color:'#fff',border:'1px solid #9fb7b477',background:'#1a3439',borderRadius:2,padding:'5px 8px',cursor:'pointer',fontWeight:700}}>✕</button>
+                      </div>
+                      <iframe src={frameUrl} title={a.name} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" style={{width:'100%',minHeight:0,flex:1,border:0,display:'block'}} />
+                    </div>
                   </Html>
                 )}
                 <mesh position={[0, -1.7, 0]} rotation={[0, 0, 0]}>
