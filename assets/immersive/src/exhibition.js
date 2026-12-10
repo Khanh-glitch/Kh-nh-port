@@ -2136,7 +2136,8 @@ export function createExhibition(renderer) {
     // Hold the current optical alignment on the short approach from glass to its key.
     // The key stays usable from the general view; hovering it never demands a change of camera.
     const key=bezelPoints.get(mode);
-    if(key&&Math.abs(pointer.x-key.x)<(key.flip?113:115)&&pointer.y>=key.y-24&&pointer.y<=key.y+50){
+    const dx=key?pointer.x-key.x:0;
+    if(key&&dx>=(key.flip?-112:-30)&&dx<=(key.flip?30:112)&&pointer.y>=key.y-25&&pointer.y<=key.y+108){
       triad.leave();canvas.style.cursor='default';return;
     }
     const hit = pick(pointer.x, pointer.y);
