@@ -1874,6 +1874,7 @@ export function createExhibition(renderer) {
       handGuideSub.text=touch ? (kind==='dock' ? (en?'TO EXPLORE':'ĐỂ XEM NỘI DUNG') : (en?'TAP OUTSIDE TO GO BACK':'CHẠM RA NGOÀI ĐỂ QUAY LẠI'))
         : kind==='dock' ? (en?'CENTRE: WORK · SCROLL TO READ':'MÀN GIỮA: DỰ ÁN · CUỘN ĐỂ XEM')
         : (en?'MOVE UP TO LEAVE':'RÊ LÊN TRÊN ĐỂ RỜI MÀN');
+      if(recruiter&&en&&kind==='dock'&&!touch)handGuideText.text='PRESS E OR PICK A PANEL';
       if(recruiter&&kind==='dock')handGuideSub.text=en?'RIGHT SCREEN: SCROLL README':'MÀN PHẢI: CUỘN README';
       handGuideText.sync();handGuideHeading.sync();handGuideKey.sync();handGuideSub.sync();
       handGuide.visible=true;guideTarget=1;
