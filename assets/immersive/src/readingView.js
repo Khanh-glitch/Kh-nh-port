@@ -120,7 +120,11 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   return blend;
  }
  function projection(baseFov,w,h){
-  const fov=THREE.MathUtils.lerp(baseFov,currentReadFov,blend),shift=(.5-VIEW_CENTER_Y)*h*(1-blend);
+  // The live reading camera owns this projection. Keep all bezel keys inside a
+  // tall desktop cockpit without changing the individual display or flight poses.
+  const horizontalFit=w>=900&&!warping?Math.min(1.2,Math.max(1,1.53*h/w)):1;
+  const dockFov=horizontalFit===1?baseFov:2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov/2))*horizontalFit));
+  const fov=THREE.MathUtils.lerp(dockFov,currentReadFov,blend),shift=(.5-VIEW_CENTER_Y)*h*(1-blend);
   if(Math.abs(fov-lastFov)>.001||Math.abs(shift-lastShift)>.001||projectionW!==w||projectionH!==h){camera.fov=fov;camera.aspect=w/(h+2*shift);camera.setViewOffset(w,h+2*shift,0,2*shift,w,h);lastFov=fov;lastShift=shift;projectionW=w;projectionH=h;}
  }
  function dispose(){window.removeEventListener('keydown',key,true);window.removeEventListener('message',message);window.removeEventListener('orbita-reading-toggle',toggle);window.removeEventListener('orbita-screen-focus-request',focus);if(chip){chip.remove();chip=null;}}

@@ -645,10 +645,6 @@ export default function SpaceScene() {
             // shift the principal point up so the flight vector sits above the dashboard
             const shift = (0.5 - VIEW_CENTER_Y) * h;
             const fullH = h + 2 * shift;
-            // Preserve a three-monitor horizontal field on tall desktop windows.
-            // Neither phones nor the original landscape optical framing are changed.
-            const horizontalFit = w >= 900 ? Math.min(1.2, Math.max(1, 1.53 / (w / h))) : 1;
-            camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(58 / 2)) * horizontalFit));
             camera.aspect = w / fullH;
             camera.setViewOffset(w, fullH, 0, 2 * shift, w, h);
             starMat.uniforms.uDpr.value = dpr;
