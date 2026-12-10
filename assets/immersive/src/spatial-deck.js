@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {file,localWork,projectStage,categories} from './recruiter-catalog.js';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit3';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit4';
 import {matrixForQuad} from './spatial-projection.js?v=1210-spatial1';
 
 // The live WebGL camera projects the original physical glass, not a second
@@ -22,7 +22,7 @@ function heading(text){return el('div','sd-eyebrow',text);}
 export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,focus}){
  const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-spatial1',import.meta.url).href;
  document.head.append(style);
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit3',import.meta.url).href;document.head.append(editorial);
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit4',import.meta.url).href;document.head.append(editorial);
  const root=el('div','hx9-spatial-deck');root.hidden=true;root.setAttribute('aria-label','MENNIVERSE');
  const panels=new Map();
  for(const i of indexes){
@@ -48,12 +48,58 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const foot=el('footer','sd-foot'),count=el('span','sd-count');
  const primary=btn('',primaryAction,'sd-button sd-primary'),details=btn('',()=>setStage(stageMode==='info'?'preview':'info'));
  const original=el('a','sd-button sd-source');original.target='_blank';original.rel='noopener noreferrer';
- const radialState={mode:2};let viewMode='dock',gateState={ready:false,progress:0,requested:false};
+ const radialState={mode:2};let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
  const focusScreen=index=>focus(viewMode===index?(index===0?'all':0):index);
  const me=btn('01',()=>focusScreen(2),'ed-command'),centre=btn('02',()=>focusScreen(0),'ed-command'),read=btn('03',()=>focusScreen(3),'ed-command');
  const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command'),enter=btn('',()=>launch(),'ed-command ed-launch');
  const direct=btn('',()=>primaryAction(),'ed-command');
- foot.append(me,centre,read,lang,count,direct,enter);main.append(head,stage,foot);
+ const hints=el('span','ed-key-hint');hints.setAttribute('aria-hidden','true');
+ foot.append(me,centre,read,lang,count,hints,direct,enter);main.append(head,stage,foot);
+ for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;});}
+ function key(event){
+  if(!visible||dead||event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,video,iframe,[contenteditable=true]'))return;
+  const target=event.target?.closest?.('.hx9-spatial-panel'),at=typeof viewMode==='number'?viewMode:target?Number(target.dataset.screen):hovered,code=event.code;
+  let handled=true;
+  if(code==='Digit0')focus('all');
+  else if(code==='Digit1')focusScreen(2);
+  else if(code==='Digit2')focusScreen(0);
+  else if(code==='Digit3')focusScreen(3);
+  else if(code==='BracketLeft'||code==='BracketRight')relative(code==='BracketLeft'?-1:1);
+  else if(code==='KeyL')setLocale(language()==='en'?'vi':'en');
+  else if(at===2&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))radialControl?.rotate(code==='ArrowUp'||code==='ArrowDown'?'mode':'item',code==='ArrowUp'||code==='ArrowLeft'?-1:1);
+  else if(at===3&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(code)){
+   const scroll=right.querySelector('.ed-read-body');if(!scroll)return;
+   scroll.scrollBy({top:{ArrowUp:-70,ArrowDown:70,PageUp:-scroll.clientHeight*.85,PageDown:scroll.clientHeight*.85,Home:-scroll.scrollHeight,End:scroll.scrollHeight}[code],behavior:'auto'});
+  }
+  else if(code==='ArrowLeft'||code==='ArrowRight')relative(code==='ArrowLeft'?-1:1);
+  else if(code==='Space'&&at!==2&&at!==3&&stageMode!=='media'&&!event.target?.closest?.('button,a,[role="button"]'))primaryAction();
+  else handled=false;
+  if(handled){event.preventDefault();event.stopImmediatePropagation();}
+ }
+ window.addEventListener('keydown',key,true);
+ let swipe=null,wheelX=0,wheelTime=0,lastChange=-Infinity;
+ stage.addEventListener('pointerdown',e=>{
+  if(stageMode!=='preview'||e.button!==0||e.target.closest?.('button,a,video,iframe'))return;
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  try{stage.setPointerCapture(e.pointerId);}catch{}
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>5){stage.dataset.gesturing='true';const scale=stage.clientWidth/Math.max(1,stage.getBoundingClientRect().width);stage.style.setProperty('--sd-drag-x',Math.max(-42,Math.min(42,dx*scale*.24))+'px');}
+ });
+ function endSwipe(e){
+  if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,threshold=Math.max(22,stage.getBoundingClientRect().width*.09);
+  swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');
+  if(e.type==='pointerup'&&Math.abs(dx)>threshold&&Math.abs(dx)>Math.abs(dy)*1.35)relative(dx<0?1:-1);
+ }
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(t,endSwipe);
+ stage.addEventListener('wheel',e=>{
+  if(stageMode!=='preview')return;const dx=e.shiftKey?e.deltaY:e.deltaX;
+  if(!dx||!e.shiftKey&&Math.abs(dx)<=Math.abs(e.deltaY)*1.2)return;
+  e.preventDefault();const now=performance.now();if(now-wheelTime>200)wheelX=0;wheelTime=now;
+  wheelX+=dx*(e.deltaMode===1?16:e.deltaMode===2?120:1);
+  if(Math.abs(wheelX)>=65&&now-lastChange>340){relative(Math.sign(wheelX));wheelX=0;lastChange=now;}
+ },{passive:false});
  function paintGate(){
   enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đang dựng ','Preparing ')+gateState.progress+'%':say('Khám phá đảo ↗','Explore island ↗');
   enter.disabled=gateState.requested&&!gateState.ready;
@@ -67,6 +113,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   me.textContent='01 '+say('Hồ sơ','Profile');me.title=say('Xem hồ sơ','View profile');
   centre.textContent=viewMode===0?'▦ '+say('Ba màn','All'):'⤢ '+say('Màn chính','Focus');
   read.textContent='03 README';lang.textContent=language()==='en'?'EN / VI':'VI / EN';
+  hints.textContent=say('←→ DỰ ÁN · 0–3 MÀN','←→ WORK · 0–3 VIEW');
   for(const [b,index] of [[me,2],[centre,0],[read,3]])b.setAttribute('aria-pressed',String(viewMode===index));
   for(const b of root.querySelectorAll('[data-editorial-focus]'))b.textContent=viewMode===Number(b.dataset.editorialFocus)?'02 ↗':'⤢';
   if(work){const inline=work.clip||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
@@ -137,7 +184,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    const option=el('option',null,item.name);option.value=item.id;groups.get(category).append(option);
   }
  }
- function paintLeft(){mountRadialProfile(left,work,person,focusScreen,radialState);}
+ function paintLeft(){radialControl=mountRadialProfile(left,work,person,focusScreen,radialState);}
  function paintRight(){mountEditorialReadme(right,work,focusScreen);}
  function infoBody(){
   const w=localWork(work),article=el('article','sd-article');article.append(heading(say('TÁC PHẨM','WORK')),el('h2',null,w.name));
@@ -261,5 +308,5 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   }
  }
  setSizes(false);render();
- return {render,project,setVisible,suspend,relative,changeView,setGate,dispose(){if(dead)return;setVisible(false);dead=true;revision++;stopPlayer();root.remove();style.remove();editorial.remove();document.body.classList.remove('spatial-deck-live');}};
+ return {render,project,setVisible,suspend,relative,changeView,setGate,dispose(){if(dead)return;setVisible(false);dead=true;revision++;window.removeEventListener('keydown',key,true);stopPlayer();root.remove();style.remove();editorial.remove();document.body.classList.remove('spatial-deck-live');}};
 }

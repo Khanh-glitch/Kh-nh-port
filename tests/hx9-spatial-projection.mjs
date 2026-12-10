@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {matrixForQuad} from '../assets/immersive/src/spatial-projection.js';
-import {readmeSections,workflowItems,orbitPoint} from '../assets/immersive/src/editorial-instruments.js';
+import {readmeSections,workflowItems,orbitPoint,orbitSlots} from '../assets/immersive/src/editorial-instruments.js';
 import {readFileSync} from 'node:fs';
 for(const q of [
  [{x:10,y:20},{x:610,y:20},{x:610,y:300},{x:10,y:300}],
@@ -24,7 +24,7 @@ const deck=read('assets/immersive/src/spatial-deck.js');
 assert.doesNotMatch(deck,/getContext\(['"]2d|CanvasTexture|requestAnimationFrame/);
 assert.match(deck,/matrixForQuad\(q,w,h\)/);
 assert.match(deck,/video\.playsInline=true/);
-assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit3/);
+assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit4/);
 console.log('HX9_SPATIAL_PROJECTION_PASS: exact perspective corners, native controls, canvas-free recruiter triad, no hover camera');
 
 for(const key of ['heroes','ripple','apex','ragnarok'])for(const suffix of ['','-vi']){
@@ -49,3 +49,11 @@ assert.match(compiled('scene/Player'),/KeyU' && !e\.repeat/);
 assert.match(compiled('scene/Products'),/liveApp === i && !!a.live/);
 assert.doesNotMatch(compiled('ui/LiveApp'),/position:\s*['"]fixed/);
 console.log('HX9_EDITORIAL_INSTRUMENTS_PASS: orbit bounds, real README sections in both locales, workflow, no normal 2D overlay, on-demand island chrome');
+
+assert.deepEqual(orbitSlots(1,0),[45]);
+assert.deepEqual(orbitSlots(2,0),[25,65]);assert.deepEqual(orbitSlots(2,1),[25,65]);
+for(let n=3;n<=20;n++)for(let i=0;i<n;i++){const slots=orbitSlots(n,i);assert.equal(slots[i],45);assert.deepEqual(slots.filter(x=>x!==null).sort((a,b)=>a-b),[10,45,80]);}
+const instruments=read('assets/immersive/src/editorial-instruments.js');
+assert.match(instruments,/mountReadme\(article,doc\)/);assert.doesNotMatch(instruments,/function index\(\)|function open\(i\)/);
+assert.match(deck,/addEventListener\('keydown',key,true\)/);assert.match(deck,/removeEventListener\('keydown',key,true\)/);
+console.log('HX9_ORBIT_IV_PASS: symmetric short arcs, complete README, contextual keyboard lifecycle');
