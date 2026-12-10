@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { cloneDrawableForPrewarm, isLiveSdfText } from './prewarm-materials'
 
 /**
  * The cold-activation hitch survived V2 because compileAsync only prepared
@@ -219,7 +220,7 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
       const chosen = new Map<string, THREE.Mesh>()
       for (const root of roots) root!.traverse(obj => {
         const mesh = obj as THREE.Mesh
-        if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh) return
+        if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh || isLiveSdfText(obj)) return
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
         const mat = mats.find(m => m?.userData?.orbitaMaterialize)
         if (!mat) return
@@ -243,7 +244,8 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         lights.push(copy)
       })
       for (const mesh of chosen.values()) {
-        const proxy = mesh.clone(false)
+        const proxy = cloneDrawableForPrewarm(mesh)
+        if (!proxy) continue
         proxy.position.set(0,0,0)
         proxy.rotation.set(0,0,0)
         proxy.scale.setScalar(1)
@@ -367,7 +369,8 @@ export function ShowcaseWarmup({ arenaState }: { arenaState: { mode: string } })
         const m = object as THREE.Mesh
         const sprite = object as THREE.Sprite
         if (!m.isMesh && !sprite.isSprite) return
-        const proxy = object.clone(false) as THREE.Object3D
+        const proxy = cloneDrawableForPrewarm(object)
+        if (!proxy) return // Live SDF labels prepare their own atlas and materials.
         if (info.deepWorldPrewarm) {
           // Private clones share source geometry, original materials and actual
           // world transforms; unlike a zeroed 96px proxy, this renders the same
