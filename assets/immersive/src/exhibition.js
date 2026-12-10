@@ -18,7 +18,7 @@ import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-spatial1';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit3';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1768,8 +1768,8 @@ export function createExhibition(renderer) {
   const interactive = [];
   const canvas = renderer?.domElement ?? null;
   let spatial=null;
-  const deck = recruiter ? createDeckUI(deckCatalog,()=>workById(triad.state.selected),id=>triad.select(id),()=>window.dispatchEvent(new Event("orbita-hx9-enter")),()=>{triad.deckPainter.pause();spatial?.suspend();},spatialRecruiter?{focus:()=>window.dispatchEvent(new CustomEvent("orbita-screen-focus-request",{detail:mode===0?"all":0}))}:null) : null;
-  if(spatialRecruiter)spatial=createSpatialDeck({catalog:deckCatalog,getWork:()=>workById(triad.state.selected),choose:id=>triad.select(id),canvas});
+  const deck = recruiter && !spatialRecruiter ? createDeckUI(deckCatalog,()=>workById(triad.state.selected),id=>triad.select(id),()=>window.dispatchEvent(new Event("orbita-hx9-enter")),()=>{triad.deckPainter.pause();spatial?.suspend();},spatialRecruiter?{focus:()=>window.dispatchEvent(new CustomEvent("orbita-screen-focus-request",{detail:mode===0?"all":0}))}:null) : null;
+  if(spatialRecruiter)spatial=createSpatialDeck({catalog:deckCatalog,getWork:()=>workById(triad.state.selected),choose:id=>triad.select(id),canvas,person:portfolio.person,launch:()=>window.dispatchEvent(new Event('orbita-hx9-enter')),focus:index=>window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:index}))});
   triad.onDeck = action=>{
     const w=workById(triad.state.selected);
     if(action==="show"&&w?.kind==="video")return triad.deckPainter.toggle(w,()=>deck?.open("show"));
@@ -1918,6 +1918,7 @@ export function createExhibition(renderer) {
   let mode = 'dock';
   let selected = triad.state.selected;
   let gate = { ready: triad.state.islandReady, progress: triad.state.islandProgress, status: IS_EMBEDDED ? 'rendering-space' : 'ready' };
+  spatial?.setGate(gate.ready,gate.progress,gate.status);
   // One gesture, one job (laptop):
   //   cockpit  - no cursor at all; E opens the three displays; Enter/J launches
   //   displays - the cursor appears; a display under it leans the eye in;
@@ -2326,6 +2327,7 @@ export function createExhibition(renderer) {
   const onCameraMode = event => {
     mode = event.detail ?? 'dock';
     deck?.setView?.(mode);
+    spatial?.changeView(mode);
     triad.lite?.setFocused(mode === 0);
     if (mode !== 0) litePointerId = null;
     pairKey = '';
@@ -2354,6 +2356,7 @@ export function createExhibition(renderer) {
     if (next.ready === gate.ready && next.progress === gate.progress && next.status === gate.status) return;
     gate = next;
     triad.setIslandGate(next.ready, next.progress, next.status);
+    spatial?.setGate(next.ready,next.progress,next.status);
     syncA11y();
   }
   function prepare() {

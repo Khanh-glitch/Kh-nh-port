@@ -262,7 +262,7 @@ export function Player() {
           return
         }
         if (e.code === 'KeyI' && !s.panel) openPanel('about')
-        if (e.code === 'KeyM') {
+        if (e.code === 'KeyU' && !e.repeat) {
           s.setMuted(!s.muted)
           audio.setMuted(!s.muted)
         }

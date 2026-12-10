@@ -15,7 +15,7 @@ import { ISLAND_FACTS, PANELS } from '../content'
 // anything new in this file carries its own inline style instead of trusting a
 // class name to exist.
 const PANEL_BOX: React.CSSProperties = {
-  position: 'absolute', left: 20, bottom: 176, zIndex: 30,
+  position: 'absolute', right: 16, top: 166, zIndex: 30,
   width: 'min(86vw, 300px)', maxHeight: '62vh', overflowY: 'auto',
   padding: 14, borderRadius: 16, pointerEvents: 'auto',
   border: '1px solid rgba(255,255,255,0.15)',
@@ -461,7 +461,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         assembly, and the visitor used to have no way to stop waiting for the
         part he did not ask for. This appears only when the island has really
         painted, so it can never skip into an empty scene. */}
-    {islandReady && !failure && !retiring && !(shipSlow && fallbackRequested && !spacePainted.current) && (
+    {islandReady && !spacePainted.current && !failure && !retiring && !(shipSlow && fallbackRequested && !spacePainted.current) && (
       <div className="absolute z-40 flex flex-col items-center" style={{ bottom: 22, left: '50%', transform: 'translateX(-50%)', gap: 6 }}>
         <button onClick={enterReadyIsland}
           style={{ ...BTN_PRIMARY, padding: '11px 20px' }}>
@@ -584,6 +584,7 @@ function Hud() {
   const touch = useStore((s) => s.touch)
   const panel = useStore((s) => s.panel)
   const paused = useStore((s) => s.paused)
+  const liveApp = useStore((s) => s.liveApp)
   // A visible cursor is the aiming device; a crosshair beside it points at
   // nothing. It comes back the moment the pointer is locked again.
   const freeMouse = useStore((s) => s.freeMouse)
@@ -594,7 +595,7 @@ function Hud() {
   // camera chui qua mặt quả cầu; ra thì tối suốt chặng lùi.
   const flash = useOrbVisit((s) => s.flash)
   const veil = visit === 'leaving' || flash
-  const active = !panel && !paused && !focus && visit === 'out'
+  const active = !panel && !paused && !focus && liveApp == null && visit === 'out'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -606,8 +607,8 @@ function Hud() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  // A panel covers the same corner; the index never competes with it.
-  useEffect(() => { if (panel) setIndexOpen(false) }, [panel])
+  // Close the index on every immersive mode transition.
+  useEffect(() => { if (!active) setIndexOpen(false) }, [active])
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 text-white">
@@ -640,19 +641,19 @@ function Hud() {
       )}
       {/* The world itself carries the owner identity; no fixed corner branding. */}
       {/* Navigation stays in the scene; no persistent keyboard HUD. */}
-      <div className="absolute bottom-5 left-5" style={{ opacity: focus ? 0 : 1, transition: 'opacity 300ms' }}>
+      {active && (indexOpen || touch) && <div style={{ position:'absolute', top:16, right:16, pointerEvents:'none' }}>
         <button
           onClick={() => setIndexOpen((v) => !v)}
           className="block"
           style={{ pointerEvents: 'auto' }}
           aria-label="Mở mục lục đảo"
         >
-          <Minimap mark={mark} />
+          {indexOpen ? <Minimap mark={mark} /> : <span style={{ display:'grid', placeItems:'center', width:42, height:42, border:'1px solid #94c6d788', background:'#0b1926aa', borderRadius:4, fontSize:20 }}>⌖</span>}
           <span className="block text-center text-[10px] tracking-[0.25em] text-white/45" style={{ marginTop: 4 }}>
             {touch ? 'MỤC LỤC' : 'M · MỤC LỤC'}
           </span>
         </button>
-      </div>
+      </div>}
       {active && indexOpen && (
         <IslandIndex mark={mark} onMark={setMark} onClose={() => setIndexOpen(false)} />
       )}
@@ -698,54 +699,7 @@ export function PanelView() {
         </li>)}</ul>
         <button type="button" onClick={() => setReading(false)} style={{ ...BTN, background:'#142a39' }}>ẨN BẢN ĐỌC</button>
       </section>}
-      {/* The way out has to be findable while the card is up. The old control
-          was a 24-pixel-tall `ESC ✕` in the corner: the owner pressed E, saw
-          panels and a returned cursor, and could not find it. This one says what
-          it does in words, is big enough for a thumb, and repeats the keys. */}
-      <div
-        style={{
-          position: 'absolute',
-          right: 16,
-          top: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: 6,
-          pointerEvents: 'none',
-        }}
-      >
-        <button
-          onClick={() => closePanel(true)}
-          aria-label="Đóng hồ sơ (Esc hoặc E)"
-          style={{
-            pointerEvents: 'auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            minHeight: 44,
-            borderRadius: 999,
-            border: '1px solid rgba(255,255,255,0.5)',
-            background: 'rgba(6,9,20,0.86)',
-            color: 'rgba(255,255,255,0.95)',
-            padding: '10px 18px',
-            fontSize: 13,
-            fontWeight: 700,
-            letterSpacing: '0.14em',
-            cursor: 'pointer',
-            backdropFilter: 'blur(6px)',
-          }}
-        >
-          ĐÓNG <span aria-hidden="true">✕</span>
-        </button>
-        <span style={{
-          color: 'rgba(255,255,255,0.6)',
-          fontSize: 11,
-          letterSpacing: '0.12em',
-          textShadow: '0 1px 6px rgba(0,0,0,0.8)',
-        }}>
-          ESC hoặc E
-        </span>
-      </div>
+      <button type="button" className="sr-only" onFocus={() => setReading(true)} onClick={() => closePanel(true)}>Đóng hồ sơ (Esc hoặc E)</button>
     </div>
   )
 }
@@ -782,7 +736,11 @@ function TouchControls() {
   const panel = useStore((s) => s.panel)
   const knob = useRef<HTMLDivElement>(null)
   const origin = useRef<{ x: number; y: number; id: number } | null>(null)
-  const active = touch && phase === 'playing' && !panel
+  const liveApp = useStore((s) => s.liveApp)
+  const paused = useStore((s) => s.paused)
+  const focus = useShow((s) => s.focus)
+  const visit = useOrbVisit((s) => s.mode)
+  const active = touch && phase === 'playing' && !panel && !paused && liveApp == null && !focus && visit === 'out'
   useEffect(() => {
     if (active) return
     origin.current = null
@@ -804,10 +762,10 @@ function TouchControls() {
   }
   const key = (code: string, down: boolean) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }))
   return (
-    <div className="absolute inset-0 z-30 select-none">
+    <div className="absolute inset-0 z-30 select-none" style={{pointerEvents:'none'}}>
       <div
         className="absolute bottom-8 left-6 h-32 w-32 rounded-full border border-white/25 bg-white/5 backdrop-blur-sm"
-        style={{ touchAction: 'none' }}
+        style={{ touchAction: 'none', pointerEvents:'auto' }}
         onPointerDown={(e) => {
           origin.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
           ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
@@ -826,7 +784,7 @@ function TouchControls() {
       >
         <div ref={knob} className="pointer-events-none absolute left-1/2 top-1/2 -ml-7 -mt-7 h-14 w-14 rounded-full bg-white/30 shadow-[0_0_20px_rgba(255,255,255,0.4)]" />
       </div>
-      <div className="absolute bottom-10 right-6 flex flex-col gap-3">
+      <div className="absolute bottom-10 right-6 flex flex-col gap-3" style={{pointerEvents:'auto'}}>
         <button
           aria-label="Mở hồ sơ hạng mục đang ngắm"
           className="h-14 w-14 rounded-full border border-white/30 bg-white/15 text-sm font-bold text-white backdrop-blur-md active:scale-95"

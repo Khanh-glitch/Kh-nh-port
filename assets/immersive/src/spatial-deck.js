@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {file,localWork,projectStage,categories} from './recruiter-catalog.js';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
-import {language,say} from './deck-locale.js';
+import {language,say,setLocale} from './deck-locale.js';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit3';
 import {matrixForQuad} from './spatial-projection.js?v=1210-spatial1';
 
 // The live WebGL camera projects the original physical glass, not a second
@@ -18,9 +19,10 @@ function img(name,cls,alt=''){
 function append(parent,...nodes){for(const n of nodes)if(n)parent.append(n);return parent;}
 function heading(text){return el('div','sd-eyebrow',text);}
 
-export function createSpatialDeck({catalog,getWork,choose,canvas}){
+export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,focus}){
  const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-spatial1',import.meta.url).href;
  document.head.append(style);
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit3',import.meta.url).href;document.head.append(editorial);
  const root=el('div','hx9-spatial-deck');root.hidden=true;root.setAttribute('aria-label','MENNIVERSE');
  const panels=new Map();
  for(const i of indexes){
@@ -46,7 +48,31 @@ export function createSpatialDeck({catalog,getWork,choose,canvas}){
  const foot=el('footer','sd-foot'),count=el('span','sd-count');
  const primary=btn('',primaryAction,'sd-button sd-primary'),details=btn('',()=>setStage(stageMode==='info'?'preview':'info'));
  const original=el('a','sd-button sd-source');original.target='_blank';original.rel='noopener noreferrer';
- foot.append(count,primary,details,original);main.append(head,stage,foot);
+ const radialState={mode:2};let viewMode='dock',gateState={ready:false,progress:0,requested:false};
+ const focusScreen=index=>focus(viewMode===index?(index===0?'all':0):index);
+ const me=btn('01',()=>focusScreen(2),'ed-command'),centre=btn('02',()=>focusScreen(0),'ed-command'),read=btn('03',()=>focusScreen(3),'ed-command');
+ const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command'),enter=btn('',()=>launch(),'ed-command ed-launch');
+ const direct=btn('',()=>primaryAction(),'ed-command');
+ foot.append(me,centre,read,lang,count,direct,enter);main.append(head,stage,foot);
+ function paintGate(){
+  enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đang dựng ','Preparing ')+gateState.progress+'%':say('Khám phá đảo ↗','Explore island ↗');
+  enter.disabled=gateState.requested&&!gateState.ready;
+  enter.style.setProperty('--ed-progress',gateState.progress+'%');
+ }
+ function setGate(ready,progress,status){
+  gateState={ready,progress:ready?100:Math.max(0,Math.min(99,Math.round(progress||0))),requested:ready||!['awaiting-request','rendering-space'].includes(status)};paintGate();
+ }
+ function changeView(mode){viewMode=mode;paintInstruments();}
+ function paintInstruments(){
+  me.textContent='01 '+say('Hồ sơ','Profile');me.title=say('Xem hồ sơ','View profile');
+  centre.textContent=viewMode===0?'▦ '+say('Ba màn','All'):'⤢ '+say('Màn chính','Focus');
+  read.textContent='03 README';lang.textContent=language()==='en'?'EN / VI':'VI / EN';
+  for(const [b,index] of [[me,2],[centre,0],[read,3]])b.setAttribute('aria-pressed',String(viewMode===index));
+  for(const b of root.querySelectorAll('[data-editorial-focus]'))b.textContent=viewMode===Number(b.dataset.editorialFocus)?'02 ↗':'⤢';
+  if(work){const inline=work.clip||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
+  paintGate();
+ }
+
  let work=null,locale='',stageMode='preview',player=null,revision=0,visible=false,compact=null,dead=false;
  let readmeOpen=false,notice='';
  const dimensions=new Map(),geometryCache=new WeakMap(),lastTransforms=new Map();
@@ -100,6 +126,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas}){
   if(src){original.href=src;original.textContent=work.kind==='play'?say('Mở game ↗','Open game ↗'):say('Bản gốc ↗','Original ↗');}
   else original.removeAttribute('href');
   for(const p of panels.values())p.style.setProperty('--sd-tone',work.color||'#a5d9c2');
+  paintInstruments();
  }
  function fillSelector(){
   select.replaceChildren();
@@ -110,65 +137,17 @@ export function createSpatialDeck({catalog,getWork,choose,canvas}){
    const option=el('option',null,item.name);option.value=item.id;groups.get(category).append(option);
   }
  }
- function paintLeft(){
-  const w=localWork(work),profile=el('div','sd-profile');
-  const photo=img('portrait.webp','sd-portrait','Lê Quốc Khánh');
-  const copy=el('div','sd-profile-copy');
-  copy.append(heading(say('01 / NGƯỜI SÁNG TẠO','01 / CREATOR')),el('h2',null,'Lê Quốc Khánh'),
-   el('p',null,say('Thiết kế trải nghiệm · Sản xuất sáng tạo','Experience design · Creative production')));
-  append(profile,photo,copy);
-  const project=el('div','sd-left-work');
-  const cover=img(w.cover||w.jacket||w.image,'sd-cover',w.name);
-  const notes=el('div','sd-left-copy');notes.append(heading(say('VAI TRÒ TRONG DỰ ÁN','PROJECT ROLE')));
-  for(const role of authorRoles(w).slice(0,3))notes.append(el('p','sd-role',role));
-  append(project,cover,notes);
-  const contact=el('a','sd-contact','mencan308@gmail.com');contact.href='mailto:mencan308@gmail.com';
-  left.replaceChildren(profile,project,contact);
- }
- function paintRight(){
-  const w=localWork(work);
-  const section=el('div','sd-right-scroll');
-  section.append(heading(say('03 / ĐÓNG GÓP','03 / CONTRIBUTIONS')),el('h2',null,w.name));
-  if(w.summary)section.append(el('p','sd-summary',w.summary));
-  if(w.points?.length){
-   const list=el('ul','sd-evidence');
-   for(const line of w.points.slice(0,3))list.append(el('li',null,line));
-   section.append(list);
-  }else if(w.role)section.append(el('p','sd-role',w.role));
-  if(w.outcome)section.append(el('p','sd-outcome',w.outcome));
-  const actions=el('div','sd-right-actions');
-  actions.append(btn(say('Hồ sơ trên màn 02 →','Dossier on screen 02 →'),()=>setStage('info'),'sd-button sd-primary'));
-  append(actions,out(say('Tư liệu gốc','Original reference'),sourceOf(w)));
-  right.replaceChildren(section,actions);
- }
+ function paintLeft(){mountRadialProfile(left,work,person,focusScreen,radialState);}
+ function paintRight(){mountEditorialReadme(right,work,focusScreen);}
  function infoBody(){
-  const w=localWork(work),article=el('article','sd-article');
-  article.append(heading(say('HỒ SƠ DỰ ÁN','PROJECT DOSSIER')),el('h2',null,w.name));
-  if(w.role)article.append(el('p','sd-role',w.role));
+  const w=localWork(work),article=el('article','sd-article');article.append(heading(say('TÁC PHẨM','WORK')),el('h2',null,w.name));
   if(w.summary)article.append(el('p',null,w.summary));
-  if(w.points?.length){const list=el('ul','sd-evidence');for(const p of w.points)list.append(el('li',null,p));article.append(list);}
-  if(w.outcome)article.append(el('p','sd-outcome',w.outcome));
-  const links=el('div','sd-info-links'),used=new Set();
+  const links=el('div','sd-info-links'),seen=new Set();
   for(const l of [{url:w.showcase,label:say('README gốc','Original README')},{url:w.source,label:w.sourceLabel||say('Tư liệu gốc','Original source')},...(w.links||[])]){
-   const url=safe(l.url);if(!url||used.has(url))continue;used.add(url);
-   append(links,out(typeof l.label==='string'?l.label:say('Tư liệu','Reference'),url));
+   const u=safe(l.url);if(!u||seen.has(u))continue;seen.add(u);append(links,out(typeof l.label==='string'?l.label:say('Tư liệu','Reference'),u));
   }
   if(links.children.length)article.append(links);
-  if(w.readme){
-   const box=el('div','sd-document'),load=btn(say('Đọc README đầy đủ ↓','Read full README ↓'),()=>{
-    if(readmeOpen)return;
-    readmeOpen=true;load.disabled=true;load.textContent=say('Đang mở tài liệu…','Loading document…');
-    const token=revision;
-    documentFor(w.readme,language()).then(doc=>{
-     if(dead||token!==revision||!box.isConnected)return;
-     load.remove();
-     if(doc&&Array.isArray(doc.tree))mountReadme(box,doc);
-     else box.append(el('p',null,say('Không tải được bản đọc tại chỗ. Dùng liên kết gốc phía trên.','The inline document could not load. Use the original link above.')));
-    }).catch(()=>{if(token===revision&&box.isConnected){load.disabled=false;readmeOpen=false;load.textContent=say('Thử lại','Try again');}});
-   });
-   article.append(load,box);
-  }
-  stage.append(article);
+  article.append(btn(say('Đọc tư liệu trên màn 03 →','Read documentation on screen 03 →'),()=>focusScreen(3),'ed-command'));stage.append(article);
  }
  function failed(message){
   if(dead)return;
@@ -230,7 +209,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas}){
   work=nextWork;root.lang=locale;
   left.setAttribute('aria-label',say('Hồ sơ cá nhân','Creator profile'));
   main.setAttribute('aria-label',say('Màn 02: tác phẩm','Screen 02: project'));
-  right.setAttribute('aria-label',say('Đóng góp dự án','Project contributions'));
+  right.setAttribute('aria-label',say('Tài liệu README dự án','Project README'));
   paintLeft();paintRight();paintControls();
   if(changed||stageMode!=='media')paintStage();
  }
@@ -282,5 +261,5 @@ export function createSpatialDeck({catalog,getWork,choose,canvas}){
   }
  }
  setSizes(false);render();
- return {render,project,setVisible,suspend,relative,dispose(){if(dead)return;setVisible(false);dead=true;revision++;stopPlayer();root.remove();style.remove();document.body.classList.remove('spatial-deck-live');}};
+ return {render,project,setVisible,suspend,relative,changeView,setGate,dispose(){if(dead)return;setVisible(false);dead=true;revision++;stopPlayer();root.remove();style.remove();editorial.remove();document.body.classList.remove('spatial-deck-live');}};
 }

@@ -17,13 +17,14 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  // The chip is built on first use, never at module load: the cockpit's first
  // paint must not pay for a control nobody has asked for.
  const showExitReady=on=>{try{showExit(on);}catch{}};
- const announce=()=>{settled=false;showExitReady(mode!=='dock');window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
+ const q=new URL(location.href).searchParams,spatial=q.get('legacy')!=='1'&&q.get('deck')!=='canvas';
+ const announce=()=>{settled=false;if(!spatial)showExitReady(mode!=='dock');window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
  function setMode(next){if(!ready||warping||next===mode)return;mode=next;pair=null;dirty=true;announce();}
  // E is the only key that changes the view: cockpit ↔ three displays. A
  // visitor leaning into one display goes back to the cockpit, not through a
  // second stop he did not ask for. Moving the pointer off the glass is the way
  // back to the framed triad.
- function toggle(){setMode(mode==='dock'?'all':'dock');}
+ function toggle(){setMode(spatial?(mode===0?'all':0):(mode==='dock'?'all':'dock'));}
  // Reading hides the cockpit's own furniture, so the only sign that keys still
  // work was the returned cursor. One labelled control, visible exactly while
  // reading is on, says what it does and does it.
@@ -64,7 +65,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
-  else if(e.code==='Escape'){e.preventDefault();setMode('dock');}
+  else if(e.code==='Escape'){e.preventDefault();setMode(spatial&&mode!=='dock'&&mode!=='all'?'all':'dock');}
  };
  const message=e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ORBITA_READING_TOGGLE')toggle();};
  window.addEventListener('keydown',key,true);window.addEventListener('message',message);
