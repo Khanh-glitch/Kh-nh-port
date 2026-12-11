@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Text} from 'ship/spatialText';
-import {createCabinTour} from './cabin-tour.js?v=1210-instrument4';
+import {createCabinTour} from './cabin-tour.js?v=1211-context3';
 
 // Audited against dashboard.glb node associations (not anonymous traversal
 // order): these are the existing orange key caps below each original screen.
@@ -26,7 +26,7 @@ export function installCabinInstruments(gltf){
   mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
   const color=action===2?0x78f3d3:action===0?0x79d6ff:action===3?0xd7b3ff:action==='island'?0xffd279:0xe5f3fa;
   const width=b.max.x-b.min.x,height=b.max.y-b.min.y,z=b.max.z;
-  const plate=(w,h,col,alpha,dz)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:alpha,depthWrite:false,toneMapped:false}));m.position.z=dz;m.layers.set(1);mesh.add(m);decorations.push(m);return m;};
+  const plate=(w,h,col,alpha,dz)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:alpha,depthWrite:false,toneMapped:false}));m.position.z=dz;m.layers.set(1);m.userData.hx9Dynamic=true;mesh.add(m);decorations.push(m);return m;};
   const halo=plate(width*1.32,height*1.6,color,.4,z+.0003);
   const face=plate(width*1.1,height*1.13,color,1,z+.0005);
   const text=make(mesh,label,label==='ĐẢO'?.0058:.0085,0,0,z+.0008);text.color=0x03121d;
@@ -54,7 +54,7 @@ export function installCabinInstruments(gltf){
  window.addEventListener('message',receive);
  if(window.__orbitaCabinReadiness)receive({source:parent,origin:location.origin,data:window.__orbitaCabinReadiness});
  const tour=createCabinTour(gltf.scene,keys,strip);
- return {keys,frameTour:(camera,w,h,complete)=>tour.frame(camera,w,h,complete),tourClick:(event,camera,canvas)=>tour.click(event,camera,canvas),get touring(){return tour.active;},hover(mesh){hovered=mesh;},update(time,reduced=false){
+ return {keys,frameTour:(camera,w,h,complete)=>tour.frame(camera,w,h,complete),tourClick:(event,camera,canvas)=>tour.click(event,camera,canvas),tourHover:(event,camera,canvas)=>tour.hover(event,camera,canvas),get touring(){return tour.active;},hover(mesh){hovered=mesh;},update(time,reduced=false){
   if(fill){fill.matrixAutoUpdate=true;fill.matrixWorldAutoUpdate=true;fill.updateMatrixWorld(true);}
   for(const s of states){s.halo.matrixAutoUpdate=true;s.halo.matrixWorldAutoUpdate=true;const over=s.mesh===hovered,active=s.action===focused,help=guided.includes(s.action);
    const pulse=help && !reduced ? .5+.5*Math.sin(time*.006) : 1;

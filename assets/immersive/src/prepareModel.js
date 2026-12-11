@@ -11,6 +11,7 @@ export async function batchStaticPart(part, yieldWork, cancelled) {
     let before = 0;
     part.traverse(node => {
         if (!node.isMesh) return;
+        for(let p=node;p;p=p.parent)if(p.userData.hx9Dynamic)return;
         before++;
         const g = node.geometry, m = node.material;
         if (node.isInstancedMesh || node.isSkinnedMesh || node.children.length ||
@@ -109,6 +110,7 @@ export async function uploadPart(renderer, scene, camera, part, yieldWork, cance
     const textures = new Set(), nodes = [];
     part.traverse(node => {
         if (!node.isMesh) return;
+        for(let p=node;p;p=p.parent)if(p.userData.hx9Dynamic)return;
         nodes.push(node);
         for (const material of Array.isArray(node.material) ? node.material : [node.material])
             for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);

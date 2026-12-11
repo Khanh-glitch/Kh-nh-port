@@ -921,7 +921,7 @@ export default function SpaceScene() {
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
             const key=screenRaycaster.intersectObjects(cabinInstruments?.keys??[],false)[0];
-            if(key){cabinInstruments.activate(key.object);return;}
+            if(key){event.preventDefault();event.stopImmediatePropagation();cabinInstruments.activate(key.object);return;}
             const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
@@ -932,13 +932,15 @@ export default function SpaceScene() {
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
+            const guideHit=cabinInstruments.tourHover(event,camera,renderer.domElement);
+            if(guideHit){cabinInstruments.hover(null);renderer.domElement.style.cursor=guideHit==='button'?'pointer':'default';return;}
             const key=screenRaycaster.intersectObjects(cabinInstruments.keys,false)[0]?.object;
             cabinInstruments.hover(key??null);renderer.domElement.style.cursor=key?'pointer':'default';
         };
         const leaveCabinKeys=()=>cabinInstruments?.hover(null);
         renderer.domElement.addEventListener('pointermove',onCabinHover);
         renderer.domElement.addEventListener('pointerleave',leaveCabinKeys);
-        renderer.domElement.addEventListener('click',onScreenClick);
+        renderer.domElement.addEventListener('click',onScreenClick,true);
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
         const readingView = createReadingView(camera,screens,dockPosition,dockLook);

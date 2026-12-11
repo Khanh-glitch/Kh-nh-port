@@ -23,8 +23,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  // Dynamic CSS used to arrive AFTER setVisible/project had exposed the DOM,
  // briefly turning the native glass into an unstyled, flat profile page.
  let stylesReady=false;
- const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-tour3',import.meta.url).href;
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-tour3',import.meta.url).href;
+ const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1211-context1',import.meta.url).href;
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1211-context1',import.meta.url).href;
  const loaded=link=>new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
  Promise.all([loaded(style),loaded(editorial)]).then(()=>{stylesReady=true;},()=>{
   if(!dead)window.parent.postMessage({type:'ORBITA_SPACE_RENDERER_FAILED',reason:'instrument-styles'},location.origin);
@@ -56,16 +56,11 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  select.addEventListener('change',()=>choose(select.value));
  const chooser=el('label','sd-catalogue-picker'),chooserLabel=el('span','sd-catalogue-label');chooser.append(projectIndex,chooserLabel,select);nav.append(prev,chooser,next);head.append(title,nav);
  const stage=el('div','sd-stage');stage.tabIndex=0;stage.setAttribute('aria-label','Project preview');
- const foot=el('footer','sd-foot'),count=el('span','sd-count');
- const primary=btn('',primaryAction,'sd-button sd-primary'),details=btn('',()=>setStage(stageMode==='info'?'preview':'info'));
- const original=el('a','sd-button sd-source');original.target='_blank';original.rel='noopener noreferrer';
  const radialState={mode:0,items:{}};let lastRadialWork=null;let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
  const focusScreen=index=>focus(viewMode===index?(index===0?'all':0):index);
- const me=btn('01',()=>focusScreen(2),'ed-command'),centre=btn('02',()=>focusScreen(0),'ed-command'),read=btn('03',()=>focusScreen(3),'ed-command');
- const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command'),enter=btn('',()=>launch(),'ed-command ed-launch');
+ const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command');
  const direct=btn('',()=>primaryAction(),'ed-command');
- const hints=el('span','ed-key-hint');hints.setAttribute('aria-hidden','true');
- const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
+ const sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');nav.append(lang,direct);main.append(head,stage,sequence);
  for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
   if(root.inert)return;
@@ -127,19 +122,15 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   if(stageMode!=='preview'||e.ctrlKey)return;e.preventDefault();const now=performance.now();if(now-wheelTime>180)wheelX=0;wheelTime=now;wheelX+=wheelPixels(e,stage.clientHeight);
   if(Math.abs(wheelX)>=70&&now-lastChange>360){relative(Math.sign(wheelX));wheelX=0;lastChange=now;}
  },{passive:false});
- function paintHint(){const at=typeof viewMode==='number'?viewMode:hovered;hints.textContent=at===2?say('↑↓ NHÓM · ←→ MỤC','↑↓ GROUP · ←→ ITEM'):at===3?say('CUỘN / PGUP PGDN','SCROLL / PGUP PGDN'):stageMode==='preview'?say('VUỐT / CUỘN · SPACE','SWIPE / SCROLL · SPACE'):say('V / BACKSPACE · TRỞ VỀ','V / BACKSPACE · BACK');}
- function paintGate(){
-  enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đảo ','Island ')+gateState.progress+'% ↗':say('Khám phá đảo ↗','Explore island ↗');
-  enter.disabled=false;enter.title=gateState.ready?'':say('Nhấn một lần để vào khi sẵn sàng','Press once to enter when ready');
-  enter.style.setProperty('--ed-progress',gateState.progress+'%');
- }
+ function paintHint(){stage.setAttribute('aria-description',say('← → đổi dự án · Space mở · 1 / 2 / 3 đổi màn','← → browse · Space open · 1 / 2 / 3 focus display'));}
+
+ function paintGate(){root.dataset.islandReady=String(gateState.ready);root.dataset.islandProgress=String(gateState.progress);}
  function setGate(ready,progress,status){
   gateState={ready,progress:ready?100:Math.max(0,Math.min(99,Math.round(progress||0))),requested:ready||!['awaiting-request','rendering-space'].includes(status)};paintGate();
  }
- function changeView(mode){viewMode=mode;paintInstruments();}
+ function changeView(mode){viewMode=mode;root.dataset.view=String(mode);paintInstruments();}
  function paintInstruments(){
-  me.textContent='01';centre.textContent='02';read.textContent='03';lang.textContent=language()==='en'?'EN':'VI';me.title=say('Hồ sơ · 1','Profile · 1');centre.title=say('Màn chính · 2','Project · 2');read.title='README · 3';lang.title=say('Đổi ngôn ngữ · L','Switch language · L');for(const b of [me,centre,read,lang])b.setAttribute('aria-label',b.title);paintHint();
-  for(const [b,index] of [[me,2],[centre,0],[read,3]])b.setAttribute('aria-pressed',String(viewMode===index));
+  lang.textContent=language()==='en'?'EN':'VI';lang.title=say('Đổi ngôn ngữ · L','Switch language · L');lang.setAttribute('aria-label',lang.title);paintHint();
   for(const b of root.querySelectorAll('[data-editorial-focus]'))b.textContent=viewMode===Number(b.dataset.editorialFocus)?'02 ↗':'⤢';
   if(work){const inline=work.clip||work.embed||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
   paintGate();
@@ -190,16 +181,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   select.setAttribute('aria-label',say('Chọn dự án','Choose project'));
   select.value=work.id;
   const i=catalog.findIndex(w=>w.id===work.id)+1;
-  projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');count.textContent=String(i).padStart(2,'0')+' / '+catalog.length;ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
-  primary.textContent=stageMode==='media'||stageMode==='info'?say('← Tổng quan','← Overview'):
-   work.editing?say('▶ Click to play · Phát phim','▶ Click to play'):work.kind==='play'?say('▶ Chơi thử','▶ Play demo'):work.clip?say('▶ Click to play · Phát video','▶ Click to play'):sourceOf(work)?say('Mở tư liệu ↗','Open original ↗'):say('Xem hồ sơ','View dossier');
-  primary.hidden=stageMode==='preview'&&!work.clip&&!work.editing&&!sourceOf(work)&&!work.image;
-  details.textContent=stageMode==='info'?say('Đóng hồ sơ','Close dossier'):say('Hồ sơ','Dossier');
-  details.setAttribute('aria-pressed',String(stageMode==='info'));
-  const src=sourceOf(work);
-  original.hidden=!src;
-  if(src){original.href=src;original.textContent=work.kind==='play'?say('Mở game ↗','Open game ↗'):say('Bản gốc ↗','Original ↗');}
-  else original.removeAttribute('href');
+  projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
   for(const p of panels.values())p.style.setProperty('--sd-tone',work.color||'#a5d9c2');
   paintInstruments();
  }

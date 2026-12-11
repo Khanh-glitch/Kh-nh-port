@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react'
  * An initial fontSize is an upper bound; fitting preserves all source text.
  */
 export function PanelText({ width, height, fontSize = .2, ...props }: ComponentProps<typeof Text> & {width:number;height:number}) {
- return <Text name="station-panel-copy" userData={{panelWidth:width,panelHeight:height}} {...props} fontSize={fontSize} maxWidth={width} lineHeight={1.25} textAlign="center" anchorX={props.anchorX ?? 'center'} anchorY={props.anchorY ?? 'middle'} onSync={text=>{
+ return <Text renderOrder={11} name="station-panel-copy" userData={{panelWidth:width,panelHeight:height}} {...props} fontSize={fontSize} maxWidth={width} lineHeight={1.25} textAlign="center" anchorX={props.anchorX ?? 'center'} anchorY={props.anchorY ?? 'middle'} onSync={text=>{
   const bounds=text.textRenderInfo?.blockBounds
   if(!bounds)return
   const w=bounds[2]-bounds[0],h=bounds[3]-bounds[1]

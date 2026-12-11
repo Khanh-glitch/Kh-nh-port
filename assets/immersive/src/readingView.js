@@ -13,7 +13,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  const center=new THREE.Vector3(),normal=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),relative=new THREE.Vector3();
  const eye=dockPosition.clone(),look=dockLook.clone(),currentEye=dockPosition.clone(),currentLook=dockLook.clone(),bounds=new THREE.Box3(),rotation=new THREE.Quaternion(),corners=[];
  const worldUp=new THREE.Vector3(0,1,0);
- let readFov=58,currentReadFov=58;
+ let readFov=58,currentReadFov=58,guideSignature='';
  // The chip is built on first use, never at module load: the cockpit's first
  // paint must not pay for a control nobody has asked for.
  const showExitReady=on=>{try{showExit(on);}catch{}};
@@ -82,6 +82,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y]){const p=new THREE.Vector3(x,y,(b.min.z+b.max.z)/2).applyMatrix4(s.mesh.matrixWorld);corners.push(p);bounds.expandByPoint(p);}
   }
   if(corners.length!==indices.length*4)return null;
+  if(document.documentElement.dataset.cabinTour)for(const point of window.__orbitaCabinGuideExtent||[]){const v=new THREE.Vector3().fromArray(point);corners.push(v);bounds.expandByPoint(v);}
   bounds.getCenter(center);main.mesh.getWorldQuaternion(rotation);normal.set(0,0,1).applyQuaternion(rotation).normalize();
   relative.copy(dockPosition).sub(center);if(normal.dot(relative)<0)normal.negate();
   right.crossVectors(worldUp,normal).normalize();up.crossVectors(normal,right).normalize();
@@ -108,6 +109,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  }
  function update(f,dt,enabled,w,h){
   ready=enabled;warping=f.warp;
+  const signature=(window.__orbitaCabinGuideExtent||[]).flat().map(n=>n.toFixed(3)).join();if(signature!==guideSignature){guideSignature=signature;dirty=true;}
   if(warping&&mode!=='dock'){mode='dock';pair=null;announce();}
   if(w!==lastW||h!==lastH){dirty=true;lastW=w;lastH=h;}
   if(mode!=='dock'&&dirty&&!fit(w,h)){mode='dock';pair=null;announce();}

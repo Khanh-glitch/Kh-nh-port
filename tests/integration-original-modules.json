@@ -15,7 +15,7 @@
   "orbita/scene/Phenomena": "7797d237774cd9550524a5115e8754d1fa34fb995c46b2c1bba404f128cb7c0b",
   "orbita/scene/Piano": "f5f0bed882800d67ff52c82404c7f862e454ec2a167eeec18caca9a759165b02",
   "orbita/scene/Platform": "ffbd0bf8af993850dcf7afca661dbceb0601e49ee94a22a6c87fbcbccb1f2bdc",
-  "orbita/scene/Player": "89ffc1b16f6dcbfac3046e103c94d8fa77212515565ce4e462bcb48576c8c3ea",
+  "orbita/scene/Player": "54e9164cba6498de88a824b43c5724326165336bcd9b0805534e00a6c23ee492",
   "orbita/scene/Products": "c9d6b55241554a80c3a6ce0cf6902b55f04dc48bf70c23b78e582674a284abaa",
   "orbita/scene/RagnarokShowcase": "f5f35399969b31badc959e4d0fdeddb89d609805db4bf571f47882d4f44c34d7",
   "orbita/scene/RagnarokWeather": "2b63637c15cc682636272eac34ec8566f9ddbe52fbe98f083bb1eed6e2230cd5",
@@ -52,8 +52,8 @@
   "orbita/vng/textures": "c35dd4832ddd93a0e967a177137358f68b9ac665995254aaf394ed55e92fe416",
   "orbita/vng/types": "3719dc1ca4a735bb0ba076167feb7c5bc1cc2d83d7cebea0b50cf0be8b2e3fd0",
   "orbita/ui/Overlay": "843d8f3d940ebc6ee372969382a668b9b63363eb634137be581e38cdf11cd5bc",
-  "orbita/scene/Experience": "8734a2bd7540f7af156f141f1fdcd1dac24cd8b5c4ae6c975212d976d6804f7e",
-  "orbita/scene/Station": "a7726570112193eca33685b7676a9f0bc03b74c602e3a3a25ec21166e3611f8a",
+  "orbita/scene/Experience": "4df1c2b3d36d7667b265615fa6f0c6855d55084ba6b18e57bb038c775ffc3917",
+  "orbita/scene/Station": "6975eca7223bd79dc2de2d4f2d1f9431919a8a8bc8b124a24583fc65ec8769e6",
   "orbita/scene/Beacon": "9ef9d4a5faf6b19ff189186cf3998ed71243c21377c0a3a470332d9873a7a747",
   "orbita/scene/cinema/seatLayout": "40db48815d28846f74ef5cee6fac6ba77dfbf24b9eba2f6c20780e7cbf44592f",
   "orbita/scene/cinema/ambientFilm": "792d32737d08049064d37cfe0c7fca5ac60ed0e153328086a4434c51bd7b4383",
@@ -69,7 +69,9 @@
   "orbita/apps/MathPathApp": "b060d309715a67be7c8894719c1ae6a8dc6e6bdcf8713a97dee7f69384fc3e70",
   "orbita/apps/MenniverseApp": "934b347e4a7363de25eaa7ae310761fa579d472311190f947daf3bd95bba5af8",
   "orbita/scene/FohStation": "19f8334afdc5f94b8f8422b0d1e3e8ff03ebd5810f5b0ee70bf7f4e6166cbaee",
-  "orbita/scene/PanelText": "24d84ee51250c231f0525b5e7a1f2792c4de80fe0503227b58254148608e7601",
+  "orbita/scene/PanelText": "db93fc8075921d44339fb7205f1de8ff1e5fde13a41bb94c1c9d945ff5d5a01f",
   "orbita/scene/IslandMiniature": "dda60ad42cd52ecf3e02a033f0ecd1b635cb9e489fc8d22e6ed375e80159a9bf",
-  "orbita/scene/StationConsoles": "7be11ee9ab4f7048a39042742b84b515ccb1444287b149fae30071fdb9c1f882"
+  "orbita/scene/StationConsoles": "3f4376856c68e38e2d7d5f0f3db8e7c8803c86d6e82a4f4b2843cffbdc936b7a",
+  "orbita/scene/SpatialGlass": "d3e52a0703d1c7ba35bc5bb463843ca521ee74c811d692c114134fca5a86073d",
+  "orbita/scene/EditorialDossier": "bc28ad3d14abe3786fe4eea892b6f266ccd64ed07d225c2988b941fe9a39f100"
 }

@@ -90,12 +90,6 @@ function plazaTexture() {
   })
 }
 
-const KIOSKS = [
-  { id: 'dossier', th: Math.PI / 2, title: 'CREATOR / HỒ SƠ', hint: 'Học vấn · Thực hành · Định hướng' },
-  { id: 'directory', th: Math.PI / 2 + TAU / 3, title: 'EXPLORE / KHÁM PHÁ', hint: 'Chọn một trải nghiệm trên đảo' },
-  { id: 'network', th: Math.PI / 2 + (2 * TAU) / 3, title: 'CONNECT / KẾT NỐI', hint: 'Liên hệ và xem tác phẩm gốc' },
-]
-
 export function Station() {
   const K = kit()
   const busRef = useRef<Bus | null>(null)
@@ -186,7 +180,6 @@ export function Station() {
   useWorldColliders(ex, [
     { type: 'circle', x: 0, z: 0, r: 2.45 },
     ...Array.from({ length: N_PYLON }, (_, k) => ({ type: 'circle' as const, x: Math.sin(Math.PI / 6 + (k * TAU) / N_PYLON) * 7.6, z: Math.cos(Math.PI / 6 + (k * TAU) / N_PYLON) * 7.6, r: 0.75 })),
-    ...KIOSKS.map((k) => ({ type: 'circle' as const, x: Math.sin(k.th) * 4.7, z: Math.cos(k.th) * 4.7, r: 0.6 })),
   ])
   useEffect(() => {
     busRef.current = audio.createBus('station', worldPos(ex, 0, 2, 0), { ref: 4, rolloff: 1.2, maxDist: 70, reverb: 0.5, gain: 0.5 })

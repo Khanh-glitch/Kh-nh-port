@@ -11,6 +11,8 @@ import type { PanelId } from '../content'
 import { useSeat, seatWorld, seatBlend, seatStand, seatSit } from './Cinema'
 import { panelKeyAction } from '../ui/panelKeys'
 
+let lockRecoveryUntil=0
+
 export function requestLock() {
   const el = canvasRef.el
   const s = useStore.getState()
@@ -61,18 +63,23 @@ export function openPanel(p: PanelId) {
   const s = useStore.getState()
   s.openPanel(p)
   audio.uiOpen()
-  if (document.pointerLockElement) document.exitPointerLock()
+  // Scene-native dossiers use the existing crosshair. Never eject the cursor.
 }
 
 export function closePanel(viaClick = true) {
+  lockRecoveryUntil=performance.now()+800
   const s = useStore.getState()
   s.openPanel(null)
   audio.uiClick()
-  if (s.touch || s.freeMouse) return
+  s.setPaused(false)
+  if (s.touch || s.freeMouse || document.pointerLockElement===canvasRef.el) return
   if (viaClick) {
     requestLock()
     checkLockLater()
-  } else s.setPaused(true)
+  } else {
+    // Escape may release browser lock. The next canvas click recaptures it.
+    lockRecoveryUntil=performance.now()+800
+  }
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -153,7 +160,7 @@ export function Player() {
     }
 
     const resetInput = () => { dragging=false; moved=0; for(const k of Object.keys(keys)) keys[k]=false }
-    const canLook = () => { const s=st.getState(); return s.phase==='playing'&&!s.paused&&!s.panel&&s.liveApp==null&&useOrbVisit.getState().mode==='out' }
+    const canLook = () => { const s=st.getState(); return s.phase==='playing'&&!s.paused&&s.liveApp==null&&useOrbVisit.getState().mode==='out' }
     const onLockChange = () => {
       resetInput()
       const locked = document.pointerLockElement === el
@@ -162,7 +169,7 @@ export function Player() {
       if (locked) {
         s.setPaused(false)
       } else if (s.phase === 'playing' && !s.panel && s.liveApp == null && !s.freeMouse && !s.touch &&
-                 !useSeat.getState().seated) s.setPaused(true)
+                 !useSeat.getState().seated && performance.now()>lockRecoveryUntil) s.setPaused(true)
     }
     const onLockError = () => {
       const s = st.getState()
@@ -202,6 +209,7 @@ export function Player() {
         activate('click', hovered.current)
         return
       }
+      if(!s.freeMouse&&!s.touch&&!s.panel){requestLock();return}
       dragging = true
       moved = 0
       lx = e.clientX

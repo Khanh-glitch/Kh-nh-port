@@ -18,8 +18,8 @@ import { SPAWN, EYE } from '../layout'
 import { highGuard } from '../highGuard'
 import { perfLadder, RUNG_CONCESSIONS, type PerfRung } from '../perfLadder'
 import { RealityHost } from '../reality/RealityHost'
-import { PANELS, type PanelContent, type PanelId } from '../content'
-import { closePanel, requestLock } from './Player'
+import { type PanelContent } from '../content'
+import { requestLock } from './Player'
 import { Hit } from './Hit'
 import { openExternal, NGAY_MAI_CUE, NGAY_MAI_VIDEO_ID, HEX_MAIN_STAGE_VIDEO_SRC } from '../layout'
 import { loadYouTubeAPI, type YTPlayer } from '../stage/showState'
@@ -30,6 +30,9 @@ import { campusVideo } from '../reality/kit'
 import { FONT } from '../gfx'
 import { EXHIBITS } from '../layout'
 import { SPATIAL_FONT } from './Label'
+import { EditorialDossier } from './EditorialDossier'
+import { SpatialGlass } from './SpatialGlass'
+import { PanelText } from './PanelText'
 import { isLiveSdfText } from './prewarm-materials'
 
 function Lights({ shadowEdge = 2048 }: { shadowEdge?: 2048 | 1024 }) {
@@ -656,13 +659,11 @@ function HighGateMeter() {
 /**
  * Island dossiers are anchored spatial surfaces (FloatingPanel below). The
  * legacy painter remains here solely for the offline panel-render audit; it is
- * not mounted as the runtime interface. The new surfaces use readable DOM text
- * projected into the scene on physical 3D frames. As CSS3D, their text cannot be
- * occluded by arbitrary WebGL geometry, so the controls stay as a fallback.
+ * not mounted as the runtime interface. EditorialDossier renders live SDF type
+ * and feathered glass in the existing WebGL scene, with real Hit targets.
  */
 
 const PANEL_H = 1280
-const DISTANCE = 2.4
 
 /** A row that leads somewhere. The painter reports where it drew each one so
  *  the panel can put a real 3D target over exactly that row. */
@@ -889,107 +890,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   return y
 }
 
-// The visible dossier is scene geometry; Overlay supplies keyboard and assistive access.
-function PanelButton({ id, x, y, width, caption, accent, onClick }: {
-  id: string; x: number; y: number; width: number; caption: string; accent: string; onClick: () => void
-}) {
-  return <group position={[x, y, 0.065]}>
-    <mesh><boxGeometry args={[width, 0.18, 0.06]} /><meshStandardMaterial color="#122c3c" metalness={0.45} roughness={0.5} /></mesh>
-    <mesh position={[-width / 2 + 0.015, 0, 0.04]}><boxGeometry args={[0.018, 0.14, 0.025]} /><meshBasicMaterial color={accent} toneMapped={false} /></mesh>
-    <Text font={SPATIAL_FONT} position={[0, 0, 0.04]} fontSize={0.055} maxWidth={width - 0.06} textAlign="center" color="#f4faff">{caption}</Text>
-    <Hit id={`panel-${id}`} label={caption} hint="Chọn" maxDist={10} size={[width, 0.2, 0.15]} position={[0, 0, 0.04]} onClick={onClick} />
-  </group>
-}
-
-export function FloatingPanel() {
-  const id = useStore((s) => s.panel)
-  const { camera, size } = useThree()
-  const group = useRef<THREE.Group>(null)
-  const reveal = useRef(0)
-  const anchor = useRef({ pos: new THREE.Vector3(), rotY: 0 })
-  const [sheet, setSheet] = useState<'intro' | 'items'>('intro')
-  const [page, setPage] = useState(0)
-  const narrow = size.width < 680
-  const panel = id ? PANELS[id as PanelId] : null
-
-  useEffect(() => {
-    if (!panel) return
-    setSheet('intro')
-    setPage(0)
-    const dir = new THREE.Vector3()
-    camera.getWorldDirection(dir)
-    dir.y = 0
-    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
-    dir.normalize()
-    anchor.current.pos.set(camera.position.x + dir.x * DISTANCE, camera.position.y + 0.05, camera.position.z + dir.z * DISTANCE)
-    anchor.current.rotY = Math.atan2(dir.x, dir.z) + Math.PI
-    if (group.current) {
-      group.current.position.copy(anchor.current.pos)
-      group.current.rotation.set(0, anchor.current.rotY, 0)
-    }
-    reveal.current = 0
-  }, [panel, camera])
-
-  useFrame((_, dt) => {
-    if (!group.current || !panel) return
-    reveal.current = THREE.MathUtils.damp(reveal.current, 1, 9, dt)
-    const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 58
-    const visibleWidth = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * size.width / Math.max(1, size.height)
-    const fit = Math.min(1, visibleWidth * 0.94 / (narrow ? 1.55 : 3.05))
-    group.current.scale.setScalar((0.92 + reveal.current * 0.08) * fit)
-  })
-
-  if (!panel) return null
-  const pages = Math.max(1, Math.ceil(panel.items.length / 3))
-  const shownItems = panel.items.slice(page * 3, page * 3 + 3)
-  return (
-    <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]}>
-      {/* Solid frames and luminous rails have actual depth, independent from the text surfaces. */}
-      {(narrow ? [0] : [-0.72, 0.72]).map((x) => (
-        <group key={x} position={[x, 0, -0.08]} rotation={[0, x === 0 ? 0 : x < 0 ? 0.075 : -0.075, 0]}>
-          <mesh><boxGeometry args={[1.43, 2.03, 0.1]} /><meshStandardMaterial color="#07101d" metalness={0.7} roughness={0.3} /></mesh>
-          {[-0.73, 0.73].map((rail) => <mesh key={rail} position={[rail, 0, 0.06]}><boxGeometry args={[0.018, 1.9, 0.025]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>)}
-          <mesh position={[0, -1.04, 0.02]}><boxGeometry args={[1.05, 0.025, 0.1]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>
-        </group>
-      ))}
-      {(!narrow || sheet === 'intro') && <group position={[narrow ? 0 : -0.72, 0, 0]} rotation={[0, narrow ? 0 : 0.075, 0]}>
-        <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.87, 0.02]} anchorX="left" fontSize={0.055} maxWidth={1.2} color={panel.accent}>{panel.kicker}</Text>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.72, 0.02]} anchorX="left" anchorY="top" fontSize={0.12} maxWidth={1.22} color="#f6faff">{panel.title}</Text>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.40, 0.02]} anchorX="left" anchorY="top" fontSize={0.07} maxWidth={1.22} lineHeight={1.2} color="#dce7f1">{panel.subtitle}</Text>
-          {panel.body.map((text, i) => <Text key={i} font={SPATIAL_FONT} position={[-0.61, 0.16 - i * 0.16, 0.02]} anchorX="left" anchorY="top" fontSize={0.06} maxWidth={1.2} lineHeight={1.2} color="#bacada">{text}</Text>)}
-          {panel.stats.map((stat, i) => <group key={i} position={[-0.60, -0.15 - i * 0.18, 0.02]}>
-            <mesh position={[0, 0, 0]}><boxGeometry args={[0.018, 0.13, 0.025]} /><meshBasicMaterial color={panel.accent} /></mesh>
-            <Text font={SPATIAL_FONT} position={[0.04, 0.035, 0.02]} anchorX="left" fontSize={0.075} color={panel.accent}>{stat.v}</Text>
-            <Text font={SPATIAL_FONT} position={[0.04, -0.045, 0.02]} anchorX="left" fontSize={0.05} maxWidth={1.1} color="#b8ccd9">{stat.k}</Text>
-          </group>)}
-          {panel.action && <PanelButton id="action" x={0} y={narrow ? -0.72 : -0.82} width={1.22} caption={panel.action.label} accent={panel.accent} onClick={() => openExternal(panel.action!.url)} />}
-          {narrow && <PanelButton id="items" x={0} y={-0.94} width={1.22} caption="KHÁM PHÁ" accent={panel.accent} onClick={() => setSheet('items')} />}
-          <PanelButton id="close-intro" x={0.49} y={0.86} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
-        </Suspense>
-      </group>}
-      {(!narrow || sheet === 'items') && <group position={[narrow ? 0 : 0.72, 0, 0]} rotation={[0, narrow ? 0 : -0.075, 0]}>
-        <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-0.60, 0.85, 0.03]} anchorX="left" fontSize={0.07} color={panel.accent}>KHÁM PHÁ</Text>
-          <PanelButton id="close" x={0.49} y={0.85} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
-          {shownItems.map((item, i) => <group key={`${page}:${i}`} position={[0, 0.51 - i * 0.45, 0.035]}>
-            <mesh><boxGeometry args={[1.23, 0.38, 0.045]} /><meshStandardMaterial color="#102434" metalness={0.38} roughness={0.55} /></mesh>
-            <Text font={SPATIAL_FONT} position={[-0.56, 0.13, 0.04]} anchorX="left" fontSize={0.042} maxWidth={1.1} color={panel.accent}>{`${String(page * 3 + i + 1).padStart(2, '0')} / ${item.meta}`}</Text>
-            <Text font={SPATIAL_FONT} position={[-0.56, 0.045, 0.04]} anchorX="left" fontSize={0.075} maxWidth={1.12} color="#f6faff">{item.name}</Text>
-            {item.desc && <Text font={SPATIAL_FONT} position={[-0.56, -0.035, 0.04]} anchorX="left" anchorY="top" fontSize={0.045} maxWidth={1.12} lineHeight={1.15} color="#b5c5d3">{item.desc}</Text>}
-            {item.url && <><Text font={SPATIAL_FONT} position={[0.53, -0.13, 0.04]} anchorX="right" fontSize={0.045} color={panel.accent}>MỞ</Text><Hit id={`panel-item-${page * 3 + i}`} label={item.name} hint="Mở liên kết" maxDist={10} size={[1.23, 0.38, 0.12]} position={[0, 0, 0.04]} onClick={() => openExternal(item.url!)} /></>}
-          </group>)}
-          {narrow && <PanelButton id="intro" x={-0.4} y={-0.90} width={0.42} caption="TRỞ LẠI" accent={panel.accent} onClick={() => setSheet('intro')} />}
-          {pages > 1 && <>
-            <PanelButton id="prev" x={narrow ? 0 : -0.40} y={-0.90} width={0.30} caption="TRƯỚC" accent={panel.accent} onClick={() => setPage((page - 1 + pages) % pages)} />
-            <Text font={SPATIAL_FONT} position={[narrow ? 0.25 : 0, -0.90, 0.10]} fontSize={0.05} color="#b8ccd9">{`${page + 1} / ${pages}`}</Text>
-            <PanelButton id="next" x={0.45} y={-0.90} width={0.30} caption="TIẾP" accent={panel.accent} onClick={() => setPage((page + 1) % pages)} />
-          </>}
-        </Suspense>
-      </group>}
-    </group>
-  )
-}
+// A shared stage-inspired editorial surface, not a pair of monitor cases.
+export function FloatingPanel(){ return <EditorialDossier /> }
 
 // Hints belong to the object being looked at, not to a fixed HUD card.
 function SpatialHint() {
@@ -1012,11 +914,10 @@ function SpatialHint() {
   })
   if (!hover?.point || !hover.label || panel || paused || liveApp != null || focus || visit !== 'out' || phase !== 'playing') return null
   return <group ref={group}>
-    <mesh position={[0, 0, -0.015]}><boxGeometry args={[1.08, 0.29, 0.035]} /><meshBasicMaterial color="#071421" /></mesh>
-    <mesh position={[-0.54, 0, 0]}><boxGeometry args={[0.012, 0.27, 0.025]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
+    <SpatialGlass width={1.10} height={.29} accent="#9aead8"/>
     <Suspense fallback={null}>
-      <Text font={SPATIAL_FONT} position={[-0.48, 0.065, 0.02]} anchorX="left" fontSize={0.055} maxWidth={0.94} color="white">{hover.label.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
-      <Text font={SPATIAL_FONT} position={[-0.48, -0.045, 0.02]} anchorX="left" fontSize={0.042} maxWidth={0.94} color="#9fe9ff">{`${touch ? 'CHẠM' : 'CLICK'} · ${hover.hint || (hover.hasPanel ? 'Mở hồ sơ' : 'Tương tác')}${!touch && hover.hasPanel ? ' · E: hồ sơ' : ''}`.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
+      <PanelText font={SPATIAL_FONT} width={.90} height={.10} fontSize={.055} anchorX="left" position={[-.44,.065,.025]} color="#edf9fc">{hover.label}</PanelText>
+      <PanelText font={SPATIAL_FONT} width={.90} height={.07} fontSize={.038} anchorX="left" position={[-.44,-.055,.025]} color="#9aead8">{`${touch?'Chạm':'Click'} · ${hover.hint || (hover.hasPanel?'Xem hồ sơ · E để trở lại':'Tương tác')}`}</PanelText>
     </Suspense>
   </group>
 }
@@ -1060,14 +961,13 @@ function SpatialWelcome() {
     ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Dùng điều khiển cảm ứng'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm']]
     : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'KHÁM PHÁ', 'Click hoặc E để mở']]
   return <group ref={group}>
-    {steps.map((step, i) => <group key={step[0]} position={[(i - 1) * 0.72, 0, -Math.abs(i - 1) * 0.08]} rotation={[0, (1 - i) * 0.10, 0]}>
-      <mesh><boxGeometry args={[0.66, 0.43, 0.06]} /><meshStandardMaterial color="#071827" metalness={0.65} roughness={0.4} /></mesh>
-      <mesh position={[0, -0.22, 0.04]}><boxGeometry args={[0.62, 0.014, 0.02]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
-      <Suspense fallback={null}>
-        <Text font={SPATIAL_FONT} position={[0, 0.08, 0.04]} fontSize={0.052} maxWidth={0.58} color="#7fdcff">{`${step[0]} / ${step[1]}`}</Text>
-        <Text font={SPATIAL_FONT} position={[0, -0.07, 0.04]} fontSize={0.048} maxWidth={0.58} textAlign="center" color="#f7fbff">{step[2]}</Text>
-      </Suspense>
-    </group>)}
+    <SpatialGlass width={2.5} height={.40} accent="#9aead8"/>
+    <Suspense fallback={null}>
+      {steps.map((step,i)=><group key={step[0]} position={[(i-1)*.77,0,.025]}>
+        <PanelText font={SPATIAL_FONT} width={.68} height={.09} fontSize={.045} color="#9aead8" position={[0,.075,0]}>{step[0]+' / '+step[1]}</PanelText>
+        <PanelText font={SPATIAL_FONT} width={.68} height={.10} fontSize={.048} color="#edf9fc" position={[0,-.055,0]}>{step[2]}</PanelText>
+      </group>)}
+    </Suspense>
   </group>
 }
 

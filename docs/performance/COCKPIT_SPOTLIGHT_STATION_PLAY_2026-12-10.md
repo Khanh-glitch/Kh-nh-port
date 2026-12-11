@@ -1,5 +1,7 @@
 # Cockpit: hướng dẫn 3 nhóm · HQ theo FOH · Play của Drive
 
+> Superseded after visual review: see [Contextual spatial UI redesign](../design/CONTEXTUAL_SPATIAL_UI_REDESIGN.md). The FOH-hardware interpretation below is historical, not the current design.
+
 Revision ngày 10/12/2026, thay thế thiết kế 15 bước đã bị người dùng từ chối. Chưa merge/deploy. Kết quả cũ của hướng dẫn 15 bước **không** được dùng làm bằng chứng cho bản này.
 
 ## Sáu chỉnh sửa
