@@ -32,7 +32,7 @@ jobs:
         run: |
           node --check scripts/sync-space-first-standalone.mjs
           node scripts/sync-space-first-standalone.mjs
-          node --test tests/space-first-entry-contract.mjs
+          node --test tests/space-first-entry-contract.mjs tests/physical-display-audit.mjs
           node tests/integration-regression.mjs
           node scripts/build-pages.mjs
           cmp -s index.html dist-pages/index.html
