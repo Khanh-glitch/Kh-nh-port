@@ -1,5 +1,5 @@
 import {language as deckLanguage,setLocale,observeLocale,say} from './deck-locale.js';
-import {authorRoles} from './readme-reader.js';
+import {authorRoles} from './readme-reader.js?v=readme-ae6831fc3a977e9f';
 /* HX-9 · TRIAD DISPLAY SYSTEM
    The six physical GLB display surfaces are CanvasTextures painted from the
    owner's own portfolio (`redesign-cockpit-display-system`): identity, selected
@@ -18,7 +18,7 @@ import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js?v=orientation6';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-tour3';
-import { createSpatialDeck } from './spatial-deck.js?v=orientation6';
+import { createSpatialDeck } from './spatial-deck.js?v=readme-ae6831fc3a977e9f';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1951,7 +1951,7 @@ export function createExhibition(renderer) {
         `<li><a href="https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm" target="_blank" rel="noopener noreferrer">Bản Giao Hưởng Xanh · Báo Người Lao Động ↗</a></li></ul>` +
         `<p>Phát bản thu gốc và chọn đoạn muốn nghe.</p>` +
         `<button type="button" data-lite-track="0">Nếu Ngày Mai · phát bản thu</button> <button type="button" data-lite-track="1">Mùa Hạ Thứ 18 · phát bản thu</button> <button type="button" data-lite-audio>Phát / tạm dừng bản thu</button> <label>Tua bài <input type="range" min="0" max="63" value="0" data-lite-seek></label>` +
-        `<p>Heroes Assemble: video gameplay 1v1 từ bản demo trước, không có âm thanh và không phải toàn bộ game. Khánh lên ý tưởng, chia hệ thống, thiết kế và chơi thử; AI hỗ trợ tạo sản phẩm.</p><button type="button" data-lite-heroes-video>Phát / tạm dừng video Heroes Assemble</button>` +
+        `<p>Heroes Assemble: video gameplay do tác giả cung cấp, không phải toàn bộ game. Khánh lên ý tưởng, chia hệ thống, thiết kế và chơi thử; AI hỗ trợ tạo sản phẩm.</p><button type="button" data-lite-heroes-video>Phát / tạm dừng video Heroes Assemble</button>` +
         `<p>Timeline video là mô phỏng bằng ảnh.</p><label>Tua timeline <input type="range" min="0" max="100" value="0" data-lite-video="time"></label> <label>So sánh màu <input type="range" min="2" max="98" value="50" data-lite-video="split"></label>` +
         `<p><a href="./lite/index.html" target="_blank" rel="noopener noreferrer">Mở bản 2D đầy đủ để dùng bằng bàn phím hoặc công nghệ hỗ trợ ↗</a></p>` +
         `<p><a href="mailto:mencan308@gmail.com">mencan308@gmail.com</a></p>`;

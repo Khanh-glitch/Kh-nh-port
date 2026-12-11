@@ -1,0 +1,28 @@
+{
+  "scope": "Actual Cinema/Player/architecture and native keyboard/DOM clicks. Cross-origin provider fixture proves trusted Play receipt and explicit Back restores locked programme. NOT actual Drive playback/permission/decoding certification.",
+  "before": {
+    "locked": true,
+    "free": false,
+    "chooser": true
+  },
+  "active": {
+    "locked": false,
+    "free": true,
+    "paused": false,
+    "chooser": false
+  },
+  "clicks": [
+    {
+      "type": "qa-provider-play",
+      "trusted": true
+    }
+  ],
+  "returned": {
+    "locked": true,
+    "free": false,
+    "paused": false,
+    "seated": true,
+    "chooser": true
+  },
+  "errors": []
+}

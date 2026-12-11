@@ -40,11 +40,11 @@ const images = {
  'que-qua-quao':'que-qua-quao.webp','apex-chaos':'deck-apex.webp','mot-chut-yeu-thuong-3':'mot-chut-yeu-thuong-3.webp',
  'mathpath':'mathpath.webp','china-town':'china-town.webp','neu-ngay-mai':'neu-ngay-mai.webp',
  'live-performance':'live-performance.webp','prompt-to-play-vnggames':'prompt-to-play-vnggames.webp',
- 'ragnarok-the-last-island':'deck-soul.webp'
+ 'ragnarok-the-last-island':'ragnarok-gameplay-v2.webp'
 };
 const games = {
  'apex-chaos': {kind:'play',jacket:'theatre-apex-cover.webp', target:'https://apex-chaos.pages.dev/', readme:'apex',showcase:'https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE'},
- 'ragnarok-the-last-island': {kind:'video', clip:'deck-soul.mp4',silent:true,readme:'ragnarok',jacket:'theatre-ragnarok-cover.webp',showcase:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND'}
+ 'ragnarok-the-last-island': {kind:'video', clip:'ragnarok-gameplay-v2.mp4',silent:false,readme:'ragnarok',jacket:'theatre-ragnarok-cover.webp',showcase:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND'}
 };
 const newWorks = [
  {id:'heroes-assemble', name:'Heroes Assemble', type:'games-interactive', color:'#a5d99f', year:'2026',
@@ -55,7 +55,7 @@ const newWorks = [
   points:['Thiết kế chuỗi đánh xác nhận đòn trúng để mở cửa sổ dùng tuyệt kỹ.',
   'Dựng góc máy và hiệu ứng để cú ra chiêu đọc được mà không tách rời trận đấu.',
   'Thử lại các nhịp đánh, góc quay và khả năng nhìn rõ hiệu ứng trên từng cảnh.'],
-  image:'deck-heroes-duel.webp', jacket:'theatre-heroes-cover.webp', clip:'deck-heroes-duel.mp4', silent:true, kind:'video', readme:'heroes',
+  image:'heroes-gameplay-v2.webp', jacket:'theatre-heroes-cover.webp', clip:'heroes-gameplay-v2.mp4', silent:false, kind:'video', readme:'heroes',
   source:driveFilmUrl(EDITING_TRAILERS[0].driveId), sourceLabel:'Xem trailer đầy đủ' },
  {id:'ripple', name:'RIPPLE', type:'games-interactive', color:'#8fd7ff', year:'2026',
   tagline:'Puzzle vật lý · Chơi trên trình duyệt', hook:'Một lần chạm. Cả mặt nước lên tiếng',

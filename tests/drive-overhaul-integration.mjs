@@ -13,7 +13,8 @@ for(const p of ['index.html','assets/immersive/index.html','dist-pages/index.htm
  assert.doesNotMatch(read(p),/rocket-loader|data-cf-settings|__cf_email__|data-cf-modified/,'Do not ship Cloudflare-rewritten snapshot HTML: '+p)
 }
 const root=read('dist-pages/index.html'),map=JSON.parse(root.match(/<script id="orbita-embedded-map" type="application\/json">([\s\S]*?)<\/script>/)[1])
-assert.equal(Object.keys(map).length,97,'96 original modules plus shared voice bridge; abandoned Drive player removed')
+assert.equal(Object.keys(map).length,100,'96 original modules plus voice, playable cover, local frame input and interaction picker; abandoned Drive player removed')
+for(const id of ['scene/playableCover','scene/localFrameInput','scene/interactionPicking'])assert(map['orbita/'+id],'Include reviewed project activation module: '+id)
 assert(map['orbita/voice'],'Include the recorded-voice bridge')
 const decode=id=>Buffer.from(map['orbita/'+id].split(',')[1],'base64').toString('utf8')
 assert.match(decode('scene/Player'),/document\.activeElement\.blur\(\)/)

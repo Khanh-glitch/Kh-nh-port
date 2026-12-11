@@ -390,7 +390,7 @@ export const ISLAND_PROJECTS = [
       "Thử lại các nhịp đánh, góc quay và khả năng nhìn rõ hiệu ứng trên từng cảnh."
     ],
     "outcome": "",
-    "image": "deck-heroes-duel.webp",
+    "image": "heroes-gameplay-v2.webp",
     "source": "https://drive.google.com/file/d/1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx/view",
     "target": "",
     "links": [],
@@ -441,7 +441,7 @@ export const ISLAND_PROJECTS = [
       "Thiết kế và thử nghiệm các vòng chơi sinh tồn"
     ],
     "outcome": "Đang phát triển. Video gameplay và hồ sơ thiết kế có thể xem trong MENNIVERSE.",
-    "image": "deck-soul.webp",
+    "image": "ragnarok-gameplay-v2.webp",
     "source": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
     "target": "",
     "links": [

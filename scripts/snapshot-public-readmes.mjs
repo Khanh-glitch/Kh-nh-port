@@ -1,3 +1,5 @@
+// Legacy offline importer. For current pinned GitHub README sync, use
+// scripts/sync-public-readmes.mjs (also refreshes images and locale fallbacks).
 import fs from 'node:fs/promises';
 import P from 'node:path';
 import {pathToFileURL} from 'node:url';

@@ -1,0 +1,138 @@
+{
+  "source": {
+    "driveId": "1iwY_iUwT5SGKoVNqMZBPuerccH6Xocwv",
+    "name": "RAGNAROK:The Last Island Gamplay.mp4",
+    "md5": "94a7cd33fd507f33fafecd9f4dcc8ad4",
+    "bytes": 49942303,
+    "sha256": "442b713f80a622baa2690c2396f08f959cc6102d786deed5e567181b463e4f61",
+    "duration": 63.438,
+    "bitrate": 6298093,
+    "streams": [
+      {
+        "codec_name": "hevc",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "nb_frames": "1522"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "sample_rate": "44100",
+        "channels": 2,
+        "nb_frames": "2733"
+      }
+    ]
+  },
+  "outputs": {
+    "assets/immersive/portfolio/ragnarok-gameplay-v2.mp4": {
+      "bytes": 18529315,
+      "sha256": "4ed7b6263ce069b53331f75b8e08308a455efeecfab7d2c9ef235ec44c683ca6",
+      "duration": 63.461,
+      "bitrate": 2335836,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "nb_frames": "1522"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "sample_rate": "44100",
+          "channels": 2,
+          "nb_frames": "2733"
+        }
+      ],
+      "atoms": [
+        {
+          "type": "ftyp",
+          "offset": 0,
+          "size": 32
+        },
+        {
+          "type": "moov",
+          "offset": 32,
+          "size": 49870
+        },
+        {
+          "type": "free",
+          "offset": 49902,
+          "size": 8
+        },
+        {
+          "type": "mdat",
+          "offset": 49910,
+          "size": 18479405
+        }
+      ]
+    },
+    "assets/immersive/portfolio/ragnarok-gameplay-v2-preview.mp4": {
+      "bytes": 7863264,
+      "sha256": "284265aad1c19369f3f7446675385ea1d9dbf172d83bf153197da4ca0a524a94",
+      "duration": 63.417,
+      "bitrate": 991943,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "nb_frames": "1522"
+        }
+      ],
+      "atoms": [
+        {
+          "type": "ftyp",
+          "offset": 0,
+          "size": 32
+        },
+        {
+          "type": "moov",
+          "offset": 32,
+          "size": 18768
+        },
+        {
+          "type": "free",
+          "offset": 18800,
+          "size": 8
+        },
+        {
+          "type": "mdat",
+          "offset": 18808,
+          "size": 7844456
+        }
+      ]
+    }
+  },
+  "encoding": {
+    "video": "H.264 High, 8-bit yuv420p; source 24fps/1522frames retained; GOP48 (2s), scene-cut disabled",
+    "main": "1920x1080, CRF22, VBV max2200k/buf4400k, AAC stereo128k",
+    "preview": "1280x720, CRF24, VBV max1000k/buf2000k, no audio (background only)",
+    "container": "MP4 faststart, versioned names prevent stale old-clip cache reuse",
+    "content": "Entire supplied capture; not trimmed or speed-adjusted",
+    "poster": "Frame at 8s from exact original, scaled1280x720"
+  },
+  "routing": {
+    "foreground": "recruiter-catalog.js: Ragnarok clip, audio enabled",
+    "ambient": "stage-experiences.js: lighter silent background loop",
+    "poster": "recruiter-catalog.js images; sync-project-catalog updates island content",
+    "lite": "No separate Ragnarok gameplay player exists in portfolio-lite; retain its original design",
+    "notChanged": [
+      "Ragnarok Product Lab live game URL and exact Git cover",
+      "Ragnarok native interactive 3D exhibit",
+      "Heroes gameplay and cinematic trailer",
+      "Other project order/layout/input routes"
+    ]
+  }
+}

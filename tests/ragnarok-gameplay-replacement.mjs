@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {makeCatalog} from '../assets/immersive/src/recruiter-catalog.js';
+const read=p=>readFileSync(p,'utf8');
+const meta=JSON.parse(read('docs/integration/RAGNAROK_GAMEPLAY_REPLACEMENT.json'));
+assert.equal(meta.source.driveId,'1iwY_iUwT5SGKoVNqMZBPuerccH6Xocwv');
+assert.equal(meta.source.md5,'94a7cd33fd507f33fafecd9f4dcc8ad4');
+const game=makeCatalog(JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'))).find(w=>w.id==='ragnarok-the-last-island');
+assert.equal(game.clip,'ragnarok-gameplay-v2.mp4');assert.equal(game.image,'ragnarok-gameplay-v2.webp');assert.equal(game.silent,false,'Foreground must retain supplied audio');
+const ambient=read('assets/immersive/src/stage-experiences.js');
+assert(ambient.includes("'ragnarok-the-last-island':file('ragnarok-gameplay-v2-preview.mp4')"));
+assert(ambient.includes('v.muted=v.defaultMuted=true;v.loop=true;'));
+assert(read('source/src/content.ts').includes('"image": "ragnarok-gameplay-v2.webp"'));
+for(const [path,item] of Object.entries(meta.outputs)){
+ assert.equal(readFileSync(path).byteLength,item.bytes);assert(item.bytes<25*1024*1024);
+ assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),item.sha256);
+ const video=item.streams.find(s=>s.codec_type==='video');assert.equal(video.codec_name,'h264');assert.equal(video.nb_frames,'1522');assert.equal(video.r_frame_rate,'24/1');
+ assert(item.atoms.find(a=>a.type==='moov').offset<item.atoms.find(a=>a.type==='mdat').offset);
+ assert(readFileSync('dist-pages/'+path).equals(readFileSync(path)),'Published media identical to measured derivative');
+}
+assert(meta.outputs['assets/immersive/portfolio/ragnarok-gameplay-v2.mp4'].streams.some(s=>s.codec_name==='aac'&&s.channels===2));
+assert.equal(meta.outputs['assets/immersive/portfolio/ragnarok-gameplay-v2-preview.mp4'].streams.length,1);
+for(const p of ['assets/immersive/src/recruiter-catalog.js','assets/immersive/src/stage-experiences.js','source/src/content.ts','index.html','dist-pages/index.html','dist-pages/assets/immersive/src/recruiter-catalog.js','dist-pages/assets/immersive/src/stage-experiences.js'])assert(!read(p).includes('deck-soul.'),'No superseded gameplay path: '+p);
+for(const root of ['assets/immersive/portfolio/','dist-pages/assets/immersive/portfolio/'])for(const ext of ['mp4','webp'])assert(!existsSync(root+'deck-soul.'+ext),'Do not continue serving obsolete media');
+const map=JSON.parse(read('dist-pages/index.html').match(/<script id="orbita-embedded-map" type="application\/json">([^<]+)/)[1]);
+const built=Buffer.from(map['orbita/content'].split(',')[1],'base64').toString();assert(built.includes('ragnarok-gameplay-v2.webp'));assert(!built.includes('deck-soul.'));
+assert(read('source/src/scene/Products.tsx').includes("live:'https://soul-of-hero.vercel.app/'"),'Live game is not replaced by recorded video');
+assert.equal(JSON.parse(read('docs/integration/HEROES_TRAILER_FINAL.json')).file.id,'1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx');
+assert.equal(game.jacket,'theatre-ragnarok-cover.webp','Preserve intentional catalogue artwork');
+console.log('RAGNAROK_GAMEPLAY_REPLACEMENT_PASS: exact source hashes, whole clip, main+ambient, audio policy, synchronized island poster, published bytes, removed old media, live game and cinematic unchanged');

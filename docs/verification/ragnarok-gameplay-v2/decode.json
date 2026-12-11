@@ -1,0 +1,52 @@
+{
+  "scope": "Entire real 63s owner clip decoded by browser, with cold-cache 4Mbps/80ms network shaping and byte ranges. Isolated decoder test, NOT a user-device or concurrent full-3D frame-rate guarantee.",
+  "network": {
+    "downloadMbps": 4,
+    "latencyMs": 80,
+    "cache": false
+  },
+  "playback": {
+    "duration": 63.437007,
+    "width": 1920,
+    "height": 1080,
+    "ended": true,
+    "startupMs": 564.7000000001863,
+    "stalls": 1,
+    "totalFrames": 1522,
+    "droppedFrames": 4,
+    "events": [
+      {
+        "name": "waiting",
+        "time": 0,
+        "at": 172.39999999990687
+      },
+      {
+        "name": "playing",
+        "time": 0,
+        "at": 728.8999999999069
+      },
+      {
+        "name": "waiting",
+        "time": 0.557279,
+        "at": 1420.0999999996275
+      },
+      {
+        "name": "playing",
+        "time": 0.557279,
+        "at": 1424.2999999998137
+      },
+      {
+        "name": "ended",
+        "time": 63.437007,
+        "at": 64392.5
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 206,
+      "range": "bytes 0-18529314/18529315"
+    }
+  ],
+  "errors": []
+}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {file,localWork,projectStage,categories,orderCatalog,currentAudience} from './recruiter-catalog.js?v=orientation6';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=orientation6';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=readme-ae6831fc3a977e9f';
 import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1211-overhaul1';
 import {mountStagePreview} from './stage-experiences.js?v=orientation6';
 
@@ -20,7 +20,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  // briefly turning the native glass into an unstyled, flat profile page.
  let stylesReady=false;
  const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=orientation6',import.meta.url).href;
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=orientation6',import.meta.url).href;
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=readme-ae6831fc3a977e9f',import.meta.url).href;
  const loaded=link=>new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
  Promise.all([loaded(style),loaded(editorial)]).then(()=>{stylesReady=true;},()=>{
   if(!dead)window.parent.postMessage({type:'ORBITA_SPACE_RENDERER_FAILED',reason:'instrument-styles'},location.origin);

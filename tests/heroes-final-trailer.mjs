@@ -15,7 +15,7 @@ const works=makeCatalog(JSON.parse(read('assets/immersive/portfolio/cockpit_cont
 const film=works.find(w=>w.id==='heroes-assemble-cinematic'),game=works.find(w=>w.id==='heroes-assemble')
 assert.equal(film.source,driveFilmUrl(selected));assert.equal(film.editing.preview,driveFilmUrl(selected,'preview'))
 assert.equal(film.showcase,undefined,'Cinematic dossier must not inherit the game README instead of its original trailer')
-assert.equal(game.source,driveFilmUrl(selected));assert.equal(game.clip,'deck-heroes-duel.mp4','Trailer replacement does not replace gameplay')
+assert.equal(game.source,driveFilmUrl(selected));assert.equal(game.clip,'heroes-gameplay-v2.mp4','Trailer replacement does not replace gameplay')
 for(const mode of ['view','preview'])assert.equal(currentTrailerReference(driveFilmUrl(meta.previousDriveId,mode)),driveFilmUrl(selected,mode))
 assert.equal(currentTrailerReference(driveFilmUrl(EDITING_TRAILERS[1].driveId)),driveFilmUrl(EDITING_TRAILERS[1].driveId))
 const ts=createRequire(import.meta.url)('../source/node_modules/typescript')

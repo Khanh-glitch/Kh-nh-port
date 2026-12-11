@@ -1,0 +1,141 @@
+{
+  "source": {
+    "driveId": "1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV",
+    "name": "Heroes Assemble Gameplay.mp4",
+    "md5": "6211287780cbc48d17148c178e7ab90e",
+    "bytes": 62529705,
+    "sha256": "60c8f5522db0191ff2eee898edf93be939cf0de8d72f6cff397db3c953876561",
+    "duration": 76.185,
+    "bitrate": 6566090,
+    "streams": [
+      {
+        "codec_name": "hevc",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "nb_frames": "1828"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "sample_rate": "44100",
+        "channels": 2,
+        "nb_frames": "3282"
+      }
+    ]
+  },
+  "outputs": {
+    "assets/immersive/portfolio/heroes-gameplay-v2.mp4": {
+      "bytes": 24352597,
+      "sha256": "197f61b2871f68910015f04d6afe6c262c3d2450a85bfcc1dafc1b0358a8c97e",
+      "duration": 76.209,
+      "bitrate": 2556401,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "nb_frames": "1828"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "sample_rate": "44100",
+          "channels": 2,
+          "nb_frames": "3282"
+        }
+      ],
+      "atoms": [
+        {
+          "type": "ftyp",
+          "offset": 0,
+          "size": 32
+        },
+        {
+          "type": "moov",
+          "offset": 32,
+          "size": 58434
+        },
+        {
+          "type": "free",
+          "offset": 58466,
+          "size": 8
+        },
+        {
+          "type": "mdat",
+          "offset": 58474,
+          "size": 24294123
+        }
+      ]
+    },
+    "assets/immersive/portfolio/heroes-gameplay-v2-preview.mp4": {
+      "bytes": 11554990,
+      "sha256": "afd731e5fad58caa230c83de2b112d68661a58f6a7c40c51b5f769995b809994",
+      "duration": 76.209,
+      "bitrate": 1212979,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "24/1",
+          "nb_frames": "1828"
+        },
+        {
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0",
+          "sample_rate": "44100",
+          "channels": 2,
+          "nb_frames": "3282"
+        }
+      ],
+      "atoms": [
+        {
+          "type": "ftyp",
+          "offset": 0,
+          "size": 32
+        },
+        {
+          "type": "moov",
+          "offset": 32,
+          "size": 59425
+        },
+        {
+          "type": "free",
+          "offset": 59457,
+          "size": 8
+        },
+        {
+          "type": "mdat",
+          "offset": 59465,
+          "size": 11495525
+        }
+      ]
+    }
+  },
+  "encoding": {
+    "video": "H.264 High, 8-bit yuv420p; source 24 fps retained; closed GOP every 48 frames (2s)",
+    "audio": "AAC stereo retained; 128k main, 96k preview",
+    "main": "1920x1080; CRF22; VBV max2400k buf4800k",
+    "preview": "1280x720; CRF24; VBV max1100k buf2200k",
+    "container": "MP4 faststart; moov before mdat",
+    "content": "Entire supplied clip; no trim, speed change or generated footage",
+    "cache": "New versioned filenames avoid previous 30-day media cache"
+  },
+  "unchanged": [
+    "Heroes Assemble interactive Product Lab app",
+    "HEROES ASSEMBLE cinematic trailer Drive file and cinema registry",
+    "Other app delivery except separately approved MathPath external navigation",
+    "Other project catalogue order"
+  ]
+}

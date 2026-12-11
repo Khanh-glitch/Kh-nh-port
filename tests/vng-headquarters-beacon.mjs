@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const read=p=>readFileSync(p,'utf8');
+const vng=read('source/src/scene/VngGallery.tsx'),hq=read('source/src/scene/StationConsoles.tsx'),station=read('source/src/scene/Station.tsx'),social=read('source/src/scene/SocialDrops.tsx');
+const media=JSON.parse(read('docs/integration/VNG_MAIN_SCREEN.json'));assert.equal(media.driveId,'1EQpfq5xgkFm1NIGmva1pOE_tA8oDarA7');assert.equal(media.sourceMd5,'781e92095f61367ec95b5af381555fcf');assert.equal(createHash('sha256').update(readFileSync(media.output)).digest('hex'),media.outputSha256);assert(readFileSync(media.output).equals(readFileSync('dist-pages/'+media.output)));assert(media.outputBytes<25*1024*1024);assert(media.probe.streams.some(s=>s.codec_name==='aac'));
+for(const token of ['distance<(media.eligible?20:18)','media.eligible?.91:.95','const front=normal.dot(to)<-.1',"video.muted=false",'if(!eligible){if(!media.video.paused)media.video.pause()',"app.phase==='playing'",'parent.visible',"window.removeEventListener('keydown',gesture)",'texture.dispose()'])assert(vng.includes(token),token);
+assert(vng.includes('media.video.volume=.5'),'VNG volume remains fixed at 50 percent');
+assert(vng.includes('secondary.current.advance(t)'),'Secondary photo reel preserved');
+assert(social.includes('const DROP_START_Y = 6.5'));assert(social.includes('const DROP_LAND_Y = 2.6'));assert(social.includes('9.2 + (i%2)*.8'));assert(social.includes("name=\"social-contour\""));assert(social.includes('targeted ? 3.2 : .14'));assert(social.includes('side={THREE.BackSide}'));assert(social.includes('toneMapped:false'));
+assert(hq.includes('width={3.6} height={2.86}'));assert(hq.includes('card.facts.map'));assert(hq.includes('opacity={.96}'));assert(hq.includes('ISLAND_PROJECTS.length'));assert(station.includes('CENTRAL DIRECTORY'));assert(station.includes('IslandMiniature'));
+const map=JSON.parse(read('dist-pages/index.html').match(/<script id="orbita-embedded-map" type="application\/json">([^<]+)/)[1]);
+for(const [id,needle] of [['scene/VngGallery','vng-main-v1.mp4'],['scene/SocialDrops','social-contour'],['scene/StationConsoles','Cùng làm điều có ý nghĩa.'],['scene/Station','CENTRAL DIRECTORY']])assert(Buffer.from(map['orbita/'+id].split(',')[1],'base64').toString().includes(needle),id+' must be rebuilt, not frozen');
+console.log('VNG_HEADQUARTERS_BEACON_PASS: exact real clip+audio, gaze/range/lifecycle guards, raised wider shaped icon feedback, richer HQ panes, original miniature and secondary reel, published modules/media synchronized');

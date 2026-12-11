@@ -728,6 +728,8 @@ function Hud() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const target=e.target
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,[role="textbox"]'))) || useStore.getState().paused) return
       if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       const st = useStore.getState()
       if (st.phase !== 'playing' || st.panel || st.paused) return

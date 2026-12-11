@@ -1,5 +1,5 @@
 import {file,localWork,categories} from './recruiter-catalog.js?v=orientation6';
-import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
+import {documentFor,mountReadme,authorRoles} from './readme-reader.js?v=readme-ae6831fc3a977e9f';
 import {language,say} from './deck-locale.js';
 import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js';
 
@@ -67,7 +67,7 @@ export function workflowItems(w,lang){
  const points=(w.points??[]).filter(Boolean);
  return points.map((body,i)=>({label:String(i+1).padStart(2,'0'),body}));
 }
-const nodeText=n=>typeof n==='string'?n:(n?.children??[]).map(nodeText).join('');
+const nodeText=n=>typeof n==='string'?n:n?.t==='img'?n.alt||'':(n?.children??[]).map(nodeText).join('');
 function mediaIn(nodes){const a=[];const walk=n=>{if(!n||typeof n==='string')return;if(n.t==='img'&&!n.badge&&n.src)a.push(n);if(n.t==='pre'&&n.diagram?.src)a.push({t:'img',...n.diagram});(n.children??[]).forEach(walk);};nodes.forEach(walk);return a;}
 export function readmeSections(doc,intro='Overview'){
  if(!Array.isArray(doc?.tree))return [];
@@ -95,9 +95,7 @@ export function mountRadialProfile(panel,work,person,focus,state,localPoint){
  const w=localWork(work),lang=language(),h=panelHead(say('01 / NGƯỜI SÁNG TẠO','01 / CREATOR'),focus,2);
  const modes=[
   {key:'me',short:say('TÔI','ME'),title:say('Hồ sơ cá nhân','Creator profile'),items:[
-   {label:'UEH',body:loc(person?.education)||say('Đã tốt nghiệp ngành Quản trị dịch vụ sự kiện & giải trí','Graduate in Event & Entertainment Management')},
-   {label:'Sen Việt',body:loc(person?.experience)||loc(person?.intro)},
-   {label:say('Liên hệ','Contact'),body:loc(person?.location)||'TP. Hồ Chí Minh',contact:true}]},
+   {label:say('Học vấn','Education'),body:loc(person?.education)}]},
   {key:'role',short:say('VAI TRÒ','ROLE'),title:say('Vai trò trong tác phẩm','Role on this work'),items:authorRoles(w,lang).map(label=>({label,body:w.role||w.summary||''}))},
   {key:'flow',short:say('QUY TRÌNH','FLOW'),title:say('Quy trình tham gia','Production flow'),items:workflowItems(w,lang)}
  ];
@@ -157,11 +155,20 @@ export function mountRadialProfile(panel,work,person,focus,state,localPoint){
   if(a)channels.append(a);
  }
 
+ // All personal facts stay visible together; only role/workflow use item paging.
+ const facts=el('dl','ed-profile-facts');
+ const education=(loc(person?.education)||'').split(' · ');
+ for(const [label,value] of [
+  [say('Trường','University'),education[0]||'UEH'],
+  [say('Ngành','Major'),education[1]||say('Quản trị dịch vụ sự kiện & giải trí','Event & Entertainment Services Management')],
+  ['GPA',person?.gpa?.value||''],
+  [say('Tình trạng','Status'),education[2]||say('Đã tốt nghiệp','Graduated')]
+ ]){if(!value)continue;const row=el('div','ed-profile-fact');row.append(el('dt',null,label),el('dd',null,value));facts.append(row);}
  const counter=el('div','ed-step-control'),prev=button('ed-small','‹',()=>rotate('item',-1)),next=button('ed-small','›',()=>rotate('item',1)),number=el('span','ed-counter');
  prev.setAttribute('aria-label',say('Mục trước','Previous item'));next.setAttribute('aria-label',say('Mục tiếp','Next item'));
  counter.append(prev,number,next);
  const live=el('span','ed-sr-only');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');
- text.append(name,alias,general,rule,eyebrow,itemTitle,body,contactRow);
+ text.append(name,alias,general,rule,eyebrow,itemTitle,body,facts,contactRow);
  if(channels.children.length)text.append(channels);
  text.append(counter,live);
  top.append(radial,text);
@@ -233,7 +240,13 @@ export function mountRadialProfile(panel,work,person,focus,state,localPoint){
   if(previousMode!==mode){rebuildOuter();previousMode=mode;}
   paintRotor();
   const n=m.items.length,changed=eyebrow.textContent!==m.title+' / '+(active+1);
-  eyebrow.textContent=m.title+' / '+(active+1);
+  const personal=m.key==='me';
+  text.dataset.mode=m.key;
+  facts.hidden=!personal;
+  eyebrow.hidden=itemTitle.hidden=body.hidden=counter.hidden=personal;
+  outer.hidden=personal;
+  itemMark.style.visibility=personal?'hidden':'';
+  eyebrow.textContent=personal?m.title:m.title+' / '+(active+1);
   itemTitle.textContent=item.label;
   body.textContent=item.body;
   contactRow.hidden=false;
@@ -438,6 +451,7 @@ export function mountEditorialReadme(panel,work,focus,ctx={}){
   if(!live())return;
   if(!Array.isArray(doc?.tree)||!doc.tree.length){references();return;}
   body.replaceChildren();body.scrollTop=0;
+  if(doc.language==='vi'&&doc.sourceLanguage==='en'){const note=el('p','ed-source-language',say('Bản dịch tiếng Việt · README đồng bộ từ GitHub','Vietnamese translation · README synced from GitHub'));body.append(note);}
 
   // Compact sticky horizontal chapter jump strip for fast recruiter skimming.
   const chapters=readmeSections(doc,say('Tổng quan','Overview')).filter(c=>c.title&&c.title.length<44).slice(0,8);

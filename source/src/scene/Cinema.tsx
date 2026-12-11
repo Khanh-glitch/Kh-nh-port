@@ -320,6 +320,8 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
       return ()=>{layer.replaceChildren();layer.remove()}
     }
     const frame = film.src && !forceEmbed ? document.createElement('video') : document.createElement('iframe')
+    let restoreProviderInput=(_capture=false)=>{}
+    let releaseProviderInput=()=>{}
     if (frame instanceof HTMLVideoElement) {
       frame.src = film.src!
       frame.controls = true
@@ -334,10 +336,30 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
       frame.allow = 'autoplay; fullscreen'
       frame.setAttribute('allowfullscreen', '')
       frame.referrerPolicy = 'strict-origin-when-cross-origin'
-      // Embedded playback has its own play/audio button. While seated, release
-      // pointer lock so the visitor can use the original player's controls.
-      // Cross-origin Drive controls cannot receive synthetic locked clicks.
-      // Keep world input; the existing physical original-link target remains available.
+      // A cross-origin provider requires a real, trusted browser click. While
+      // pointer lock owns the mouse, that click goes to the world canvas instead
+      // and cannot reach Drive's Play. Give only this active player the cursor;
+      // do not pretend a synthetic crosshair event can cross its origin.
+      frame.dataset.cinemaProvider='true'
+      const previousFree=useStore.getState().freeMouse
+      const wasLocked=document.pointerLockElement===gl.domElement
+      let ownsInput=true
+      releaseProviderInput=()=>{
+        const st=useStore.getState();st.setFree(true);st.setPaused(false)
+        if(document.pointerLockElement===gl.domElement)document.exitPointerLock()
+      }
+      restoreProviderInput=(capture=false)=>{
+        if(!ownsInput)return;ownsInput=false
+        if(document.activeElement===frame)frame.blur()
+        const st=useStore.getState();st.setFree(previousFree);st.setPaused(false)
+        // Only the explicit Back click requests capture, never an effect cleanup.
+        if(capture&&wasLocked&&!st.touch){
+          try{void Promise.resolve(gl.domElement.requestPointerLock()).catch(()=>{})}catch{/* drag-look remains available */}
+        }
+      }
+      releaseProviderInput()
+      window.addEventListener('orbita-cinema-resume',releaseProviderInput)
+
     }
     frame.title = film.label
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#000;object-fit:contain'
@@ -351,9 +373,7 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
     nextButton.style.cssText = controlStyle + ';top:18px'
     nextButton.onclick = () => {
       if (!film.featured) { onNext(); return }
-      if (useSeat.getState().seated && !useStore.getState().touch && !document.pointerLockElement) {
-        try { void Promise.resolve(canvasRef.el?.requestPointerLock()).catch(() => {}) } catch { /* browser may decline */ }
-      }
+      restoreProviderInput(true)
       onClose()
     }
     const original = document.createElement('a')
@@ -366,6 +386,8 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
     gl.domElement.parentElement?.appendChild(layer)
     projectLayer(false)
     return () => {
+      window.removeEventListener('orbita-cinema-resume',releaseProviderInput)
+      restoreProviderInput()
       original.remove()
       if (frame instanceof HTMLVideoElement) { frame.onended = null; frame.pause(); frame.removeAttribute('src'); frame.load() }
       nextButton.remove(); frame.remove(); layer.remove()

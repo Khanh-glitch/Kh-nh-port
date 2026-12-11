@@ -1,0 +1,151 @@
+{
+  "scope": "Component test with actual built Player + RealityHost + Sheets and diagnostic hexGpuDiag=no-world (UEH world draw disabled for CPU-only Chromium; input/host/sheets unchanged), native E on real sheet rays, real idle→ignite→sweep and song switch; active and return-idle phase snapshots explicitly selected to bound CPU-only GPU runtime. Deliberate pending-asset injection tests input isolation; window key adapter test; not whole-island visual/performance or media playback certification.",
+  "samples": [
+    {
+      "label": "locked-stale-button",
+      "distance": 0.3072917785952968,
+      "pos": [
+        0,
+        7.987711606372948,
+        24.692954022051538
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BUTTON"
+    },
+    {
+      "label": "song-trigger-ignite",
+      "distance": 0.3060034816774839,
+      "pos": [
+        -31.381630359115334,
+        1.9408848501074953,
+        15.952732319454507
+      ],
+      "phase": "ignite",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "hex-sweep",
+      "distance": 0.8919558549685731,
+      "pos": [
+        -31.381630359115334,
+        1.7,
+        14.958214288555633
+      ],
+      "phase": "sweep",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "hex-active-controlled-phase",
+      "distance": 0.229047137673831,
+      "pos": [
+        -31.381630359115334,
+        1.7,
+        14.707802620187838
+      ],
+      "phase": "active",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "switch-song-inside-hex",
+      "distance": 0.3440957188617264,
+      "pos": [
+        -26.317046522563093,
+        3.57007912062532,
+        19.907861961531797
+      ],
+      "phase": "active",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "hex-retract",
+      "distance": 0.5529333439931393,
+      "pos": [
+        -26.86997824629652,
+        3.569581985575681,
+        19.9066191239077
+      ],
+      "phase": "retract",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "hex-return-idle-controlled-phase",
+      "distance": 0.25545380977356386,
+      "pos": [
+        -26.9764013148293,
+        3.6624746126574674,
+        20.138850691612166
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "asset-suspended",
+      "distance": 0.6055039878689767,
+      "pos": [
+        -27.01765917875118,
+        3.4822330371603822,
+        19.688246752869453
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "control-descent",
+      "distance": 0.5984526758017841,
+      "pos": [
+        -27.02171656054877,
+        7.437731875215805,
+        19.483347512561128
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "dossier-open",
+      "distance": 0.7081329052492096,
+      "pos": [
+        -27.022394526044348,
+        7.009804878552816,
+        18.919139893517865
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    },
+    {
+      "label": "dossier-closed",
+      "distance": 0.17376907318038468,
+      "pos": [
+        -27.022453244009615,
+        6.900372204317086,
+        18.68934861191444
+      ],
+      "phase": "idle",
+      "paused": false,
+      "locked": true,
+      "active": "BODY"
+    }
+  ],
+  "windowKeyAdapter": true,
+  "typingPreserved": true,
+  "errors": []
+}

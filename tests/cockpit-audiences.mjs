@@ -12,7 +12,7 @@ for(const mode of ['ux','product','editing']){
  const sections=tail.slice(0,-1).map(w=>w.type).filter((t,i,a)=>i===0||a[i-1]!==t);assert.equal(new Set(sections).size,sections.length,'A capability chapter is not revisited/shuffled later');
  const heroes=list.find(w=>w.id==='heroes-assemble'),trailer=list.find(w=>w.id==='heroes-assemble-cinematic');
  assert.equal(heroes.readme,'heroes');assert.equal(trailer.readme,undefined);assert.equal(trailer.type,'film-content');
- assert.notEqual(heroes.id,trailer.id);assert.equal(heroes.clip,'deck-heroes-duel.mp4');
+ assert.notEqual(heroes.id,trailer.id);assert.equal(heroes.clip,'heroes-gameplay-v2.mp4');
  assert.equal(list.find(w=>w.id==='apex-chaos').matchReady,undefined,'no unverified direct-match claim');
 }
 const read=p=>readFileSync(p,'utf8');

@@ -1,0 +1,2350 @@
+{
+  "scope": "All static HTTP(S) literals in authored source/src, portfolio-lite/src, assets/immersive/src and portfolio JSON/HTML. Includes navigation, references and media, deduplicated; excludes generated duplicates and interpolated URLs. Runtime-generated YouTube clip URLs listed separately by audit. Added6 runtime-generated stage YouTube URLs. Auxiliary links are explicitly not certified, never silently counted PASS. Historical inventory predating latest upstream README synchronization: new README links/media are recorded in README_UPSTREAM_SYNC.json, not re-audited here. Six old RIPPLE URLs now marked retired/replaced, not active broken buttons.",
+  "items": [
+    {
+      "url": "http://localhost:8000/dist/",
+      "kind": "infrastructure",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "documentation-example-local-only",
+      "evidence": "Development-server example in imported RIPPLE README JSON. Not a public destination; no runtime launch reference established."
+    },
+    {
+      "url": "http://www.w3.org/2000/svg",
+      "kind": "infrastructure",
+      "occurrences": [
+        {
+          "file": "source/src/scene/SocialDrops.tsx",
+          "line": 36
+        },
+        {
+          "file": "source/src/scene/domOcclusion.ts",
+          "line": 48
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 28
+        },
+        {
+          "file": "assets/immersive/src/cabin-tour.js",
+          "line": 8
+        },
+        {
+          "file": "assets/immersive/src/editorial-instruments.js",
+          "line": 8
+        }
+      ],
+      "status": "namespace-not-navigation",
+      "evidence": "XML SVG namespace used by createElementNS/markup, not a user navigation destination"
+    },
+    {
+      "url": "https://apex-chaos.pages.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 264
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 413
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 417
+        },
+        {
+          "file": "source/src/scene/Products.tsx",
+          "line": 47
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 63
+        },
+        {
+          "file": "portfolio-lite/src/components/Games.tsx",
+          "line": 27
+        },
+        {
+          "file": "portfolio-lite/src/components/Outro.tsx",
+          "line": 76
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 14
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 192
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1944
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 46
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 280
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex-vi.json",
+          "line": 50
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex-vi.json",
+          "line": 523
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "APEX CHAOS — AAA Arena Action; home/mode/fighter selection",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://apex-chaos.pages.dev/?play=portfolio-duel",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 87
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "APEX CHAOS arena/action page returned at exact query URL; not proof that query auto-launches a match",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/lojjic/unicode-font-resolver@v1.0.1/packages/data",
+      "kind": "infrastructure",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 45
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://drive.google.com/drive/folders/19cJ47NU8SisT4vmFpjh_S8kPbWsJtXuu",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 94
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 97
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 924
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Biểu diễn",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 234
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 469
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 474
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 67
+        },
+        {
+          "file": "portfolio-lite/src/components/Games.tsx",
+          "line": 28
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 192
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1944
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1387
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Prompt to Play - VNG Contest",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/drive/u/0/folders/1VwZseTeVQaOWxhVKLEj7Oa6hwiZ4AQTj",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 59
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "VNGenius_PromptToPlay",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access",
+      "warning": "DRIVE_PORTFOLIO name suggests general portfolio but actual folder is VNGenius_PromptToPlay. Constant unused in source/src; do not silently substitute unknown folder."
+    },
+    {
+      "url": "https://drive.google.com/file/d/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/scene/cinema/editing-program.ts",
+          "line": 10
+        },
+        {
+          "file": "source/src/scene/cinema/editing-program.ts",
+          "line": 21
+        },
+        {
+          "file": "assets/immersive/src/editing-program.js",
+          "line": 8
+        },
+        {
+          "file": "assets/immersive/src/editing-program.js",
+          "line": 15
+        }
+      ],
+      "status": "url-builder-not-destination",
+      "evidence": "Concatenated with actual Drive ID/mode at runtime, not a broken emitted link"
+    },
+    {
+      "url": "https://drive.google.com/file/d/14pmfR3_CIDgX8-QgMiUpQen_-hZ0BSID/view?usp=drive_link",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 63
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Untitled_8_May_2024_2243.wav",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1DwwedjkDo5SOYvS_CAh1V-DJAe8lssAX/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 489
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "CINEMATIC GAMEPLAY TRAILER - SCAMMAZE.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 575
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 580
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1103
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1110
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "VEINORA .mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 530
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 535
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 983
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 990
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "experiment video.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 506
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 511
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 53
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 66
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1944
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 509
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 516
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Travel video - ChinaTown Vietnam.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 300
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 394
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Heroes Assemble - 1206 - Odinforce V16 (Full HD).mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Cinematic Trailer Game (demo).mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access",
+      "warning": "Archived README references old demo. currentTrailerReference redirects at render time to owner-selected final; no active demo substitution."
+    },
+    {
+      "url": "https://drive.google.com/file/d/1cvvIfw154wCIpcGK_S4fpzkUlRDmplkb/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 597
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 602
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1160
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1167
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "TRUYỀN ĐỘNG LỰC.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1gkTtTvvEgyD7lLRFFc3VhXtq1rF8h1wB/view?usp=drive_link",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 71
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "FDown.vn_Tai_video_Facebook_720p (HD)_b424.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/preview",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 103
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Storytelling Recap.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 553
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 558
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 639
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 102
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1045
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1052
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "Storytelling Recap.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1uKsSNLJGACpJOpttvteuexWEZr-Oj8NH/view",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 619
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 624
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1218
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1225
+        }
+      ],
+      "status": "exists-authenticated-public-access-unverified",
+      "evidence": "LỊCH SỬ.mp4",
+      "method": "Connected Google Drive get_file(id,name,mimeType); does NOT establish anonymous public access"
+    },
+    {
+      "url": "https://github.com/101arrowz/fflate",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 219
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/101arrowz/fflate",
+      "title": "GitHub - 101arrowz/fflate: High performance (de)compression in an 8kB package · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/101arrowz/fflate/blob/master/LICENSE",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 221
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/101arrowz/fflate/blob/master/LICENSE",
+      "title": "fflate/LICENSE at master · 101arrowz/fflate · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 281
+        },
+        {
+          "file": "source/src/layout.ts",
+          "line": 80
+        },
+        {
+          "file": "portfolio-lite/src/components/Outro.tsx",
+          "line": 76
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 14
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 339
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1412
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch",
+      "title": "Khanh-glitch (Men Le) · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 159
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 412
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 427
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 46
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 290
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+      "title": "GitHub - Khanh-glitch/APEX-CHAOS-SHOWCASE: APEX CHAOS · Portfolio, gameplay captures and browser demo. Documentation only. · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE/blob/main/README.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex-vi.json",
+          "line": 3
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex.json",
+          "line": 1
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE/blob/main/README.md",
+      "title": "APEX-CHAOS-SHOWCASE/README.md at main · Khanh-glitch/APEX-CHAOS-SHOWCASE · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 144
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 185
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 188
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+      "title": "GitHub - Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE: Official portfolio showcase: combat design, gameplay stills and Doomsday &amp; Battle World trailer. Documentation only. · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/blob/main/README.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/blob/main/README.md",
+      "title": "HEROES-ASSEMBLE-SHOWCASE/README.md at main · Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 143
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 172
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 175
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 265
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 445
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 450
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 47
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 762
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "title": "GitHub - Khanh-glitch/RAGNAROK-THE-LAST-ISLAND: A pixel-art survival action RPG. Fourteen days. One island. The end of the world. · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/blob/main/README.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/blob/main/README.md",
+      "title": "RAGNAROK-THE-LAST-ISLAND/README.md at main · Khanh-glitch/RAGNAROK-THE-LAST-ISLAND · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 318
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 69
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md",
+      "title": "RIPPLE/README.md at main · Khanh-glitch/RIPPLE · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/SOURCES.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/docs/physics-3d-integration.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/docs/revision2-verification.json",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/docs/sfx-asmr.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/docs/showcase/portrait/README.md",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/scripts/solutions/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "retired-replaced-by-repository",
+      "error": "HTTP Error 404: Not Found",
+      "method": "Anonymous HTTP GET",
+      "evidence": "Historical anonymous GET 404. Owner authorized redirect to repository. Reader policy now maps exact six old paths to repo root. Newly synchronized upstream README no longer contains these retired links.",
+      "exposure": "runtime-readme-reference",
+      "replacement": "https://github.com/Khanh-glitch/RIPPLE"
+    },
+    {
+      "url": "https://github.com/arty-name/woff2otf",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 218
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/arty-name/woff2otf",
+      "title": "GitHub - arty-name/woff2otf: Converts woff files to otf files in the browser · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/arty-name/woff2otf/blob/master/woff2otf.js",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 222
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/arty-name/woff2otf/blob/master/woff2otf.js",
+      "title": "woff2otf/woff2otf.js at master · arty-name/woff2otf · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/fredli74/Typr.ts",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 214
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/fredli74/Typr.ts",
+      "title": "GitHub - fredli74/Typr.ts: Typr.ts - TypeScript class wrapper for photopea/Typr.js · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/fredli74/Typr.ts/blob/master/LICENSE",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 215
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/fredli74/Typr.ts/blob/master/LICENSE",
+      "title": "Typr.ts/LICENSE at master · fredli74/Typr.ts · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://github.com/lojjic/unicode-font-resolver",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/src/hx9-text.js",
+          "line": 225
+        }
+      ],
+      "status": "reachable",
+      "http": 200,
+      "resolvedUrl": "https://github.com/lojjic/unicode-font-resolver",
+      "title": "GitHub - lojjic/unicode-font-resolver · GitHub",
+      "method": "Anonymous HTTP GET; title inspected, not gameplay certified"
+    },
+    {
+      "url": "https://heroes-assemble.onrender.com/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/scene/Products.tsx",
+          "line": 39
+        }
+      ],
+      "status": "unverified-fetch-failure",
+      "evidence": "fetch_page failed; no HTTP404 established; cold start/network not diagnosed",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://htv.mediacdn.vn/155334506109014016/2026/1/9/z7411572742714fdd0c657ab99534f7e1f929700992136-17679271691261574188140.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 152
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://htv.mediacdn.vn/155334506109014016/2026/1/9/z7411572750811d421041e9ffb9577edf18856a53b43e0-1767929413618935070206.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 153
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://mathpath.mencan308.workers.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 267
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 768
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 773
+        },
+        {
+          "file": "source/src/scene/Products.tsx",
+          "line": 45
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 64
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1944
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 448
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "MathPath — Học đúng phần bạn đang thiếu; account onboarding",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://menniverse.pages.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 263
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches-deployed-older",
+      "evidence": "Portfolio exists; returned page still lists Heroes cinematic Demo. This branch is NOT deployed.",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://mtg.1cdn.vn/2026/01/09/z7411508122105_f092a342690f68ec8c75d8f4b6fec4b4.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 155
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://mtg.1cdn.vn/2026/01/09/z7411508144189_28da533d4ec3685cb76a623179e41311.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 154
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://mtg.1cdn.vn/2026/01/09/z7411508154797_efb526ba1f9a35d357157fe1c0e91975.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 156
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://mtg.1cdn.vn/2026/01/09/z7411508160057_49edf7e71f5d287c8a45238bcff0e54d.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 157
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 679
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 684
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 43
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1951
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 702
+        }
+      ],
+      "status": "content-related",
+      "evidence": "Redirected to tuoitre.vn/nld; correct28Apr2026 opening event, not proof of individual credit",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://nld.mediacdn.vn/thumb_w/698/291774122806476800/2026/4/28/z7772327171850e03c2b9679ff0bc4038c405df9a60fda-17773781952511367554682.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 202
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://nld.mediacdn.vn/thumb_w/698/291774122806476800/2026/4/28/z7772327182954005129ff9df0873effebc2e99f7869a8-17773781952751259789478.jpg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": 200
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 110
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 701
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 706
+        },
+        {
+          "file": "source/src/reality/tracks.ts",
+          "line": 67
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 20
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 20
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 65
+        },
+        {
+          "file": "portfolio-lite/src/components/Outro.tsx",
+          "line": 76
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 14
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1947
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 574
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 586
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Nếu ngày mai — Hồ Đá Chà Gươm; correct artist/title",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://playwright.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://plo.vn/mot-chut-yeu-thuong-lan-3-thap-sang-niem-tin-cho-nan-nhan-tai-nan-giao-thong-post890553.html",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 336
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 341
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 41
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 62
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1949
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 362
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Redirected to tuoitre.vn/plo; correct Một Chút Yêu Thương3 /8Jan2026/Ben Thanh",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/APEX-CHAOS-SHOWCASE/main/media/arena-home.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-apex.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/APEX-CHAOS-SHOWCASE/main/media/foundry-match.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-apex.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/doomsday-preview.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/duel.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/heroes-assemble.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/many-worlds.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/team-battle.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE/main/media/world-grid.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-heroes.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/building.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/dusk.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/elder-encounter.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/hero.svg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/ragnarok.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/timeline.svg",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/title-screen.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/typhon.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/wilderness.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND/main/media/world-map.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RIPPLE/main/dist/index.html",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RIPPLE/main/docs/showcase/portrait/cover.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RIPPLE/main/docs/showcase/portrait/drop.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Khanh-glitch/RIPPLE/main/docs/showcase/portrait/ponds.webp",
+      "kind": "media",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://react.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://realbae.itch.io/apex-chaos",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 142
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 158
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 162
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 422
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 285
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 297
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex-vi.json",
+          "line": 58
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex-vi.json",
+          "line": 531
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-apex.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "APEX CHAOS by realbae; HTML5 action game",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://ripple-five-xi.vercel.app/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 145
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 198
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 201
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 319
+        },
+        {
+          "file": "source/src/scene/Products.tsx",
+          "line": 43
+        },
+        {
+          "file": "assets/immersive/src/recruiter-catalog.js",
+          "line": 68
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ripple.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "RIPPLE · Stillwater; Play/Levels/Water lab",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://soul-of-hero.vercel.app/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/scene/Products.tsx",
+          "line": 41
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "RAGNAROK: THE LAST ISLAND — VEYRA Living World; game title matches",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://tailwindcss.com/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://vite.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://vitest.dev/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://www.facebook.com/menisrealforeverbae",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 85
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 336
+        },
+        {
+          "file": "assets/immersive/src/portfolioData.js",
+          "line": 18
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1409
+        }
+      ],
+      "status": "unverified-access-restricted",
+      "evidence": "fetch_page HTTP403; not evidence of nonexistent profile",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.facebook.com/reel/848691413758411",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 109
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 728
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 733
+        },
+        {
+          "file": "source/src/reality/tracks.ts",
+          "line": 48
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 22
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 22
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1948
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 865
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 872
+        }
+      ],
+      "status": "unverified-access-restricted",
+      "evidence": "fetch_page HTTP403; not evidence clip removed",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.instagram.com/menisrealforeverbae/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 86
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 337
+        },
+        {
+          "file": "assets/immersive/src/portfolioData.js",
+          "line": 18
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1410
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Lê Quốc Khánh (@menisrealforeverbae); VNG/HDCG posts match",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.linkedin.com/in/quockhanh-le/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 280
+        },
+        {
+          "file": "source/src/layout.ts",
+          "line": 89
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 335
+        },
+        {
+          "file": "assets/immersive/src/portfolioData.js",
+          "line": 18
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1408
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Quoc Khanh Le; UEH, HDCG, contact identity matches portfolio; fetched canonical URL without final slash",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.sggp.org.vn/mot-chut-yeu-thuong-xoa-diu-noi-dau-tai-nan-giao-thong-post832615.html",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 346
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 41
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1949
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 367
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Correct Một chút yêu thương3 event report /9Jan2026",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.tiktok.com/@menisrealforeverbae",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 87
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 338
+        },
+        {
+          "file": "assets/immersive/src/portfolioData.js",
+          "line": 18
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 1411
+        }
+      ],
+      "status": "unverified-access-restricted",
+      "evidence": "fetch_page HTTP400; profile not certified",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.tiktok.com/@quequaquao",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 370
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 55
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 61
+        },
+        {
+          "file": "portfolio-lite/src/components/Outro.tsx",
+          "line": 76
+        },
+        {
+          "file": "portfolio-lite/src/lib/portfolioSurface.ts",
+          "line": 14
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1944
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 202
+        }
+      ],
+      "status": "unverified-access-restricted",
+      "evidence": "fetch_page HTTP400; profile not certified",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 365
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 375
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 207
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 214
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Google có phải CÔNG CỤ TÌM KIẾM duy nhất khi bạn là SINH VIÊN?; @quequaquao;105s",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.typescriptlang.org/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok-vi.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/full-readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        },
+        {
+          "file": "assets/immersive/portfolio/deck/readme-ragnarok.json",
+          "line": 1
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "fetch_page returned the matching official API/framework/tool documentation; content identity checked, not just HTTP status",
+      "method": "fetch_page content review"
+    },
+    {
+      "url": "https://www.youtube-nocookie.com",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/scene/Experience.tsx",
+          "line": 977
+        },
+        {
+          "file": "source/src/stage/ShowSystem.tsx",
+          "line": 1071
+        }
+      ],
+      "status": "provider-origin-not-destination",
+      "evidence": "YT API host, not user navigation"
+    },
+    {
+      "url": "https://www.youtube.com/iframe_api",
+      "kind": "infrastructure",
+      "occurrences": [
+        {
+          "file": "source/src/stage/showState.ts",
+          "line": 153
+        }
+      ],
+      "status": "not-network-certified",
+      "evidence": "Static inventory only; auxiliary reference/media/infrastructure not remotely certified in this pass"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=179btG24VE8",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 711
+        },
+        {
+          "file": "source/src/reality/tracks.ts",
+          "line": 68
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 20
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1947
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 579
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 594
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Nếu ngày mai — Hồ Đá Chà Gươm (Official Lyric Video); public. Base identity checked;82s timestamp arithmetic not a separate decode.",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/content.ts",
+          "line": 656
+        },
+        {
+          "file": "source/src/content.ts",
+          "line": 661
+        },
+        {
+          "file": "portfolio-lite/src/data.ts",
+          "line": 42
+        },
+        {
+          "file": "assets/immersive/src/exhibition.js",
+          "line": 1950
+        },
+        {
+          "file": "assets/immersive/portfolio/cockpit_content.json",
+          "line": 649
+        }
+      ],
+      "status": "unverified-fetch-failure",
+      "evidence": "fetch_page failed; no404 established",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://youtu.be/179btG24VE8",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/layout.ts",
+          "line": 75
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Nếu ngày mai — Hồ Đá Chà Gươm (Official Lyric Video); public. Base identity checked;82s timestamp arithmetic not a separate decode.",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://youtu.be/179btG24VE8?t=82",
+      "kind": "navigation-or-reference",
+      "occurrences": [
+        {
+          "file": "source/src/scene/Experience.tsx",
+          "line": 1240
+        }
+      ],
+      "status": "content-matches",
+      "evidence": "Nếu ngày mai — Hồ Đá Chà Gươm (Official Lyric Video); public. Base identity checked;82s timestamp arithmetic not a separate decode.",
+      "method": "fetch_page content/title review"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=oG1Yj6ENUPU",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "THE GREATEST SHOWMAN — GET DOWNTOWN2023"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=1k_NlkZvfGQ",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "[FIX CAM] RIO — GET DOWNTOWN2023"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pFGYdSZpVfQ",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "[FIX CAM] IU ARTEAM — GET DOWNTOWN2023"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=qVI16ejLXS0",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "Nhìn lại Đêm nhạc nghệ thuật Một Chút Yêu Thương3"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=79u-e-5xUg8",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "BẢN GIAO HƯỞNG XANH2026 — You Raise Me Up"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=_wCx5rKuhUA",
+      "kind": "runtime-stage-navigation",
+      "occurrences": [
+        {
+          "file": "source/src/stage/shows.ts",
+          "line": null
+        }
+      ],
+      "status": "content-matches",
+      "method": "fetch_page public video title/channel review; not actual iframe playback certification",
+      "evidence": "Khai mạc Tháng Công Nhân2026 và BẢN GIAO HƯỞNG XANH"
+    }
+  ],
+  "summary": {
+    "documentation-example-local-only": 1,
+    "namespace-not-navigation": 1,
+    "content-matches": 32,
+    "not-network-certified": 32,
+    "exists-authenticated-public-access-unverified": 15,
+    "url-builder-not-destination": 1,
+    "reachable": 15,
+    "retired-replaced-by-repository": 6,
+    "unverified-fetch-failure": 2,
+    "content-matches-deployed-older": 1,
+    "content-related": 1,
+    "unverified-access-restricted": 4,
+    "provider-origin-not-destination": 1
+  }
+}

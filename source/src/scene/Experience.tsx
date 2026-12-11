@@ -1077,8 +1077,7 @@ export function HexStageVideoLink() {
   </group>
 }
 
-/** Release pointer lock deliberately so an embedded player's controls can be
- * operated when the browser blocks autoplay. No persistent DOM overlay. */
+/** Retry playback through the world crosshair; never transfer input to media. */
 function HexPlayerControls() {
   const phase = useReality((s) => s.phase)
   if (phase !== 'sweep' && phase !== 'active') return null
@@ -1125,6 +1124,7 @@ function HexLocalVideo() {
     const video = document.createElement('video')
     video.preload = 'auto'
     video.playsInline = true
+    video.tabIndex = -1
     const texture = new THREE.VideoTexture(video)
     texture.colorSpace = THREE.SRGBColorSpace
     return { video, texture }
@@ -1193,6 +1193,7 @@ export function HexVideoLayer() {
   const { gl, camera } = useThree()
   const dom = useMemo(() => {
     const d = document.createElement('div')
+    d.inert = true // Presentation iframe must not enter the Tab/focus order.
     Object.assign(d.style, {
       position: 'absolute',
       left: '0',
@@ -1219,11 +1220,11 @@ export function HexVideoLayer() {
   useEffect(() => {
     const parent = gl.domElement.parentElement
     if (!parent || !wanted) return
-    // Controls remain clickable if the browser blocks unmuted autoplay.
+    // Presentation only: the 3D retry Hit owns interaction, never the iframe.
     const canvas = gl.domElement
     const previous = { position: canvas.style.position, zIndex: canvas.style.zIndex }
-    dom.d.style.pointerEvents = 'auto'
-    dom.h.style.pointerEvents = 'auto'
+    dom.d.style.pointerEvents = 'none'
+    dom.h.style.pointerEvents = 'none'
     dom.d.style.zIndex = '0'
     canvas.style.position = 'relative'
     canvas.style.zIndex = '1'
@@ -1359,6 +1360,8 @@ export function Experience() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const target=e.target
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,[role="textbox"]'))) || useStore.getState().paused) return
       if ((e.code !== 'KeyQ' && e.code !== 'KeyH') || e.repeat || useStore.getState().phase !== 'playing') return
       if (e.code === 'KeyH') {
         const verdict = highGuard.tryEnable()
@@ -1422,6 +1425,8 @@ export function Experience() {
       <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
+      {/* Input must never suspend with a newly loaded song/font/world asset. */}
+      <Player />
       <Suspense fallback={null}>
         <Sky onEnvironmentReady={() => setSkyReady(true)} />
         <Lights shadowEdge={concessions.shadowMapSize} />
@@ -1435,7 +1440,6 @@ export function Experience() {
           <Platform />
           <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         </group>
-        <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
         {exhibitsReady && <RealityHost onPrepared={() => setRealityReady(true)} />}

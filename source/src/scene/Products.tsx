@@ -33,6 +33,7 @@ export const APPS: {
   landscape?: boolean
   poster:string
   local?:string
+  external?:boolean
 }[] = [
   {name:'Heroes Assemble',sub:'Đấu trường · bản chơi trực tiếp',color:'#62ead4',tag:'GAME TRÌNH DUYỆT',headline:'HEROES ASSEMBLE',facts:[],
     poster:'heroes',landscape:true,live:'https://heroes-assemble.onrender.com/',projectId:'heroes-assemble'},
@@ -41,7 +42,7 @@ export const APPS: {
   {name:'RIPPLE',sub:'Stillwater',color:'#fbd563',tag:'GAME TRÌNH DUYỆT',headline:'RIPPLE',facts:[],
     poster:'ripple',local:'./assets/apps/ripple/index.html',live:'https://ripple-five-xi.vercel.app/',projectId:'ripple'},
   {name:'MathPath',sub:'Nền tảng học Toán',color:'#38d9ff',tag:'HỌC TOÁN',headline:'MATHPATH',facts:[],
-    poster:'mathpath',live:'https://mathpath.mencan308.workers.dev/',projectId:'mathpath'},
+    poster:'mathpath',external:true,live:'https://mathpath.mencan308.workers.dev/',projectId:'mathpath'},
   {name:'APEX CHAOS',sub:'Đấu trường trình duyệt',color:'#9a6bff',tag:'GAME TRÌNH DUYỆT',headline:'APEX CHAOS',facts:[],
     poster:'apex',live:'https://apex-chaos.pages.dev/',projectId:'apex-chaos'},
 ]
@@ -130,6 +131,9 @@ export function Products() {
   },[])
 
   const select = (i: number, hit?:THREE.Intersection) => {
+    // MathPath alone is owner-approved external navigation; do not mount its
+    // broken iframe or alter selection/input behavior of the other four apps.
+    if(APPS[i].external){openExternal(APPS[i].live);return}
     const already=useStore.getState().liveApp===i
     if(!already){
       selectionOrigin.current.copy(cameraPos)
@@ -236,7 +240,7 @@ export function Products() {
       <group ref={ring} name="product-carousel" position={[0, 4.0, 0]}>
         {APPS.map((a, i) => {
           const ang = (i / APPS.length) * Math.PI * 2
-          const showWeb = previewsEnabled && liveApp===i && !!a.live && !nestedPhone
+          const showWeb = previewsEnabled && liveApp===i && !a.external && !!a.live && !nestedPhone
           const frameUrl=a.local??a.live
           const poster='./assets/media/product-covers/'+a.poster+'.webp'
           const gw=a.landscape?2.92:1.42,gh=a.landscape?1.42:2.92
@@ -254,7 +258,7 @@ export function Products() {
                   <meshBasicMaterial color="#05080c" toneMapped={false} />
                 </mesh>
                 {!showWeb && <Html portal={previewPortal} ref={el=>{screens.current[i]=el}} transform pointerEvents="none" position={[0,0,.14]} distanceFactor={400*gw/vw} zIndexRange={[45,0]} style={{width:vw,height:vh,overflow:'hidden'}}>
-                  <PlayableCover poster={poster} title={a.headline} caption="Tâm ngắm · Bấm để khởi chạy" eyebrow={a.tag} index={String(i+1).padStart(2,'0')+' / 05'} accent={a.color}/>
+                  <PlayableCover poster={poster} title={a.headline} caption={a.external?"Mở website MathPath ↗ · Tab mới":"Tâm ngắm · Bấm để khởi chạy"} eyebrow={a.tag} index={String(i+1).padStart(2,'0')+' / 05'} accent={a.color}/>
                 </Html>}
                 {showWeb && frameUrl && (
                   <Html portal={previewPortal} name="product-live-surface" ref={el=>{screens.current[i]=el}} transform pointerEvents={nativeInput===i?'auto':'none'} position={[0,0,.14]} distanceFactor={400*gw/vw} zIndexRange={[45,0]} style={{width:vw,height:vh,borderRadius:12,overflow:'hidden',background:'#000',visibility:'hidden'}}>
@@ -278,7 +282,7 @@ export function Products() {
                   <meshBasicMaterial visible={false} />
                 </mesh>
                 {/* World crosshair owns every glass selection; iframe focus stays inert. */}
-                <Hit id={`product-${i}`} label={`${a.name} · ${a.sub}`} hint="Chọn để dừng vòng quay · đi xa để thả" maxDist={40} size={[gw,gh,.02]} position={[0,0,.16]} onClick={hit=>select(i,hit)} />
+                <Hit id={`product-${i}`} label={`${a.name} · ${a.sub}`} hint={a.external?"Mở website MathPath ở tab mới":"Chọn để dừng vòng quay · đi xa để thả"} maxDist={40} size={[gw,gh,.02]} position={[0,0,.16]} onClick={hit=>select(i,hit)} />
               </group>
             </group>
           )

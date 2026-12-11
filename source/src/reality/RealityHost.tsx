@@ -969,6 +969,8 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
   // phím R: thu hồi thực tại
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const target=e.target
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,[role="textbox"]'))) || useStore.getState().paused) return
       if (e.code === 'KeyR' && !e.repeat && useStore.getState().phase === 'playing') dismissReality()
     }
     window.addEventListener('keydown', onKey)

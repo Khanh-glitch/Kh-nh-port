@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Text} from 'ship/spatialText';
-import {createCabinTour} from './cabin-tour.js?v=orientation6';
+import {createCabinTour} from './cabin-tour.js?v=anchors2';
 
 // Audited against dashboard.glb node associations (not anonymous traversal
 // order): these are the existing orange key caps below each original screen.

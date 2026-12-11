@@ -49,8 +49,8 @@ const VNG_GALLERY_FRAMES=[
 
 const GAME_AMBIENT={
  'ripple':file('deck-ripple-30s.mp4'),
- 'heroes-assemble':file('deck-heroes-duel.mp4'),
- 'ragnarok-the-last-island':file('deck-soul.mp4'),
+ 'heroes-assemble':file('heroes-gameplay-v2-preview.mp4'),
+ 'ragnarok-the-last-island':file('ragnarok-gameplay-v2-preview.mp4'),
  'prompt-to-play-vnggames':siteAsset('portfolio/films/coravamaris.mp4'),
 };
 
