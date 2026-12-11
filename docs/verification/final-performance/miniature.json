@@ -1,0 +1,78 @@
+{
+  "scope": "Actual Station + Platform component, four frozen camera views at 320px; raw renderer parity, no full-world or postprocessing/FPS claim",
+  "views": [
+    {
+      "view": [
+        8,
+        4,
+        8,
+        0,
+        2,
+        0
+      ],
+      "mirrorLeaves": 217,
+      "eligible": 169,
+      "oldCalls": 461,
+      "newCalls": 461,
+      "differences": 0
+    },
+    {
+      "view": [
+        -8,
+        3,
+        2,
+        0,
+        2,
+        0
+      ],
+      "mirrorLeaves": 217,
+      "eligible": 169,
+      "oldCalls": 382,
+      "newCalls": 382,
+      "differences": 0
+    },
+    {
+      "view": [
+        0,
+        3,
+        -8,
+        0,
+        2,
+        0
+      ],
+      "mirrorLeaves": 217,
+      "eligible": 169,
+      "oldCalls": 394,
+      "newCalls": 394,
+      "differences": 0
+    },
+    {
+      "view": [
+        8,
+        3,
+        8,
+        30,
+        4,
+        20
+      ],
+      "mirrorLeaves": 217,
+      "eligible": 169,
+      "oldCalls": 256,
+      "newCalls": 15,
+      "differences": 0
+    }
+  ],
+  "probe": {
+    "meshes": 217,
+    "sourceNodesUpdated": 225,
+    "excludedMirrorLeaves": 217,
+    "scale": 0.028666666666666667,
+    "radius": 1.72,
+    "source": "menniverse-island-source",
+    "recursive": false,
+    "sharedGeometry": true,
+    "sharedMaterials": false,
+    "pointSizeScale": 0.028666666666666667
+  },
+  "errors": []
+}

@@ -111,9 +111,13 @@ const SKY_FRAG = /* glsl */ `
 precision highp float;
 varying vec3 vDir;
 uniform samplerCube uSky;
+uniform samplerCube uPreviewSky;
+uniform float uSkyBlend;
 uniform float uGuideGain;
 void main(){
-  vec3 c = textureCube(uSky, normalize(vDir)).rgb;
+  vec3 direction = normalize(vDir);
+  vec3 c = textureCube(uSky, direction).rgb;
+  if(uSkyBlend < 1.0)c = mix(textureCube(uPreviewSky,direction).rgb,c,uSkyBlend);
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   c += (n - 0.5) / 255.0;
   gl_FragColor = vec4(c*uGuideGain, 1.0);
@@ -441,8 +445,9 @@ export default function SpaceScene() {
                     }
                     if(++bakedFace===6){
                         skyMesh.material.uniforms.uSky.value=fullCube.texture;
-                        cubeRT.dispose();
-                        const i=disposables.indexOf(cubeRT);if(i>=0)disposables.splice(i,1);
+                        // All six full-resolution faces are complete. Blend
+                        // once instead of popping the entire background at once.
+                        skyMesh.material.uniforms.uSkyBlend.value=0;
                         skyBakeDone=true;
                         performance.mark('orbita:nebula-full-resolution');
                     }else scheduleSkyUpgrade(healthCount&&healthSum/healthCount>25?240:140);
@@ -455,7 +460,7 @@ export default function SpaceScene() {
         const skyMesh = new THREE.Mesh(track(new THREE.SphereGeometry(3000, 48, 32)), track(new THREE.ShaderMaterial({
             vertexShader: DIR_VERT,
             fragmentShader: SKY_FRAG,
-            uniforms: { uSky: { value: cubeRT.texture },uGuideGain:{value:1} },
+            uniforms: { uSky: { value: cubeRT.texture },uPreviewSky:{value:cubeRT.texture},uSkyBlend:{value:1},uGuideGain:{value:1} },
             side: THREE.DoubleSide,
             depthTest: false,
             depthWrite: false,
@@ -668,13 +673,19 @@ export default function SpaceScene() {
         fill.position.set(0.7, -0.5, -0.3);
         scene.add(sunLight, fill, new THREE.AmbientLight(0x22344f, 1));
         /* ── sizing ── */
-        const size = { w: 1, h: 1 };
+        const size = { w: 1, h: 1, dpr: 0 };
+        let resizePending = false;
         const resize = () => {
             const w = Math.max(1, window.innerWidth);
             const h = Math.max(1, window.innerHeight);
             const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(6.5e6 / (w * h))));
-            renderer.setPixelRatio(dpr);
-            renderer.setSize(w, h, false);
+            resizePending = false;
+            // Assigning canvas.width/height clears the live framebuffer even
+            // when the dimensions did not change. One allocation, only when
+            // needed, and always in the same task as the replacement scene draw.
+            if(size.w===w && size.h===h && size.dpr===dpr)return;
+            renderer.setDrawingBufferSize(w,h,dpr);
+            size.dpr = dpr;
             // shift the principal point up so the flight vector sits above the dashboard
             const shift = (0.5 - VIEW_CENTER_Y) * h;
             const fullH = h + 2 * shift;
@@ -686,7 +697,8 @@ export default function SpaceScene() {
             size.h = h;
         };
         resize();
-        window.addEventListener('resize', resize);
+        const requestResize = () => { resizePending = true; };
+        window.addEventListener('resize', requestResize);
         /* ── frame ── */
         const m4 = new THREE.Matrix4();
         const q = new THREE.Quaternion();
@@ -699,6 +711,7 @@ export default function SpaceScene() {
         let frameFence = null;
         let deferredGpuFrames = 0;
         let realRenderedFrames = 0;
+        let firstFramePresented = false;
         let lastProgressSent = 0;
         let lastRenderAt=0,healthSum=0,healthMax=0,healthCount=0;
         let firstPaintAcknowledged = false;
@@ -775,8 +788,12 @@ export default function SpaceScene() {
             // for a whole rAF after every tiny CPU slice serialized preparation
             // behind that slow render even though decoding could keep going.
             // Yield a browser task instead, preserving input/paint opportunities.
-            if (performance.now() - sliceStarted < 5) return;
-            await new Promise(resolve => setTimeout(resolve, 0));
+            const inputPending = navigator.scheduling?.isInputPending?.() === true;
+            if (!inputPending && performance.now() - sliceStarted < 3) return;
+            // scheduler.yield retains continuation priority without starving input;
+            // older browsers keep the bounded task-based fallback.
+            if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+            else await new Promise(resolve => setTimeout(resolve, 0));
             sliceStarted = performance.now();
         };
         const preparationCancelled = () => cancelled || rendererFailed;
@@ -1104,6 +1121,23 @@ export default function SpaceScene() {
                 if (result === frameGpu.TIMEOUT_EXPIRED) { deferredGpuFrames++; return; }
                 frameGpu.deleteSync(frameFence);
                 frameFence = null;
+                // Submission is not presentation. Reveal the iframe once,
+                // after two original space frames have actually drained on GPU.
+                if(!firstFramePresented && realRenderedFrames>=2){
+                    firstFramePresented = true;
+                    performance.mark('orbita:space-presented');
+                    window.parent.postMessage({type:'ORBITA_SPACE_FIRST_FRAME',renderedFrames:realRenderedFrames,gpuComplete:true},location.origin);
+                }
+            }
+            if(resizePending)resize();
+            if(skyBakeDone && fullCube && skyMesh.material.uniforms.uSkyBlend.value<1){
+                const uniforms=skyMesh.material.uniforms;
+                uniforms.uSkyBlend.value=Math.min(1,uniforms.uSkyBlend.value+Math.min(dt,.05)/.35);
+                if(uniforms.uSkyBlend.value===1){
+                    uniforms.uPreviewSky.value=fullCube.texture;
+                    cubeRT.dispose();
+                    const i=disposables.indexOf(cubeRT);if(i>=0)disposables.splice(i,1);
+                }
             }
             const t = f.time;
             const rush = smooth(1.3, 9, f.speed);
@@ -1184,7 +1218,6 @@ export default function SpaceScene() {
             const progressNow = performance.now();
             if(realRenderedFrames===1){
                 performance.mark('orbita:space-first-frame');
-                window.parent.postMessage({type:'ORBITA_SPACE_FIRST_FRAME'},location.origin);
                 scheduleSkyUpgrade();
             }
             if(lastRenderAt){const sample=progressNow-lastRenderAt;if(sample<1000){healthSum+=sample;healthMax=Math.max(healthMax,sample);healthCount++;}}
@@ -1196,7 +1229,7 @@ export default function SpaceScene() {
                 lastProgressSent = progressNow;
                 if(healthCount){window.parent.postMessage({type:'ORBITA_SPACE_FRAME_HEALTH',averageMs:healthSum/healthCount,maxMs:healthMax,samples:healthCount},location.origin);healthSum=0;healthMax=0;healthCount=0;}
                 window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_PROGRESS', renderedFrames: realRenderedFrames,
-                    loadedParts: parts.size, assemblyTime: cinematicTime, deferredGpuFrames }, window.location.origin);
+                    loadedParts: parts.size, assemblyTime: cinematicTime, deferredGpuFrames, presented:firstFramePresented }, window.location.origin);
             }
             if (!startModel && realRenderedFrames >= 2) {
                 startModel = true;
@@ -1249,7 +1282,7 @@ export default function SpaceScene() {
             if (frameFence) { frameGpu.deleteSync(frameFence); frameFence = null; }
             renderer.forceContextLoss();
             renderer.domElement.removeEventListener('click', onScreenClick, true);
-            window.removeEventListener('resize', resize);
+            window.removeEventListener('resize', requestResize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
             renderer.domElement.removeEventListener('pointerdown',onCabinDown);
             renderer.domElement.removeEventListener('pointermove',onCabinHover);

@@ -560,7 +560,8 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
   // để patchOld KHÔNG bao giờ vô tình cắt mất thân đàn, nắp đàn, chân và bàn đạp!
   // A material patch traversal and warm-queue discovery used to run as
   // multiple complete synchronous walks at the first HEX host mount. This
-  // multi-phase job preserves that order but yields after ~1.3ms per frame.
+  // multi-phase job preserves that order but yields after ~1.3ms per task.
+  // CPU discovery must not be throttled by the hidden GPU render cadence.
   const beginWarmSetup = () => {
     if (S.warmSetup || S.warmSetupComplete) return
     S.warmSetup = {
@@ -586,7 +587,7 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
     const children = (o:THREE.Object3D) => {
       for(let i=o.children.length-1;i>=0;i--)job.stack.push(o.children[i])
     }
-    while(iterations++<48 && performance.now()-begun<1.3){
+    while(iterations++<256 && performance.now()-begun<1.3){
       if(job.stage==='scan-keep'){
         const o=job.stack.pop()
         if(!o){job.stage='clone-keep';job.index=0;continue}
@@ -655,12 +656,14 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
         children(o)
       }else if(job.stage==='sort'){
         scene.updateMatrixWorld(true)
-        const p=new THREE.Vector3()
-        const distance=(obj:THREE.Object3D)=>{
-          obj.getWorldPosition(p)
-          return Math.hypot(p.x-CENTER.x,p.z-CENTER.z)
+        // World matrices were just refreshed. Compute each distance ONCE;
+        // getWorldPosition in a comparator repeatedly refreshes ancestors.
+        const distances=new Map<THREE.Object3D,number>()
+        for(const obj of S.warmMesh){
+          const e=obj.matrixWorld.elements
+          distances.set(obj,Math.hypot(e[12]-CENTER.x,e[14]-CENTER.z))
         }
-        S.warmMesh.sort((a,b)=>distance(a)-distance(b))
+        S.warmMesh.sort((a,b)=>distances.get(a)!-distances.get(b)!)
         job.index=0
         job.stage='variants'
       }else if(job.stage==='variants'){
@@ -954,9 +957,33 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
   useEffect(() => {
     if (!worldReady) return
     beginWarmSetup()
+    let cancelled=false,idle=0,timer=0
+    const cancelTask=()=>{
+      if(idle)window.cancelIdleCallback(idle)
+      if(timer)window.clearTimeout(timer)
+      idle=0;timer=0
+    }
+    const schedule=()=>{
+      if(cancelled||!S.warmSetup)return
+      if(document.hidden)timer=window.setTimeout(pump,500)
+      else if(typeof window.requestIdleCallback==='function')idle=window.requestIdleCallback(pump,{timeout:120})
+      else timer=window.setTimeout(pump,16)
+    }
+    const pump=()=>{
+      idle=0;timer=0
+      if(cancelled||!S.warmSetup)return
+      const pending=(navigator as Navigator & {scheduling?:{isInputPending?:()=>boolean}}).scheduling?.isInputPending?.()
+      if(!document.hidden&&!pending)advanceWarmSetup()
+      schedule()
+    }
+    const onVisibility=()=>{cancelTask();schedule()}
+    document.addEventListener('visibilitychange',onVisibility)
+    schedule()
     music.preload('mua-ha')
     if (camera instanceof THREE.PerspectiveCamera) S.baseFov = camera.fov
     return () => {
+      cancelled=true;cancelTask()
+      document.removeEventListener('visibilitychange',onVisibility)
       music.stop(0.1)
       RW.uRW.value.z = 0
       rt.suppressAutoPlay = false
@@ -1020,7 +1047,8 @@ export function RealityHost({onPrepared}:{onPrepared?:()=>void} = {}) {
     S.warmHealthyPaints = shaderHealthy ? S.warmHealthyPaints + 1 : 0
     const warmOpportunity = S.warmHealthyPaints >= 2
     if (warmOpportunity) S.warmHealthyPaints = 0
-    if (S.warmSetup) advanceWarmSetup()
+    // CPU setup has its own input-aware idle slices. GPU compilation/uploads
+    // below still obey actual frame health and the existing renderer budget.
     // Never submit one large GPU resource while either CPU traversal is active.
     if (st.phase === 'ignite' && S.warmSetupComplete &&
         !S.triggerPrepared && !S.snapshotScan) collect()

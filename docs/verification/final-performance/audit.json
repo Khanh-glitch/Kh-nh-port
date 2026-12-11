@@ -1,0 +1,48 @@
+{
+  "scope": "npm lockfile advisories at local verification; not a security guarantee",
+  "workspaces": {
+    "source": {
+      "knownVulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "versions": {
+        "vite": "7.3.8",
+        "esbuild": "0.28.2",
+        "cross-spawn": "7.1.2"
+      }
+    },
+    "source/immersive": {
+      "knownVulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "versions": {
+        "vite": "7.3.8",
+        "esbuild": "0.28.2"
+      }
+    },
+    "portfolio-lite": {
+      "knownVulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "versions": {
+        "vite": "7.3.7",
+        "esbuild": "0.28.2"
+      }
+    }
+  }
+}

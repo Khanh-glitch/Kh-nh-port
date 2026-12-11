@@ -1,3 +1,4 @@
+import {publicSecurityHeaders,assertPublicArtifact} from './publish-security.mjs'
 import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createGzip } from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
@@ -119,7 +120,7 @@ if (oversized.length) {
 // comes back twice should not pay for them twice. No wildcard over /assets —
 // the cockpit's own index.html lives in there and must stay fresh.
 const headerRules = [
-  '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n',
+  '/*\n'+Object.entries(publicSecurityHeaders).map(([name,value])=>'  '+name+': '+value).join('\n')+'\n',
   '/\n  Cache-Control: no-cache, must-revalidate\n',
   '/index.html\n  Cache-Control: no-cache, must-revalidate\n',
   '/assets/immersive/index.html\n  Cache-Control: no-cache, must-revalidate\n',
@@ -145,5 +146,6 @@ writeFileSync(join(out,'_redirects'),Object.entries(audienceRoutes).flatMap(([pa
 if (compressedModels.length)
   console.log('[ORBITA Pages] Original HX-9', (originalModelBytes / 1048576).toFixed(2), 'MiB | lossless wire',
     (transmittedModelBytes / 1048576).toFixed(2), 'MiB | sidecars', compressedModels.join(','))
+assertPublicArtifact(out)
 console.log(`[ORBITA Pages] Ready: ${out} — standalone HTML ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MiB`)
 console.log('[ORBITA Pages] Build output: dist-pages | Production branch: main')

@@ -86,9 +86,13 @@ export function IslandMiniature() {
   source.updateWorldMatrix(true,false)
   sourceInverse.copy(source.matrixWorld).invert()
   sourceNodesUpdated.current=0
+  visibility.current.clear()
   const updateSource=(object:THREE.Object3D,parentVisible:boolean)=>{
    if(object===root||object.userData.islandMiniature||object.userData.miniatureExclude)return
    const visible=parentVisible&&object.visible
+   // No mirror leaf in a hidden branch can contribute pixels. Missing entries
+   // below read as false; when revealed, refresh the whole branch immediately.
+   if(!visible)return
    object.updateWorldMatrix(false,false,true)
    visibility.current.set(object,visible);sourceNodesUpdated.current++
    for(const child of object.children)updateSource(child,visible)
@@ -98,6 +102,13 @@ export function IslandMiniature() {
    const visible=visibility.current.get(original)??false
    copy.visible=visible
    if(!visible)continue
+   // Reuse the real mesh's existing conservative bounds. Deformed/skinned
+   // and instanced copies keep the original uncullable safety path because
+   // their own aggregate bounds can become stale as shared buffers animate.
+   const mesh=original as THREE.Mesh
+   copy.frustumCulled=!!mesh.isMesh && !(mesh as THREE.InstancedMesh).isInstancedMesh &&
+    !(mesh as THREE.SkinnedMesh).isSkinnedMesh && !(mesh as THREE.BatchedMesh).isBatchedMesh &&
+    !mesh.morphTargetInfluences && original.frustumCulled
    copy.geometry=original.geometry;copy.material=(original as THREE.Points).isPoints?(Array.isArray(original.material)?original.material.map(scaledPoints):scaledPoints(original.material)):original.material
    if((original as THREE.Mesh).morphTargetInfluences){(copy as THREE.Mesh).morphTargetInfluences=(original as THREE.Mesh).morphTargetInfluences;(copy as THREE.Mesh).morphTargetDictionary=(original as THREE.Mesh).morphTargetDictionary}
    copy.matrix.multiplyMatrices(sourceInverse,original.matrixWorld)

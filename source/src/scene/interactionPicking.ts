@@ -24,18 +24,40 @@ export class InteractionPicker {
  }
  pick(ray:THREE.Raycaster,scene:THREE.Scene,targets:THREE.Object3D[],get:(o:THREE.Object3D)=>Interactive|undefined,accept:(o:THREE.Object3D)=>boolean,exact=false,now=performance.now()):PickedInteraction|null{
   if(exact)scene.updateMatrixWorld(true)
+  // Shared ancestors are refreshed once per pick, not once per target.
+  // This still updates moving targets before hover and exact activation.
+  const updated=new Set<THREE.Object3D>()
+  const update=(object:THREE.Object3D)=>{
+   if(updated.has(object))return
+   if(object.parent)update(object.parent)
+   object.updateWorldMatrix(false,false)
+   updated.add(object)
+  }
+  const seen=new Set<THREE.Object3D>(),candidates:PickedInteraction[]=[]
+  const targetHits:THREE.Intersection[]=[]
+  const originalFar=ray.far
+  try{
+   for(const target of targets){
+    const it=get(target)
+    if(!it||!this.visible(target,false)||!accept(target))continue
+    update(target)
+    ray.far=Math.min(originalFar,it.maxDist)
+    targetHits.length=0
+    ray.intersectObject(target,false,targetHits)
+    for(const hit of targetHits){
+     if(seen.has(hit.object))continue
+     seen.add(hit.object)
+     if(hit.distance<=it.maxDist)candidates.push({it,hit})
+    }
+   }
+  }finally{ray.far=originalFar}
+  // No possible action means there is nothing to occlude. In particular do
+  // not traverse thousands of real/miniature meshes when looking at the sky.
+  if(!candidates.length)return null
   if(exact||now-this.collected>500){
    this.opaque=[]
    scene.traverseVisible(object=>{const mesh=object as THREE.Mesh;if(mesh.isMesh&&mesh.geometry&&this.blocks(mesh))this.opaque.push(mesh)})
    this.collected=now
-  }
-  for(const target of targets)target.updateWorldMatrix(true,false)
-  const seen=new Set<THREE.Object3D>(),candidates:PickedInteraction[]=[]
-  for(const hit of ray.intersectObjects(targets,false)){
-   if(seen.has(hit.object)||!this.visible(hit.object,false)||!accept(hit.object))continue
-   seen.add(hit.object)
-   const it=get(hit.object)
-   if(it&&hit.distance<=it.maxDist)candidates.push({it,hit})
   }
   // Distance is the ordering rule. Priority only disambiguates genuinely
   // coplanar hit faces (<= 4 cm), never lets a far screen beat a near control.
@@ -61,7 +83,10 @@ export class InteractionPicker {
       if(!geometry.boundingSphere)geometry.computeBoundingSphere()
       if(geometry.boundingSphere&&!(mesh as THREE.InstancedMesh).isInstancedMesh){
        this.sphere.copy(geometry.boundingSphere).applyMatrix4(mesh.matrixWorld)
-       if(!ray.ray.intersectsSphere(this.sphere))continue
+       // Sphere intersection alone ignores the finite interaction segment;
+       // reject geometry wholly beyond it before expensive triangle raycasts.
+       if(ray.ray.origin.distanceTo(this.sphere.center)-this.sphere.radius>ray.far ||
+          !ray.ray.intersectsSphere(this.sphere))continue
       }
       this.intersections.length=0
       mesh.raycast(ray,this.intersections)

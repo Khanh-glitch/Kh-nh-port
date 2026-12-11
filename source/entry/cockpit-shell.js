@@ -11,7 +11,8 @@
  function receive(e){
    if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
    const type=e.data?.type;if(order.includes(type))events.set(type,e);
-   if(['ORBITA_SPACE_FIRST_FRAME','ORBITA_SPACE_FRAME_PROGRESS','ORBITA_SPACE_FRAME_READY'].includes(type))shell.dataset.painted='true';
+   // A heartbeat may arrive while the initial GPU commands are still pending.
+   if(type==='ORBITA_SPACE_FIRST_FRAME'||type==='ORBITA_SPACE_FRAME_READY'||(type==='ORBITA_SPACE_FRAME_PROGRESS'&&e.data.presented===true))shell.dataset.painted='true';
    // Never claim island readiness here. React owns measured destination progress.
    if(type==='ORBITA_SPACE_FRAME_READY'){ready=true;start();}
    if(type==='ORBITA_SPACE_RENDERER_FAILED')start();
