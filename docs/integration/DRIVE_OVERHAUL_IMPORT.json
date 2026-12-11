@@ -220,8 +220,8 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/Cinema.tsx": {
-      "sha256": "b33f1b9da5183df641b66f0628ce5eee96ef7e497e034919c7ca0bf419f3521d",
-      "reason": "Fix provider Play input blocked by world pointer lock: active cross-origin cinema iframe temporarily gets native cursor, explicit Back restores prior input and capture, cleanup removes its resume listener. Native film path, screen layout and programme unchanged. Provider-fixture browser proof is scoped to trusted-click delivery, not real Drive decoding; see docs/verification/cinema-provider-input/REVIEW.md."
+      "sha256": "cbe297f46ce1d6056029e3bd7f37e87e8aa2021ecfc88e395a8f47cb2d41a33a",
+      "reason": "Fix provider Play input blocked by world pointer lock: active cross-origin cinema iframe temporarily gets native cursor, explicit Back restores prior input and capture, cleanup removes its resume listener. Native film path, screen layout and programme unchanged. Provider-fixture browser proof is scoped to trusted-click delivery, not real Drive decoding; see docs/verification/cinema-provider-input/REVIEW.md. Owner requested the two remaining left Cinema previews: exact RIPPLE No Splashing clip (local full-length web derivative) and concise bilingual physical programme card. Preserve old teaser, right previews, native geometry and eight-film interior programme. See docs/verification/cinema-left-previews/REVIEW.md."
     },
     "source/src/ui/LiveApp.tsx": {
       "sha256": "1ebd2f3f2b4150cbc08d8736cddb66ab5d26922f124fc8bf779cc016960285a8",
@@ -316,12 +316,12 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/cinema/Architecture.tsx": {
-      "sha256": "917f535634733f30300d6f6506c67bb4c0e0a3991bc039e31d377046168d338e",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "fa5874f5d237e96af0f71cc6e02ef699115c3a2b7ce09decbc580882a60a9f36",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner requested the two remaining left Cinema previews: exact RIPPLE No Splashing clip (local full-length web derivative) and concise bilingual physical programme card. Preserve old teaser, right previews, native geometry and eight-film interior programme. See docs/verification/cinema-left-previews/REVIEW.md."
     },
     "source/src/scene/cinema/ExteriorBanner.tsx": {
-      "sha256": "090c532de5b6419297cf95e46fe286e7cf6c6f0526d608f2cda815a0ccccbc1a",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "0069f91bb02a69bcc5de0bab19a1cbdd51559cd980690f08f66c525c70cd4f78",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner requested the two remaining left Cinema previews: exact RIPPLE No Splashing clip (local full-length web derivative) and concise bilingual physical programme card. Preserve old teaser, right previews, native geometry and eight-film interior programme. See docs/verification/cinema-left-previews/REVIEW.md."
     },
     "source/src/world.ts": {
       "sha256": "d71aa395c702ea6c8f6743cd1e343aa0e24f6cf9f4acb233b1bc2db631c993e4",

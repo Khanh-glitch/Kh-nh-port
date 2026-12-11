@@ -27,6 +27,7 @@ export interface CinemaArchProps {
   bulbCount: number
   posters: THREE.Texture[]
   teaser: ReactNode
+  leftPreviews?: ReactNode[]
   rightPreviews?: ReactNode[]
   screenTex: THREE.Texture
   beamGeo: THREE.BufferGeometry
@@ -55,7 +56,7 @@ function buildSeat() {
   return { shell: merge(shell), hardware: merge(hardware) }
 }
 
-export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bulbCount, posters, teaser, rightPreviews, screenTex, beamGeo, beamMat }: CinemaArchProps) {
+export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bulbCount, posters, teaser, leftPreviews, rightPreviews, screenTex, beamGeo, beamMat }: CinemaArchProps) {
   const K = kit()
   const dimRef = useRef({ v: 1 })
   const seatShell = useRef<THREE.InstancedMesh>(null)
@@ -300,15 +301,16 @@ export function CinemaArchitecture({ filmActive, leftDoor, rightDoor, bulbs, bul
       {sxs.flatMap((s) =>
         posters.map((tex, i) => {
           const x = s * (4.85 - i * 1.2)
+          const preview = s > 0 ? rightPreviews?.[i] : leftPreviews?.[i] ?? (i === 0 ? teaser : null)
           return (
             <group key={`${s}-${i}`} position={[x, 2.3, 6.5]} name={s > 0 ? `cinema-right-preview-${i}` : `cinema-left-preview-${i}`}>
               <mesh geometry={G.frame} material={K.bronze} />
               <mesh position={[0, 0, -0.02]} material={led('#fff1dc', 0.9)}><planeGeometry args={[1.06, 1.66]} /></mesh>
-              {!(s > 0 && rightPreviews?.[i]) && <mesh position={[0, 0, 0.0]}>
+              {(s < 0 || !preview) && <mesh position={[0, 0, 0.0]}>
                 <planeGeometry args={[1.0, 1.5]} />
                 <meshBasicMaterial map={tex} toneMapped={false} />
               </mesh>}
-              {s > 0 && rightPreviews?.[i] ? rightPreviews[i] : s < 0 && i === 0 ? teaser : <Suspense fallback={null}>
+              {preview ? preview : <Suspense fallback={null}>
                 <Text font={SPATIAL_FONT} position={[0, -0.46, 0.035]} fontSize={0.095} maxWidth={0.9} color="white">{['ÁNH SÁNG', 'CHUYỂN ĐỘNG', 'KHÔNG GIAN'][i]}</Text>
                 <Text font={SPATIAL_FONT} position={[0, -0.60, 0.035]} fontSize={0.045} maxWidth={0.9} color="white">VISUAL AMBIENCE</Text>
               </Suspense>}

@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
+import { PanelText } from '../PanelText'
+import { SPATIAL_FONT } from '../Label'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useReality } from '../../reality/state'
@@ -173,4 +175,35 @@ export function CinemaExteriorBanner({source=SOURCE,poster:posterSource=POSTER,n
       </mesh>
     </group>
   )
+}
+
+
+/** A quiet brass-and-ink programme card, inside the original third lightbox.
+ * Copy describes the actual eight-film programme, not the exterior ad previews.
+ * SDF lettering stays sharp in world space; no DOM overlay or per-frame canvas.
+ */
+export function CinemaExteriorIntro({language, filmCount}: {language:string;filmCount:number}) {
+  const t = (vi:string,en:string) => language === 'en' ? en : vi
+  const rows = [
+    [t('TRAILER GAME','GAME TRAILERS'), 'Heroes Assemble · SCAMMAZE'],
+    [t('PHIM NGẮN & ÂM NHẠC','SHORTS & MUSIC'), t('Chuyện ngắn · Khám phá âm nhạc · Phim dự án','Short stories · Music discovery · Project films')],
+    [t('HÀNH TRÌNH & XÃ HỘI','JOURNEYS & SOCIETY'), t('Du lịch · Kể chuyện · Thử nghiệm xã hội','Travel · Storytelling · Social experiments')],
+  ]
+  const text = {font:SPATIAL_FONT, color:'#f2e4c9', outlineWidth:0, anchorX:'left' as const, textAlign:'left' as const}
+  return <group name="cinema-exterior-intro" position={[0,0,.035]}>
+    <mesh><planeGeometry args={[1,1.5]} /><meshBasicMaterial color="#08151c" toneMapped={false} /></mesh>
+    <mesh position={[-.454,0,.002]}><planeGeometry args={[.008,1.34]} /><meshBasicMaterial color="#c89c60" toneMapped={false} /></mesh>
+    <Suspense fallback={null}>
+      <PanelText {...text} name="cinema-intro-copy" position={[-.39,.642,.006]} width={.8} height={.07} fontSize={.035} color="#c89c60" letterSpacing={.08}>MENNIVERSE / PICTURE HOUSE</PanelText>
+      <PanelText {...text} name="cinema-intro-copy" position={[-.395,.48,.006]} width={.8} height={.18} fontSize={.138}>CINEMA</PanelText>
+      <PanelText {...text} name="cinema-intro-copy" position={[-.39,.30,.006]} width={.78} height={.14} fontSize={.064}>{t('Những câu chuyện,\nqua từng khung hình.','Stories,\none frame at a time.')}</PanelText>
+      {rows.map(([title,detail],i)=><group key={i} position={[0,.065-i*.215,0]}>
+        <PanelText {...text} name="cinema-intro-copy" position={[-.39,0,.006]} width={.075} height={.07} fontSize={.037} color="#c89c60">{String(i+1).padStart(2,'0')}</PanelText>
+        <PanelText {...text} name="cinema-intro-copy" position={[-.275,.005,.006]} width={.67} height={.075} fontSize={.05}>{title}</PanelText>
+        <PanelText {...text} name="cinema-intro-copy" position={[-.275,-.083,.006]} width={.66} height={.095} fontSize={.039} color="#afc2c8">{detail}</PanelText>
+      </group>)}
+      <PanelText {...text} name="cinema-intro-copy" position={[-.39,-.62,.006]} width={.8} height={.105} fontSize={.044} color="#e5bd80">{t(`${filmCount} PHIM · VÀO RẠP, CHỌN GHẾ`,`${filmCount} FILMS · COME IN, TAKE A SEAT`)}</PanelText>
+    </Suspense>
+    {[.19,-.535].map(y=><mesh key={y} position={[0,y,.003]}><planeGeometry args={[.79,.003]} /><meshBasicMaterial color="#806643" toneMapped={false} /></mesh>)}
+  </group>
 }
