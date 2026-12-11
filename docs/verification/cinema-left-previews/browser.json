@@ -1,0 +1,207 @@
+{
+  "scope": "Actual published Cinema component/architecture with local native media; component-scoped software GPU, not full-world FPS",
+  "playback": {
+    "visible": true,
+    "width": 1080,
+    "height": 1920,
+    "time": 15.785671,
+    "paused": false,
+    "muted": true,
+    "loop": true,
+    "src": "http://127.0.0.1:4192/portfolio/films/ripple-no-splashing-exterior.mp4"
+  },
+  "requests": [
+    "http://127.0.0.1:4192/portfolio/films/ripple-no-splashing-exterior.jpg",
+    "http://127.0.0.1:4192/portfolio/films/ripple-no-splashing-exterior.mp4",
+    "http://127.0.0.1:4192/portfolio/films/ripple-no-splashing-exterior.jpg"
+  ],
+  "vietnamese": [
+    {
+      "text": "MENNIVERSE / PICTURE HOUSE",
+      "width": 0.6094200000000005,
+      "height": 0.043750000000000004,
+      "limitW": 0.8,
+      "limitH": 0.07
+    },
+    {
+      "text": "CINEMA",
+      "width": 0.548412,
+      "height": 0.17250000000000001,
+      "limitW": 0.8,
+      "limitH": 0.18
+    },
+    {
+      "text": "Những câu chuyện,\nqua từng khung hình.",
+      "width": 0.5513244799999997,
+      "height": 0.13720000000000002,
+      "limitW": 0.78,
+      "limitH": 0.14
+    },
+    {
+      "text": "01",
+      "width": 0.039257,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "TRAILER GAME",
+      "width": 0.3723000000000001,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Heroes Assemble · SCAMMAZE",
+      "width": 0.5823479999999999,
+      "height": 0.04875,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "02",
+      "width": 0.049099,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "PHIM NGẮN & ÂM NHẠC",
+      "width": 0.5804000000000001,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Chuyện ngắn · Khám phá âm nhạc · Phim dự án",
+      "width": 0.66,
+      "height": 0.0931,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "03",
+      "width": 0.049432,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "HÀNH TRÌNH & XÃ HỘI",
+      "width": 0.5416,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Du lịch · Kể chuyện · Thử nghiệm xã hội",
+      "width": 0.66,
+      "height": 0.0931,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "8 PHIM · VÀO RẠP, CHỌN GHẾ",
+      "width": 0.632984,
+      "height": 0.05499999999999999,
+      "limitW": 0.8,
+      "limitH": 0.105
+    }
+  ],
+  "english": [
+    {
+      "text": "MENNIVERSE / PICTURE HOUSE",
+      "width": 0.6094200000000005,
+      "height": 0.043750000000000004,
+      "limitW": 0.8,
+      "limitH": 0.07
+    },
+    {
+      "text": "CINEMA",
+      "width": 0.548412,
+      "height": 0.17250000000000001,
+      "limitW": 0.8,
+      "limitH": 0.18
+    },
+    {
+      "text": "Stories,\none frame at a time.",
+      "width": 0.53606784,
+      "height": 0.13720000000000002,
+      "limitW": 0.78,
+      "limitH": 0.14
+    },
+    {
+      "text": "01",
+      "width": 0.039257,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "GAME TRAILERS",
+      "width": 0.4035500000000001,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Heroes Assemble · SCAMMAZE",
+      "width": 0.5823479999999999,
+      "height": 0.04875,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "02",
+      "width": 0.049099,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "SHORTS & MUSIC",
+      "width": 0.4259500000000001,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Short stories · Music discovery · Project films",
+      "width": 0.66,
+      "height": 0.0931,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "03",
+      "width": 0.049432,
+      "height": 0.04625,
+      "limitW": 0.075,
+      "limitH": 0.07
+    },
+    {
+      "text": "JOURNEYS & SOCIETY",
+      "width": 0.5485000000000001,
+      "height": 0.0625,
+      "limitW": 0.67,
+      "limitH": 0.075
+    },
+    {
+      "text": "Travel · Storytelling · Social experiments",
+      "width": 0.66,
+      "height": 0.0931,
+      "limitW": 0.66,
+      "limitH": 0.095
+    },
+    {
+      "text": "8 FILMS · COME IN, TAKE A SEAT",
+      "width": 0.6934839999999999,
+      "height": 0.05499999999999999,
+      "limitW": 0.8,
+      "limitH": 0.105
+    }
+  ],
+  "awayPaused": true,
+  "reducedMotionPoster": true,
+  "errors": []
+}

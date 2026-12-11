@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const read=p=>readFileSync(p,'utf8')
 const cinema=read('source/src/scene/Cinema.tsx'),arch=read('source/src/scene/cinema/Architecture.tsx')
-assert.match(arch,/s > 0 && rightPreviews\?\.\[i\]/,'Only the right-hand original triplet changes')
+assert.match(arch,/s > 0 \? rightPreviews\?\.\[i\] : leftPreviews\?\.\[i\]/,'Right-hand supplied triplet stays in its original slots; new left content is separate')
 for(const name of ['IMG_3862.PNG','IMG_3864.PNG','que-qua-quao-web.mp4'])assert(cinema.includes('./assets/media/que-qua-quao/'+name))
 assert.match(cinema,/teaser=\{<CinemaExteriorBanner \/>\}/,'Original left teaser retained')
 const sources=JSON.parse(read('docs/verification/supplied-video-screens/media-sources.json'))

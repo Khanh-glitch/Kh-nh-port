@@ -1,0 +1,34 @@
+{
+  "driveId": "1NA6unlqc6eIY0ZEFeFdlE8wpeRWdpjyG",
+  "masterName": "RIPPLE_NO_SPLASHING_V3_Voice_and_Motion.mp4",
+  "masterMd5": "9d7147dea73f98cfac9d052dd7e00993",
+  "master": {
+    "frames": 539,
+    "seconds": 17.96,
+    "audioPacketHash": "SHA256=ab59753f5f947d6c390a70fda18afa7da8fab6bc84fbb9b4ef1909a344e97701",
+    "bytes": 45526253,
+    "sha256": "f283c9e4182cdcfad916f7f9b9166f50b3f73885e9c4239bd33e343691e68465"
+  },
+  "published": {
+    "path": "source/public/portfolio/films/ripple-no-splashing-exterior.mp4",
+    "frames": 539,
+    "seconds": 17.96,
+    "audioPacketHash": "SHA256=ab59753f5f947d6c390a70fda18afa7da8fab6bc84fbb9b4ef1909a344e97701",
+    "bytes": 18861808,
+    "sha256": "b9cc1d6c615a4b5425d09d8e98d0f7c138e60cf3146008636053bd82894123bf",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "encode": "H.264 CRF 20, maxrate/bufsize 8M, medium, faststart; AAC packets copied. Full clip, no crop or resize; video is a lossy web derivative below Pages 25 MiB limit.",
+    "previewAudio": "Muted ambient lightbox, matching existing exterior previews; source audio retained in MP4."
+  },
+  "poster": {
+    "path": "source/public/portfolio/films/ripple-no-splashing-exterior.jpg",
+    "time": 8.3,
+    "width": 540,
+    "height": 960,
+    "sha256": "ec98ad2cebe47aa5a1dd2edd229b090be44129cab79dc0d7b4b13d0504b7ec62"
+  },
+  "placement": "Original left-preview-1 (middle); programme card in left-preview-2 (nearest door); original splashbass left-preview-0 and right triplet retained.",
+  "sharingPermissionsChanged": false
+}

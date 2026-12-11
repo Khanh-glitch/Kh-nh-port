@@ -16,7 +16,7 @@ import { SpatialGlass } from './SpatialGlass'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
-import { CinemaExteriorBanner } from './cinema/ExteriorBanner'
+import { CinemaExteriorBanner, CinemaExteriorIntro } from './cinema/ExteriorBanner'
 import { SEATS, DEFAULT_SEAT } from './cinema/seats'
 import { aimOnPicture, drawPickList } from './cinema/pickList'
 import { screenPlan, projectorAction } from './cinema/screenPlan'
@@ -871,6 +871,11 @@ export function Cinema() {
         bulbCount={bulbPos.length}
         posters={posters}
         teaser={<CinemaExteriorBanner />}
+        leftPreviews={[
+          null,
+          <CinemaExteriorBanner key="ripple-film" source="./portfolio/films/ripple-no-splashing-exterior.mp4" poster="./portfolio/films/ripple-no-splashing-exterior.jpg" name="cinema-ripple-exterior" />,
+          <CinemaExteriorIntro key="cinema-intro" language={language} filmCount={PROJECT_FILMS.length} />,
+        ]}
         rightPreviews={[
           <CinemaExteriorBanner key="que-screen-1" source="" poster="./assets/media/que-qua-quao/IMG_3862.PNG" name="cinema-que-screenshot-1" />,
           <CinemaExteriorBanner key="que-screen-2" source="" poster="./assets/media/que-qua-quao/IMG_3864.PNG" name="cinema-que-screenshot-2" />,
