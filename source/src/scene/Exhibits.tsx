@@ -33,7 +33,14 @@ export function Exhibits({staged=false,onAllMounted}:{
       return ()=>window.cancelAnimationFrame(r)
     }
     let idle=0,raf=0,timer=0
-    const next=()=>setCount(v=>Math.min(10,v+1))
+    const next=()=>{
+      const w=window as unknown as {__orbitaShipGpuReleased?:boolean;__orbitaIslandLaunchRequested?:boolean;__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}
+      const health=w.__orbitaSpaceFrameHealth
+      const busy=!w.__orbitaShipGpuReleased&&!w.__orbitaIslandLaunchRequested&&health&&performance.now()-health.at<3000&&(health.averageMs>27||health.maxMs>90)
+      if(document.hidden){timer=window.setTimeout(next,500);return}
+      if(busy){timer=window.setTimeout(()=>{if(document.hidden)next();else setCount(v=>Math.min(10,v+1))},450);return}
+      setCount(v=>Math.min(10,v+1))
+    }
     if(typeof window.requestIdleCallback==='function')
       idle=window.requestIdleCallback(next,{timeout:300})
     else raf=window.requestAnimationFrame(()=>{timer=window.setTimeout(next,0)})

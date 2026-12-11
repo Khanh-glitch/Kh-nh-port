@@ -53,7 +53,7 @@ const sourceRoot=resolve(root,'source/src')
 // Shift + L. All four are new, and all four are pure enough to be checked
 // without a browser.
 const addedModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
-const rootModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products']
+const rootModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
@@ -141,10 +141,11 @@ assert(at>=0,'Original CDN error/retry module bootstrap missing')
 const tail=html.slice(at)
 const legacyCheck="document.querySelector('#root canvas')) {"
 const nextCheck="document.querySelector('[data-orbita-space-entry=\"true\"],[data-orbita-island-entry=\"true\"]')) {"
-assert(tail.includes(legacyCheck)||tail.includes(nextCheck),
+const oldShipCheck="document.querySelector('[data-orbita-space-entry=\"true\"]')) {"
+assert(tail.includes(legacyCheck)||tail.includes(nextCheck)||tail.includes(oldShipCheck),
   'Unexpected legacy boot condition; refuse to replace startup blindly')
-if(tail.includes(legacyCheck)){
-  const newTail=tail.replace(legacyCheck,nextCheck)
+if(tail.includes(legacyCheck)||tail.includes(oldShipCheck)){
+  const newTail=tail.replace(legacyCheck,nextCheck).replace(oldShipCheck,nextCheck)
   assert(newTail!==tail,'Failed to redirect legacy boot watchdog')
   html=html.slice(0,at)+newTail
 }
