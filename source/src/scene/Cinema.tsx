@@ -10,6 +10,7 @@ import { useReality } from '../reality/state'
 import { Hit } from './Hit'
 import { DomOcclusion } from './domOcclusion'
 import { Label, SPATIAL_FONT } from './Label'
+import { SpatialGlass } from './SpatialGlass'
 import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
@@ -853,10 +854,11 @@ export function Cinema() {
         beamGeo={beamGeo}
         beamMat={beamMat}
       />
-      {(projectFilm !== null || pendingFilm !== null) && <group position={[0, .82, -5.48]}>
-        <mesh position={[2.85,0,0]}><boxGeometry args={[2.4,.4,.07]}/><meshBasicMaterial color="#16212c"/></mesh>
-        <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[2.85,0,.05]} fontSize={.13} color="#e6c792">{cinemaLang('DANH SÁCH PHIM','FILM PROGRAMME')}</Text></Suspense>
-        <Hit id="cinema-programme" label={cinemaLang('Danh sách phim','Film programme')} hint={cinemaLang('Chọn phim khác','Choose another film')} maxDist={30} size={[2.4,.4,.15]} position={[2.85,0,.1]} onClick={()=>{
+      {(projectFilm !== null || pendingFilm !== null) && <group position={[2.85, .82, -5.48]}>
+        <SpatialGlass width={2.48} height={.44} accent="#e5c68d" variant="cinema" opacity={.92} />
+        <mesh position={[0, -.16, .016]} renderOrder={12}><planeGeometry args={[2.04, .009]} /><meshBasicMaterial color="#e5c68d" transparent opacity={.65} toneMapped={false} depthWrite={false} /></mesh>
+        <Suspense fallback={null}><Text font={SPATIAL_FONT} letterSpacing={.09} position={[0,.01,.028]} fontSize={.125} color="#f5e3be">{cinemaLang('DANH SÁCH PHIM','FILM PROGRAMME')}</Text></Suspense>
+        <Hit id="cinema-programme" label={cinemaLang('Danh sách phim','Film programme')} hint={cinemaLang('Chọn phim khác','Choose another film')} maxDist={30} size={[2.48,.44,.15]} position={[0,0,.1]} onClick={()=>{
           showList()
           if(useSeat.getState().seated && !useStore.getState().touch){
             try {void Promise.resolve(canvasRef.el?.requestPointerLock()).catch(()=>{})}catch{/* optional */}
@@ -869,13 +871,14 @@ export function Cinema() {
 
       {seated && <group position={[0,.82,-5.46]}>
         {([
-          {x:-2.9,label:'‹ GHẾ',run:()=>seatSit((useSeat.getState().seat-1+SEATS.length)%SEATS.length)},
-          {x:-1.35,label:'GHẾ ›',run:()=>seatSit((useSeat.getState().seat+1)%SEATS.length)},
-          {x:.35,label:'ĐỨNG DẬY',run:seatStand},
+          {x:-2.9,label:cinemaLang('‹ GHẾ','‹ SEAT'),run:()=>seatSit((useSeat.getState().seat-1+SEATS.length)%SEATS.length)},
+          {x:-1.35,label:cinemaLang('GHẾ ›','SEAT ›'),run:()=>seatSit((useSeat.getState().seat+1)%SEATS.length)},
+          {x:.35,label:cinemaLang('ĐỨNG DẬY','STAND UP'),run:seatStand},
         ]).map((b,i)=><group key={i} position={[b.x,0,0]}>
-          <mesh><boxGeometry args={[1.4,.4,.07]}/><meshBasicMaterial color="#16212c"/></mesh>
-          <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0,0,.05]} fontSize={.13} color="#e6c792">{b.label}</Text></Suspense>
-          <Hit id={'cinema-seat-control-'+i} label={b.label} hint={i===2?'E / Esc':'[ / ]'} maxDist={30} size={[1.4,.4,.15]} position={[0,0,.1]} onClick={b.run}/>
+          <SpatialGlass width={1.46} height={.44} accent="#e5c68d" variant="cinema" opacity={.9} />
+          <mesh position={[0, -.16, .016]} renderOrder={12}><planeGeometry args={[1.08, .009]} /><meshBasicMaterial color="#e5c68d" transparent opacity={i===2?.8:.42} toneMapped={false} depthWrite={false} /></mesh>
+          <Suspense fallback={null}><Text font={SPATIAL_FONT} letterSpacing={.09} position={[0,.01,.028]} fontSize={.125} color={i===2?'#fff6e3':'#e8d1a4'}>{b.label}</Text></Suspense>
+          <Hit id={'cinema-seat-control-'+i} label={b.label} hint={i===2?'E / Esc':'[ / ]'} maxDist={30} size={[1.46,.44,.15]} position={[0,0,.1]} onClick={b.run}/>
         </group>)}
       </group>}
       {/* Every cushion is a seat: the eye goes where the visitor aimed, not to

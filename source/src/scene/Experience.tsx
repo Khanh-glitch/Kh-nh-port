@@ -893,7 +893,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 // A shared stage-inspired editorial surface, not a pair of monitor cases.
 export function FloatingPanel(){ return <EditorialDossier /> }
 
-// Hints belong to the object being looked at, not to a fixed HUD card.
+// Hints belong to the object being looked at, gently damped to prevent jitter
+// and anchored down to the targeted point with a hairline vertical leader stem.
 function SpatialHint() {
   const hover = useStore(s => s.hover)
   const panel = useStore(s => s.panel)
@@ -905,25 +906,40 @@ function SpatialHint() {
   const visit = useOrbVisit(s => s.mode)
   const group = useRef<THREE.Group>(null)
   const cameraPosition = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ camera }) => {
-    if (!group.current || !hover?.point) return
-    group.current.position.set(hover.point[0], hover.point[1] + 0.3, hover.point[2])
-    group.current.quaternion.copy(camera.quaternion)
+  const desired = useMemo(() => new THREE.Vector3(), [])
+  const snapped = useRef(false)
+  useFrame(({ camera }, dtRaw) => {
+    if (!group.current || !hover?.point) { snapped.current = false; return }
+    const dt = Math.min(dtRaw, 0.05)
     camera.getWorldPosition(cameraPosition)
-    group.current.scale.setScalar(THREE.MathUtils.clamp(cameraPosition.distanceTo(group.current.position) / 5, 0.65, 5))
+    desired.set(hover.point[0], hover.point[1], hover.point[2])
+    const sc = THREE.MathUtils.clamp(cameraPosition.distanceTo(desired) / 4.9, 0.65, 4.8)
+    desired.y += 0.34 * sc
+    if (!snapped.current) { group.current.position.copy(desired); snapped.current = true }
+    else group.current.position.lerp(desired, 1 - Math.exp(-18 * dt))
+    group.current.quaternion.copy(camera.quaternion)
+    group.current.scale.setScalar(sc)
   })
   if (!hover?.point || !hover.label || panel || paused || liveApp != null || focus || visit !== 'out' || phase !== 'playing') return null
   return <group ref={group}>
-    <SpatialGlass width={1.10} height={.29} accent="#9aead8"/>
+    <mesh position={[0, -0.22, 0.004]} renderOrder={11}>
+      <planeGeometry args={[0.005, 0.16]} />
+      <meshBasicMaterial color="#9aead8" transparent opacity={0.62} toneMapped={false} depthWrite={false} />
+    </mesh>
+    <mesh position={[0, -0.30, 0.005]} renderOrder={12}>
+      <circleGeometry args={[0.014, 12]} />
+      <meshBasicMaterial color="#d9fff4" transparent opacity={0.85} toneMapped={false} depthWrite={false} />
+    </mesh>
+    <SpatialGlass width={1.22} height={.30} accent="#9aead8" variant="hint"/>
     <Suspense fallback={null}>
-      <PanelText font={SPATIAL_FONT} width={.90} height={.10} fontSize={.055} anchorX="left" position={[-.44,.065,.025]} color="#edf9fc">{hover.label}</PanelText>
-      <PanelText font={SPATIAL_FONT} width={.90} height={.07} fontSize={.038} anchorX="left" position={[-.44,-.055,.025]} color="#9aead8">{`${touch?'Chạm':'Click'} · ${hover.hint || (hover.hasPanel?'Xem hồ sơ · E để trở lại':'Tương tác')}`}</PanelText>
+      <PanelText font={SPATIAL_FONT} width={1.00} height={.105} fontSize={.056} anchorX="left" position={[-.49,.062,.025]} color="#f3fbfe">{hover.label}</PanelText>
+      <PanelText font={SPATIAL_FONT} width={1.00} height={.075} fontSize={.037} anchorX="left" position={[-.49,-.058,.025]} color="#9aead8">{`${touch?'Chạm':'Click'} · ${hover.hint || (hover.hasPanel?'Mở hồ sơ · vẫn có thể di chuyển':'Tương tác')}`}</PanelText>
     </Suspense>
   </group>
 }
 
-// A short spatial orientation, placed once after landing. The ordinary touch
-// controls and recovery UI remain as accessible fallbacks.
+// A short spatial orientation ribbon placed once after landing, then yielding
+// immediately on the visitor's first stride or tap.
 function SpatialWelcome() {
   const phase = useStore(s => s.phase)
   const touch = useStore(s => s.touch)
@@ -933,7 +949,7 @@ function SpatialWelcome() {
   const group = useRef<THREE.Group>(null)
   useEffect(() => {
     if (phase !== 'playing') return
-    const timer = window.setTimeout(() => setShown(true), 3600)
+    const timer = window.setTimeout(() => setShown(true), 3400)
     return () => window.clearTimeout(timer)
   }, [phase])
   useEffect(() => {
@@ -944,12 +960,12 @@ function SpatialWelcome() {
     if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
     dir.normalize()
     if (group.current) {
-      group.current.position.set(camera.position.x + dir.x * 3, camera.position.y - 0.55, camera.position.z + dir.z * 3)
+      group.current.position.set(camera.position.x + dir.x * 3.1, camera.position.y - 0.54, camera.position.z + dir.z * 3.1)
       group.current.rotation.y = Math.atan2(dir.x, dir.z) + Math.PI
     }
     const off = () => setShown(false)
     const key = (event: KeyboardEvent) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) off()
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyM'].includes(event.code)) off()
     }
     const timer = window.setTimeout(off, 12000)
     window.addEventListener('keydown', key)
@@ -958,14 +974,14 @@ function SpatialWelcome() {
   }, [shown, camera, panel])
   if (!shown || panel) return null
   const steps = touch
-    ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Dùng điều khiển cảm ứng'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm']]
-    : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'KHÁM PHÁ', 'Click hoặc E để mở']]
+    ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Vòng chạm trái'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm'], ['04', 'BẢN ĐỒ', 'Góc trên phải']]
+    : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'HỒ SƠ', 'Click hoặc E'], ['04', 'BẢN ĐỒ', 'Nhấn M']]
   return <group ref={group}>
-    <SpatialGlass width={2.5} height={.40} accent="#9aead8"/>
+    <SpatialGlass width={3.02} height={.40} accent="#9aead8" variant="welcome"/>
     <Suspense fallback={null}>
-      {steps.map((step,i)=><group key={step[0]} position={[(i-1)*.77,0,.025]}>
-        <PanelText font={SPATIAL_FONT} width={.68} height={.09} fontSize={.045} color="#9aead8" position={[0,.075,0]}>{step[0]+' / '+step[1]}</PanelText>
-        <PanelText font={SPATIAL_FONT} width={.68} height={.10} fontSize={.048} color="#edf9fc" position={[0,-.055,0]}>{step[2]}</PanelText>
+      {steps.map((step,i)=><group key={step[0]} position={[(i-1.5)*.68,0,.025]}>
+        <PanelText font={SPATIAL_FONT} width={.60} height={.085} fontSize={.041} color="#9aead8" position={[0,.072,0]}>{step[0]+' / '+step[1]}</PanelText>
+        <PanelText font={SPATIAL_FONT} width={.60} height={.095} fontSize={.046} color="#f2fafd" position={[0,-.056,0]}>{step[2]}</PanelText>
       </group>)}
     </Suspense>
   </group>

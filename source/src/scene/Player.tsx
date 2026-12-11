@@ -17,6 +17,9 @@ export function requestLock() {
   const el = canvasRef.el
   const s = useStore.getState()
   if (!el || s.touch) return
+  // A clicked Resume/lock button must not keep keyboard focus while the
+  // world owns input, or WASD is still classified as a UI-button keystroke.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   try {
     const p = el.requestPointerLock() as unknown as Promise<void> | undefined
     p?.catch?.(() => {})
@@ -54,6 +57,24 @@ export function resumeGame() {
     s.setPaused(false)
     return
   }
+  requestLock()
+  checkLockLater()
+}
+
+export function enableFreeLook() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  const s = useStore.getState()
+  s.setFree(true)
+  s.setPaused(false)
+  if (document.pointerLockElement) {
+    try { document.exitPointerLock() } catch { /* ignore */ }
+  }
+}
+
+export function enableLockedLook() {
+  const s = useStore.getState()
+  s.setFree(false)
+  s.setPaused(false)
   requestLock()
   checkLockLater()
 }
@@ -237,6 +258,20 @@ export function Player() {
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
+        // Exit a focused embedded phone app cleanly with Escape.
+        if (e.code === 'Escape' && s.liveApp != null) {
+          e.preventDefault()
+          s.setLiveApp(null)
+          s.setPaused(false)
+          if (!s.touch && !s.freeMouse) requestLock()
+          return
+        }
+        // Flip pages inside an open anchored EditorialDossier without freezing walk/look.
+        if (!e.repeat && s.panel && (e.code === 'BracketLeft' || e.code === 'BracketRight')) {
+          e.preventDefault()
+          window.dispatchEvent(new CustomEvent('orbita-dossier-page', { detail: e.code === 'BracketRight' ? 1 : -1 }))
+          return
+        }
         // Esc or E leaves the seat before doing anything else: neither may drop
         // pointer lock or open a stray dossier while seated in the cinema.
         if (e.code === 'Escape' && useSeat.getState().seated) {
@@ -321,7 +356,10 @@ export function Player() {
     const kd = (e: KeyboardEvent) => onKey(e, true)
     const ku = (e: KeyboardEvent) => onKey(e, false)
     const blur = resetInput
-    const unsubscribe=st.subscribe((s,previous)=>{if(s.panel!==previous.panel||s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
+    const onVisChange = () => { if (document.hidden) resetInput() }
+    // Keep held movement keys continuous when opening/closing an anchored scene dossier.
+    const unsubscribe=st.subscribe((s,previous)=>{if(s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
+    document.addEventListener('visibilitychange', onVisChange)
     document.addEventListener('pointerlockchange', onLockChange)
     document.addEventListener('pointerlockerror', onLockError)
     document.addEventListener('mousemove', onMouseMove)
@@ -333,6 +371,7 @@ export function Player() {
     window.addEventListener('keyup', ku)
     window.addEventListener('blur', blur)
     return () => {
+      document.removeEventListener('visibilitychange', onVisChange)
       document.removeEventListener('pointerlockchange', onLockChange)
       document.removeEventListener('pointerlockerror', onLockError)
       document.removeEventListener('mousemove', onMouseMove)
@@ -379,10 +418,10 @@ export function Player() {
     }
 
     // ---- input & chuyển động ----
-    // A seated visitor does not walk. The seat is a fixed point in the room;
-    // only the view turns.
+    // Preserve free walking & looking while an anchored world dossier is open.
+    // Only pausing, focused embedded web apps, landing flight, or sitting restrict walking.
     const seated = useSeat.getState().seated
-    const canMove = !s.paused && !s.panel && s.liveApp==null && !trans.active && !seated
+    const canMove = !s.paused && s.liveApp == null && !trans.active && !seated
     let fx = 0
     let fz = 0
     if (canMove) {

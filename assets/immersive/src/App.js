@@ -112,7 +112,7 @@ export default function App() {
     // button/link in the accessibility mirror instead of launching the ship.
     const onKey=e=>{
       const target=e.target;
-      const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select,button,a,[role="button"]');
+      const typing=!!target?.isContentEditable || !!target?.closest?.('input,textarea,select,button,a,[role="button"],[role="tab"],[role="slider"],video');
       if(e.code!=='Enter' && e.code!=='KeyJ') return;
       if(e.code==='KeyJ' && window.__orbitaHeroesDuelActive) return;
       if(e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || typing) return;

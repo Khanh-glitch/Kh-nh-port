@@ -65,7 +65,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
-  else if(e.code==='Escape'){e.preventDefault();setMode(spatial&&mode!=='dock'&&mode!=='all'?'all':'dock');}
+  else if(e.code==='Escape'){if(document.documentElement.dataset.cabinTour||document.querySelector('.sd-stage[data-mode="media"],.sd-stage[data-mode="info"]'))return;e.preventDefault();setMode(spatial&&mode!=='dock'&&mode!=='all'?'all':'dock');}
  };
  const message=e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ORBITA_READING_TOGGLE')toggle();};
  window.addEventListener('keydown',key,true);window.addEventListener('message',message);
@@ -91,6 +91,18 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   let distance=single?.20:.32;
   const flat=center.clone();
   for(const p of corners){relative.copy(p).sub(center);const z=relative.dot(normal);distance=Math.max(distance,z+(Math.abs(relative.dot(right))+padding)/(tanX*.88),z+(Math.abs(relative.dot(up))+padding)/(tanY*.74));}
+  // Validate the fitted composition through the real camera projection. The
+  // guide faces the eye, not the slanted display normal; a basis-only estimate
+  // can clip its enlarged corners during a focused side-display transition.
+  const probe=new THREE.PerspectiveCamera(fov,w/h,.001,1000);
+  probe.up.copy(camera.up);
+  for(let attempt=0;attempt<48;attempt++){
+   probe.position.copy(flat).addScaledVector(normal,distance);probe.lookAt(flat);probe.updateMatrixWorld(true);
+   const fits=corners.every(p=>{const ndc=p.clone().project(probe);return ndc.z>-1&&ndc.z<1&&Math.abs(ndc.x)<=.88&&Math.abs(ndc.y)<=.86;});
+   if(fits)break;
+   distance*=1.075;
+  }
+  if(window.__orbitaProbe)window.__orbitaReadingFit={mode,cornerCount:corners.length,distance,eye:probe.position.toArray(),look:flat.toArray(),bounds:corners.map(p=>p.clone().project(probe).toArray())};
   return {eye:flat.clone().addScaledVector(normal,distance),look:flat,fov};
  }
  function fit(w,h){
@@ -122,6 +134,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   else{currentEye.lerp(eyeTarget,step);currentLook.lerp(lookTarget,step);currentReadFov=THREE.MathUtils.lerp(currentReadFov,readFov,step);}
   if(enabled&&blend>0){camera.position.copy(currentEye);camera.lookAt(currentLook);}
   if(!settled&&currentEye.distanceToSquared(eyeTarget)<.000009&&currentLook.distanceToSquared(lookTarget)<.000009&&Math.abs(currentReadFov-readFov)<.1){settled=true;window.dispatchEvent(new Event('orbita-camera-settled'));}
+  if(window.__orbitaProbe)window.__orbitaReadingLive={mode,dt,blend,position:camera.position.toArray(),target:eyeTarget.toArray(),fov:camera.fov,currentReadFov,guideExtent:window.__orbitaCabinGuideExtent};
   return blend;
  }
  function projection(baseFov,w,h){

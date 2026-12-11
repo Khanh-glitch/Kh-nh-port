@@ -1,0 +1,152 @@
+{
+  "baseCommit": "f92eea1bef73a673fc52fdfc351927b36fae0440",
+  "sourceFolder": "https://drive.google.com/drive/folders/11auhSPEK-bdKZBiG5ByedIUJTOeBug2Q",
+  "scope": "Import functional source delta, not the quoted prompt as evidence of completion",
+  "files": [
+    {
+      "path": "source/src/scene/Cinema.tsx",
+      "incomingSha256": "08c737354689ad24dd11d1e085a2a434fd2e5ba50bc7835f23ba941dfbc440f5",
+      "integratedSha256": "08c737354689ad24dd11d1e085a2a434fd2e5ba50bc7835f23ba941dfbc440f5",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Experience.tsx",
+      "incomingSha256": "e92ee7560f1512f54767d77a87bc83869c3e7f069609ad0150dbab0ab6b87d47",
+      "integratedSha256": "e92ee7560f1512f54767d77a87bc83869c3e7f069609ad0150dbab0ab6b87d47",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Label.tsx",
+      "incomingSha256": "ac636866ef42c774730bc5afb13d57d257754a8a5acb841dfe20def1f54ba37b",
+      "integratedSha256": "ac636866ef42c774730bc5afb13d57d257754a8a5acb841dfe20def1f54ba37b",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Player.tsx",
+      "incomingSha256": "e866a6335190c53f9fa6f69a9c8352279410b6bdab6fc6209ac13cef17a59f31",
+      "integratedSha256": "e27fa062fd817f2dacb428f95cfbf0ae5111d050235277d8106483dad1a0399e",
+      "byteIdentical": false
+    },
+    {
+      "path": "source/src/scene/StationConsoles.tsx",
+      "incomingSha256": "9973d2896241f0d7ef0f9f5caa16ca257bbf645315f0104a3f017ae76f5988f4",
+      "integratedSha256": "9973d2896241f0d7ef0f9f5caa16ca257bbf645315f0104a3f017ae76f5988f4",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/SpatialGlass.tsx",
+      "incomingSha256": "b773ae796462a94d7b5cadfda784c07662b8ca57bb36fcbe9a0219f844d9af02",
+      "integratedSha256": "b773ae796462a94d7b5cadfda784c07662b8ca57bb36fcbe9a0219f844d9af02",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/EditorialDossier.tsx",
+      "incomingSha256": "d39d07692dfd0c41aaa3b268c08a1597e11cee33a7e7c0bfea1c8e9988d89d17",
+      "integratedSha256": "d39d07692dfd0c41aaa3b268c08a1597e11cee33a7e7c0bfea1c8e9988d89d17",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/ui/Overlay.tsx",
+      "incomingSha256": "1544bea6f2e4405e80fdef361882edac301516d9365d2ef17a13e025b2e74afa",
+      "integratedSha256": "1544bea6f2e4405e80fdef361882edac301516d9365d2ef17a13e025b2e74afa",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/cinema/pickList.ts",
+      "incomingSha256": "2095d27da0af33e364e729c33b4a3296429b7b74fffcc1dc777990ca1a9618b0",
+      "integratedSha256": "2095d27da0af33e364e729c33b4a3296429b7b74fffcc1dc777990ca1a9618b0",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/App.js",
+      "incomingSha256": "bcf0c14740ecb7f7e56e40fd2597f9f52039428e985e4e4d019a1cdeebd96a06",
+      "integratedSha256": "bcf0c14740ecb7f7e56e40fd2597f9f52039428e985e4e4d019a1cdeebd96a06",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/cabin-instruments.js",
+      "incomingSha256": "d8c5e948922e718c5bba72b9df0652032e9a92716bf8e1d60ff7a13fac84ed91",
+      "integratedSha256": "d8c5e948922e718c5bba72b9df0652032e9a92716bf8e1d60ff7a13fac84ed91",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/cabin-tour.js",
+      "incomingSha256": "54554d89be728469123c2b74cb5049c308ceb0a4964ddc41b6c8c90ad67c4765",
+      "integratedSha256": "54554d89be728469123c2b74cb5049c308ceb0a4964ddc41b6c8c90ad67c4765",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/readingView.js",
+      "incomingSha256": "0edf62c056e8773419d75813fdb2fbff1a87984b8fb633f78c76634dd0260828",
+      "integratedSha256": "3d8a36a889fabdeae6de9ecd0e3887728cc741b400eea34e868a204cbc7edb55",
+      "byteIdentical": false
+    },
+    {
+      "path": "assets/immersive/src/SpaceScene.js",
+      "incomingSha256": "649a3623a45645abf8196d23b61023d4e3b0ccf9a585f14a62b67df29f05e228",
+      "integratedSha256": "649a3623a45645abf8196d23b61023d4e3b0ccf9a585f14a62b67df29f05e228",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/spatial-deck.js",
+      "incomingSha256": "31649c48c88a4f38777a1d9254480dfd02b0f9f471b0cbecb5cc018e5a512371",
+      "integratedSha256": "31649c48c88a4f38777a1d9254480dfd02b0f9f471b0cbecb5cc018e5a512371",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/spatial-deck.css",
+      "incomingSha256": "857f2ddda76e08d12b7d53c298aec9662148320b3fa1674fc066d58bb9570207",
+      "integratedSha256": "857f2ddda76e08d12b7d53c298aec9662148320b3fa1674fc066d58bb9570207",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/editorial-instruments.js",
+      "incomingSha256": "15ded40a8c5b0686915a562d4acd4a658f12a5b43e57f253dd88dc975aeadcb9",
+      "integratedSha256": "15ded40a8c5b0686915a562d4acd4a658f12a5b43e57f253dd88dc975aeadcb9",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/editorial-instruments.css",
+      "incomingSha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
+      "integratedSha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/stage-experiences.js",
+      "incomingSha256": "3b9ef63c4563ec7b389e68d49cf342e1ab4b3831a859666c1d59522dc0500185",
+      "integratedSha256": "3b9ef63c4563ec7b389e68d49cf342e1ab4b3831a859666c1d59522dc0500185",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/recruiter-catalog.js",
+      "incomingSha256": "1f9694b642900669262d7c24d6060cd7bc4dfcb3a6d7e622f83e0560b0b43b8f",
+      "integratedSha256": "1f9694b642900669262d7c24d6060cd7bc4dfcb3a6d7e622f83e0560b0b43b8f",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/exhibition.js",
+      "incomingSha256": "20afab007634744b3759116d5c0af05c03a89f1bb85e4063165cd9f47739ba4d",
+      "integratedSha256": "20afab007634744b3759116d5c0af05c03a89f1bb85e4063165cd9f47739ba4d",
+      "byteIdentical": true
+    }
+  ],
+  "integrationExceptions": {
+    "source/src/scene/Player.tsx": "Blur old DOM control focus when explicitly returning input to the world, so Resume/lock buttons cannot retain WASD ownership.",
+    "assets/immersive/src/readingView.js": "Give Escape to active media/info before view navigation; validate enlarged guide/display composition through projected corner bounds. Probe-only camera diagnostics retained."
+  },
+  "excluded": [
+    "Cloudflare-rewritten HTML / Rocket Loader / email obfuscation / data-cf-*",
+    "dist-pages, .cache, vendor copies, package/lockfiles from unrelated root starter",
+    "root src starter and legacy source/immersive duplicates",
+    "older parallel lite/recruiter shells: existing compatibility files not activated by this import",
+    "local-only review adapter, private fixture paths, nonexistent media masters",
+    "historical CHANGELOG/architecture report: not evidence of this overhaul"
+  ],
+  "embeddedMap": {
+    "totalModules": 96,
+    "differentFromDrive": [
+      "orbita/scene/Player"
+    ],
+    "reason": "Explicit input-focus integration correction; all other Drive embedded modules reproduce exactly from source."
+  }
+}

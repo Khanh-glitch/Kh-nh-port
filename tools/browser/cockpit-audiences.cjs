@@ -37,10 +37,12 @@ const {readFileSync}=require('node:fs'),assert=require('node:assert/strict');
  const media=await page.locator('video').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,time:v.currentTime,src:v.currentSrc,quality:v.getVideoPlaybackQuality?.().toJSON?.()||{total:v.getVideoPlaybackQuality?.().totalVideoFrames,dropped:v.getVideoPlaybackQuality?.().droppedVideoFrames}}));
  assert.match(media.src,/deck-heroes-duel.mp4/);assert.ok(media.time>2);console.log('HEROES_ORIGINAL_PLAYBACK',JSON.stringify(media));
  await page.evaluate(()=>window.choose('veinora-interior-film'));
+ assert.equal(await page.locator('iframe.sd-player').count(),0,'selecting a film stays on its preview until explicit Play');
+ await page.locator('.sd-play').click();
  await page.waitForFunction(()=>document.querySelector('iframe.sd-player')?.src.includes('drive.google.com'));
  await page.frameLocator('iframe.sd-player').getByRole('button',{name:'Provider Play fixture'}).click();
  await page.evaluate(()=>window.deck.setVisible(false));assert.equal(await page.locator('iframe.sd-player').count(),0,'hiding cockpit removes provider instead of remounting it');
- await page.evaluate(()=>{window.deck.setVisible(true);window.deck.render()});await page.waitForFunction(()=>document.querySelector('iframe.sd-player'));
+ await page.evaluate(()=>{window.deck.setVisible(true);window.deck.render()});assert.equal(await page.locator('iframe.sd-player').count(),0);await page.locator('.sd-play').click();await page.waitForFunction(()=>document.querySelector('iframe.sd-player'));
  await page.evaluate(()=>window.choose('que-qua-quao'));assert.equal(await page.locator('video,iframe').count(),0);
  await page.waitForTimeout(500);await page.screenshot({path:'.cache/cockpit-audiences.png'});
  // Load and inspect actual GLTF associations. Installing instruments must not

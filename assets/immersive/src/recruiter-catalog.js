@@ -90,8 +90,8 @@ export function makeCatalog(content, release={}, query=typeof window==='undefine
       en:{role:en(w.role),tagline:en(w.tagline),hook:en(w.headline),summary:en(w.summary),points:(w.contributions??[]).map(en),outcome:en(w.outcome?.text),sourceLabel:film?'Watch original work':linkCopy(allowed[0]?.label)},
       year:String(w.year??''),tagline:vi(w.tagline),hook:vi(w.headline),role:vi(w.role),summary:vi(w.summary),
       points:(w.contributions??[]).map(vi),outcome:vi(w.outcome?.text),
-      image:images[w.id],embed:film?.url?.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]?film.url.replace(/\/view(?:\?.*)?$/,'/preview'):undefined,source:film?.url??allowed[0]?.url,sourceLabel:film?'Xem tư liệu gốc':allowed[0]?.label,
-      links:allowed,kind:mode.kind??'feature',...mode};
+       status:w.status,image:images[w.id],embed:film?.url?.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]?film.url.replace(/\/view(?:\?.*)?$/,'/preview'):undefined,source:film?.url??allowed[0]?.url,sourceLabel:film?'Xem tư liệu gốc':allowed[0]?.label,
+       links:allowed,kind:mode.kind??'feature',...mode};
  });
  const [first,second]=EDITING_TRAILERS;
  const films=[editorialWork(newWorks[0],first,'01',second),editorialWork(null,second,'02',first)];
