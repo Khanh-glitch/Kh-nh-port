@@ -114,7 +114,7 @@ assert.match(read('source/src/scene/EditorialDossier.tsx'), /addScaledVector\(di
 const panel = read('source/src/scene/EditorialDossier.tsx')
 assert.match(panel, /root.current.position.copy\(camera.position\).addScaledVector/, 'panel is anchored where it was opened')
 assert.match(panel, /font=\{SPATIAL_FONT\}/, 'text is native to the scene')
-assert.match(panel, /<SpatialGlass/, 'scene glass replaces monitor cases')
+assert.doesNotMatch(panel, /<SpatialGlass/, 'Reader stays native type, without a second glass slab')
 assert.match(panel, /closePanel\(true\)/, 'close remains reachable')
 assert.match(panel, /openExternal\(item\.url!\)/, 'project destinations remain real links')
 assert.match(read('source/src/ui/Overlay.tsx'), /href=\{item\.url\}/, 'keyboard accessible real links remain available')

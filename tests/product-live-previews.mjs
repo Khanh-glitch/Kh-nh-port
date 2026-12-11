@@ -1,21 +1,36 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-
-// Guard against reverting to identity cards for the public apps. The browser
-// still needs network access and the remote servers must permit framing.
-const source = readFileSync('source/src/scene/Products.tsx', 'utf8')
-for (const url of [
-  'https://mathpath.mencan308.workers.dev/',
-  'https://menniverse.pages.dev/',
-  'https://khanh-glitch.github.io/Soul-of-Hero/web/releases/SOH-GAMEPLAY-M1-M4.html',
-  'https://apex-chaos.pages.dev/',
-]) assert.ok(source.includes(url), `missing real app ${url}`)
-assert.match(source, /const showWeb = phase === 'playing' && previewsEnabled && !!a\.live && \(!nestedPhone \|\| liveApp === i\)/)
-assert.match(source, /dx \* dx \+ dz \* dz < 18 \* 18\) setPreviewsEnabled\(true\)/)
-assert.match(source, /if \(app\.live\) \{\s*setPreviewsEnabled\(true\)/)
-assert.match(source, /\{showWeb && frameUrl && \(/)
-assert.match(source, /pointerEvents=\{liveApp === i \? 'auto' : 'none'\}/)
-assert.match(source, /has\('orbita-phone'\)/)
-assert.match(source, /\?orbita-phone=1/)
-assert.match(source, /name:'EventFlow Pro'[\s\S]*?live: null/)
-console.log('PRODUCT_LIVE_PREVIEWS_OK')
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {createRequire} from 'node:module'
+const read=p=>readFileSync(p,'utf8'),source=read('source/src/scene/Products.tsx')
+const ts=createRequire(import.meta.url)('../source/node_modules/typescript')
+const registry=source.slice(source.indexOf('export const APPS'),source.indexOf('export function Products'))
+const {APPS}=await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(registry,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText).toString('base64'))
+assert.deepEqual(APPS.map(a=>[a.name,!!a.landscape]),[['Heroes Assemble',true],['RAGNAROK',true],['RIPPLE',false],['MathPath',false],['APEX CHAOS',false]])
+assert.equal(APPS.filter(a=>a.live).length,5)
+assert.equal(APPS[0].live,'https://heroes-assemble.onrender.com/');assert.equal(APPS[0].video,undefined,'Owner supplied actual playable URL; no gameplay-video substitution')
+for(const url of ['https://mathpath.mencan308.workers.dev/','https://ripple-five-xi.vercel.app/','https://apex-chaos.pages.dev/','https://soul-of-hero.vercel.app/'])assert(source.includes(url),url)
+assert.match(source,/const showWeb = previewsEnabled && liveApp===i && !!a\.live && !nestedPhone/)
+assert.doesNotMatch(source,/setPreviewsEnabled|useState\(false\)/);assert.match(source,/ORBITA_SPATIAL_ACTIVITY/);assert.match(source,/loading="eager"/)
+assert.doesNotMatch(source,/product-launch-|product-dossier-|<Image|project\?\.image/)
+assert.doesNotMatch(source,/document.exitPointerLock|setFree\(true\)|Math.atan2\(dx|ringAngle.*cam/)
+assert.match(source,/if\(liveApp==null\)st.ringAngle\+=/)
+assert.match(source,/distanceToSquared\(selectionOrigin.current\)>2.5\*2.5/)
+assert.match(source,/distanceFactor=\{400\*gw\/vw\}/)
+assert.match(source,/const vw=a.landscape\?740:360,vh=a.landscape\?360:740/)
+assert.match(source,/<iframe[\s\S]*?inert[\s\S]*?tabIndex=\{nativeInput===i\?0:-1\}/)
+assert.match(source,/ORBITA_SPATIAL_READY/)
+assert.match(source,/!bridgeReady.current.has\(i\)/)
+assert.match(source,/e.origin!==new URL\(APPS\[i\].live!\).origin/)
+assert.match(source,/pointerEvents=\{nativeInput===i\?'auto':'none'\}/)
+assert.match(source,/canvasRef.el\?\.focus/)
+assert.doesNotMatch(read('source/src/ui/LiveApp.tsx'),/phone-recovery|<nav/)
+const player=read('source/src/scene/Player.tsx')
+const close=player.slice(player.indexOf('export function closeLiveApp'),player.indexOf('export function enableFreeLook'))
+assert.doesNotMatch(close,/requestLock|enableFreeLook|exitPointerLock/)
+assert.match(player,/const canMove = !s.paused && !trans.active/)
+const provenance=JSON.parse(read('docs/verification/product-activation/covers.json'))
+assert.equal(provenance.length,5)
+for(const app of APPS){const entry=provenance.find(e=>e.project===app.poster);assert(entry);const bytes=readFileSync(entry.path);assert.equal(bytes.length,entry.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);assert.equal(entry.modified,false)}
+assert.match(source,/<PlayableCover/);assert.match(source,/if\(app.local\)/);assert.equal(APPS.filter(a=>a.local).length,1)
+console.log('PRODUCT_LIVE_PREVIEWS_OK: exact five/orientations; autonomous non-follow rotation; deliberate walk-away release; locked world focus; measured viewport; origin-checked bridge with honest missing support; selected-only load, exact five repo covers hash-verified, local RIPPLE path, cooperative activity signaled by distance; four remote games crosshair NOT certified')

@@ -1,0 +1,57 @@
+[
+  {
+    "project": "heroes",
+    "repository": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+    "commit": "9c03b535dd386ce799aadfd139b1d6b29d498801",
+    "sourcePath": "media/heroes-assemble.webp",
+    "path": "assets/media/product-covers/heroes.webp",
+    "gitBlob": "8fceb9827176c1ee2a76b4d142058c92b10054a4",
+    "sha256": "a71a5084f68ccbce57972ebd13cf7d76298f5e9a4b4f20ba7d6a5a41ae00124f",
+    "bytes": 79222,
+    "modified": false
+  },
+  {
+    "project": "ragnarok",
+    "repository": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+    "commit": "ee36ac8f160e52fd077d4428a8b1a9dd57235b7f",
+    "sourcePath": "media/almanac/cover.webp",
+    "path": "assets/media/product-covers/ragnarok.webp",
+    "gitBlob": "3c1692f1de72c29d95c461306a9f136cacc1a575",
+    "sha256": "d79bc9e191b530166546d46c53d23c1e004b2865dbab4d27794bf35368074933",
+    "bytes": 132384,
+    "modified": false
+  },
+  {
+    "project": "ripple",
+    "repository": "https://github.com/Khanh-glitch/RIPPLE",
+    "commit": "f47383abeb8b616a016e84da14666c5a7ce9ff42",
+    "sourcePath": "docs/showcase/readme-v4/cover-wide.webp",
+    "path": "assets/media/product-covers/ripple.webp",
+    "gitBlob": "d3aec05811eb91a49a2fb7e85b40218f7668230e",
+    "sha256": "c8ef91946f506bdf94ff22c02c817960097fed79cad4ed59eddee9d262c48991",
+    "bytes": 2109370,
+    "modified": false
+  },
+  {
+    "project": "mathpath",
+    "repository": "https://github.com/Khanh-glitch/MATHPATH-SHOWCASE",
+    "commit": "6526b2fbfd3024f37f9697df8097ce7efc2205bd",
+    "sourcePath": "media/living-board.webp",
+    "path": "assets/media/product-covers/mathpath.webp",
+    "gitBlob": "0ba223faca871d46c795a89cf99182a0913effea",
+    "sha256": "1ef2565475150471cd943207f290d233e0f7de63a2e2572140843ebc7382856d",
+    "bytes": 68228,
+    "modified": false
+  },
+  {
+    "project": "apex",
+    "repository": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+    "commit": "973697e4c7743179684f0e83bf81b88fa7c0472f",
+    "sourcePath": "media/arena-home.webp",
+    "path": "assets/media/product-covers/apex.webp",
+    "gitBlob": "b3f9e09d3e8013b604cc8ccbf6ae74bcc5af8bd4",
+    "sha256": "e5d4ce0bc7a2422ca72083a7ba8c2f2dad3053c3f3e24e538eef82fb84be4f1f",
+    "bytes": 160634,
+    "modified": false
+  }
+]

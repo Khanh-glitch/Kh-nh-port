@@ -1,85 +1,150 @@
 import * as THREE from 'three';
-import {Text} from 'ship/spatialText';
+import {voice} from './voice.js';
+import {say} from './deck-locale.js';
 
-// Contextual holographic annotation, beside the physical action — not another
-// monitor above the windshield. All input on its surface is owned here.
-export function createCabinTour(parent,keys,strip){
- const steps=[
-  {actions:[2,0,3],title:['Chọn góc nhìn','Choose a display'],body:['01 Cá nhân · 02 Tác phẩm · 03 Hồ sơ','01 Profile · 02 Work · 03 Dossier']},
-  {actions:['previous','next'],title:['Khám phá tác phẩm','Explore the work'],body:['Chạm ‹ / › đang được khoanh sáng để đổi dự án.','Use the outlined ‹ / › keys to browse projects.']},
-  {actions:['island'],title:['Một thế giới để khám phá','An optional world to explore'],body:['ĐẢO là chuyến đi thêm. Hồ sơ luôn có ở cockpit.','ISLAND is optional. Your portfolio stays here.']},
- ];
- const root=new THREE.Group();root.name='cabin-context-guide';root.userData.hx9Dynamic=true;root.visible=false;parent.add(root);
- const geometries=[],materials=[],texts=[],buttons=[],highlights=[];
- const W=.40,H=.097;
- const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec2 vUv;void main(){vec2 e=min(vUv,1.-vUv);float a=smoothstep(0.,.07,e.x)*smoothstep(0.,.10,e.y);gl_FragColor=vec4(.016,.038,.054,a*.94);}'
- });materials.push(material);
- const face=new THREE.Mesh(new THREE.PlaneGeometry(W,H),material);face.userData.hx9Dynamic=true;face.renderOrder=20;geometries.push(face.geometry);root.add(face);
- const plane=(w,h,x,y,z,color,opacity=1)=>{
-  const g=new THREE.PlaneGeometry(w,h),m=new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
-  const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.userData.hx9Dynamic=true;o.renderOrder=21;root.add(o);geometries.push(g);materials.push(m);return o;
- };
- plane(.0015,.058,-.181,.006,.001,0x91f3d8,.85);
- const text=(copy,size,x,y,width,color=0xe8f8fc)=>{
-  const t=new Text();t.text=copy;t.font=new URL('fonts/MenniSpatial-Regular.ttf',document.baseURI).href;t.fontSize=size;t.maxWidth=width;t.anchorX='left';t.anchorY='top';t.lineHeight=1.2;t.color=color;t.position.set(x,y,.003);t.material.depthTest=true;t.material.depthWrite=false;t.material.toneMapped=false;t.userData.hx9Dynamic=true;t.renderOrder=22;root.add(t);texts.push(t);t.sync();return t;
- };
- const title=text('',.015,-.168,.034,.335),body=text('',.0105,-.168,.011,.335,0xbad4dd);
- let active=false,started=false,dead=false,index=0,focus=0,view=null;
- const english=()=>{try{return(new URLSearchParams(location.search).get('lang')||localStorage.getItem('menniverse.cockpit.locale'))==='en';}catch{return false;}};
- const nav=document.createElement('nav');nav.className='cabin-tour-controls';nav.setAttribute('aria-label','Cockpit guide');nav.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);display:none';
- const live=document.createElement('span');live.setAttribute('aria-live','polite');nav.append(live);document.body.append(nav);
- const button=(label,x,fn)=>{
-  const mesh=plane(.105,.024,x,-.032,.002,0x91f3d8,.055);mesh.userData.tourAction=fn;buttons.push(mesh);
-  const copy=text(label,.010,x-.048,-.025,.096,0x91f3d8);copy.anchorY='middle';copy.sync();
-  const a=document.createElement('button');a.textContent=label;a.type='button';a.onclick=fn;nav.append(a);return{mesh,copy,a};
- };
- const previous=button('‹',-.128,()=>show(index-1)),next=button('Tiếp ›',0,()=>show(index+1)),skip=button('Bỏ qua',.128,()=>stop(true));
- // Fine corner brackets outline the exact existing keycaps, not their general
- // area. Only the primary row is annotated; duplicate controls stay quiet.
- for(const key of keys){
-  key.geometry.computeBoundingBox();const b=key.geometry.boundingBox,w=(b.max.x-b.min.x)*1.5,h=(b.max.y-b.min.y)*1.9,z=b.max.z+.0013;
-  const positions=[],x=w/2,y=h/2,l=Math.min(w,h)*.36;
-  for(const sx of [-1,1])for(const sy of [-1,1])positions.push(sx*x,sy*y,z,sx*(x-l),sy*y,z,sx*x,sy*y,z,sx*x,sy*(y-l),z);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  const m=new THREE.LineBasicMaterial({color:key.userData.hx9CabinAction==='island'?0xffd18e:0x9effe2,transparent:true,opacity:1,toneMapped:false});
-  const line=new THREE.LineSegments(g,m);line.userData.hx9Dynamic=true;line.layers.set(1);line.visible=false;key.add(line);geometries.push(g);materials.push(m);highlights.push({key,line});
+// One compact legend for the EXISTING controls. All fourteen keys remain.
+// The existing ship frame supplies projection; no additional render loop.
+const SEEN='menniverse.orientation.v7',NS='http://www.w3.org/2000/svg';
+const groups=[
+ {id:'profile',cap:'01',names:['Hồ sơ','Profile'],actions:[2],tone:'#7df3d2'},
+ {id:'work',cap:'02',names:['Tác phẩm','Work'],actions:[0],tone:'#82d8ff'},
+ {id:'details',cap:'03',names:['Chi tiết','Details'],actions:[3],tone:'#d8b6ff'},
+ {id:'browse',cap:'‹ ›',names:['Đổi tác phẩm','Browse works'],actions:['previous','next'],tone:'#e5f3fa'},
+ {id:'island',cap:'ĐẢO',names:['Khởi hành','Explore'],actions:['island'],tone:'#ffd27d'},
+];
+export function createCabinTour(scene,keys=[]){
+ let active=false,ready=false,dead=false,leaving=false,autoChecked=false,startedAt=0,lastFrame=0,lastLayout='',selected=null,refresh=()=>{},returnFocus=null;
+ const point=new THREE.Vector3(),nodes=[];
+ const host=document.createElement('div');host.className='co-orientation';host.hidden=true;
+ host.innerHTML=`<svg class="co-shade" aria-hidden="true"><defs><mask id="co-cutout"><rect width="100%" height="100%" fill="white"/><g class="co-holes"/></mask></defs><rect width="100%" height="100%" fill="#010912" fill-opacity=".62" mask="url(#co-cutout)"/><g class="co-links"/><g class="co-rims"/></svg><section class="co-card" role="region"><svg class="co-seal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><circle cx="28" cy="28" r="19" stroke-dasharray="2 5"/><path d="M28 9v7m0 24v7M9 28h7m24 0h7M20 35l8-17 8 17-8-5z"/><circle class="co-core" cx="28" cy="28" r="3"/></svg><div class="co-guide-copy"><p id="co-body"></p><div class="co-legend"></div></div><button class="co-skip" type="button"></button></section>`;
+ const launcher=document.createElement('button');launcher.type='button';launcher.className='co-launcher';launcher.hidden=true;launcher.onclick=()=>request();
+ const style=document.createElement('style');style.textContent=`
+ .co-launcher[hidden],.co-orientation[hidden]{display:none!important}.co-orientation{position:fixed;inset:0;z-index:120;pointer-events:none;font-family:Manrope,system-ui,sans-serif;color:#eafaff}
+ .co-launcher{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:70;min-height:44px;padding:10px 15px;border:1px solid #8fdde86b;border-radius:6px;background:#081a24ed;color:#d8f5fb;font:600 13px/1.3 Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 20px #0005}
+ .co-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+ .co-card{position:absolute;box-sizing:border-box;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 24px);padding:12px 12px 12px 16px;border:1px solid #8fdde85c;border-radius:8px;background:#081a24f5;box-shadow:0 8px 32px #0005;pointer-events:auto}
+ .co-guide-copy{min-width:0}.co-card p{margin:0 0 6px;font-size:12px;line-height:1.4;color:#b7d0d9}.co-legend{display:grid;grid-template-columns:repeat(5,max-content);gap:6px}
+ .co-orientation button{cursor:pointer;font:600 13px/1.3 Manrope,system-ui,sans-serif;min-height:44px;touch-action:manipulation}.co-orientation button:focus-visible,.co-launcher:focus-visible{outline:2px solid white;outline-offset:3px}
+ .co-key-legend{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid transparent;border-radius:4px;background:none;color:#d3e8ec;white-space:nowrap}.co-key-legend kbd{font:700 12px/1.2 monospace;color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);background:color-mix(in srgb,var(--tone) 8%,transparent);border-radius:3px;padding:5px;min-width:20px;text-align:center}
+ .co-key-legend:hover,.co-key-legend[aria-pressed=true]{border-color:var(--tone);background:#142f3b}.co-skip{flex:none;border:1px solid #8fdde84d;padding:9px 12px;background:#142b36;color:#d3f3fa;border-radius:4px}.co-rims rect{fill:none;stroke-width:1.5;filter:drop-shadow(0 0 4px #79dfffa0)}
+ @media(max-width:900px){.co-legend{grid-template-columns:repeat(3,max-content)}.co-key-legend{padding:3px 7px}}
+ @media(max-width:760px),(pointer:coarse) and (max-width:1024px){.co-card{bottom:max(86px,calc(env(safe-area-inset-bottom) + 74px));gap:8px;padding:10px;align-items:flex-start;width:min(400px,calc(100vw - 24px))}.co-card p{font-size:11px}.co-legend{display:flex;flex-wrap:wrap;gap:2px}.co-key-legend{box-sizing:border-box;flex:1 0 calc(50% - 4px)}.co-key-legend:nth-child(-n+3){flex-basis:calc(33.333% - 4px)}.co-key-legend{font-size:11px;gap:4px;padding:2px 4px}.co-key-legend kbd{font-size:11px;padding:4px;min-width:16px}.co-skip{position:absolute;right:8px;top:4px;border:0;background:none;font-size:11px!important;min-height:30px!important;padding:4px}.co-card p{padding-right:44px;margin-bottom:7px}}
+ @media(max-height:640px) and (min-width:761px){.co-card{top:16px;bottom:auto}}
+ @media(prefers-reduced-motion:no-preference){.co-orientation{animation:co-in .22s ease-out}@keyframes co-in{from{opacity:0}to{opacity:1}}}
+
+ /* Flight-deck glass: visual controls first, copy second. No opaque text board. */
+ .co-launcher{border-radius:22px;background:linear-gradient(135deg,#182d3be8,#07111be8);border-color:#a9e5f047;box-shadow:inset 0 1px 0 #e4faff1c,0 5px 24px #0006;backdrop-filter:blur(16px)}
+ .co-card{gap:14px;padding:14px 16px;background:radial-gradient(ellipse at 15% 0,#183f4b99,transparent 65%),linear-gradient(140deg,#0a1723f2,#080c17ed);border-color:#b2e9f03d;border-radius:18px;box-shadow:inset 0 1px 0 #e7faff1a,0 20px 70px #0009,0 0 50px #4fd8f00b;backdrop-filter:blur(22px) saturate(1.3)}
+ .co-card::before,.co-card::after{content:'';position:absolute;pointer-events:none;height:1px;left:32px;right:32px;top:0;background:linear-gradient(90deg,transparent,#c0f5ff99,transparent)}
+ .co-card::after{top:auto;bottom:0;opacity:.3;left:22%;right:22%}
+ .co-seal{width:50px;height:50px;flex:none;fill:none;stroke:#a2dfe5;stroke-width:1;opacity:.8}.co-core{fill:#b7efff;stroke:none}
+ .co-card p{letter-spacing:.025em;color:#b4cad1;margin-bottom:9px}.co-legend{gap:5px}
+ .co-key-legend{position:relative;display:grid;grid-template-columns:26px auto;grid-template-rows:23px 18px;column-gap:9px;row-gap:0;padding:7px 10px;border-radius:9px;border:1px solid #b8e8ff12;background:linear-gradient(145deg,#d4f4ff07,#d4f4ff00);transition:border-color .18s,background .18s,transform .18s}
+ .co-key-legend>svg{grid-row:1/3;width:25px;height:25px;align-self:center;fill:none;stroke:var(--tone);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tone) 25%,transparent))}
+ .co-key-legend kbd{grid-column:2;grid-row:1;justify-self:start;padding:0;border:0;background:none;min-width:0;font-size:11px;letter-spacing:.12em}
+ .co-key-legend .co-name{grid-column:2;grid-row:2;font-size:11px;letter-spacing:.015em;color:#baceD9}
+ .co-key-legend:hover,.co-key-legend[aria-pressed=true]{background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 13%,#07111b),#09131f);border-color:color-mix(in srgb,var(--tone) 55%,transparent);box-shadow:inset 0 0 16px color-mix(in srgb,var(--tone) 5%,transparent),0 0 16px color-mix(in srgb,var(--tone) 6%,transparent)}
+ .co-key-legend[aria-pressed=true]::after{content:'';position:absolute;bottom:0;left:30%;right:30%;height:2px;background:var(--tone);box-shadow:0 0 12px var(--tone)}
+ .co-skip{border-radius:20px;background:#c4f1ff09;border-color:#c4f1ff30;font-size:12px!important}.co-skip:hover{background:#c4f1ff19}
+ .co-rims .co-corners{fill:none;stroke-width:1.3;filter:drop-shadow(0 0 4px #79dfffa0)}.co-rims .co-pip{stroke-width:1;fill:#09121d;filter:drop-shadow(0 0 5px currentColor)}
+ .co-links path{fill:none;stroke-width:1;stroke-dasharray:3 5;opacity:.48}.co-links circle{stroke:none}
+ @media(min-width:761px) and (min-height:481px){.co-card{bottom:max(25px,env(safe-area-inset-bottom))}}
+ @media(max-width:900px){.co-seal{width:38px;height:38px}.co-card{gap:10px}.co-key-legend{padding:5px 7px}}
+ @media(max-width:760px),(pointer:coarse) and (max-width:1024px){.co-seal{display:none}.co-card{padding:12px;border-radius:15px}.co-key-legend{display:grid;grid-template-columns:23px auto;grid-template-rows:20px 17px;padding:4px 5px;column-gap:5px;flex:1 0 calc(50% - 4px)}.co-key-legend:nth-child(-n+3){flex-basis:calc(33.333% - 4px)}.co-key-legend>svg{width:21px;height:21px}.co-key-legend .co-name{font-size:10px}.co-card p{font-size:10px}.co-skip{border-radius:0;background:none!important}.co-key-legend kbd{font-size:10px}}
+ @media(max-height:640px) and (min-width:761px){.co-card{top:16px;bottom:auto}}
+ @media(prefers-reduced-motion:no-preference){.co-seal{animation:co-calibrate 1s ease-out both}.co-key-legend{animation:co-key-in .5s both}.co-key-legend:nth-child(2){animation-delay:.06s}.co-key-legend:nth-child(3){animation-delay:.12s}.co-key-legend:nth-child(4){animation-delay:.18s}.co-key-legend:nth-child(5){animation-delay:.24s}.co-pip{animation:co-signal 1.4s ease-out 2}@keyframes co-calibrate{from{opacity:0;transform:rotate(-70deg) scale(.8)}to{opacity:.8;transform:none}}@keyframes co-key-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes co-signal{0%{stroke-width:1;opacity:1}60%{stroke-width:3;opacity:.4}100%{stroke-width:1;opacity:1}}}
+ `;
+ document.head.append(style);document.body.append(host,launcher);
+ const $=s=>host.querySelector(s),buttons=[];
+ const icons={profile:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21v-3c0-3 3-5 8-5s8 2 8 5v3M8 21h8',work:'M3 7h18v13H3zM8 7V4h8v3M3 12l9 3 9-3M10 14v3h4v-3',details:'M6 2h9l4 4v16H6zM14 2v5h5M9 11h7m-7 4h7m-7 4h4',browse:'M8 5l-6 7 6 7m8-14 6 7-6 7M10 12h4',island:'M12 2 4 21l8-5 8 5zM12 16V8'};
+ const links=document.createElementNS(NS,'g');$('.co-links').append(links);
+ const chosenActions=()=>selected?groups.find(g=>g.id===selected).actions:groups.flatMap(g=>g.actions);
+ function select(id){selected=id;lastLayout='';lastFrame=0;emit();refresh();}
+ function focusStep(id){
+  select(id);
+  const target={profile:2,work:0,details:3,browse:0,island:'dock'}[id];
+  window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:target}));
  }
- const leaderGeometry=new THREE.BufferGeometry(),leaderMaterial=new THREE.LineBasicMaterial({color:0x9affdf,transparent:true,opacity:.65,toneMapped:false});const leader=new THREE.LineSegments(leaderGeometry,leaderMaterial);leader.layers.set(1);leader.userData.hx9Dynamic=true;leader.renderOrder=19;root.add(leader);geometries.push(leaderGeometry);materials.push(leaderMaterial);
- const dispatch=()=>window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:active?steps[index].actions:[]}));
- function show(n){if(dead)return;if(n===2)window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));if(n>=steps.length){stop(true);return;}index=Math.max(0,n);active=true;root.visible=true;nav.style.display='block';document.documentElement.dataset.cabinTour='context';const e=english()?1:0;title.text=`0${index+1} / ${steps[index].title[e]}`;body.text=steps[index].body[e];next.copy.text=index===2?(e?'Done ✓':'Xong ✓'):(e?'Next ›':'Tiếp ›');skip.copy.text=e?'Skip':'Bỏ qua';previous.a.disabled=index===0;next.a.textContent=next.copy.text;skip.a.textContent=skip.copy.text;live.textContent=title.text+'. '+body.text;for(const t of texts)t.sync();dispatch();if(view)frame(...view);}
- function stop(remember=false){active=false;root.visible=false;nav.style.display='none';delete document.documentElement.dataset.cabinTour;for(const h of highlights)h.line.visible=false;window.__orbitaCabinGuideExtent=null;dispatch();if(window.__orbitaKeyTour)window.__orbitaKeyTour.active=false;if(remember)try{sessionStorage.setItem('menniverse-context-tour-v5','seen');}catch{}}
- const keydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))return;if(e.code==='KeyH')show(0);else if(active&&e.code==='Escape')stop(true);else if(active&&e.code==='KeyN'){e.preventDefault();show(index+1);}};
- const request=()=>show(0),mode=e=>{if([0,2,3].includes(e.detail))focus=e.detail;else focus=0;};
- window.addEventListener('keydown',keydown);window.addEventListener('orbita-cabin-tour-request',request);window.addEventListener('orbita-camera-mode',mode);
- const ray=new THREE.Raycaster();ray.layers.set(1);const pointer=new THREE.Vector2(),anchor=new THREE.Vector3(),tmp=new THREE.Vector3(),eye=new THREE.Vector3();
- function click(event,camera,canvas){
-  if(!active)return false;const r=canvas.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,1-(event.clientY-r.top)/r.height*2);ray.setFromCamera(pointer,camera);
-  const hit=ray.intersectObjects([...buttons,face],false)[0];if(!hit)return false;
-  // Consumes even empty glass. A click can NEVER reach the island behind it.
-  event.preventDefault();event.stopImmediatePropagation();hit.object.userData.tourAction?.();return true;
+
+ for(const group of groups){
+  const button=document.createElement('button');button.type='button';button.className='co-key-legend';button.dataset.guide=group.id;button.style.setProperty('--tone',group.tone);
+  // Legend controls locate matching REAL keys; they never replace or activate them.
+  button.onpointerenter=()=>select(group.id);button.onpointerleave=()=>{} ;
+  button.onfocus=()=>select(group.id);button.onblur=()=>{};button.onclick=()=>focusStep(group.id);
+  $('.co-legend').append(button);buttons.push(button);
  }
- function hover(event,camera,canvas){
-  if(!active)return null;const r=canvas.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,1-(event.clientY-r.top)/r.height*2);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects([...buttons,face],false)[0];
-  for(const b of buttons)b.material.opacity=hit?.object===b ? .22 : .055;
-  return hit?(hit.object.userData.tourAction?'button':'surface'):null;
+ function paint(){
+  launcher.textContent=say('?  Hướng dẫn','?  Guide');launcher.title=say('Mở lại hướng dẫn · H','Replay guide · H');
+  $('.co-card').setAttribute('aria-label',say('Hướng dẫn các nút','Button guide'));$('#co-body').textContent=say('Chọn một bước để nhìn gần màn thật. Nút BA MÀN trên khung máy giúp trở lại toàn cảnh.','Choose a step to focus the real display. Use the physical BA MÀN key on the bezel to return.');
+  groups.forEach((g,i)=>{const name=say(...g.names),cap=document.createElement('kbd');cap.textContent=g.cap==='ĐẢO'?say('ĐẢO','ISLAND'):g.cap;const icon=document.createElementNS(NS,'svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');const path=document.createElementNS(NS,'path');path.setAttribute('d',icons[g.id]);icon.append(path);const label=document.createElement('span');label.className='co-name';label.textContent=' '+name;buttons[i].replaceChildren(icon,cap,label);buttons[i].title=say('Tìm nút: ','Locate control: ')+name;buttons[i].setAttribute('aria-label',buttons[i].textContent);});
+  $('.co-skip').textContent=say('Đã rõ','Got it');$('.co-skip').title=say('Đóng hướng dẫn · Esc','Dismiss guide · Esc');lastLayout='';lastFrame=0;refresh();
  }
+ function emit(){
+  launcher.setAttribute('aria-expanded',String(active));buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(active&&groups[i].id===selected)));
+  window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:active?chosenActions():[]}));
+  if(window.__orbitaProbe)window.__orbitaKeyTour={active,total:1,group:selected,worldSpace:true,automatic:true,nonModal:true,actualButtons:true};
+ }
+ function seen(){try{return localStorage.getItem(SEEN)==='done'}catch{return false}}
+ function stop(restore=true){if(!active)return;active=false;host.hidden=true;try{localStorage.setItem(SEEN,'done')}catch{}emit();if(restore&&host.contains(document.activeElement)&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
+ function request(automatic=false){
+  if(dead||!ready||leaving)return;if(active){stop();return;}
+  if(document.querySelector('.sd-stage[data-mode="media"],.sd-stage[data-mode="info"],.sx-music[data-playing="true"],.sd-photo-view'))return;
+  const view=document.querySelector('.hx9-spatial-deck')?.dataset.view;
+  if(view!=='dock'&&view!=='all'&&!matchMedia('(max-width:760px),(pointer:coarse) and (max-width:1024px)').matches){if(automatic)return;window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));}
+  voice.request('cockpit-controls',{priority:50,ttl:45000,repeat:!automatic});
+  returnFocus=document.activeElement;selected=null;active=true;host.hidden=false;paint();emit();
+ }
+ $('.co-skip').onclick=()=>stop();
+ const pointer=e=>{if(active&&e.target?.closest?.('.hx9-spatial-panel,.sd-touch-dock'))stop(false)};
+ const key=e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))return;
+  if(e.code==='KeyH'){e.preventDefault();e.stopImmediatePropagation();request();return;}
+  if(active&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();stop();return;}
+  if(active&&!host.contains(e.target)&&e.code!=='Tab'&&!e.code.startsWith('Shift'))stop(false);
+ };
+ const replay=()=>request(),interrupt=e=>{if(e?.type==='orbita-hx9-enter'){leaving=true;launcher.hidden=true;}stop(false)};
+ window.addEventListener('pointerdown',pointer,true);window.addEventListener('keydown',key,true);window.addEventListener('orbita-cabin-tour-request',replay);window.addEventListener('orbita-hx9-enter',interrupt);window.addEventListener('orbita-locale-change',paint);
  function frame(camera,w,h,complete){
-  if(dead)return;view=[camera,w,h,complete];if(complete&&!started){started=true;let seen=false;try{seen=sessionStorage.getItem('menniverse-context-tour-v5')==='seen';}catch{}if(!seen)show(0);}if(!active)return;
-  root.traverse(o=>{o.matrixAutoUpdate=true;o.matrixWorldAutoUpdate=true;o.layers.set(1);});
-  const row=focus===2?[keys[7],keys[8]]:focus===3?[keys[11],keys[12]]:[keys[2],keys[3]];anchor.set(0,0,0);
-  for(const k of row){k.updateWorldMatrix(true,false);anchor.add(k.getWorldPosition(tmp));}anchor.multiplyScalar(.5);parent.worldToLocal(anchor);
-  // Suspended directly above the key row, lifted in front of the bezel so
-  // cabin fixtures cannot cut through type. The three glass screens stay live.
-  root.position.copy(anchor);root.position.y-=.030;root.position.z+=.18;root.scale.setScalar(.90);
-  camera.getWorldPosition(eye);root.lookAt(eye);root.updateMatrixWorld(true);
-  const currentRow=focus===2?keys.slice(6,10):focus===3?keys.slice(10,14):keys.slice(0,6);
-  for(const h of highlights){h.line.matrixAutoUpdate=true;h.line.matrixWorldAutoUpdate=true;h.line.visible=currentRow.includes(h.key)&&steps[index].actions.includes(h.key.userData.hx9CabinAction);}
-  const points=[];for(const h of highlights)if(h.line.visible){const p=h.key.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(h.key.matrixWorld);root.worldToLocal(p);points.push(new THREE.Vector3(0,H/2,.002),new THREE.Vector3(p.x,p.y,p.z));}leaderGeometry.setFromPoints(points);
-  const corners=[[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>new THREE.Vector3(x,y,0).applyMatrix4(root.matrixWorld));
-  window.__orbitaCabinGuideExtent=corners.map(v=>v.toArray());
-  if(window.__orbitaProbe)window.__orbitaKeyTour={active,focus,step:index,total:3,worldSpace:true,bounds:corners.map(v=>{v.project(camera);return{x:v.x,y:v.y};}),buttons:buttons.map(b=>{const v=b.getWorldPosition(new THREE.Vector3()).project(camera);return{x:(v.x+1)*w/2,y:(1-v.y)*h/2};}),body:(()=>{const v=root.getWorldPosition(new THREE.Vector3()).project(camera);return{x:(v.x+1)*w/2,y:(1-v.y)*h/2};})(),actions:steps[index].actions,highlightCount:highlights.filter(h=>h.line.visible).length,projectDisplayUntouched:true};
+  refresh=()=>frame(camera,w,h,complete);
+  const deck=document.querySelector('.hx9-spatial-deck');ready=Boolean(complete&&deck&&!deck.hidden&&!deck.inert);launcher.hidden=!ready||leaving;launcher.disabled=Boolean(document.querySelector('.sd-stage[data-mode="media"],.sd-stage[data-mode="info"],.sd-photo-view,.sx-music[data-playing="true"]'));if(window.__orbitaProbe)window.__orbitaOrientationReady=ready;
+  if(ready&&!autoChecked&&!document.hidden){if(!startedAt)startedAt=performance.now();if(performance.now()-startedAt>650){autoChecked=true;if(!seen())request(true)}}
+  if(!active||document.hidden||performance.now()-lastFrame<32)return;lastFrame=performance.now();
+  const rects=[],actions=chosenActions(),mobile=matchMedia('(max-width:760px),(pointer:coarse) and (max-width:1024px)').matches;
+  if(mobile){
+   const dockActions=['previous',2,0,3,'next','island'];
+   document.querySelectorAll('.sd-touch-dock .sd-td-btn').forEach((button,i)=>{const r=button.getBoundingClientRect(),action=dockActions[i];if(r.width&&actions.includes(action))rects.push({x:r.x-2,y:r.y-2,w:r.width+4,h:r.height+4,action})});
+  }else for(const mesh of keys){
+   const action=mesh.userData.hx9CabinAction;if(!actions.includes(action))continue;
+   const b=mesh.geometry.boundingBox;if(!b)continue;mesh.updateWorldMatrix(true,false);
+   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,valid=true;
+   for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y]){point.set(x,y,b.max.z+.001).applyMatrix4(mesh.matrixWorld).project(camera);if(point.z<-1||point.z>1){valid=false;continue}const px=(point.x+1)*w/2,py=(1-point.y)*h/2;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+   if(valid&&x1>0&&x0<w&&y1>0&&y0<h)rects.push({x:x0-5,y:y0-5,w:x1-x0+10,h:y1-y0+10,action});
+  }
+  const screenIndex={profile:2,work:0,details:3,browse:0}[selected];
+  if(screenIndex!==undefined){const panel=document.querySelector('.hx9-spatial-panel[data-screen="'+screenIndex+'"]');if(panel){const r=panel.getBoundingClientRect();if(r.width&&r.height)rects.push({x:r.x,y:r.y,w:r.width,h:r.height,action:groups.find(g=>g.id===selected).actions[0]});}}
+  const layout=JSON.stringify([rects,w,h]);if(layout===lastLayout)return;lastLayout=layout;
+  while(nodes.length<rects.length){
+   const hole=document.createElementNS(NS,'rect'),rim=document.createElementNS(NS,'path'),pip=document.createElementNS(NS,'circle');
+   hole.setAttribute('fill','black');hole.setAttribute('rx','5');rim.classList.add('co-corners');pip.classList.add('co-pip');
+   $('.co-holes').append(hole);$('.co-rims').append(rim,pip);nodes.push([hole,rim,pip]);
+  }
+  nodes.forEach(([hole,rim,pip],i)=>{
+   const r=rects[i];for(const n of [hole,rim,pip])n.style.display=r?'':'none';if(!r)return;
+   const tone=groups.find(g=>g.actions.includes(r.action)).tone,x=r.x,y=r.y,rw=r.w,rh=r.h,k=Math.min(8,rw/3,rh/3);
+   for(const [key,value]of Object.entries({x,y,width:rw,height:rh}))hole.setAttribute(key,String(value));
+   rim.setAttribute('d',`M${x} ${y+k}v${-k}h${k}M${x+rw-k} ${y}h${k}v${k}M${x+rw} ${y+rh-k}v${k}h${-k}M${x+k} ${y+rh}h${-k}v${-k}`);rim.setAttribute('stroke',tone);
+   pip.setAttribute('cx',String(x+rw/2));pip.setAttribute('cy',String(y-5));pip.setAttribute('r','2');pip.setAttribute('stroke',tone);
+  });
+  // A single selected function draws its physical signal routes. No lines at
+  // rest: the cabin remains readable; pointer and keyboard use the same path.
+  links.replaceChildren();
+  if(selected&&!mobile){
+   const index=groups.findIndex(g=>g.id===selected),b=buttons[index].getBoundingClientRect(),sx=b.x+b.width/2,sy=b.y;
+   for(const r of rects){const x=r.x+r.w/2,y=r.y+r.h,route=document.createElementNS(NS,'path');route.setAttribute('d',`M${sx} ${sy-8}C${sx} ${sy-36},${x} ${y+32},${x} ${y+7}`);route.setAttribute('stroke',groups[index].tone);links.append(route)}
+  }
+  if(window.__orbitaProbe){window.__orbitaOrientationRects=rects;window.__orbitaOrientationViewport={w,h};}
  }
- return{frame,click,hover,get active(){return active;},stop,dispose(){dead=true;stop();window.removeEventListener('keydown',keydown);window.removeEventListener('orbita-cabin-tour-request',request);window.removeEventListener('orbita-camera-mode',mode);nav.remove();parent.remove(root);for(const h of highlights)h.key.remove(h.line);for(const t of texts)t.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
+ paint();
+ return {frame,click(){return false},hover(){return null},get active(){return active},stop,
+ dispose(){stop(false);dead=true;host.remove();launcher.remove();style.remove();window.removeEventListener('pointerdown',pointer,true);window.removeEventListener('keydown',key,true);window.removeEventListener('orbita-cabin-tour-request',replay);window.removeEventListener('orbita-hx9-enter',interrupt);window.removeEventListener('orbita-locale-change',paint)}};
 }

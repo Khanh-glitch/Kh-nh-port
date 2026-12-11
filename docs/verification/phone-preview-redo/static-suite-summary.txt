@@ -1,0 +1,71 @@
+Command: node scripts/verify-all.mjs --skip-build
+Exit: 1 (not a green full suite)
+kiểm: beacon-media-panel                  OK        0.0    BEACON_MEDIA_PANEL_PASS: icons upright and grounded, media links and owner cues, HEX video
+kiểm: bilingual-deck-contract             OK        0.0    BILINGUAL_DECK_PASS: all 4 translated trees/local images/links/diacritics, exact code, bot
+kiểm: cabin-affordances                   OK        0.0    CABIN_AFFORDANCES_PASS: optional three-display demonstration without floating blocker, clo
+kiểm: cabin-demo-controller               OK        0.0    CABIN_DEMO_CONTROLLER_PASS: optional/reversible, attention-only, explicit takeover, media 
+kiểm: cinema-exterior-banner              OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: cinema-parts-integrity              OK        0.0    CINEMA_PARTS_INTEGRITY_PASS
+kiểm: cinema-seat-contract                OK        0.0    HX9_CINEMA_SEAT_AND_PICKER_PASS
+kiểm: cockpit-audiences                   OK        0.0    COCKPIT_AUDIENCES_PASS: exact 3 featured sequences, interleaving, separate cinematic dossi
+kiểm: cockpit-review-local                OK        0.0    PASS byte-range validation, <=25 MiB production asset limit, and no local masters/fixture 
+kiểm: colossus-hitch-contracts            OK        0.0    PASS: 21 focused hitch-only source invariants. Browser visual and frame pacing require sep
+kiểm: colossus-regression                 OK        0.0    PASS: static Colossus contracts (NOT a substitute for browser visual QA)
+kiểm: content-one-voice                   OK        0.0    HX9_CONTENT_ONE_VOICE_PASS
+kiểm: drive-overhaul-integration          OK        0.0    DRIVE_OVERHAUL_INTEGRATION_PASS: source provenance, documented exceptions, clean rebuilt H
+kiểm: fallback-content                    OK        0.0    HX9_FALLBACK_CONTENT_PASS (13 hồ sơ)
+kiểm: first-visit-hitch                   OK        0.0    [FIRST_VISIT_HITCH] 4 embedded JS modules parse; source parity and visual settings: PASS
+kiểm: hex-cinema-regressions              OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: hex-depth-portal                    OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: hex-derived-material                OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: hex-preservation                    OK        0.0    HEX_VISUAL_AND_STANDALONE_INVARIANTS PASS: 3D models/shaders/postprocessing/render resolut
+kiểm: hx9-cinema-screen                   OK        0.0    HX9_CINEMA_SCREEN_PASS the projector is never blank, in 48 states checked without a GPU
+kiểm: hx9-cinematic-timeline              OK        0.0    HX9_CINEMATIC_TIMELINE_PASS
+kiểm: hx9-exit-rules                      KNOWN     0.0    Node.js v22.22.3
+kiểm: hx9-fabrication                     OK        0.0    HX9_FABRICATION_SCAN_PASS
+kiểm: hx9-intro-contract                  OK        0.0    HX9_INTRO_STAGED_AND_HANDOFF_CONTRACT_PASS
+kiểm: hx9-load-report                     OK        0.0    HX9_LOAD_REPORT_PASS the browser measures the load, and the report says what it waited for
+kiểm: hx9-model-wire                      OK        0.0    HX9_MODEL_WIRE_PASS
+kiểm: hx9-panel-keys                      KNOWN     0.0    Node.js v22.22.3
+kiểm: hx9-pointer-contract                KNOWN     0.0    Node.js v22.22.3
+kiểm: hx9-recruiter-screens               OK        0.0    HX9_RECRUITER_SCREENS_AND_REACT_OVERLAY_CLEANUP_PASS
+kiểm: hx9-screen-only                     KNOWN     0.0    Node.js v22.22.3
+kiểm: hx9-spatial-projection              OK        0.0    HX9_ORBIT_V_PASS: inverse perspective, detents, wheel normalization
+kiểm: hx9-warp-handoff                    OK        0.0    HX9_REAL_GATE_WARP_CONTRACT_PASS
+kiểm: inline-fonts-contract               OK        0.0    INLINE_FONTS_CONTRACT_PASS
+kiểm: integration-regression              OK        0.0    ORBITA_INTEGRATION_REGRESSION_PASS: original HEX, 3D SHOWTIME, energy warp, 6 tower logos 
+kiểm: island-background-entry             OK        0.0    ISLAND_BACKGROUND_ENTRY_PASS: automatic single-lifetime prep, authenticated signals, no na
+kiểm: island-entry-locale                 OK        0.0    ISLAND_ENTRY_LOCALE_PASS
+kiểm: island-resource-handoff             OK        0.0    island resource handoff contracts passed
+kiểm: lite-accessibility-controls         OK        0.0    LITE_ACCESSIBLE_CONTROLS_PASS
+kiểm: lite-real-recordings                OK        0.0    LITE_REAL_RECORDINGS_AND_SEEK_PASS
+kiểm: lite-selected-work                  OK        0.0    LITE_SELECTED_WORK_SHARED_AND_TRUTHFUL_PASS
+kiểm: lite-texture-viewport               OK        0.0    LITE_TEXTURE_VIEWPORT_SCROLL_TOUCH_CAPTURE_LIFECYCLE_PASS
+kiểm: mua-ha-audio                        OK        0.0    MUA_HA_AUDIO_BEHAVIOR_PASS
+kiểm: native-robot-exhibits               OK        0.0    PASS: exact two native GLB subsets, standalone loader mapping and additive Colossus source
+kiểm: orb-space                           OK        0.0    HX9_ORB_SPACE_PASS
+kiểm: orb-visit                           OK        0.0    HX9_ORB_VISIT_PASS
+kiểm: overhaul-spatial-contracts          OK        0.0    OVERHAUL_SPATIAL_CONTRACTS_PASS: all onboarding, tri-screen media, spatial art direction, 
+kiểm: owner-confirmed-profile             OK        0.0    OWNER_CONFIRMED_PROFILE_AND_LINKS_PASS
+kiểm: pages-asset-limit                   OK        0.0    PAGES_ASSET_LIMIT_PASS
+kiểm: piano-colossus-integration          OK        0.0    PASS: Piano+Colossus V3 static integration contracts
+kiểm: portfolio-copy-audit                OK        0.0    PORTFOLIO_COPY_AUDIT_PASS
+kiểm: portfolio-flight-occlusion          OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: portfolio-journey                   OK        0.0    PORTFOLIO_JOURNEY_SOURCE_AND_TRUTHFUL_DEMO_PASS
+kiểm: portfolio-lite                      OK        0.0    PORTFOLIO_LITE_ACTUAL_TEXTURE_NO_PROJECTED_OVERLAY_PASS
+kiểm: portfolio-media-contract            OK        0.0    PORTFOLIO_MEDIA_CONTRACT_PASS
+kiểm: prewarm-live-sdf-text               OK        0.0    (Use `node --trace-deprecation ...` to show where the warning was created)
+kiểm: product-live-previews               OK        0.0    PRODUCT_LIVE_PREVIEWS_OK: automatic rotating real-page previews, one glass selection, moun
+kiểm: project-reliability                 OK        0.0    PROJECT_RELIABILITY_PASS: canonical project parity, all island dossiers reachable, audio o
+kiểm: quick-portfolio                     KNOWN     0.0    Node.js v22.22.3
+kiểm: readme-reader-contract              OK        0.0    PASS full original README content trees and all 45 approved assets local; protected Ragnar
+kiểm: recruiter-deck-contract             OK        0.0    MENNIVERSE_RECRUITER_DECK_PASS 26 projects; entry presets; no original source links or pro
+kiểm: space-first-entry-contract          OK        0.0    # duration_ms 22.742717
+kiểm: space-startup-recovery              OK        0.0    SPACE_STARTUP_RECOVERY_CONTRACT_PASS
+kiểm: spatial-ux                          OK        0.0    SPATIAL_UX_OK: anchored dossiers, object hints, welcome and recovery
+kiểm: standalone-boot                     OK        0.0    HX9_STANDALONE_BOOT_PASS
+kiểm: standalone-vendor                   OK        0.0    HX9_STANDALONE_VENDOR_PASS
+kiểm: startup-smoothness                  OK        0.0    STARTUP_2D_HERO_CADENCE_AND_3D_QUALITY_RESTORATION_PASS
+kiểm: tab-visibility                      OK        0.0    TAB_VISIBILITY_LIFECYCLE_CONTRACT_PASS (browser/GPU test separate)
+kiểm: vendor-exports                      OK        0.0    HX9_VENDOR_EXPORTS_PASS (117 modules linked)
+KHÔNG ĐẠT: 5 bài kiểm đỏ ngoài dự kiến.

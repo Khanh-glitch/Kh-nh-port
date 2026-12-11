@@ -17,7 +17,7 @@ export function gridLayout(count: number): { cols: number; rows: number } {
   if (count <= 3) return { cols: count, rows: 1 }
   if (count === 4) return { cols: 2, rows: 2 }
   if (count <= 6) return { cols: 3, rows: 2 }
-  if (count === 8) return { cols: 4, rows: 2 }
+  if (count <= 8) return { cols: 4, rows: 2 }
   const cols = 3
   return { cols, rows: Math.ceil(count / cols) }
 }
@@ -50,11 +50,7 @@ export function pickTileAt(u: number, v: number, count: number): number {
   return -1
 }
 
-/** Where the crosshair lands on the picture, in the picture's own space.
- *
- *  `eye` and `dir` are the sitting visitor's eye and heading in the room's
- *  coordinates; the screen is a plane at `SCREEN_LOCAL`. Returns the card under
- *  the crosshair (−1 when the aim misses the picture), plus the `u`/`v` it hit. */
+/** Where the crosshair lands on the picture, in the picture's own space. */
 export function aimOnPicture(
   eye: readonly [number, number, number],
   dir: readonly [number, number, number],
@@ -80,165 +76,171 @@ export type PickListFrame = {
   rows: string[]
   /** Optional preview thumbnails aligned with `rows`. */
   thumbs?: (HTMLImageElement | null)[]
-  /** Heading over the grid. The chooser says CHỌN PHIM; the lobby, which is
-   *  seen from anywhere in the room before anybody has sat down, says what the
-   *  screen is for. */
+  /** Heading over the grid. */
   headline?: string
   /** One line along the bottom, under the grid. */
   footer?: string
 }
 
-function roundClip(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath()
-  ctx.roundRect(x, y, w, h, r)
-}
-
-/** Paint the physical projector programme from original film stills, never a
- *  synthetic movie. The aimed card uses the same geometry as pickTileAt. */
+/** Paint the physical projector screening programme in the warm obsidian and
+ *  champagne-brass Cinémathèque palette — architectural film plates melting
+ *  smoothly into typography, zero thick neon boxes. */
 export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame) {
   const {
     aimRow,
     rows,
     thumbs,
     headline = 'CHỌN PHIM',
-    footer = 'NGẮM THẺ PHIM RỒI BẤM · HOẶC PHÍM 1–6 · E / ESC ĐỨNG DẬY',
+    footer = 'NGẮM THẺ PHIM RỒI BẤM · HOẶC PHÍM 1–8 · E / ESC ĐỨNG DẬY',
   } = frame
   const w = PICK_W
   const h = PICK_H
 
-  const scrim = ctx.createLinearGradient(0, 0, 0, h)
-  scrim.addColorStop(0, '#071019')
-  scrim.addColorStop(0.55, '#101d29')
-  scrim.addColorStop(1, '#050a11')
+  // Warm obsidian atmospheric velvet projection backdrop.
+  const scrim = ctx.createRadialGradient(w * 0.24, 0, 20, w * 0.5, h * 0.55, w * 0.78)
+  scrim.addColorStop(0, '#191412')
+  scrim.addColorStop(0.5, '#0b0c12')
+  scrim.addColorStop(1, '#040508')
   ctx.fillStyle = scrim
   ctx.fillRect(0, 0, w, h)
 
+  // Hairline header datum fading gently across the screen width.
+  const topRule = ctx.createLinearGradient(GRID_LEFT, 0, GRID_RIGHT, 0)
+  topRule.addColorStop(0, 'rgba(229,198,141,0.88)')
+  topRule.addColorStop(0.45, 'rgba(229,198,141,0.28)')
+  topRule.addColorStop(1, 'rgba(229,198,141,0.0)')
+  ctx.fillStyle = topRule
+  ctx.fillRect(GRID_LEFT, 102, GRID_RIGHT - GRID_LEFT, 1.5)
+
+  // Header editorial typography.
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#d7b984'
-  ctx.fillRect(56, 44, 5, 58)
-  ctx.font = `700 18px ${FONT}`
-  ctx.fillStyle = '#d7b984'
-  ctx.fillText('MENNIVERSE  /  CINÉMATHÈQUE', 78, 52)
-  ctx.font = `700 36px ${FONT}`
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = '#e5c68d'
+  ctx.fillRect(GRID_LEFT, 42, 3, 52)
+  ctx.font = `600 13px ${FONT}`
+  ctx.fillStyle = 'rgba(229,198,141,0.86)'
+  ctx.fillText('MENNIVERSE   /   CINÉMATHÈQUE', GRID_LEFT + 20, 56)
+  ctx.font = `700 32px ${FONT}`
+  ctx.fillStyle = '#f8f4ec'
   ctx.fillText(headline, 76, 94)
+
+  // Subtle right-aligned programme count.
+  ctx.textAlign = 'right'
+  ctx.font = `600 13px ${FONT}`
+  ctx.fillStyle = 'rgba(248,244,236,0.48)'
+  ctx.fillText(
+    aimRow >= 0
+      ? `${String(aimRow + 1).padStart(2, '0')} / ${String(rows.length).padStart(2, '0')}`
+      : `${String(rows.length).padStart(2, '0')} TÁC PHẨM`,
+    GRID_RIGHT,
+    92,
+  )
 
   rows.forEach((label, i) => {
     const { x, y, w: cw, h: ch } = tileRect(i, rows.length)
     const on = aimRow === i
-    const radius = 8
-    const titleH = 48
-    const thumbH = ch - titleH
+    const anyAim = aimRow >= 0
+    const titleH = 44
 
     ctx.save()
-    roundClip(ctx, x, y, cw, ch, radius)
+    ctx.beginPath()
+    ctx.rect(x, y, cw, ch)
     ctx.clip()
 
-    // Card base
-    ctx.fillStyle = on ? '#1a2335' : '#0b101b'
-    ctx.fillRect(x, y, cw, ch)
-
-    // Thumbnail preview area (cover fit)
+    // Full-bleed film still framed edge-to-edge with cinematic depth veil.
     const img = thumbs?.[i]
     if (img && img.complete && img.naturalWidth > 0) {
       const iw = img.naturalWidth
       const ih = img.naturalHeight
-      const scale = Math.max(cw / iw, thumbH / ih)
+      const zoom = on ? 1.055 : 1.0
+      const scale = Math.max(cw / iw, ch / ih) * zoom
       const dw = iw * scale
       const dh = ih * scale
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(x, y, cw, thumbH)
-      ctx.clip()
-      ctx.drawImage(img, x + (cw - dw) / 2, y + (thumbH - dh) / 2, dw, dh)
-      if (!on) {
-        ctx.fillStyle = 'rgba(4,7,13,0.22)'
-        ctx.fillRect(x, y, cw, thumbH)
-      }
-      ctx.restore()
+      ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh)
+      // Calm selective dimming on non-aimed plates directs attention cleanly.
+      const veilAlpha = on ? 0.04 : anyAim ? 0.44 : 0.24
+      ctx.fillStyle = `rgba(5,6,10,${veilAlpha})`
+      ctx.fillRect(x, y, cw, ch)
     } else {
-      const fallback = ctx.createLinearGradient(x, y, x + cw, y + thumbH)
-      fallback.addColorStop(0, '#141d2e')
-      fallback.addColorStop(1, '#090d16')
+      const fallback = ctx.createLinearGradient(x, y, x + cw, y + ch)
+      fallback.addColorStop(0, on ? '#221c18' : '#11131a')
+      fallback.addColorStop(1, '#06070b')
       ctx.fillStyle = fallback
-      ctx.fillRect(x, y, cw, thumbH)
+      ctx.fillRect(x, y, cw, ch)
     }
 
-    // Subtle bottom fade into title bar
-    const fade = ctx.createLinearGradient(0, y + thumbH - 28, 0, y + thumbH)
-    fade.addColorStop(0, 'rgba(8,12,20,0)')
-    fade.addColorStop(1, 'rgba(8,12,20,0.92)')
+    // Feathered bottom gradient melding still seamlessly into title typography.
+    const fade = ctx.createLinearGradient(0, y + ch - titleH - 36, 0, y + ch)
+    fade.addColorStop(0, 'rgba(5,6,10,0)')
+    fade.addColorStop(0.55, on ? 'rgba(18,14,10,0.82)' : 'rgba(6,7,11,0.82)')
+    fade.addColorStop(1, on ? 'rgba(20,15,10,0.97)' : 'rgba(5,6,10,0.96)')
     ctx.fillStyle = fade
-    ctx.fillRect(x, y + thumbH - 28, cw, 28)
+    ctx.fillRect(x, y + ch - titleH - 36, cw, titleH + 36)
 
-    // Bottom title bar
-    ctx.fillStyle = on ? 'rgba(34,26,20,0.96)' : 'rgba(8,12,20,0.94)'
-    ctx.fillRect(x, y + thumbH, cw, titleH)
+    // Subtle top gradient anchoring reel index numeral without a chunky badge pill.
+    const topFade = ctx.createLinearGradient(0, y, 0, y + 34)
+    topFade.addColorStop(0, 'rgba(4,5,8,0.68)')
+    topFade.addColorStop(1, 'rgba(4,5,8,0)')
+    ctx.fillStyle = topFade
+    ctx.fillRect(x, y, cw, 34)
 
-    // Index badge (top-left)
-    const idxText = String(i + 1).padStart(2, '0')
-    ctx.fillStyle = on ? '#e6c792' : 'rgba(4,7,13,0.78)'
-    ctx.beginPath()
-    ctx.roundRect(x + 8, y + 8, 34, 22, 6)
-    ctx.fill()
-    ctx.font = `800 13px ${FONT}`
-    ctx.fillStyle = on ? '#090d16' : 'rgba(255,255,255,0.88)'
-    ctx.textAlign = 'center'
-    ctx.fillText(idxText, x + 25, y + 23)
+    // Quiet monospaced reel number (top-left).
+    ctx.textAlign = 'left'
+    ctx.font = `700 12px ${FONT}`
+    ctx.fillStyle = on ? '#f2d6a0' : 'rgba(248,244,236,0.68)'
+    ctx.fillText(String(i + 1).padStart(2, '0'), x + 10, y + 20)
 
-    // Play badge when aimed (top-right)
+    // Restrained play cue when aimed (top-right).
     if (on) {
-      ctx.fillStyle = '#e6c792'
-      ctx.beginPath()
-      ctx.roundRect(x + cw - 86, y + 8, 78, 22, 6)
-      ctx.fill()
-      ctx.font = `800 12px ${FONT}`
-      ctx.fillStyle = '#090d16'
-      ctx.fillText('▶ CHIẾU', x + cw - 47, y + 23)
+      ctx.textAlign = 'right'
+      ctx.font = `700 11.5px ${FONT}`
+      ctx.fillStyle = '#f2d6a0'
+      ctx.fillText('▶  CHIẾU', x + cw - 10, y + 20)
     }
 
-    // Card title
+    // Editorial film title.
     ctx.textAlign = 'left'
-    ctx.font = `700 15px ${FONT}`
-    ctx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.86)'
+    ctx.font = `${on ? '700' : '600'} 14px ${FONT}`
+    ctx.fillStyle = on ? '#fffcf5' : 'rgba(244,240,234,0.86)'
     const words = label.split(' ')
     const lines: string[] = []
     let line = ''
-    for(const word of words){
-      if(line && ctx.measureText(line+' '+word).width>cw-20){lines.push(line);line=word}
-      else line+=(line?' ':'')+word
+    for (const word of words) {
+      if (line && ctx.measureText(line + ' ' + word).width > cw - 20) {
+        lines.push(line)
+        line = word
+      } else line += (line ? ' ' : '') + word
     }
-    if(line)lines.push(line)
-    lines.slice(0,2).forEach((text,j)=>{
-      let fitted=text
-      if(j===1 && lines.length>2)fitted+='…'
-      while(fitted.length>2 && ctx.measureText(fitted).width>cw-20)fitted=fitted.slice(0,-2)+'…'
-      ctx.fillText(fitted,x+10,y+thumbH+19+j*18)
+    if (line) lines.push(line)
+    const shown = lines.slice(0, 2)
+    const baseY = y + ch - (shown.length === 2 ? 25 : 14)
+    shown.forEach((text, j) => {
+      let fitted = text
+      if (j === 1 && lines.length > 2) fitted += '…'
+      while (fitted.length > 2 && ctx.measureText(fitted).width > cw - 20) fitted = fitted.slice(0, -2) + '…'
+      ctx.fillText(fitted, x + 10, baseY + j * 16)
     })
 
-    ctx.restore()
+    // Illuminated champagne-brass bottom datum rule on aimed plate; subtle hairline otherwise.
+    ctx.fillStyle = on ? '#efd199' : 'rgba(255,255,255,0.14)'
+    ctx.fillRect(x, y + ch - (on ? 3 : 1), cw, on ? 3 : 1)
+    if (on) {
+      ctx.fillStyle = 'rgba(239,209,153,0.45)'
+      ctx.fillRect(x, y, cw, 1)
+    }
 
-    // Crisp outer border
-    ctx.save()
-    roundClip(ctx, x, y, cw, ch, radius)
-    ctx.strokeStyle = on ? '#e6c792' : 'rgba(255,255,255,0.16)'
-    ctx.lineWidth = on ? 3 : 1.5
-    ctx.stroke()
     ctx.restore()
   })
 
-  // Footer strip
-  ctx.fillStyle = 'rgba(4,7,13,0.98)'
-  ctx.fillRect(0, h - 42, w, 42)
-  ctx.strokeStyle = 'rgba(255,255,255,0.09)'
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.moveTo(56, h - 42)
-  ctx.lineTo(w - 56, h - 42)
-  ctx.stroke()
+  // Quiet bottom hairline & foot colophon.
+  const footRule = ctx.createLinearGradient(GRID_LEFT, 0, GRID_RIGHT, 0)
+  footRule.addColorStop(0, 'rgba(255,255,255,0.14)')
+  footRule.addColorStop(0.75, 'rgba(255,255,255,0.08)')
+  footRule.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = footRule
+  ctx.fillRect(GRID_LEFT, h - 34, GRID_RIGHT - GRID_LEFT, 1)
 
   ctx.textAlign = 'left'
-  ctx.font = `600 15px ${FONT}`
-  ctx.fillStyle = 'rgba(255,255,255,0.46)'
-  ctx.fillText(footer, 56, h - 22)
+  ctx.font = `600 12px ${FONT}`
+  ctx.fillStyle = 'rgba(236,230,220,0.48)'
+  ctx.fillText(footer, GRID_LEFT, h - 14)
 }

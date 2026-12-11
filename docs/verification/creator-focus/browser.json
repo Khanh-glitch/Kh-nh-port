@@ -1,0 +1,72 @@
+{
+  "result": "PASS_REAL_COCKPIT",
+  "bounds": {
+    "label": {
+      "text": "ĐẢO",
+      "x": 66.56,
+      "y": 232.96,
+      "width": 415.9146728515625,
+      "align": "left"
+    },
+    "percent": {
+      "text": "100%",
+      "x": 957.44,
+      "y": 232.96,
+      "width": 437.7244873046875,
+      "align": "right"
+    },
+    "gap": 37.24083984375005
+  },
+  "geometry": {
+    "clientHeight": 427,
+    "scrollHeight": 427,
+    "width": 636,
+    "scrollWidth": 636
+  },
+  "pageErrors": [],
+  "camera": {
+    "mode": 2,
+    "cornerCount": 4,
+    "distance": 0.30280934608474974,
+    "eye": [
+      -0.37948522962747167,
+      -0.09659763554543759,
+      -5.298664736351503
+    ],
+    "look": [
+      -0.5029589057776614,
+      -0.16767831677615258,
+      -5.565863703658657
+    ],
+    "bounds": [
+      [
+        -0.5178094111442744,
+        -0.4846152636868434,
+        0.9933971774433122
+      ],
+      [
+        -0.4408201583473752,
+        0.6509920428964975,
+        0.9933971774433122
+      ],
+      [
+        0.4408201583473732,
+        -0.6509920428964975,
+        0.9933971774433122
+      ],
+      [
+        0.5178094111442723,
+        0.484615263686845,
+        0.9933971774433122
+      ]
+    ]
+  },
+  "verified": [
+    "real projected enter/back controls",
+    "three keyboard destinations and Escape/E hierarchy",
+    "stable complete bilingual profile",
+    "100% glyph separation",
+    "optional short controls guide"
+  ],
+  "remoteAppsVerified": false
+}

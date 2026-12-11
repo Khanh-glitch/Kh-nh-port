@@ -1,0 +1,19 @@
+{
+  "scope": "Real cockpit, restored original radial, real guide-to-camera focus, default-on voice stays enabled during navigation, original key geometry click. Software-rendered CI is not device FPS evidence.",
+  "initial": {
+    "view": "all",
+    "radial": true,
+    "voiceEnabled": "true",
+    "voicePlayback": "ready",
+    "voiceAttempts": [
+      {
+        "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+        "activated": true
+      }
+    ],
+    "physicalKeys": 14,
+    "remoteFrames": []
+  },
+  "physicalReturn": true,
+  "errors": []
+}

@@ -432,6 +432,7 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
             <boxGeometry args={[0.36, 0.035, 0.28]} />
           </mesh>
           <Hit
+            priority={5}
             id={`stage-cue-${i}`}
             label={`FOH Cue ${i + 1} · ${s.name}`}
             hint="Đổi cảnh ánh sáng + bật nhạc"
@@ -453,6 +454,7 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
           <cylinderGeometry args={[0.14, 0.145, 0.04, 24]} />
         </mesh>
         <Hit
+          priority={5}
           id="stage-play"
           label="FOH Transport · PLAY / STOP"
           hint="Bật / tắt DJ set"
@@ -476,6 +478,7 @@ export function FohStation({ scenes, liveState, onSelectScene, onToggleBeat, onF
           <cylinderGeometry args={[0.14, 0.145, 0.04, 24]} />
         </mesh>
         <Hit
+          priority={5}
           id="stage-fire"
           label="FOH Pyro · PHÁO GIẤY & SFX"
           hint="Kích hoạt pháo sân khấu!"

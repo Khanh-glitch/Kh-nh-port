@@ -8,23 +8,21 @@ import {VIEW_CENTER_Y} from 'ship/lib/flight';
 // together: a visitor who slides the pointer across the gap should not have to
 // pick one. It is the same camera, an interpolated eye and a slightly wider
 // lens; no second render, no clone, no screenshot.
-export function createReadingView(camera,screens,dockPosition,dockLook){
+export function createReadingView(camera,screens,dockPosition,dockLook,controls=()=>[]){
  let mode='dock',pair=null,ready=false,warping=false,blend=0,dirty=true,lastW=0,lastH=0,lastShift=-1,lastFov=-1,projectionW=0,projectionH=0,settled=true;
  const center=new THREE.Vector3(),normal=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),relative=new THREE.Vector3();
  const eye=dockPosition.clone(),look=dockLook.clone(),currentEye=dockPosition.clone(),currentLook=dockLook.clone(),bounds=new THREE.Box3(),rotation=new THREE.Quaternion(),corners=[];
  const worldUp=new THREE.Vector3(0,1,0);
- let readFov=58,currentReadFov=58,guideSignature='';
+ let readFov=58,currentReadFov=58;
  // The chip is built on first use, never at module load: the cockpit's first
  // paint must not pay for a control nobody has asked for.
  const showExitReady=on=>{try{showExit(on);}catch{}};
  const q=new URL(location.href).searchParams,spatial=q.get('legacy')!=='1'&&q.get('deck')!=='canvas';
  const announce=()=>{settled=false;if(!spatial)showExitReady(mode!=='dock');window.dispatchEvent(new CustomEvent('orbita-reading-state',{detail:mode!=='dock'}));window.dispatchEvent(new CustomEvent('orbita-camera-mode',{detail:mode}));};
  function setMode(next){if(!ready||warping||next===mode)return;mode=next;pair=null;dirty=true;announce();}
- // E is the only key that changes the view: cockpit ↔ three displays. A
- // visitor leaning into one display goes back to the cockpit, not through a
- // second stop he did not ask for. Moving the pointer off the glass is the way
- // back to the framed triad.
- function toggle(){setMode(spatial?(mode===0?'all':0):(mode==='dock'?'all':'dock'));}
+ // Explicit hierarchy: cockpit → all displays → chosen close-up.
+ // E / Escape step back once; pointer movement never changes the view.
+ function toggle(){setMode(mode==='dock'?'all':mode==='all'?'dock':'all');}
  // Reading hides the cockpit's own furniture, so the only sign that keys still
  // work was the returned cursor. One labelled control, visible exactly while
  // reading is on, says what it does and does it.
@@ -65,7 +63,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;
   if(e.code==='KeyE'){e.preventDefault();toggle();}
-  else if(e.code==='Escape'){e.preventDefault();setMode(spatial&&mode!=='dock'&&mode!=='all'?'all':'dock');}
+  else if(e.code==='Escape'){if(document.querySelector('.sd-stage[data-mode="media"],.sd-stage[data-mode="info"]'))return;e.preventDefault();setMode(spatial&&mode!=='dock'&&mode!=='all'?'all':'dock');}
  };
  const message=e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ORBITA_READING_TOGGLE')toggle();};
  window.addEventListener('keydown',key,true);window.addEventListener('message',message);
@@ -82,7 +80,15 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y]){const p=new THREE.Vector3(x,y,(b.min.z+b.max.z)/2).applyMatrix4(s.mesh.matrixWorld);corners.push(p);bounds.expandByPoint(p);}
   }
   if(corners.length!==indices.length*4)return null;
-  if(document.documentElement.dataset.cabinTour)for(const point of window.__orbitaCabinGuideExtent||[]){const v=new THREE.Vector3().fromArray(point);corners.push(v);bounds.expandByPoint(v);}
+  // A reading pose frames the actual navigation as well as the pixels.
+  // Previously the camera fit only glass and cropped the authored return key,
+  // forcing a screen-space substitute. The original controls stay in reach.
+  for(const key of controls()){
+   if(!indices.includes(key.userData.hx9ForScreen))continue;
+   key.updateWorldMatrix(true,false);key.geometry.computeBoundingBox();const b=key.geometry.boundingBox;
+   for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y]){const p=new THREE.Vector3(x,y,b.max.z).applyMatrix4(key.matrixWorld);corners.push(p);bounds.expandByPoint(p);}
+  }
+
   bounds.getCenter(center);main.mesh.getWorldQuaternion(rotation);normal.set(0,0,1).applyQuaternion(rotation).normalize();
   relative.copy(dockPosition).sub(center);if(normal.dot(relative)<0)normal.negate();
   right.crossVectors(worldUp,normal).normalize();up.crossVectors(normal,right).normalize();
@@ -91,6 +97,17 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   let distance=single?.20:.32;
   const flat=center.clone();
   for(const p of corners){relative.copy(p).sub(center);const z=relative.dot(normal);distance=Math.max(distance,z+(Math.abs(relative.dot(right))+padding)/(tanX*.88),z+(Math.abs(relative.dot(up))+padding)/(tanY*.74));}
+  // Validate the original glass composition through the real projection,
+  // including the oblique side displays, rather than a basis-only estimate.
+  const probe=new THREE.PerspectiveCamera(fov,w/h,.001,1000);
+  probe.up.copy(camera.up);
+  for(let attempt=0;attempt<48;attempt++){
+   probe.position.copy(flat).addScaledVector(normal,distance);probe.lookAt(flat);probe.updateMatrixWorld(true);
+   const fits=corners.every(p=>{const ndc=p.clone().project(probe);return ndc.z>-1&&ndc.z<1&&Math.abs(ndc.x)<=.88&&Math.abs(ndc.y)<=.86;});
+   if(fits)break;
+   distance*=1.075;
+  }
+  if(window.__orbitaProbe)window.__orbitaReadingFit={mode,cornerCount:corners.length,distance,eye:probe.position.toArray(),look:flat.toArray(),bounds:corners.map(p=>p.clone().project(probe).toArray())};
   return {eye:flat.clone().addScaledVector(normal,distance),look:flat,fov};
  }
  function fit(w,h){
@@ -109,11 +126,10 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
  }
  function update(f,dt,enabled,w,h){
   ready=enabled;warping=f.warp;
-  const signature=(window.__orbitaCabinGuideExtent||[]).flat().map(n=>n.toFixed(3)).join();if(signature!==guideSignature){guideSignature=signature;dirty=true;}
   if(warping&&mode!=='dock'){mode='dock';pair=null;announce();}
   if(w!==lastW||h!==lastH){dirty=true;lastW=w;lastH=h;}
   if(mode!=='dock'&&dirty&&!fit(w,h)){mode='dock';pair=null;announce();}
-  const reading=mode!=='dock'&&enabled,target=reading?1:0,step=1-Math.exp(-8*Math.min(dt,.05));
+  const reading=mode!=='dock'&&enabled,target=reading?1:0,step=1-Math.exp(-8*Math.min(dt,.25));
   blend=f.reduced?target:THREE.MathUtils.lerp(blend,target,step);if(Math.abs(blend-target)<.0005)blend=target;
   // Damp the actual pose, not a blend against a destination that may change.
   // Sliding between two displays therefore cannot teleport the camera.
@@ -122,6 +138,7 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
   else{currentEye.lerp(eyeTarget,step);currentLook.lerp(lookTarget,step);currentReadFov=THREE.MathUtils.lerp(currentReadFov,readFov,step);}
   if(enabled&&blend>0){camera.position.copy(currentEye);camera.lookAt(currentLook);}
   if(!settled&&currentEye.distanceToSquared(eyeTarget)<.000009&&currentLook.distanceToSquared(lookTarget)<.000009&&Math.abs(currentReadFov-readFov)<.1){settled=true;window.dispatchEvent(new Event('orbita-camera-settled'));}
+  if(window.__orbitaProbe)window.__orbitaReadingLive={mode,dt,blend,position:camera.position.toArray(),target:eyeTarget.toArray(),fov:camera.fov,currentReadFov};
   return blend;
  }
  function projection(baseFov,w,h){

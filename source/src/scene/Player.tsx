@@ -1,3 +1,5 @@
+import {voice} from '../voice'
+import {InteractionPicker} from './interactionPicking'
 import {SEATS} from './cinema/seats'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -17,6 +19,9 @@ export function requestLock() {
   const el = canvasRef.el
   const s = useStore.getState()
   if (!el || s.touch) return
+  // A clicked Resume/lock button must not keep keyboard focus while the
+  // world owns input, or WASD is still classified as a UI-button keystroke.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   try {
     const p = el.requestPointerLock() as unknown as Promise<void> | undefined
     p?.catch?.(() => {})
@@ -42,6 +47,7 @@ function checkLockLater() {
 export function startGame() {
   const s = useStore.getState()
   void audio.start()
+  voice.start()
   s.setPhase('playing')
   s.setPaused(false)
   requestLock()
@@ -58,9 +64,38 @@ export function resumeGame() {
   checkLockLater()
 }
 
+/** Release the selected preview without changing world input ownership. */
+export function closeLiveApp() {
+  const s=useStore.getState()
+  s.setLiveApp(null);s.setPaused(false)
+  // No input-mode transition. The world has owned focus throughout selection.
+}
+
+export function enableFreeLook() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  const s = useStore.getState()
+  s.setFree(true)
+  s.setPaused(false)
+  if (document.pointerLockElement) {
+    try { document.exitPointerLock() } catch { /* ignore */ }
+  }
+}
+
+export function enableLockedLook() {
+  const s = useStore.getState()
+  s.setFree(false)
+  s.setPaused(false)
+  requestLock()
+  checkLockLater()
+}
+
+export let panelSurface: THREE.Object3D | null = null
+export function attachPanelSurface(surface:THREE.Object3D|null){panelSurface=surface}
+
 export function openPanel(p: PanelId) {
   if (useSeat.getState().seated) return
   const s = useStore.getState()
+  panelSurface=null
   s.openPanel(p)
   audio.uiOpen()
   // Scene-native dossiers use the existing crosshair. Never eject the cursor.
@@ -85,7 +120,9 @@ export function closePanel(viaClick = true) {
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
 export function Player() {
-  const { camera, gl } = useThree()
+  const { camera, gl, scene } = useThree()
+  const interactionPicker=useMemo(()=>new InteractionPicker(),[])
+  const voiceZones = useRef({cinema:false,foh:false}).current
   const keys = useRef<Record<string, boolean>>({}).current
   const ray = useMemo(() => new THREE.Raycaster(), [])
   const pointer = useRef(new THREE.Vector2(0, 0)).current
@@ -108,17 +145,15 @@ export function Player() {
     return ()=>{delete (window as unknown as {__orbitaLanding?:typeof landing}).__orbitaLanding}
   },[landing])
 
-  const pick = (usePointer: boolean) => {
-    if (usePointer) ray.setFromCamera(pointer, camera)
-    else ray.setFromCamera(center, camera)
-    ray.far = 70
-    const hits = ray.intersectObjects(getTargets(), false)
-    for (const h of hits) {
-      if (!passesInteractiveFilter(h.object)) continue
-      const it = getInteractive(h.object)
-      if (it && h.distance <= it.maxDist && (!useStore.getState().panel || it.id.startsWith('panel-'))) return { it, hit: h }
-    }
-    return null
+  const pick = (usePointer: boolean,exact=false) => {
+    camera.updateWorldMatrix(true,false)
+    ray.setFromCamera(usePointer?pointer:center,camera)
+    ray.far=70
+    return interactionPicker.pick(ray,scene,getTargets(),getInteractive,object=>{
+      if(!passesInteractiveFilter(object))return false
+      const it=getInteractive(object)
+      return !useStore.getState().panel||!!it?.id.startsWith('panel-')
+    },exact)
   }
 
   const activate = (via: 'click' | 'key', found: { it: Interactive; hit: THREE.Intersection } | null) => {
@@ -128,8 +163,8 @@ export function Player() {
       if (it.onClick) it.onClick(hit)
       else if (it.panel) openPanel(it.panel)
     } else {
-      if (it.panel) openPanel(it.panel)
-      else it.onClick?.(hit)
+      if (it.onClick) it.onClick(hit)
+      else if (it.panel) openPanel(it.panel)
     }
   }
 
@@ -160,7 +195,7 @@ export function Player() {
     }
 
     const resetInput = () => { dragging=false; moved=0; for(const k of Object.keys(keys)) keys[k]=false }
-    const canLook = () => { const s=st.getState(); return s.phase==='playing'&&!s.paused&&s.liveApp==null&&useOrbVisit.getState().mode==='out' }
+    const canLook = () => { const s=st.getState(); return s.phase==='playing'&&!s.paused&&useOrbVisit.getState().mode==='out' }
     const onLockChange = () => {
       resetInput()
       const locked = document.pointerLockElement === el
@@ -179,7 +214,7 @@ export function Player() {
         s.setPaused(false)
         return
       }
-      if (s.touch || s.freeMouse || s.panel || s.liveApp != null) {
+      if (s.touch || s.freeMouse || s.panel || s.liveApp != null || performance.now()<lockRecoveryUntil) {
         s.setPaused(false)
         return
       }
@@ -189,8 +224,7 @@ export function Player() {
       if (document.pointerLockElement === el && canLook()) look(e.movementX, e.movementY)
     }
     const onPointerMove = (e: PointerEvent) => {
-      // A phone running an app owns the cursor: no orbit drag, no raycast hover.
-      if (useStore.getState().liveApp != null) return
+      // App selection retains the same world aim and drag-look path.
       const r = el.getBoundingClientRect()
       pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       if (dragging && document.pointerLockElement !== el) {
@@ -204,9 +238,9 @@ export function Player() {
     }
     const onDown = (e: PointerEvent) => {
       const s = st.getState()
-      if (s.phase !== 'playing' || s.paused || s.liveApp != null) return
+      if (s.phase !== 'playing' || s.paused) return
       if (document.pointerLockElement === el) {
-        activate('click', hovered.current)
+        activate('click', pick(false,true))
         return
       }
       if(!s.freeMouse&&!s.touch&&!s.panel){requestLock();return}
@@ -225,8 +259,8 @@ export function Player() {
     const onUp = (e: PointerEvent) => {
       const wasDragging=dragging; dragging=false
       const s=st.getState()
-      if(e.type==='pointercancel'||s.phase!=='playing'||s.paused||s.liveApp!=null)return
-      if (wasDragging && moved < 8) activate('click', pick(true))
+      if(e.type==='pointercancel'||s.phase!=='playing'||s.paused)return
+      if (wasDragging && moved < 8) activate('click', pick(true,true))
     }
     const onKey = (e: KeyboardEvent, down: boolean) => {
       const t = e.target as HTMLElement | null
@@ -237,6 +271,18 @@ export function Player() {
       keys[e.code] = down
       const s = st.getState()
       if (down && s.phase === 'playing') {
+        // Exit a focused embedded phone app cleanly with Escape.
+        if (e.code === 'Escape' && s.liveApp != null) {
+          e.preventDefault()
+          closeLiveApp()
+          return
+        }
+        // Flip pages inside an open anchored EditorialDossier without freezing walk/look.
+        if (!e.repeat && s.panel && (e.code === 'BracketLeft' || e.code === 'BracketRight')) {
+          e.preventDefault()
+          window.dispatchEvent(new CustomEvent('orbita-dossier-page', { detail: e.code === 'BracketRight' ? 1 : -1 }))
+          return
+        }
         // Esc or E leaves the seat before doing anything else: neither may drop
         // pointer lock or open a stray dossier while seated in the cinema.
         if (e.code === 'Escape' && useSeat.getState().seated) {
@@ -301,7 +347,8 @@ export function Player() {
             return
           }
           if (action === 'open') {
-            if (hovered.current) activate('key', hovered.current)
+            const aimed=pick(false,true)
+            if (aimed) activate('key', aimed)
             else {
               let best: string | null = null
               let bd = 16
@@ -321,7 +368,10 @@ export function Player() {
     const kd = (e: KeyboardEvent) => onKey(e, true)
     const ku = (e: KeyboardEvent) => onKey(e, false)
     const blur = resetInput
-    const unsubscribe=st.subscribe((s,previous)=>{if(s.panel!==previous.panel||s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
+    const onVisChange = () => { if (document.hidden) resetInput() }
+    // Keep held movement keys continuous when opening/closing an anchored scene dossier.
+    const unsubscribe=st.subscribe((s,previous)=>{if(s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
+    document.addEventListener('visibilitychange', onVisChange)
     document.addEventListener('pointerlockchange', onLockChange)
     document.addEventListener('pointerlockerror', onLockError)
     document.addEventListener('mousemove', onMouseMove)
@@ -333,6 +383,7 @@ export function Player() {
     window.addEventListener('keyup', ku)
     window.addEventListener('blur', blur)
     return () => {
+      document.removeEventListener('visibilitychange', onVisChange)
       document.removeEventListener('pointerlockchange', onLockChange)
       document.removeEventListener('pointerlockerror', onLockError)
       document.removeEventListener('mousemove', onMouseMove)
@@ -352,6 +403,16 @@ export function Player() {
     const dt = Math.min(dtRaw, 0.05)
     const s = useStore.getState()
     const t = state.clock.elapsedTime
+    const audible=s.phase==='playing'&&!s.paused&&!s.muted
+    voice.suspend(!audible)
+    const cinema=EXHIBITS.cinema,stage=EXHIBITS.stage
+    // Match the real FOH console, at local [0,0,12], rather than the stage.
+    // Separate entry/exit radii prevent boundary jitter from retriggering dwell.
+    const fohX=stage.x+Math.sin(stage.rotY)*12,fohZ=stage.z+Math.cos(stage.rotY)*12
+    voiceZones.cinema=audible&&Math.hypot(player.pos.x-cinema.x,player.pos.z-cinema.z)<(voiceZones.cinema?12:10)
+    voiceZones.foh=audible&&Math.hypot(player.pos.x-fohX,player.pos.z-fohZ)<(voiceZones.foh?9:7)
+    voice.proximity('cinema-seats',voiceZones.cinema)
+    voice.proximity('show-control',voiceZones.foh)
 
     // Đang ở trong hành lang thì camera thuộc về hành lang: người đi bộ trên đảo
     // đứng yên, không chen vào chuyển động vào/ra.
@@ -379,10 +440,10 @@ export function Player() {
     }
 
     // ---- input & chuyển động ----
-    // A seated visitor does not walk. The seat is a fixed point in the room;
-    // only the view turns.
+    // Preserve free walking & looking while an anchored world dossier is open.
+    // Only pausing, landing flight, or sitting restrict walking.
     const seated = useSeat.getState().seated
-    const canMove = !s.paused && !s.panel && s.liveApp==null && !trans.active && !seated
+    const canMove = !s.paused && !trans.active && !seated
     let fx = 0
     let fz = 0
     if (canMove) {

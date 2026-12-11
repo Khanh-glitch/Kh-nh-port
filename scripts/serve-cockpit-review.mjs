@@ -10,7 +10,7 @@ const apex='http://127.0.0.1:4219/?play=portfolio-duel';
 const assets='/assets/immersive/src/';
 const masterSpecs={
  heroes:{bytes:101948151,sha:'28148bd1c93f78806a0d05cd86e508d4baad3e46a6c59df39815d1c1bc31dab1',seconds:118.800},
- 'editing-heroes':{drive:'1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG',bytes:481956004,sha:'0b0ab0de8dca0be9ddf4c31147849c9aa17a26b1ea1a3ee7e9acd6e034efa71c',seconds:231.340862},
+ 'editing-heroes':{drive:'1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx',bytes:532251839,md5:'fec15cc156b60586ae068915f0826286',seconds:231.333},
  'editing-scammaze':{drive:'1DwwedjkDo5SOYvS_CAh1V-DJAe8lssAX',bytes:148356142,sha:'bae068d4ab6ba5ff20a9f0bf92cd9de828e2b33ae8db76b9d38342f6925f9e2c',seconds:178.933333},
 };
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.avif':'image/avif','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf','.glb':'model/gltf-binary','.gz':'application/gzip','.mp3':'audio/mpeg','.mp4':'video/mp4','.ogg':'audio/ogg','.wav':'audio/wav','.webm':'video/webm','.pdf':'application/pdf','.wasm':'application/wasm'};
@@ -26,13 +26,17 @@ export function bytesFor(header,size){
  const start=m[1]?from:Math.max(0,size-to),end=m[1]?Math.min(to,size-1):size-1;
  return start<size&&end>=start?{start,end,status:206}:null;
 }
-async function admit(id,file,sha,bytes,seconds){
- if(!file||!isAbsolute(file)||!/^[0-9a-f]{64}$/i.test(sha)||extname(file).toLowerCase()!=='.mp4')throw Error(id+' needs an absolute MP4 path and its expected SHA-256');
+async function admit(id,file,sha,bytes,seconds,md5){
+ if(!file||!isAbsolute(file)||!(sha?/^[0-9a-f]{64}$/i.test(sha):/^[0-9a-f]{32}$/i.test(md5??''))||extname(file).toLowerCase()!=='.mp4')throw Error(id+' needs an absolute MP4 path and its expected checksum');
  const path=realpathSync(file),st=statSync(path);
  if(!st.isFile()||st.size<1||(bytes&&st.size!==bytes))throw Error(id+' master size mismatch');
- const digest=createHash('sha256');for await(const b of createReadStream(path))digest.update(b);
- if(digest.digest('hex')!==sha.toLowerCase())throw Error(id+' master SHA-256 mismatch');
- return {id,path,sha:sha.toLowerCase(),seconds,size:st.size,mtime:st.mtimeMs,url:'/__review/media/'+id+'-'+sha.slice(0,12).toLowerCase()+'.mp4'};
+ const digest=createHash('sha256'),driveDigest=md5?createHash('md5'):null;
+ for await(const b of createReadStream(path)){digest.update(b);driveDigest?.update(b);}
+ const actualSha=digest.digest('hex');
+ if(sha&&actualSha!==sha.toLowerCase())throw Error(id+' master SHA-256 mismatch');
+ // Drive publishes MD5 for the new final. Do not invent a SHA or admit the old master.
+ if(md5&&driveDigest.digest('hex')!==md5.toLowerCase())throw Error(id+' master Drive MD5 mismatch');
+ return {id,path,sha:actualSha,seconds,size:st.size,mtime:st.mtimeMs,url:'/__review/media/'+id+'-'+actualSha.slice(0,12)+'.mp4'};
 }
 function headersFor(type,cache='no-store'){
  return {'Content-Type':type,'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Cross-Origin-Resource-Policy':'same-origin','Cache-Control':cache};
@@ -64,7 +68,7 @@ async function main(){
  const ragnarok=v.ragnarok?await admit('ragnarok',v.ragnarok,v['ragnarok-sha']??'',undefined,Number(v['ragnarok-seconds'])):null;
  const reviewFilms=[];
  for(const id of ['editing-heroes','editing-scammaze']){
-  if(v[id]){const spec=masterSpecs[id];reviewFilms.push(await admit(id,v[id],spec.sha,spec.bytes,spec.seconds));}
+  if(v[id]){const spec=masterSpecs[id];reviewFilms.push(await admit(id,v[id],spec.sha,spec.bytes,spec.seconds,spec.md5));}
  }
  const masters=[heroes,ragnarok,...reviewFilms].filter(Boolean);
  if(masters.some(m=>inside(base,m.path)))throw Error('Master recordings must remain outside dist-pages');

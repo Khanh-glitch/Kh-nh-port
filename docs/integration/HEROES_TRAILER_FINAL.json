@@ -1,0 +1,39 @@
+{
+  "projectId": "heroes-assemble-cinematic",
+  "selectedBy": "Owner request: use the newly uploaded final Heroes Assemble trailer from Portfolio / SOCIAL MEDIA",
+  "folder": {
+    "id": "1aFnDpFW-91X9rSFdgWPjC4O-Vetjfio_",
+    "name": "SOCIAL MEDIA"
+  },
+  "file": {
+    "id": "1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx",
+    "name": "Heroes Assemble - 1206 - Odinforce V16 (Full HD).mp4",
+    "mimeType": "video/mp4",
+    "sizeBytes": 532251839,
+    "width": 1920,
+    "height": 1080,
+    "durationMillis": 231333,
+    "md5Checksum": "fec15cc156b60586ae068915f0826286",
+    "modifiedTimeFromDrive": "2026-12-11T07:26:49.500Z",
+    "view": "https://drive.google.com/file/d/1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx/view",
+    "preview": "https://drive.google.com/file/d/1UkDh5z0odHn56SxOVeIFSeN4emRhJ8Vx/preview"
+  },
+  "previousDriveId": "1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG",
+  "delivery": "Use existing original Drive player and original-source links. File exceeds connector 100 MiB download limit; no master was downloaded, recompressed, or added to Git. Codec of the new master has not been inspected and is not assumed from the old master.",
+  "updatedSurfaces": [
+    "Cockpit cinematic trailer project and its Drive player",
+    "Mini Cinema featured trailer registry",
+    "Generated island cinematic dossier original-source link",
+    "Heroes Assemble game's full-trailer reference",
+    "Archived README trailer links resolved to final master at presentation time; archival JSON bytes unchanged",
+    "Local reviewer admits final only by exact Drive-reported size and MD5, calculating its SHA-256 from supplied local bytes rather than reusing the old master hash"
+  ],
+  "unchanged": [
+    "Heroes Assemble gameplay video on rotating Product Lab glass",
+    "SCAMMAZE trailer",
+    "Existing poster/thumbnail artwork",
+    "External GitHub repository README itself",
+    "Drive sharing permissions"
+  ],
+  "verificationLimit": "Drive metadata and portfolio source routing can be verified here; full original playback, viewer permissions and original-quality streaming by Google Drive require a browser able to access Drive. No full-video playback certification is implied."
+}

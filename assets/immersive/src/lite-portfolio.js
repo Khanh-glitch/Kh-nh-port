@@ -2,7 +2,7 @@
 /** HX-9 canvas port of the portfolio. This module owns no RAF or DOM overlay;
  * the cockpit supplies the real display canvas, input, visibility and timing. */
 import { CH, TRACKS, CUES, EVENTS, SHOTS, VIDEOS, SELECTED_WORK, PROJECT_CHANNELS, PROJECT_ORDER, PROJECT_SOURCE_NOTES } from './lite-data.js?v=5cbb8ffd89cf';
-import { engine, recordingPlayer } from './lite-audio.js?v=0bd7f745537b';
+import { engine, recordingPlayer } from './lite-audio.js?v=b598a3acc385';
 import { createHeroSurface } from './lite-hero-surface.js?v=88d17015c111';
 import { createTextureViewport } from './lite-viewport.js?v=88dab6147c7d';
 import { createEventMapRenderer } from './lite-event-map.js?v=1344eb9f8f04';

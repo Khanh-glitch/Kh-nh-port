@@ -1,0 +1,248 @@
+{
+  "scope": "Original full high-quality island Experience, original composer and materials; controlled camera and manually advanced frames for review. No real-time performance or remote-app certification.",
+  "decoded": [
+    {
+      "path": "assets/audio/voice/cockpit-controls.ogg",
+      "seconds": 6.661224489795918,
+      "channels": 1,
+      "peak": 0.6547467112541199
+    },
+    {
+      "path": "assets/audio/voice/island-ready.ogg",
+      "seconds": 3.787732426303855,
+      "channels": 1,
+      "peak": 0.6009599566459656
+    },
+    {
+      "path": "assets/audio/voice/course-confirmed.ogg",
+      "seconds": 2.977936507936508,
+      "channels": 1,
+      "peak": 0.6217479705810547
+    },
+    {
+      "path": "assets/audio/voice/welcome-aboard.ogg",
+      "seconds": 4.519183673469388,
+      "channels": 1,
+      "peak": 0.650005578994751
+    },
+    {
+      "path": "assets/audio/voice/connection-interrupted.ogg",
+      "seconds": 5.5902040816326535,
+      "channels": 1,
+      "peak": 0.6957987546920776
+    },
+    {
+      "path": "assets/audio/voice/welcome-island.ogg",
+      "seconds": 5.903673469387755,
+      "channels": 1,
+      "peak": 0.5514017343521118
+    },
+    {
+      "path": "assets/audio/voice/signal-activated.ogg",
+      "seconds": 1.593469387755102,
+      "channels": 1,
+      "peak": 0.43912410736083984
+    },
+    {
+      "path": "assets/audio/voice/cinema-seats.ogg",
+      "seconds": 2.977936507936508,
+      "channels": 1,
+      "peak": 0.5578588247299194
+    },
+    {
+      "path": "assets/audio/voice/show-control.ogg",
+      "seconds": 4.519183673469388,
+      "channels": 1,
+      "peak": 0.562244176864624
+    },
+    {
+      "path": "assets/audio/voice/video-waiting.ogg",
+      "seconds": 3.8138548752834467,
+      "channels": 1,
+      "peak": 0.5918540954589844
+    },
+    {
+      "path": "assets/audio/voice/work-selected.ogg",
+      "seconds": 3.500408163265306,
+      "channels": 1,
+      "peak": 0.6545838117599487
+    },
+    {
+      "path": "assets/audio/voice/guidance-off.ogg",
+      "seconds": 1.933061224489796,
+      "channels": 1,
+      "peak": 0.7910571098327637
+    },
+    {
+      "path": "assets/audio/sfx/ui-click.ogg",
+      "seconds": 0.5866439909297052,
+      "channels": 2,
+      "peak": 0.309470534324646
+    },
+    {
+      "path": "assets/audio/sfx/ui-confirm.ogg",
+      "seconds": 1.043310657596372,
+      "channels": 2,
+      "peak": 0.403194785118103
+    },
+    {
+      "path": "assets/audio/sfx/ui-open.ogg",
+      "seconds": 1.0326530612244897,
+      "channels": 2,
+      "peak": 0.27421289682388306
+    },
+    {
+      "path": "assets/audio/sfx/progress.ogg",
+      "seconds": 10.495986394557823,
+      "channels": 2,
+      "peak": 0.23668567836284637
+    },
+    {
+      "path": "assets/audio/sfx/ambience.ogg",
+      "seconds": 35.4287074829932,
+      "channels": 2,
+      "peak": 0.523300051689148
+    },
+    {
+      "path": "assets/audio/sfx/ping.ogg",
+      "seconds": 2.015374149659864,
+      "channels": 2,
+      "peak": 0.605712354183197
+    },
+    {
+      "path": "assets/audio/sfx/zap.ogg",
+      "seconds": 2.1368934240362814,
+      "channels": 2,
+      "peak": 0.7489036917686462
+    },
+    {
+      "path": "assets/audio/sfx/whoosh.ogg",
+      "seconds": 1.8243083900226758,
+      "channels": 2,
+      "peak": 0.8502734899520874
+    },
+    {
+      "path": "assets/audio/sfx/movement.ogg",
+      "seconds": 38.48727891156462,
+      "channels": 2,
+      "peak": 0.38411927223205566
+    },
+    {
+      "path": "assets/audio/sfx/orb-hum.ogg",
+      "seconds": 24.99997732426304,
+      "channels": 2,
+      "peak": 0.36793550848960876
+    },
+    {
+      "path": "assets/audio/sfx/rain.ogg",
+      "seconds": 85.54131519274377,
+      "channels": 2,
+      "peak": 0.8482279181480408
+    },
+    {
+      "path": "assets/audio/voice/island-loading.ogg",
+      "seconds": 4.6236734693877555,
+      "channels": 1,
+      "peak": 0.6048508882522583
+    }
+  ],
+  "piano": {
+    "ready": true,
+    "notes": [
+      36,
+      42,
+      48,
+      54,
+      60,
+      66,
+      72,
+      78,
+      84,
+      90
+    ],
+    "oscillators": "function"
+  },
+  "pose": {
+    "eye": [
+      17.370567391673138,
+      2.86,
+      -39.43497353696811
+    ],
+    "center": [
+      18.476013764809405,
+      2.56,
+      -43.59045044294651
+    ],
+    "item": "ultrawide-monitor"
+  },
+  "screen": {
+    "item": "ultrawide-monitor",
+    "width": 1808,
+    "height": 720,
+    "colorSpace": "srgb"
+  },
+  "dimensions": [
+    {
+      "path": "assets/media/vng-secondary/IMJ_1207.JPG",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "path": "assets/media/vng-secondary/IMJ_1899.JPG",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "path": "assets/media/vng-secondary/IMJ_2384.jpg",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "path": "assets/media/vng-secondary/IMJ_3619.jpg",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "path": "assets/media/vng-secondary/IMJ_3882.jpg",
+      "width": 6048,
+      "height": 4032
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI0179.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI0181.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI0345.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI0373.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI0665.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI1549.jpg",
+      "width": 6000,
+      "height": 4000
+    },
+    {
+      "path": "assets/media/vng-secondary/KHOI1551.jpg",
+      "width": 6000,
+      "height": 4000
+    }
+  ],
+  "errors": [],
+  "shaderErrors": []
+}

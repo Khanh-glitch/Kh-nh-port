@@ -10,7 +10,7 @@ const PANEL_H = 1.5
 const RANGE = 24
 
 /** Native left lightbox, facing out from the cinema (local +Z). */
-export function CinemaExteriorBanner() {
+export function CinemaExteriorBanner({source=SOURCE,poster:posterSource=POSTER,name='cinema-splashbass-exterior-banner'}:{source?:string;poster?:string;name?:string}={}) {
   const anchor = useRef<THREE.Group>(null)
   const matte = useRef<THREE.Mesh>(null)
   const screen = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>(null)
@@ -66,9 +66,9 @@ export function CinemaExteriorBanner() {
     }
 
     function play() {
-      if (!eligible || attempted || videoFailed) return
+      if (!source || !eligible || attempted || videoFailed) return
       attempted = true
-      if (!video.getAttribute('src')) video.src = SOURCE
+      if (!video.getAttribute('src')) video.src = source
       void video.play().catch(() => { /* keep the poster if autoplay is blocked */ })
     }
 
@@ -117,7 +117,7 @@ export function CinemaExteriorBanner() {
       if (!image) {
         image = new Image()
         image.onload = onPosterReady
-        image.src = POSTER
+        image.src = posterSource
       }
       if (motion.matches) { stop(); return }
       eligible = true
@@ -153,7 +153,7 @@ export function CinemaExteriorBanner() {
         mesh.material.needsUpdate = true
       }
     }
-  }, [])
+  }, [source, posterSource])
 
   useFrame(({ camera, clock }) => {
     if (clock.elapsedTime - lastChecked.current < 0.2) return
@@ -167,7 +167,7 @@ export function CinemaExteriorBanner() {
         <planeGeometry args={[PANEL_W, PANEL_H]} />
         <meshBasicMaterial color="#0a1016" toneMapped={false} />
       </mesh>
-      <mesh ref={screen} name="cinema-splashbass-exterior-banner" visible={false}>
+      <mesh ref={screen} name={name} visible={false}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial toneMapped={false} />
       </mesh>

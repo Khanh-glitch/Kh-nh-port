@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useStore } from '../store'
-import { resumeGame } from '../scene/Player'
+import { closeLiveApp } from '../scene/Player'
 import { APPS } from '../scene/Products'
 
 // The phone owns its visible controls. This component handles Escape only
@@ -14,11 +14,10 @@ export function LiveApp() {
       if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
       e.preventDefault()
-      useStore.getState().setLiveApp(null)
-      resumeGame()
+      closeLiveApp()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [app])
-  return app ? <p className="sr-only" role="status">{app.name} · Đang chạy trên màn hình phone. Đóng trên phone hoặc Esc.</p> : null
+  return app ? <span role="status" style={{position:'absolute',width:1,height:1,overflow:'hidden',clipPath:'inset(50%)'}}>{app.name} · Preview đã chọn. Đi xa để tiếp tục vòng quay.</span> : null
 }

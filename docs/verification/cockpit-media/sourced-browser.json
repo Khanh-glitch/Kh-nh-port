@@ -1,0 +1,48 @@
+{
+  "scope": "Actual rebuilt standalone cockpit, original Screen02 and unchanged photo reader; local decode tests, not a production timing benchmark",
+  "rows": [
+    {
+      "id": "get-downtown-2023",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/get-downtown-2023.png",
+      "width": 895,
+      "height": 588,
+      "alt": "GET DOWNTOWN 2023"
+    },
+    {
+      "id": "ban-giao-huong-xanh",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/ban-giao-huong-xanh-context.jpg",
+      "width": 660,
+      "height": 440,
+      "alt": "Lễ khai mạc Tháng Công nhân 28.04.2026 — ảnh bối cảnh sự kiện, không phải ảnh tiết mục Bản Giao Hưởng Xanh"
+    },
+    {
+      "id": "mua-ha-thu-18",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/mua-ha-frame.png",
+      "width": 854,
+      "height": 480,
+      "alt": "Mùa Hạ Thứ 18"
+    },
+    {
+      "id": "crowd-effect-experiment",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/crowd-effect-frame.png",
+      "width": 854,
+      "height": 480,
+      "alt": "Crowd Effect Experiment"
+    },
+    {
+      "id": "war-remnants-documentary",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/thanh-am-frame.png",
+      "width": 854,
+      "height": 480,
+      "alt": "War Remnants Documentary"
+    },
+    {
+      "id": "thanh-am-cua-hoa-binh",
+      "src": "http://127.0.0.1:4187/assets/immersive/portfolio/thanh-am-frame.png",
+      "width": 854,
+      "height": 480,
+      "alt": "THANH ÂM CỦA HÒA BÌNH - Storytelling Vlog"
+    }
+  ],
+  "pageErrors": []
+}

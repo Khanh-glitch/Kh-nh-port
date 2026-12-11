@@ -34,9 +34,10 @@ const assert=require('node:assert/strict');
   // Readiness is published in useFrame; React's scheduler-cleanup effect runs
   // just afterwards. Observe both instead of racing the effect in this test.
   await page.waitForFunction(()=>window.__orbitaEntryGate?.ready && window.__orbitaHiddenRenderBudget?.status==='suspended',{},{timeout:480000});
-  const prepared=await page.evaluate(()=>({gate:window.__orbitaEntryGate,paint:window.__orbitaIslandFirstPaint,render:window.__orbitaRendererInfo(),budget:window.__orbitaHiddenRenderBudget}));
+  const prepared=await page.evaluate(()=>({gate:window.__orbitaEntryGate,paint:window.__orbitaIslandFirstPaint,render:window.__orbitaRendererInfo(),budget:window.__orbitaHiddenRenderBudget,shaders:window.__orbitaEntryShaders}));
   assert.equal(prepared.paint.status,'ready');assert.equal(prepared.gate.progress,100);
   assert.equal(prepared.render.contextLost,false);assert.equal(prepared.budget.status,'suspended');
+  if(process.env.ENTRY_REPORT_PATH){const fs=require('node:fs'),path=require('node:path');fs.mkdirSync(path.dirname(process.env.ENTRY_REPORT_PATH),{recursive:true});fs.writeFileSync(process.env.ENTRY_REPORT_PATH,JSON.stringify(prepared,null,2));}
   console.log('PREPARED_WITHOUT_CLICK',JSON.stringify(prepared));
   await page.keyboard.press('j');
   await page.waitForFunction(()=>document.getElementById('orbita-early-entry')?.hidden===true,{},{timeout:30000});

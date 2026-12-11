@@ -1,0 +1,355 @@
+{
+  "baseCommit": "f92eea1bef73a673fc52fdfc351927b36fae0440",
+  "sourceFolder": "https://drive.google.com/drive/folders/11auhSPEK-bdKZBiG5ByedIUJTOeBug2Q",
+  "scope": "Import functional source delta, not the quoted prompt as evidence of completion",
+  "files": [
+    {
+      "path": "source/src/scene/Cinema.tsx",
+      "incomingSha256": "08c737354689ad24dd11d1e085a2a434fd2e5ba50bc7835f23ba941dfbc440f5",
+      "integratedSha256": "08c737354689ad24dd11d1e085a2a434fd2e5ba50bc7835f23ba941dfbc440f5",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Experience.tsx",
+      "incomingSha256": "e92ee7560f1512f54767d77a87bc83869c3e7f069609ad0150dbab0ab6b87d47",
+      "integratedSha256": "e92ee7560f1512f54767d77a87bc83869c3e7f069609ad0150dbab0ab6b87d47",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Label.tsx",
+      "incomingSha256": "ac636866ef42c774730bc5afb13d57d257754a8a5acb841dfe20def1f54ba37b",
+      "integratedSha256": "ac636866ef42c774730bc5afb13d57d257754a8a5acb841dfe20def1f54ba37b",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/Player.tsx",
+      "incomingSha256": "e866a6335190c53f9fa6f69a9c8352279410b6bdab6fc6209ac13cef17a59f31",
+      "integratedSha256": "e27fa062fd817f2dacb428f95cfbf0ae5111d050235277d8106483dad1a0399e",
+      "byteIdentical": false
+    },
+    {
+      "path": "source/src/scene/StationConsoles.tsx",
+      "incomingSha256": "9973d2896241f0d7ef0f9f5caa16ca257bbf645315f0104a3f017ae76f5988f4",
+      "integratedSha256": "9973d2896241f0d7ef0f9f5caa16ca257bbf645315f0104a3f017ae76f5988f4",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/SpatialGlass.tsx",
+      "incomingSha256": "b773ae796462a94d7b5cadfda784c07662b8ca57bb36fcbe9a0219f844d9af02",
+      "integratedSha256": "b773ae796462a94d7b5cadfda784c07662b8ca57bb36fcbe9a0219f844d9af02",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/EditorialDossier.tsx",
+      "incomingSha256": "d39d07692dfd0c41aaa3b268c08a1597e11cee33a7e7c0bfea1c8e9988d89d17",
+      "integratedSha256": "d39d07692dfd0c41aaa3b268c08a1597e11cee33a7e7c0bfea1c8e9988d89d17",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/ui/Overlay.tsx",
+      "incomingSha256": "1544bea6f2e4405e80fdef361882edac301516d9365d2ef17a13e025b2e74afa",
+      "integratedSha256": "1544bea6f2e4405e80fdef361882edac301516d9365d2ef17a13e025b2e74afa",
+      "byteIdentical": true
+    },
+    {
+      "path": "source/src/scene/cinema/pickList.ts",
+      "incomingSha256": "2095d27da0af33e364e729c33b4a3296429b7b74fffcc1dc777990ca1a9618b0",
+      "integratedSha256": "2095d27da0af33e364e729c33b4a3296429b7b74fffcc1dc777990ca1a9618b0",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/App.js",
+      "incomingSha256": "bcf0c14740ecb7f7e56e40fd2597f9f52039428e985e4e4d019a1cdeebd96a06",
+      "integratedSha256": "bcf0c14740ecb7f7e56e40fd2597f9f52039428e985e4e4d019a1cdeebd96a06",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/cabin-instruments.js",
+      "incomingSha256": "d8c5e948922e718c5bba72b9df0652032e9a92716bf8e1d60ff7a13fac84ed91",
+      "integratedSha256": "d8c5e948922e718c5bba72b9df0652032e9a92716bf8e1d60ff7a13fac84ed91",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/cabin-tour.js",
+      "incomingSha256": "54554d89be728469123c2b74cb5049c308ceb0a4964ddc41b6c8c90ad67c4765",
+      "integratedSha256": "54554d89be728469123c2b74cb5049c308ceb0a4964ddc41b6c8c90ad67c4765",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/readingView.js",
+      "incomingSha256": "0edf62c056e8773419d75813fdb2fbff1a87984b8fb633f78c76634dd0260828",
+      "integratedSha256": "3d8a36a889fabdeae6de9ecd0e3887728cc741b400eea34e868a204cbc7edb55",
+      "byteIdentical": false
+    },
+    {
+      "path": "assets/immersive/src/SpaceScene.js",
+      "incomingSha256": "649a3623a45645abf8196d23b61023d4e3b0ccf9a585f14a62b67df29f05e228",
+      "integratedSha256": "649a3623a45645abf8196d23b61023d4e3b0ccf9a585f14a62b67df29f05e228",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/spatial-deck.js",
+      "incomingSha256": "31649c48c88a4f38777a1d9254480dfd02b0f9f471b0cbecb5cc018e5a512371",
+      "integratedSha256": "31649c48c88a4f38777a1d9254480dfd02b0f9f471b0cbecb5cc018e5a512371",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/spatial-deck.css",
+      "incomingSha256": "857f2ddda76e08d12b7d53c298aec9662148320b3fa1674fc066d58bb9570207",
+      "integratedSha256": "857f2ddda76e08d12b7d53c298aec9662148320b3fa1674fc066d58bb9570207",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/editorial-instruments.js",
+      "incomingSha256": "15ded40a8c5b0686915a562d4acd4a658f12a5b43e57f253dd88dc975aeadcb9",
+      "integratedSha256": "15ded40a8c5b0686915a562d4acd4a658f12a5b43e57f253dd88dc975aeadcb9",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/editorial-instruments.css",
+      "incomingSha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
+      "integratedSha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/stage-experiences.js",
+      "incomingSha256": "3b9ef63c4563ec7b389e68d49cf342e1ab4b3831a859666c1d59522dc0500185",
+      "integratedSha256": "3b9ef63c4563ec7b389e68d49cf342e1ab4b3831a859666c1d59522dc0500185",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/recruiter-catalog.js",
+      "incomingSha256": "1f9694b642900669262d7c24d6060cd7bc4dfcb3a6d7e622f83e0560b0b43b8f",
+      "integratedSha256": "1f9694b642900669262d7c24d6060cd7bc4dfcb3a6d7e622f83e0560b0b43b8f",
+      "byteIdentical": true
+    },
+    {
+      "path": "assets/immersive/src/exhibition.js",
+      "incomingSha256": "20afab007634744b3759116d5c0af05c03a89f1bb85e4063165cd9f47739ba4d",
+      "integratedSha256": "20afab007634744b3759116d5c0af05c03a89f1bb85e4063165cd9f47739ba4d",
+      "byteIdentical": true
+    }
+  ],
+  "integrationExceptions": {
+    "source/src/scene/Player.tsx": "Blur old DOM control focus when explicitly returning input to the world, so Resume/lock buttons cannot retain WASD ownership.",
+    "assets/immersive/src/readingView.js": "Give Escape to active media/info before view navigation; validate enlarged guide/display composition through projected corner bounds. Probe-only camera diagnostics retained."
+  },
+  "excluded": [
+    "Cloudflare-rewritten HTML / Rocket Loader / email obfuscation / data-cf-*",
+    "dist-pages, .cache, vendor copies, package/lockfiles from unrelated root starter",
+    "root src starter and legacy source/immersive duplicates",
+    "older parallel lite/recruiter shells: existing compatibility files not activated by this import",
+    "local-only review adapter, private fixture paths, nonexistent media masters",
+    "historical CHANGELOG/architecture report: not evidence of this overhaul"
+  ],
+  "embeddedMap": {
+    "totalModules": 96,
+    "differentFromDrive": [
+      "orbita/scene/Player"
+    ],
+    "reason": "Explicit input-focus integration correction; all other Drive embedded modules reproduce exactly from source."
+  },
+  "postImportRevisionNote": "Original incomingSha256/integratedSha256 remain the historical import record at 528f50f. Reviewed later revisions are separate; byteIdentical describes the initial integration only.",
+  "postImportRevisions": {
+    "assets/immersive/src/cabin-tour.js": {
+      "sha256": "69a9c3c2094008fb0e31a81deddafb13310e2ca2062324f7f62919ec898d1cc5",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/cabin-instruments.js": {
+      "sha256": "bd4ab925b9234a0fee581c53c63e0cadf89d97f63e0fb1d546f1915c8c3c9d47",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/spatial-deck.js": {
+      "sha256": "2e749387467e17d221aea128bacd86c16ee7a82b49ba1b265d8c6f7f2508b84a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/spatial-deck.css": {
+      "sha256": "3695cd931d993d61f1618fff0002a0d26ce0e1f52871eda7db1f08585a1516e2",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/readingView.js": {
+      "sha256": "ad854441f2e71f2c8307491349e26a28c97356933a81061d0e5129505e5e696a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/exhibition.js": {
+      "sha256": "8c165062a893848a412b70756834b00a1b78e221b1f7b995330911234ed41f2f",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Experience.tsx": {
+      "sha256": "d2fc37fdae100658a6217cb9da7573dab6f0766e103b7e7db02a883ee55c2b79",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Label.tsx": {
+      "sha256": "67986d66bb44c1f5f78009d12f30a235773b0dd69e524ff480ff3995382cf0a1",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Player.tsx": {
+      "sha256": "d9833612fca1b7765b290153a1053d3cff861790539c538a7fd41c26f932bb21",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/StationConsoles.tsx": {
+      "sha256": "d9337f76d0cb877d1e77c2cf7912d9e2a2e714967d2b07fc63259cbbad493cbc",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/EditorialDossier.tsx": {
+      "sha256": "32b1b3d96901cd77843ac3a1eed9fe310f25713f429bbe3b9efb83cd56d01e70",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/editorial-instruments.js": {
+      "sha256": "52e43befb7cc321c335313558b4ec224fbe4d28254cfea28af3732a05680f219",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/stage-experiences.js": {
+      "sha256": "e08145cb34c082cc86024fa11212d16c30bb2299756039ca675f1a0435459678",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/recruiter-catalog.js": {
+      "sha256": "666a72f3f79b8f5e79ea19bcb7f394191fde213f7ccf60ef716b0f9ac5472b14",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/ui/Overlay.tsx": {
+      "sha256": "095c1a748e41ef60d321c3cfd2cf0e7315df39e1f25345de3b73533cb3649f62",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Products.tsx": {
+      "sha256": "7cec6bb221eb8bc36714dbced93c2ee02a3992b06af4b0f54b009f69ce14810d",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/App.js": {
+      "sha256": "1ba4c18cd433d9ac2db5d745d5e474058233a31a1aeef8187bfa6dce23648b4b",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Cinema.tsx": {
+      "sha256": "2aaffecd8caf2f4731740546c4316044de35c27239e050acda41aada5dd00821",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/ui/LiveApp.tsx": {
+      "sha256": "1ebd2f3f2b4150cbc08d8736cddb66ab5d26922f124fc8bf779cc016960285a8",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/cinema/editing-program.ts": {
+      "sha256": "5fb1b9b2cba808bf9f33899510560c596385299b9059c997776b39493fa5022f",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/editing-program.js": {
+      "sha256": "9d7a89a87230757e87a1131c0f834f769d6241770ffdf5f5e147458037968b0a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/readme-reader.js": {
+      "sha256": "c126bcaa2493493abaac5281d1e77b89f991238bfc9e23bda7c95e874260eb5d",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/SpaceScene.js": {
+      "sha256": "b7a68412dd527549a5905250a9d2581a78ac18d5874f7bca5c07c31f9d57b7fa",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/editorial-instruments.css": {
+      "sha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/SpatialGlass.tsx": {
+      "sha256": "e2cafd135d7cb7f45de712d028a305ae854592da0e2f64b2d8d6f9a6796e54e8",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Rubik.tsx": {
+      "sha256": "148df8f1f481423474c89d52962abf464c6b09400847a91585f1d5cefab8f09f",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Station.tsx": {
+      "sha256": "c66a017138597bf1bd152ce0860e3390b77a37123eb32778735a80567d8cfa36",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/PanelText.tsx": {
+      "sha256": "66df7378a024ed23338c90d5aa6c87033f494ca4b44eb409fa625fe39fa75828",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Platform.tsx": {
+      "sha256": "13f47d027dd2aca9894d2ff148c21077c57206039772d9966f513bf768d4b84e",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Sky.tsx": {
+      "sha256": "7e6fb61861da7048e778a33cef9f9d5672a731e647b0b1cbf7cec1dfafdb33c8",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/stage/ShowSystem.tsx": {
+      "sha256": "2dea8528202ea4f29092661b76e0c6b11b673047149a2ad9dcf5d0c5b6d869d8",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/IslandMiniature.tsx": {
+      "sha256": "2f76bce0ab3e39dd7f5baf52ec4cb85d8e6bac7885bf81f63c362fa4b23aaf46",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/voice.js": {
+      "sha256": "0ad14673910cd8cedbe73482d860e37d6573678b6eb7d242a24b6609f3c5fc46",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/audio.ts": {
+      "sha256": "ec3397d60453842f72a597056db1fd4949ba4883ffadc78af8076c614cbf55d1",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/voice.ts": {
+      "sha256": "e7516cfdaeb04ed85061ac395add78ff45981622a5a86864eebc347c8c4f4fc8",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/reality/music.ts": {
+      "sha256": "c848c3cfc899301eaa0e5146c6ffedb4e2917271bb5a6e1fbbd047a157177918",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/RagnarokWeather.tsx": {
+      "sha256": "c375305622dd7585f6395e47f730d3ec4af7888348a40560c6194ea29af4eab5",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/stage/showState.ts": {
+      "sha256": "8c629a7b8e02b7d3818c26b1b0d56d89b66f5a6effdb328ce261a4bf95712b7a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/VngGallery.tsx": {
+      "sha256": "d3cdaada3241bbb8a51a4de11a716fb849ec6391d02516f8e70506bf47ff9a08",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/Beacon.tsx": {
+      "sha256": "cfd86f18be24097253316dcd244e0517a241c0fd6988b49fa8b278e58ee3421c",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "portfolio-lite/src/lib/audio.ts": {
+      "sha256": "ffe508b7ec9714d95da13bdbe9670ffabc50ae77047a65afbcba2945b9887f3a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/cinema/Architecture.tsx": {
+      "sha256": "917f535634733f30300d6f6506c67bb4c0e0a3991bc039e31d377046168d338e",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/cinema/ExteriorBanner.tsx": {
+      "sha256": "090c532de5b6419297cf95e46fe286e7cf6c6f0526d608f2cda815a0ccccbc1a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/world.ts": {
+      "sha256": "d71aa395c702ea6c8f6743cd1e343aa0e24f6cf9f4acb233b1bc2db631c993e4",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/FohStation.tsx": {
+      "sha256": "79c571261a3477a8f7126d02824e5db63cc815b28ff272e93362fdbf773bdc67",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/interactionPicking.ts": {
+      "sha256": "6d7ff513772520d1bd362f03994e7d9543e2190d678ecc42820aa8486d84632c",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/playableCover.tsx": {
+      "sha256": "01952c524b0ffcc15aae4ed43d32fcc7320307f3d4e666042ba0d5525a57df8a",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "source/src/scene/localFrameInput.ts": {
+      "sha256": "41b18a86f7bb9817f01fcceea5466f9c84edbe1cfc1485d6b2b89f39759e1a47",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/ui/playable-cover.css": {
+      "sha256": "9289dfef412e69280382b38531cd889acc71e49297073d4b04be1c46f0cc7020",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/audio/guide.js": {
+      "sha256": "3127e8a3435124fdabc23f56335dc53aa8e4d952eddd890c5ab1c02f0bf8078b",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    }
+  }
+}

@@ -1,0 +1,243 @@
+[
+  {
+    "kind": "voice",
+    "id": "10obQNFV6Q5iOoYDtOGzFWwHHAG3iScQl",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-19-Profile-on-the-left,-work-in-the-centre,-details.mp3",
+    "sourceBytes": 106647,
+    "path": "assets/audio/voice/cockpit-controls.ogg",
+    "bytes": 66954,
+    "duration": "00:00:06.66",
+    "sha256": "e2708f488d29aa3e6953fff10ba285b92cd5fb63e9327308f791170d123bb016"
+  },
+  {
+    "kind": "voice",
+    "id": "1C2UX71maw_3_lvtkmNGtcrGXL33m0Cxg",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-21-The-island-is-ready.-Click-the-Island-button-whe.mp3",
+    "sourceBytes": 60672,
+    "path": "assets/audio/voice/island-ready.ogg",
+    "bytes": 39927,
+    "duration": "00:00:03.79",
+    "sha256": "e9ac3c7bfe4defb8c7f46450ca53049055157e4959b868a03e460b76dae86c29"
+  },
+  {
+    "kind": "voice",
+    "id": "1nqoU9riKUZQMU4ZY37O3ukDBESKfsShF",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-22-Course-confirmed.-Approaching-MENNIVERSE.mp3",
+    "sourceBytes": 47715,
+    "path": "assets/audio/voice/course-confirmed.ogg",
+    "bytes": 31280,
+    "duration": "00:00:02.98",
+    "sha256": "8519111c11ca97180fb5575511b02c9004089463daad0c23be8888dbb439f279"
+  },
+  {
+    "kind": "voice",
+    "id": "1iGmqdLUMMKWuIys7WC-_HkF4OlBpnIJz",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-22-Welcome-aboard.-You-can-explore-the-work-while-t.mp3",
+    "sourceBytes": 72375,
+    "path": "assets/audio/voice/welcome-aboard.ogg",
+    "bytes": 45397,
+    "duration": "00:00:04.52",
+    "sha256": "da3a1ad224420ab79f374291296cf94ce8e8b0aef5b87eec8adf4166bc12c441"
+  },
+  {
+    "kind": "voice",
+    "id": "1JWpAAa8rHDKKXUdnD8YnsENzMf9KP-Zk",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-26-The-island-connection-was-interrupted.-The-cockp.mp3",
+    "sourceBytes": 89511,
+    "path": "assets/audio/voice/connection-interrupted.ogg",
+    "bytes": 59855,
+    "duration": "00:00:05.59",
+    "sha256": "6206e449720d502f204f12ce2179ee08ba4ee53b6c77b12c88a2767fe2d68398"
+  },
+  {
+    "kind": "voice",
+    "id": "1tJqJLaCLgQsr4UjGQwBNuVeDybVBnB2c",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-27-Welcome-to-MENNIVERSE.-Move-freely-and-use-the-c.mp3",
+    "sourceBytes": 94526,
+    "path": "assets/audio/voice/welcome-island.ogg",
+    "bytes": 61813,
+    "duration": "00:00:05.90",
+    "sha256": "9caa0dd04595961d44c4129406ad14cf6950e0ed47d253ceba46ccd5dee0df67"
+  },
+  {
+    "kind": "voice",
+    "id": "1TF77csjihbdQjblj3nkHW3ytrCdAnnva",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-28-Signal-activated.mp3",
+    "sourceBytes": 25563,
+    "path": "assets/audio/voice/signal-activated.ogg",
+    "bytes": 18726,
+    "duration": "00:00:01.59",
+    "sha256": "f4d93b53039873d5a8a371951e5c865acb3f3a8259db86a01a9f4a378177aacd"
+  },
+  {
+    "kind": "voice",
+    "id": "1fo88o2_Wq-3O_K3hImFDb30vASMB6_cK",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-29-Choose-a-seat,-then-choose-a-film-on-the-screen.mp3",
+    "sourceBytes": 47715,
+    "path": "assets/audio/voice/cinema-seats.ogg",
+    "bytes": 33055,
+    "duration": "00:00:02.98",
+    "sha256": "c39bbbfaaf126f674fca01b9e98258abc531cf3d6d2b8cdb6b358023110b5b29"
+  },
+  {
+    "kind": "voice",
+    "id": "1NTkiLpC5hlC1TwzQZ8qx-weziYrLRUhc",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-29-This-is-show-control.-Choose-a-work-and-watch-th.mp3",
+    "sourceBytes": 72375,
+    "path": "assets/audio/voice/show-control.ogg",
+    "bytes": 47769,
+    "duration": "00:00:04.52",
+    "sha256": "fc907684df12dd766db87ae1e2d9a22193bff9ec8938284cef27d94d489c8200"
+  },
+  {
+    "kind": "voice",
+    "id": "1drYua3G9pytlwCd3MsCI2X_EZSgiYofE",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-30-The-video-is-waiting-for-your-action.-Choose-Pla.mp3",
+    "sourceBytes": 61090,
+    "path": "assets/audio/voice/video-waiting.ogg",
+    "bytes": 40266,
+    "duration": "00:00:03.81",
+    "sha256": "1e708ff742867cff867beb289cdc20601414073feb89b6ce52f2216aff54e0e1"
+  },
+  {
+    "kind": "voice",
+    "id": "12Yvh1DJoEF13zGCKQCDFch0X2yVNvAxA",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-30-Work-selected.-Choose-Play-when-you-are-ready.mp3",
+    "sourceBytes": 56074,
+    "path": "assets/audio/voice/work-selected.ogg",
+    "bytes": 36358,
+    "duration": "00:00:03.50",
+    "sha256": "6608267ab2b3d7ead77dc3efdcf1431d46b82b56454a0116bb5384366b199e55"
+  },
+  {
+    "kind": "voice",
+    "id": "1sJpoXOgsH7BiPDULmcyMM1s6AqXK9fsn",
+    "original": "Jarvis-(MCU)-J.A.R.V.I.S-2026-12-11-17-31-Voice-guidance-is-off.mp3",
+    "sourceBytes": 30997,
+    "path": "assets/audio/voice/guidance-off.ogg",
+    "bytes": 23295,
+    "duration": "00:00:01.93",
+    "sha256": "831c700935166bd61fa643a803f4f94419939a7e822b8d9b0de9b15cb590169c"
+  },
+  {
+    "kind": "sfx",
+    "id": "18Um8KrISetEtXSkE6ZE_MT9eRMr20S45",
+    "original": "UIClick_Select Middle 29_RSCPC_USIN.wav",
+    "sourceBytes": 462656,
+    "path": "assets/audio/sfx/ui-click.ogg",
+    "bytes": 16615,
+    "duration": "00:00:00.59",
+    "sha256": "bbc2d7503e13dc4e5e6836dfbc8933738921b7de4da201438da4dd66647ede3a"
+  },
+  {
+    "kind": "sfx",
+    "id": "1dsAu0Ls4I_JHly7gPhKHkr_wvXxtPrXU",
+    "original": "UIAlert_Confirm Middle 12_RSCPC_USIN.wav",
+    "sourceBytes": 724566,
+    "path": "assets/audio/sfx/ui-confirm.ogg",
+    "bytes": 25114,
+    "duration": "00:00:01.04",
+    "sha256": "0362e7c72c9cbc4f907645ca3d4db8bb3cff04507ce9f98d9580a15b740fbfab"
+  },
+  {
+    "kind": "sfx",
+    "id": "14YTPHuz9ObCefrIzpqpYTg6_aYths2hN",
+    "original": "UIMvmt_Window Open Thin 05_RSCPC_USIN.wav",
+    "sourceBytes": 718344,
+    "path": "assets/audio/sfx/ui-open.ogg",
+    "bytes": 26291,
+    "duration": "00:00:01.03",
+    "sha256": "163ed4914c8a7ea2dfd7dd16d140ec0399a4e2d84435d2d5222e9d8c9f2bf6c3"
+  },
+  {
+    "kind": "sfx",
+    "id": "1lpoxliw4Tnpb0bD39eDMtkOJ3epSQ9gW",
+    "original": "UIData_Progress 19_RSCPC_USIN.wav",
+    "sourceBytes": 6176378,
+    "path": "assets/audio/sfx/progress.ogg",
+    "bytes": 251145,
+    "duration": "00:00:10.50",
+    "sha256": "65db8e61a1b7386d506454a7ca2a21cef03f906ccd3f7d42540307ee77901888"
+  },
+  {
+    "kind": "sfx",
+    "id": "1rDBPX82ZtZYpqV5MMdYZz0zkq--NVq2M",
+    "original": "AMBMisc_Ambience Low 03_RSCPC_PX.wav",
+    "sourceBytes": 20558780,
+    "path": "assets/audio/sfx/ambience.ogg",
+    "bytes": 714343,
+    "duration": "00:00:35.43",
+    "sha256": "cff623224a9f5b234b38db3b555b9e4c9627cfec7b08174f5b82bf9de8eeab04"
+  },
+  {
+    "kind": "sfx",
+    "id": "1YF1jkBxNhGepavjbjcWQdBdWdZkdPvB_",
+    "original": "SCIMisc_Ping 18_RSCPC_PX.wav",
+    "sourceBytes": 1287524,
+    "path": "assets/audio/sfx/ping.ogg",
+    "bytes": 46100,
+    "duration": "00:00:02.02",
+    "sha256": "52f9fd81cb7a4fc5dcbe0baffd0330195479090219928579a58728192b9d49b6"
+  },
+  {
+    "kind": "sfx",
+    "id": "112CHemYGWCIynsMlZuZbGCMRwpviMggS",
+    "original": "SCIMisc_Zap Short 14_RSCPC_PX.wav",
+    "sourceBytes": 1357168,
+    "path": "assets/audio/sfx/zap.ogg",
+    "bytes": 52825,
+    "duration": "00:00:02.14",
+    "sha256": "31dc49128c8373542b8a44ca19418707e1169b2d0d33e9b7f5f50130666b75fa"
+  },
+  {
+    "kind": "sfx",
+    "id": "1L9cTfR4VOB7a9juPQLsBnl-pmHdiRI4h",
+    "original": "WHSH_Pure SciFi-Whoosh Fast 03_RSCPC_DW.wav",
+    "sourceBytes": 1184784,
+    "path": "assets/audio/sfx/whoosh.ogg",
+    "bytes": 30057,
+    "duration": "00:00:01.82",
+    "sha256": "26eb5223fb30aa57318cf79fa5b28a912707d67b32405f34f5b3dc651ad1a760"
+  },
+  {
+    "kind": "sfx",
+    "id": "1hICSIW5l04npMJuCsTg8s5Hd60h7WBR1",
+    "original": "SCIMisc_Movement 03_RSCPC_PX.wav",
+    "path": "assets/audio/sfx/movement.ogg",
+    "sourceBytes": 22325548,
+    "bytes": 1153308,
+    "duration": "00:00:38.49",
+    "sha256": "d3ed0f4e7723d9b248b8189ada49ad329f65fe37fea0f953838e438361d223c9"
+  },
+  {
+    "kind": "sfx",
+    "id": "1ZOhdANWrlRnlo0DkRP39NkA1UdBWvFfv",
+    "original": "DSGNSrce_Synth Source Loop 12_RSCPC_HV.wav",
+    "path": "assets/audio/sfx/orb-hum.ogg",
+    "sourceBytes": 14543656,
+    "bytes": 894577,
+    "duration": "00:00:25.00",
+    "sha256": "ec3327dc3dbca148eb59680484efe3651cd26adbef863819f34ebbbd6d197304"
+  },
+  {
+    "kind": "sfx",
+    "id": "1jIaMMYcfnj_GJTDfsoYH70xi7j5Ta2Z6",
+    "original": "Rain Thunder So Far_MB 06.wav",
+    "path": "assets/audio/sfx/rain.ogg",
+    "sourceBytes": 49347292,
+    "bytes": 1412933,
+    "duration": "00:01:25.54",
+    "sha256": "b9f03654278c0d68fb636dd19945b7871f946752b8db5a3e01266597a2317f1e"
+  },
+  {
+    "kind": "voice",
+    "id": null,
+    "original": "island-still-loading.mp3",
+    "sourcePath": "assets/immersive/audio/island-still-loading.mp3",
+    "sourceBytes": 74046,
+    "path": "assets/audio/voice/island-loading.ogg",
+    "bytes": 58337,
+    "sha256": "e7a8a6898166410e69a79f6084955f65723c0d729efdae4b89ae777888eb4681",
+    "note": "Previously supplied loading voice; also converted, original MP3 retained."
+  }
+]

@@ -1,4 +1,4 @@
-// Tiny procedural synth + 16-step sequencer (lookahead scheduler pattern,
+// Recorded-sample 16-step sequencer (lookahead scheduler pattern,
 // after Chris Wilson's "A Tale of Two Clocks").
 export type Pattern = { kick: number[]; snare: number[]; hat: number[]; bass: number[] };
 export type Song = {
@@ -30,6 +30,10 @@ class Engine {
   stateListeners = new Set<(p: boolean) => void>();
   queue: { step: number; time: number; hits: Record<string, boolean> }[] = [];
   raf = 0;
+  private bank=new Map<string,AudioBuffer>();
+  private bankReady:Promise<unknown>=Promise.resolve();
+  private loaded=false;
+  private wanted=false;
 
   ensure() {
     if (this.ctx) return this.ctx;
@@ -45,10 +49,10 @@ class Engine {
     this.analyser.fftSize = 512;
     this.analyser.smoothingTimeConstant = 0.78;
     this.master.connect(comp).connect(this.analyser).connect(ctx.destination);
-    const len = ctx.sampleRate;
-    this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = this.noiseBuf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.bankReady=Promise.all([
+      ['piano','assets/audio/piano/C4.mp3'],['click','assets/audio/sfx/ui-click.ogg'],
+      ['drum','assets/audio/sfx/movement.ogg'],['snare','assets/audio/sfx/zap.ogg'],
+    ].map(async([id,path])=>{try{const response=await fetch(recordingUrl(path));if(!response.ok)throw Error(path);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());this.bank.set(id,buffer)}catch(error){console.warn('Sample unavailable',id,error)}})).then(()=>{this.loaded=true});
     return ctx;
   }
 
@@ -58,6 +62,9 @@ class Engine {
   load(song: Song) { this.song = song; }
 
   play() {
+    this.wanted=true;
+    this.ensure();
+    if(!this.loaded){void this.bankReady.then(()=>{if(this.wanted)this.play()});return}
     recordingPlayer.pause();
     const ctx = this.ensure();
     ctx.resume();
@@ -72,6 +79,7 @@ class Engine {
     this.stateListeners.forEach((l) => l(true));
   }
   stop() {
+    this.wanted=false;
     if (this.ctx && this.master) { this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.015); }
     this.playing = false;
     clearTimeout(this.timer);
@@ -123,59 +131,23 @@ class Engine {
     g.gain.exponentialRampToValueAtTime(peak, t + a);
     g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
-  kick(t: number) {
-    const c = this.ctx!; const o = c.createOscillator(); const g = c.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-    this.env(g, t, 0.002, 1, 0.38); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.45);
+  private sample(id:string,t:number,volume:number,duration:number,midi=60){
+    const buffer=this.bank.get(id);if(!buffer)return
+    const ctx=this.ctx!,source=ctx.createBufferSource(),gain=ctx.createGain()
+    source.buffer=buffer;source.playbackRate.value=id==='piano'?Math.pow(2,(midi-60)/12):1
+    const at=Math.max(ctx.currentTime,t),length=Math.min(duration,buffer.duration/source.playbackRate.value)
+    this.env(gain,at,.004,Math.max(.0002,volume),Math.max(.015,length))
+    source.connect(gain).connect(this.master);source.start(at);source.stop(at+length+.04)
+    source.onended=()=>{source.disconnect();gain.disconnect()}
   }
-  snare(t: number) {
-    const c = this.ctx!; const n = c.createBufferSource(); n.buffer = this.noiseBuf;
-    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.8;
-    const g = c.createGain(); this.env(g, t, 0.002, 0.5, 0.2);
-    n.connect(f).connect(g).connect(this.master); n.start(t); n.stop(t + 0.25);
-    const o = c.createOscillator(); const g2 = c.createGain(); o.frequency.value = 190;
-    this.env(g2, t, 0.002, 0.3, 0.08); o.connect(g2).connect(this.master); o.start(t); o.stop(t + 0.1);
-  }
-  hat(t: number, v: number) {
-    const c = this.ctx!; const n = c.createBufferSource(); n.buffer = this.noiseBuf;
-    const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7500;
-    const g = c.createGain(); this.env(g, t, 0.001, v, 0.05);
-    n.connect(f).connect(g).connect(this.master); n.start(t, Math.random() * 0.5); n.stop(t + 0.08);
-  }
-  bass(t: number, m: number, dur: number) {
-    const c = this.ctx!; const s = this.song!;
-    const o = c.createOscillator(); o.type = s.wave; o.frequency.value = mtof(m);
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 8;
-    f.frequency.setValueAtTime(s.cutoff * 3, t); f.frequency.exponentialRampToValueAtTime(s.cutoff * 0.5, t + dur);
-    const g = c.createGain(); this.env(g, t, 0.005, 0.32, dur);
-    o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
-  }
-  pluck(t: number, m: number, dur: number) {
-    const c = this.ctx!; const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = mtof(m);
-    const g = c.createGain(); this.env(g, t, 0.003, 0.07, dur * 2.5);
-    const d = c.createDelay(); d.delayTime.value = (60 / this.song!.bpm) * 0.75; const fb = c.createGain(); fb.gain.value = 0.3;
-    o.connect(g); g.connect(this.master); g.connect(d); d.connect(fb).connect(d); d.connect(this.master);
-    o.start(t); o.stop(t + dur * 3);
-  }
-  pad(t: number, dur: number) {
-    const c = this.ctx!; const s = this.song!;
-    s.pad.forEach((deg, i) => {
-      const o = c.createOscillator(); o.type = "sawtooth";
-      o.frequency.value = mtof(s.root + s.scale[deg % s.scale.length] + (deg >= s.scale.length ? 12 : 0));
-      o.detune.value = (i - 1) * 7;
-      const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
-      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.035, t + dur * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-      o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.1);
-    });
-  }
-  blip(freq = 880, v = 0.05) {
-    const c = this.ensure(); c.resume(); const t = c.currentTime;
-    this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(0.55, t, 0.015);
-    const o = c.createOscillator(); o.type = "square"; o.frequency.value = freq;
-    const g = c.createGain(); this.env(g, t, 0.002, v, 0.06);
-    o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.1);
-  }
+  kick(t:number){this.sample('drum',t,.3,.24,36)}
+  snare(t:number){this.sample('snare',t,.14,.18)}
+  hat(t:number,v:number){this.sample('click',t,v,.05)}
+  bass(t:number,m:number,dur:number){this.sample('piano',t,.32,dur,m)}
+  pluck(t:number,m:number,dur:number){this.sample('piano',t,.12,dur*2.5,m)}
+  pad(t:number,dur:number){const s=this.song!;s.pad.forEach(deg=>this.sample('piano',t,.05,dur,s.root+s.scale[deg%s.scale.length]+(deg>=s.scale.length?12:0)))}
+  blip(_freq=880,v=.05){const ctx=this.ensure();void ctx.resume();void this.bankReady.then(()=>this.sample('click',ctx.currentTime,v*2,.12))}
+
 }
 
 export const engine = new Engine();

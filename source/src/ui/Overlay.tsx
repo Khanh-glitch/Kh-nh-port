@@ -3,11 +3,12 @@ import { useStore } from '../store'
 import { EXHIBIT_LIST, DISC_R } from '../layout'
 import { player, input } from '../world'
 import { audio } from '../audio'
-import { closePanel, resumeGame, startGame } from '../scene/Player'
+import { closePanel, enableFreeLook, enableLockedLook, resumeGame, startGame } from '../scene/Player'
 import { LoadReport } from './LoadReport'
 import { useOrbVisit } from '../scene/orbVisit'
 import { useShow } from '../stage/showState'
-import { ISLAND_FACTS, PANELS } from '../content'
+import { ISLAND_FACTS } from '../content'
+import { useDossierContent } from '../scene/EditorialDossier'
 
 // The published stylesheet is a reduced Tailwind build. Utilities written
 // after it was generated — arbitrary values like `bottom-[11rem]`, and even
@@ -15,11 +16,14 @@ import { ISLAND_FACTS, PANELS } from '../content'
 // anything new in this file carries its own inline style instead of trusting a
 // class name to exist.
 const PANEL_BOX: React.CSSProperties = {
-  position: 'absolute', right: 16, top: 166, zIndex: 30,
-  width: 'min(86vw, 300px)', maxHeight: '62vh', overflowY: 'auto',
-  padding: 14, borderRadius: 16, pointerEvents: 'auto',
-  border: '1px solid rgba(255,255,255,0.15)',
-  background: 'rgba(5,9,22,0.95)', backdropFilter: 'blur(12px)',
+  position: 'absolute', right: 16, top: 170, zIndex: 30,
+  width: 'min(88vw, 322px)', maxHeight: '62vh', overflowY: 'auto',
+  padding: '15px 16px', borderRadius: 6, pointerEvents: 'auto',
+  border: '1px solid rgba(154, 214, 204, 0.28)',
+  borderLeft: '2px solid rgba(143, 242, 213, 0.85)',
+  background: 'linear-gradient(155deg, rgba(10, 22, 32, 0.92), rgba(4, 10, 18, 0.96))',
+  boxShadow: '0 22px 54px rgba(0, 0, 0, 0.58)',
+  backdropFilter: 'blur(14px)',
 }
 const BTN: React.CSSProperties = {
   borderRadius: 999, padding: '11px 20px', fontSize: 13, fontWeight: 600,
@@ -145,7 +149,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     }, 8000)
   }, [early,markReleased,onWarpReveal])
   useEffect(() => {
-    const lost=()=>setIslandContextLost(true)
+    const lost=()=>{setIslandContextLost(true);frame.current?.contentWindow?.postMessage({type:'ORBITA_ISLAND_CONNECTION_INTERRUPTED'},location.origin)}
     window.addEventListener('orbita-island-context-lost',lost)
     return ()=>{window.removeEventListener('orbita-island-context-lost',lost);window.clearTimeout(releaseTimer.current)}
   }, [])
@@ -369,13 +373,24 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
   useEffect(()=>{
     if(retiring)return
     const key=(event:KeyboardEvent)=>{
-      if((event.code!=='KeyE' && event.code!=='KeyJ')||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
+      if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.isComposing)return
       const target=event.target
       if(target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,button,a,[role="button"]')))return
       if(!spacePainted.current||engaged.current||failureRef.current)return
-      event.preventDefault()
-      event.stopImmediatePropagation()
-      frame.current?.contentWindow?.postMessage({type:event.code==='KeyE'?'ORBITA_READING_TOGGLE':'ORBITA_HX9_ENTER'},location.origin)
+      const win=frame.current?.contentWindow
+      if(!win)return
+      if(event.code==='KeyE' || event.code==='KeyJ'){
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        win.postMessage({type:event.code==='KeyE'?'ORBITA_READING_TOGGLE':'ORBITA_HX9_ENTER'},location.origin)
+        return
+      }
+      const cmd=event.code==='Digit0'?{cmd:'focus',value:'all'}:event.code==='Digit1'?{cmd:'focus',value:2}:event.code==='Digit2'?{cmd:'focus',value:0}:event.code==='Digit3'?{cmd:'focus',value:3}:event.code==='ArrowLeft'?{cmd:'step',value:-1}:event.code==='ArrowRight'?{cmd:'step',value:1}:event.code==='KeyH'?{cmd:'tour'}:event.code==='KeyL'?{cmd:'locale'}:null
+      if(cmd){
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        win.postMessage({type:'ORBITA_COCKPIT_CMD',...cmd},location.origin)
+      }
     }
     window.addEventListener('keydown',key,true)
     return ()=>window.removeEventListener('keydown',key,true)
@@ -563,51 +578,64 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
 
 function Minimap({ mark }: { mark?: string | null }) {
   const arrow = useRef<SVGGElement>(null)
+  const guide = useRef<SVGLineElement>(null)
+  const marked = mark ? EXHIBIT_LIST.find((e) => e.id === mark) : null
   useEffect(() => {
     let raf = 0
     const loop = () => {
       const a = arrow.current
+      const x = (player.pos.x / DISC_R) * 48
+      const z = (player.pos.z / DISC_R) * 48
       if (a) {
-        const x = (player.pos.x / DISC_R) * 50
-        const z = (player.pos.z / DISC_R) * 50
         a.setAttribute('transform', `translate(${x.toFixed(2)} ${z.toFixed(2)}) rotate(${((-player.yaw * 180) / Math.PI).toFixed(1)})`)
+      }
+      if (guide.current && marked) {
+        guide.current.setAttribute('x1', x.toFixed(2))
+        guide.current.setAttribute('y1', z.toFixed(2))
+        guide.current.setAttribute('x2', ((marked.x / DISC_R) * 48).toFixed(2))
+        guide.current.setAttribute('y2', ((marked.z / DISC_R) * 48).toFixed(2))
       }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [marked])
   return (
-    <svg viewBox="-56 -56 112 112" className="h-32 w-32 sm:h-36 sm:w-36 drop-shadow-[0_0_20px_rgba(80,140,255,0.35)]">
-      <circle r="52" fill="rgba(6,10,24,0.65)" stroke="rgba(120,200,255,0.55)" strokeWidth="0.8" />
-      <circle r="34" fill="none" stroke="rgba(160,120,255,0.25)" strokeWidth="0.4" strokeDasharray="1.5 1.5" />
-      <circle r="16" fill="none" stroke="rgba(120,200,255,0.25)" strokeWidth="0.4" />
+    <svg viewBox="-56 -56 112 112" className="h-32 w-32 sm:h-36 sm:w-36" style={{ filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.58))' }}>
+      <defs>
+        <radialGradient id="orb-fov-cone" cx="50%" cy="100%" r="100%">
+          <stop offset="0%" stopColor="rgba(143,242,213,0.34)" />
+          <stop offset="100%" stopColor="rgba(143,242,213,0)" />
+        </radialGradient>
+      </defs>
+      <circle r="52" fill="rgba(5,13,22,0.82)" stroke="rgba(154,214,204,0.38)" strokeWidth="0.85" />
+      <circle r="35" fill="none" stroke="rgba(154,214,204,0.16)" strokeWidth="0.45" strokeDasharray="1.6 2.4" />
+      <circle r="17" fill="none" stroke="rgba(154,214,204,0.18)" strokeWidth="0.45" />
+      <line x1="-50" y1="0" x2="50" y2="0" stroke="rgba(154,214,204,0.08)" strokeWidth="0.4" />
+      <line x1="0" y1="-50" x2="0" y2="50" stroke="rgba(154,214,204,0.08)" strokeWidth="0.4" />
+      {marked && (
+        <line ref={guide} stroke={marked.color} strokeWidth="0.8" strokeDasharray="2 2" opacity="0.72" />
+      )}
       {EXHIBIT_LIST.map((e) => (
         <g key={e.id}>
-          <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={e.id === 'orb' ? 3.4 : 2.4} fill={e.color} opacity={0.95} />
-          <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={e.id === 'orb' ? 6 : 4.5} fill="none" stroke={e.color} strokeWidth="0.5" opacity={0.5} />
+          <circle cx={(e.x / DISC_R) * 48} cy={(e.z / DISC_R) * 48} r={e.id === 'orb' ? 3.2 : 2.3} fill={e.color} opacity={0.95} />
+          <circle cx={(e.x / DISC_R) * 48} cy={(e.z / DISC_R) * 48} r={e.id === 'orb' ? 5.6 : 4.2} fill="none" stroke={e.color} strokeWidth="0.45" opacity={0.4} />
           {e.id === mark && (
-            <circle cx={(e.x / DISC_R) * 50} cy={(e.z / DISC_R) * 50} r={9} fill="none" stroke="#fff" strokeWidth={1.1} opacity={0.9} />
+            <circle cx={(e.x / DISC_R) * 48} cy={(e.z / DISC_R) * 48} r={8.6} fill="none" stroke="#f5fcf9" strokeWidth={1.0} opacity={0.92} />
           )}
         </g>
       ))}
       <g ref={arrow}>
-        <path d="M0 -4.5 L3.2 3.2 L0 1.5 L-3.2 3.2 Z" fill="#fff" stroke="rgba(0,0,0,0.5)" strokeWidth="0.4" />
+        <path d="M0 0 L-11 -22 A24 24 0 0 1 11 -22 Z" fill="url(#orb-fov-cone)" />
+        <path d="M0 -4.8 L3.0 3.0 L0 1.4 L-3.0 3.0 Z" fill="#f6fcf9" stroke="rgba(2,8,14,0.7)" strokeWidth="0.45" />
       </g>
-      <text y="-46" textAnchor="middle" fontSize="5" fill="rgba(255,255,255,0.6)" letterSpacing="1">
+      <text y="-45.5" textAnchor="middle" fontSize="4.6" fill="rgba(218,242,235,0.68)" letterSpacing="1.2">
         N
       </text>
     </svg>
   )
 }
 
-// The keys were only ever printed inside the pause screen, which a first-time
-// visitor reaches by pressing a key he does not know about yet. This teaches
-// the three actions once and then gets out of the way: it disappears on the
-// first movement key, or after fourteen seconds of standing still.
-// Nine coloured dots with no names is a compass, not a map. This is the same
-// map with the names on it: what each landmark holds, using the counts the
-// panels already print, so the two can never disagree.
 function IslandIndex({ mark, onMark, onClose }: {
   mark: string | null
   onMark: (id: string) => void
@@ -615,34 +643,66 @@ function IslandIndex({ mark, onMark, onClose }: {
 }) {
   return (
     <div style={PANEL_BOX} className="text-white">
-      <div className="flex items-baseline justify-between">
-        <div style={{ fontSize: 10, letterSpacing: '0.3em', color: 'rgba(255,255,255,0.5)' }}>MỤC LỤC ĐẢO</div>
-        <button onClick={onClose} style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)' }}>ĐÓNG ✕</button>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 8, borderBottom: '1px solid rgba(154,214,204,0.18)' }}>
+        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.24em', color: '#8ff2d5' }}>MỤC LỤC TRIỂN LÃM</div>
+        <button onClick={onClose} style={{ fontSize: 11, letterSpacing: '0.08em', color: 'rgba(220,238,234,0.72)', cursor: 'pointer', background: 'none', border: 0, padding: '2px 4px' }}>ĐÓNG ✕</button>
       </div>
-      <div className="flex flex-col" style={{ marginTop: 8 }}>
-        {EXHIBIT_LIST.map((e) => (
-          <button
-            key={e.id}
-            onClick={() => { onMark(e.id); onClose() }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-              padding: '8px 8px', borderRadius: 8, textAlign: 'left', fontSize: 12.5,
-              background: e.id === mark ? 'rgba(255,255,255,0.1)' : 'transparent',
-            }}
-          >
-            <span style={{ width: 8, height: 8, borderRadius: 999, background: e.color, flexShrink: 0 }} />
-            <span style={{ color: 'rgba(255,255,255,0.92)' }}>{e.name}</span>
-            <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.45)', flexShrink: 0 }}>
-              {ISLAND_FACTS[e.id] ?? ''}
-            </span>
-          </button>
-        ))}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 8 }}>
+        {EXHIBIT_LIST.map((e) => {
+          const dist = Math.round(Math.hypot(e.x - player.pos.x, e.z - player.pos.z))
+          const isMarked = e.id === mark
+          return (
+            <button
+              key={e.id}
+              onClick={() => { onMark(isMarked ? '' : e.id); }}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                padding: '7px 8px', borderRadius: 4, textAlign: 'left', fontSize: 12.5,
+                cursor: 'pointer', border: 0,
+                borderLeft: isMarked ? `2px solid ${e.color}` : '2px solid transparent',
+                background: isMarked ? 'rgba(143,242,213,0.10)' : 'transparent',
+                color: '#eef6f4',
+              }}
+            >
+              <span style={{ width: 7, height: 7, borderRadius: 999, background: e.color, flexShrink: 0 }} />
+              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                <span style={{ color: 'rgba(244,250,248,0.95)', fontWeight: isMarked ? 700 : 500 }}>{e.name}</span>
+                <span style={{ fontSize: 10.5, color: 'rgba(186,214,210,0.58)' }}>{ISLAND_FACTS[e.id] ?? ''}</span>
+              </span>
+              <span style={{ marginLeft: 'auto', fontSize: 11, fontVariantNumeric: 'tabular-nums', color: isMarked ? e.color : 'rgba(200,224,220,0.5)', flexShrink: 0 }}>
+                {dist}m
+              </span>
+            </button>
+          )
+        })}
       </div>
-      <p style={{ marginTop: 8, fontSize: 11, lineHeight: 1.6, color: 'rgba(255,255,255,0.35)' }}>
-        Chọn một dòng để đánh dấu khu đó trên bản đồ.
+      <p style={{ marginTop: 9, paddingTop: 7, borderTop: '1px solid rgba(154,214,204,0.12)', fontSize: 10.5, lineHeight: 1.5, color: 'rgba(196,220,216,0.52)' }}>
+        Chọn một công trình để kẻ hướng dẫn trên la bàn · Nhấn M để thu gọn.
       </p>
     </div>
   )
+}
+
+/** Only view activity wakes the reticle; hovering a rotating app does not.
+ * DOM opacity updates avoid a React render on every mouse event/frame. */
+function AimReticle({hover,panel}:{hover:boolean,panel:boolean}) {
+  const ref=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    let frame=0,last=performance.now(),yaw=player.yaw,pitch=player.pitch
+    const wake=()=>{last=performance.now();if(ref.current)ref.current.style.opacity='1'}
+    const move=(event:PointerEvent)=>{if(event.movementX||event.movementY)wake()}
+    const update=()=>{
+      const now=performance.now()
+      if(Math.abs(player.yaw-yaw)+Math.abs(player.pitch-pitch)>.00001){wake();yaw=player.yaw;pitch=player.pitch}
+      if(ref.current)ref.current.style.opacity=String(Math.max(.12,1-Math.max(0,now-last-1600)/900))
+      frame=requestAnimationFrame(update)
+    }
+    frame=requestAnimationFrame(update)
+    window.addEventListener('pointerdown',wake)
+    window.addEventListener('pointermove',move)
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointerdown',wake);window.removeEventListener('pointermove',move)}
+  },[])
+  return <div ref={ref} data-world-reticle style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',transition:'opacity 120ms ease',width:hover?30:panel?8:6,height:hover?30:panel?8:6,borderRadius:999,border:hover?'1.5px solid rgba(156,240,220,.95)':'1px solid rgba(242,250,248,.8)',background:hover?'rgba(143,242,213,.14)':'rgba(246,252,250,.85)',boxShadow:hover?'0 0 18px rgba(143,242,213,.45)':'0 0 6px rgba(0,0,0,.55)'}} />
 }
 
 function Hud() {
@@ -664,7 +724,7 @@ function Hud() {
   // camera chui qua mặt quả cầu; ra thì tối suốt chặng lùi.
   const flash = useOrbVisit((s) => s.flash)
   const veil = visit === 'leaving' || flash
-  const active = !panel && !paused && !focus && liveApp == null && visit === 'out'
+  const active = !panel && !paused && !focus && visit === 'out'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -681,10 +741,40 @@ function Hud() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 text-white">
-      {/* crosshair */}
-      {active && !touch && !freeMouse && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div className={`rounded-full border transition-all duration-200 ${hover ? 'h-9 w-9 border-white/90 bg-white/10 shadow-[0_0_24px_rgba(255,255,255,0.6)]' : 'h-1.5 w-1.5 border-white/70 bg-white/80'}`} />
+      {/* Crosshair remains active while aiming at an anchored 3D EditorialDossier during locked look. */}
+      {(active || Boolean(panel)) && !touch && !freeMouse && !paused && !focus && visit === 'out' && (
+        <AimReticle hover={Boolean(hover)} panel={Boolean(panel)} />
+      )}
+      {/* Clear, quiet indicator only when desktop visitor is in free drag-look mode. */}
+      {freeMouse && !touch && !paused && liveApp == null && visit === 'out' && (
+        <button
+          type="button"
+          onClick={enableLockedLook}
+          style={{
+            position: 'absolute', top: 16, left: 16, pointerEvents: 'auto', cursor: 'pointer',
+            padding: '7px 12px', borderRadius: 4, fontSize: 11, fontWeight: 600, letterSpacing: '0.1em',
+            color: '#d8efe9', background: 'rgba(6,16,24,0.82)',
+            border: '1px solid rgba(154,214,204,0.34)', borderLeft: '2px solid #8ff2d5',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          KÉO CHUỘT ĐỂ NHÌN · BẬT KHÓA CHUỘT
+        </button>
+      )}
+      {/* Brief feathered visual whisper paired with the live region below. */}
+      {toast && !paused && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', left: '50%', bottom: 26, transform: 'translateX(-50%)',
+            padding: '8px 16px', borderRadius: 4, maxWidth: 'min(88vw, 460px)',
+            textAlign: 'center', fontSize: 12.5, letterSpacing: '0.03em', color: '#eef7f5',
+            background: 'linear-gradient(90deg, rgba(6,15,24,0.88), rgba(10,23,34,0.90), rgba(6,15,24,0.88))',
+            borderLeft: '2px solid #8ff2d5', boxShadow: '0 10px 30px rgba(0,0,0,0.48)',
+            pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}
+        >
+          {toast}
         </div>
       )}
       {/* SpatialHint is attached to the targeted object; keep its text for assistive technology. */}
@@ -737,9 +827,9 @@ export function PanelView() {
   // users; the normal visual controls stay in the 3D scene.
   const id = useStore((s) => s.panel)
   const [reading, setReading] = useState(false)
+  const {panel,selectedProject,setSelectedProject}=useDossierContent()
   useEffect(() => setReading(false), [id])
-  if (!id) return null
-  const panel = PANELS[id]
+  if (!id||!panel) return null
   return (
     <div
       className="absolute inset-0 z-40 flex"
@@ -756,6 +846,7 @@ export function PanelView() {
         Mở bản đọc hồ sơ có thể dùng bàn phím
       </button>
       {reading && <section aria-label={`Bản đọc ${panel.title}`} style={{ position:'absolute', top:16, left:16, width:'min(90vw, 480px)', maxHeight:'85vh', overflowY:'auto', pointerEvents:'auto', background:'#07111f', color:'#f6faff', padding:22, borderRadius:14, border:`1px solid ${panel.accent}`, boxShadow:'0 8px 28px #000a', fontFamily:'system-ui, sans-serif' }}>
+        {selectedProject && <button type="button" onClick={()=>setSelectedProject(null)} style={BTN}>← Danh mục</button>}
         <p style={{ color:panel.accent }}>{panel.kicker}</p>
         <h2>{panel.title}</h2><p>{panel.subtitle}</p>
         {panel.body.map((text,i) => <p key={i}>{text}</p>)}
@@ -763,7 +854,7 @@ export function PanelView() {
         {panel.action && <p><a href={panel.action.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{panel.action.label}</a></p>}
         <h3>KHÁM PHÁ</h3>
         <ul>{panel.items.map((item,i) => <li key={i} style={{marginBottom:10}}>
-          {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{item.name}</a> : <strong>{item.name}</strong>}
+          {item.projectId ? <button type="button" onClick={()=>setSelectedProject(item.projectId!)} style={{...BTN,color:panel.accent}}>{item.name} →</button> : item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{item.name}</a> : <strong>{item.name}</strong>}
           {' · '}{item.meta}{item.desc && ` · ${item.desc}`}
         </li>)}</ul>
         <button type="button" onClick={() => setReading(false)} style={{ ...BTN, background:'#142a39' }}>ẨN BẢN ĐỌC</button>
@@ -779,20 +870,44 @@ function Paused() {
   const phase = useStore((s) => s.phase)
   if (!paused || panel || phase !== 'playing') return null
   return (
-    <div className="absolute inset-0 z-30 flex cursor-pointer items-center justify-center bg-black/55 text-white backdrop-blur-sm" onClick={resumeGame}>
-      <div className="text-center animate-[fadeUp_0.4s_ease-out_both]">
-        <div className="font-display text-4xl font-bold">Tạm dừng</div>
-        <div className="mt-3 text-sm tracking-[0.3em] text-white/70">NHẤN ĐỂ TIẾP TỤC</div>
-        <div className="mt-8 flex justify-center gap-2 text-[11px] text-white/50">
-          <Kbd>W</Kbd>
-          <Kbd>A</Kbd>
-          <Kbd>S</Kbd>
-          <Kbd>D</Kbd>
-          <span>di chuyển ·</span>
-          <Kbd>E</Kbd>
-          <span>hồ sơ ·</span>
-          <Kbd>I</Kbd>
-          <span>giới thiệu</span>
+    <div
+      className="absolute inset-0 z-30 flex cursor-pointer items-center justify-center text-white"
+      style={{ background: 'radial-gradient(ellipse at center, rgba(6,14,24,0.68), rgba(2,5,11,0.84))', backdropFilter: 'blur(8px)' }}
+      onClick={resumeGame}
+    >
+      <div
+        className="text-center"
+        style={{
+          padding: '30px 38px', maxWidth: 'min(90vw, 480px)',
+          borderLeft: '2px solid rgba(143,242,213,0.82)',
+          background: 'linear-gradient(155deg, rgba(11,24,34,0.86), rgba(4,10,18,0.92))',
+          boxShadow: '0 26px 68px rgba(0,0,0,0.58)',
+        }}
+      >
+        <div style={{ fontSize: 10.5, letterSpacing: '0.28em', color: '#8ff2d5', fontWeight: 700 }}>MENNIVERSE  /  TẠM DỪNG</div>
+        <div className="font-display text-4xl font-bold" style={{ marginTop: 8, color: '#f5fbf9' }}>Sẵn sàng tiếp tục</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 22 }}>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); resumeGame() }}
+            style={{ ...BTN_PRIMARY, borderColor: '#8ff2d5', background: 'rgba(143,242,213,0.16)', color: '#effcf8', borderRadius: 4, padding: '11px 22px' }}
+          >
+            TIẾP TỤC · KHÓA CHUỘT
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); enableFreeLook() }}
+            style={{ ...BTN, borderColor: 'rgba(204,228,224,0.32)', color: 'rgba(228,242,239,0.86)', borderRadius: 4, padding: '11px 18px' }}
+          >
+            KÉO CHUỘT ĐỂ NHÌN
+          </button>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 7, marginTop: 22, fontSize: 11, color: 'rgba(208,228,224,0.62)' }}>
+          <Kbd>W</Kbd><Kbd>A</Kbd><Kbd>S</Kbd><Kbd>D</Kbd><span>di chuyển</span>
+          <span>·</span><Kbd>E</Kbd><span>mở / đóng hồ sơ</span>
+          <span>·</span><Kbd>M</Kbd><span>bản đồ</span>
+          <span>·</span><Kbd>I</Kbd><span>giới thiệu</span>
+          <span>·</span><Kbd>U</Kbd><span>âm thanh</span>
         </div>
       </div>
     </div>

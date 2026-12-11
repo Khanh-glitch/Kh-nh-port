@@ -1,12 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Sparkles, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import { EXHIBITS } from '../layout'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
 import { beamGeometry, beamMaterial, rbox } from '../gfx'
 import { Hit } from './Hit'
+import { OpticalSparkles } from './SpatialGlass'
+import { PanelText } from './PanelText'
 import { Label, SPATIAL_FONT } from './Label'
 import { PadRing, mats, useWorldColliders, worldPos } from './common'
 
@@ -256,9 +257,9 @@ export function Rubik() {
   const beamMat = useMemo(() => beamMaterial('#52d8ff', 1.5), [])
 
   return (
-    <group position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
+    <group name="capability-cube-exhibit" position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
       <PadRing radius={6.2} color={ex.color} />
-      <Label title="Capability Cube" sub="Education · Research · Practice" color={ex.color} position={[0, 8.6, 0]} scale={1.1} />
+      <Label title="Capability Cube" sub="Education · Research · Practice" color={ex.color} position={[0, 11.65, 0]} scale={1.1} />
 
       {/* bệ */}
       <mesh position={[0, 0.25, 0]} material={mats.darkMetal} receiveShadow castShadow>
@@ -295,20 +296,20 @@ export function Rubik() {
         <torusGeometry args={[1, 0.03, 8, 96]} />
         <meshBasicMaterial color={new THREE.Color('#9ff').multiplyScalar(3)} toneMapped={false} transparent blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
-      <group position={[0, CUBE_Y + 3.6, 0]}>
-        <group ref={readout}>
+      <group name="cube-status-anchor" position={[0, 10.05, 0]}>
+        <group name="cube-status-readout" ref={readout}>
           <mesh><boxGeometry args={[3.2, 1.2, 0.08]} /><meshStandardMaterial color="#08101e" metalness={0.7} roughness={0.35} /></mesh>
           <mesh position={[0, -0.55, 0.06]}><boxGeometry args={[3, 0.025, 0.025]} /><meshBasicMaterial color="#4dd8ff" /></mesh>
           <Suspense fallback={null}>
-            <Text font={SPATIAL_FONT} position={[-1.38, 0.35, 0.06]} anchorX="left" fontSize={0.13} color="#7fe9ff">{{ idle: 'STANDBY', scramble: 'SCRAMBLING…', hold: 'ANALYZING…', solve: 'SOLVING', win: 'SOLVED' }[view.phase]}</Text>
-            <Text font={SPATIAL_FONT} position={[1.36, 0.35, 0.06]} anchorX="right" fontSize={0.12} color="white">{`SOLVES ${String(view.solved).padStart(3, '0')}`}</Text>
-            <Text font={SPATIAL_FONT} position={[-1.35, -0.1, 0.06]} anchorX="left" fontSize={0.36} color="white">{view.label}</Text>
-            <Text font={SPATIAL_FONT} position={[0.4, -0.17, 0.06]} fontSize={0.15} color="#9fcbd8">{`${view.done}/${view.total} moves`}</Text>
+            <PanelText width={1.42} height={.22} font={SPATIAL_FONT} position={[-1.38, 0.35, 0.065]} anchorX="left" textAlign="left" fontSize={0.13} color="#7fe9ff">{{ idle: 'STANDBY', scramble: 'SCRAMBLING…', hold: 'ANALYZING…', solve: 'SOLVING', win: 'SOLVED' }[view.phase]}</PanelText>
+            <PanelText width={1.22} height={.22} font={SPATIAL_FONT} position={[1.36, 0.35, 0.065]} anchorX="right" textAlign="right" fontSize={0.12} color="white">{`SOLVES ${String(view.solved).padStart(3, '0')}`}</PanelText>
+            <PanelText width={1.02} height={.49} font={SPATIAL_FONT} position={[-1.35, -0.1, 0.065]} anchorX="left" textAlign="left" fontSize={0.36} color="white">{view.label}</PanelText>
+            <PanelText width={1.65} height={.28} font={SPATIAL_FONT} position={[0.45, -0.13, 0.065]} fontSize={0.15} color="#9fcbd8">{`${view.done}/${view.total} moves`}</PanelText>
           </Suspense>
           <mesh position={[0.45, -0.38, 0.07]} scale={[Math.max(0.02, view.total ? view.done / view.total : 0.02), 1, 1]}><boxGeometry args={[1.5, 0.035, 0.04]} /><meshBasicMaterial color={view.phase === 'solve' || view.phase === 'win' ? '#5dffb0' : '#ff8a3d'} /></mesh>
         </group>
       </group>
-      <Sparkles count={60} scale={[8, 7, 8]} size={5} speed={0.5} color="#7fe9ff" position={[0, CUBE_Y, 0]} />
+      <OpticalSparkles count={60} scale={[8, 7, 8]} size={5} speed={0.5} color="#7fe9ff" position={[0, CUBE_Y, 0]} />
       <pointLight ref={light} position={[0, CUBE_Y, 0]} color="#5fd8ff" intensity={160} distance={22} decay={2} />
 
       <Hit id="rubik" label="Cube Solver" hint="Tăng tốc ×3" panel="rubik" maxDist={45} shape="sphere" size={[3.2, 0, 0]} position={[0, CUBE_Y, 0]} onClick={trigger} />

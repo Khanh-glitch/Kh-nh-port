@@ -70,8 +70,19 @@ assert(!displays.includes('clearRect'),'a second boot-plate painter is back in d
 assert(exhibition.includes('new THREE.CanvasTexture'))
 // The visitor explicitly requested the actual previous screen artwork, not a
 // scene-native approximation. Lock the restored painters against that version.
-const artwork=exhibition.slice(exhibition.indexOf('function rail(p, code, label, accent)'), exhibition.indexOf('function patchScreenMaterial(material, phase, index)'))
-assert.equal(createHash('sha256').update(artwork).digest('hex'), 'e7d837c758e5ed0cf9ca7186d951c5f107e2e236d95deb6ebc96bef95f5bc1ec', 'the six restored layouts changed')
+// User requested a new canopy and removal of destination loading bar. Keep
+// the other five original painters byte-locked, rather than freezing that old loader.
+const originalPainterHashes={
+  "paintIdentity": "b9704ba474d8e3b725278ec9ebb038aead31aeec668002e294b9455691db04ae",
+  "paintWorks": "91d68c76009e4cfddfb010cf563bbe1dc31d80159d9aa7b82e0d688f835d13b5",
+  "paintEvidence": "537704d63bb255164fd804f151587f774d65d1bc7ea659449ff5d70b31347b2a",
+  "paintLogo": "826e2d9b2803566bdf62163de8b3417ba16d53b9418a1766543fdcad608783c9",
+  "paintTagline": "be09a0e9894152a07e94714774939c169219ee1372302a976fd0d38f84b7d358"
+};
+for(const [name,hash] of Object.entries(originalPainterHashes)){
+ const begin=exhibition.indexOf('function '+name+'('),end=exhibition.indexOf('\nfunction ',begin+12);
+ assert.equal(createHash('sha256').update(exhibition.slice(begin,end)).digest('hex'),hash,name+' original artwork changed');
+}
 assert(exhibition.includes('data-language') && exhibition.includes('data-discipline'), 'accessible controls retained')
 assert(exhibition.includes('uTriadPower'),'the CRT power ramp must follow the untouched screen power-up')
 assert(exhibition.includes('previous.call(this, shader, renderer)'),

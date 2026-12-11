@@ -77,7 +77,8 @@ const starFrag = /* glsl */ `
 varying vec3 vC;
 void main(){
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.0, d);
+  if (d >= 0.5) discard;
+  float a = 1.0 - smoothstep(0.0, 0.5, d);
   a = a*a;
   gl_FragColor = vec4(vC * 2.2, a);
 }`

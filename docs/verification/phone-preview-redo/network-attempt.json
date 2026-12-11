@@ -1,0 +1,27 @@
+{
+  "sources": [
+    "https://mathpath.mencan308.workers.dev/",
+    "https://menniverse.pages.dev/?orbita-phone=1",
+    "https://soul-of-hero.vercel.app/",
+    "https://apex-chaos.pages.dev/"
+  ],
+  "failed": [
+    {
+      "url": "https://mathpath.mencan308.workers.dev/",
+      "error": "net::ERR_CONNECTION_CLOSED"
+    },
+    {
+      "url": "https://menniverse.pages.dev/?orbita-phone=1",
+      "error": "net::ERR_CONNECTION_CLOSED"
+    },
+    {
+      "url": "https://soul-of-hero.vercel.app/",
+      "error": "net::ERR_CONNECTION_CLOSED"
+    },
+    {
+      "url": "https://apex-chaos.pages.dev/",
+      "error": "net::ERR_CONNECTION_CLOSED"
+    }
+  ],
+  "scope": "Unmocked external URL attempts from this sandbox. No provider availability PASS is claimed."
+}

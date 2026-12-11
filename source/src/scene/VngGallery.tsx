@@ -91,6 +91,46 @@ export function VngGallery() {
     }
     return { monument, projection, collection, desk }
   }, [])
+  // Filename-labelled "carousel picture sub" belongs to the existing small
+  // ultrawide, NOT the projector. The main projector retains the photo reel until native clip import is verified.
+  const secondary = useRef({ index: -1, since: 0, advance: (_t: number) => {} })
+  useEffect(() => {
+    const files = ["IMJ_1207.JPG", "IMJ_1899.JPG", "IMJ_2384.jpg", "IMJ_3619.jpg", "IMJ_3882.jpg", "KHOI0179.jpg", "KHOI0181.jpg", "KHOI0345.jpg", "KHOI0373.jpg", "KHOI0665.jpg", "KHOI1549.jpg", "KHOI1551.jpg"]
+    let display: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> | null = null
+    assets.collection.group.traverse(obj => {
+      const mesh = obj as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>
+      if (mesh.isMesh && mesh.userData.itemId === 'ultrawide-monitor' && mesh.geometry.type === 'PlaneGeometry') display = mesh
+    })
+    if (!display) return
+    const material = (display as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>).material
+    const previous = { map: material.map, emissiveMap: material.emissiveMap }
+    const canvas = document.createElement('canvas'); canvas.width = 1808; canvas.height = 720
+    const context = canvas.getContext('2d')!
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8
+    let closed = false, image: HTMLImageElement | null = null, loading = false
+    secondary.current.advance = (time: number) => {
+      if (loading || (secondary.current.index >= 0 && time-secondary.current.since < 5.5)) return
+      secondary.current.since = time; loading = true
+      const index = (secondary.current.index+1)%files.length
+      image = new Image(); image.decoding = 'async'
+      image.onload = () => {
+        if (closed || !image) return
+        context.fillStyle = '#030609'; context.fillRect(0,0,1808,720)
+        const fit = Math.min(1808/image.naturalWidth,720/image.naturalHeight)
+        const w=image.naturalWidth*fit,h=image.naturalHeight*fit
+        context.drawImage(image,(1808-w)/2,(720-h)/2,w,h)
+        texture.needsUpdate=true; material.map=material.emissiveMap=texture; material.needsUpdate=true
+        secondary.current.index=index; loading=false; image.onload=null; image=null
+      }
+      image.onerror=()=>{loading=false; image=null}
+      image.src='./assets/media/vng-secondary/'+files[index]
+    }
+    return () => {
+      closed=true; secondary.current.advance=()=>{}
+      if(image){image.onload=image.onerror=null;image.removeAttribute('src')}
+      material.map=previous.map;material.emissiveMap=previous.emissiveMap;material.needsUpdate=true;texture.dispose()
+    }
+  }, [assets])
   const slide = useRef<ProjectorSlideId>(0)
   const lastAdvanceRef = useRef(0)
   const slideCanvas = useMemo(() => {
@@ -217,6 +257,7 @@ export function VngGallery() {
     // meshes remain available to the scene / UEH reality rewrite.
     const dist = Math.hypot(player.pos.x - 20, player.pos.z + 40)
     if (dist < 35) {
+      secondary.current.advance(t)
       assets.collection.update(t)
       if (lastAdvanceRef.current < 0) lastAdvanceRef.current = t
       else if (t - lastAdvanceRef.current >= 4.5) {

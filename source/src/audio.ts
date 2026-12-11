@@ -1,13 +1,11 @@
+import {voice} from './voice'
 import * as THREE from 'three'
 import { useStore } from './store'
 
-const pianoFiles = import.meta.glob('./assets/piano/*.mp3', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>
-
-const NOTE_OFFSET: Record<string, number> = { C: 0, Ds: 3, Fs: 6, A: 9 }
+const pianoFiles: Record<string,string> = Object.fromEntries(
+  [2,3,4,5,6].flatMap(o=>['C','Gb'].map(n=>[`${n}${o}`,`./assets/audio/piano/${n}${o}.mp3`]))
+)
+const NOTE_OFFSET: Record<string,number> = { C:0, Gb:6 }
 
 export interface Bus {
   id: string
@@ -20,7 +18,6 @@ export interface Bus {
   dist: number
 }
 
-const rand = (a: number, b: number) => a + Math.random() * (b - a)
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 
 class AudioEngine {
@@ -35,6 +32,9 @@ class AudioEngine {
   buses = new Map<string, Bus>()
   samples: { midi: number; buf: AudioBuffer }[] = []
   pianoReady = false
+  private bank = new Map<string,Promise<AudioBuffer>>()
+  private loops = new Set<string>()
+  private readyBank: Promise<unknown> = Promise.resolve()
   kicks: number[] = []
   get bpm() {
     return this.beat.bpm
@@ -76,11 +76,10 @@ class AudioEngine {
     this.reverbSend.connect(this.reverb)
     this.sfx.connect(this.reverbSend)
 
-    // noise buffer
-    const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-    const d = nb.getChannelData(0)
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    this.noise = nb
+    // A silent placeholder is never played: all beds wait for decoded recordings.
+    this.noise = ctx.createBuffer(1, 1, ctx.sampleRate)
+    this.readyBank = Promise.all(['ui-click','ui-open','ui-confirm','ambience','ping','zap','whoosh','progress','movement','orb-hum','rain'].map(id=>this.getSample(id).catch(()=>null)))
+    void this.getSample('rain').then(buffer=>{this.noise=buffer}).catch(()=>{})
 
     void this.loadPiano()
   }
@@ -115,7 +114,7 @@ class AudioEngine {
     await Promise.all(
       entries.map(async ([path, url]) => {
         try {
-          const m = path.match(/\/([A-Za-z]+)(\d)\.mp3$/)
+          const m = path.match(/^([A-Za-z]+)(\d)$/)
           if (!m) return
           const midi = 12 * (parseInt(m[2]) + 1) + NOTE_OFFSET[m[1]]
           const res = await fetch(url)
@@ -144,12 +143,14 @@ class AudioEngine {
         /* ignore */
       }
     }
+    await this.readyBank
     if (this.started) return
     this.started = true
     this.startAmbient()
   }
 
   setMuted(m: boolean) {
+    voice.setMuted(m)
     if (!this.prepared) return
     this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.08)
   }
@@ -233,338 +234,162 @@ class AudioEngine {
   }
 
   // ---------- Primitive tạo âm ----------
-  tone(dest: AudioNode, type: OscillatorType, f0: number, f1: number, dur: number, vol: number, when = this.ctx.currentTime, attack = 0.005) {
-    const ctx = this.ctx
-    const o = ctx.createOscillator()
-    const g = ctx.createGain()
-    o.type = type
-    o.frequency.setValueAtTime(f0, when)
-    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), when + dur)
-    g.gain.setValueAtTime(0.0001, when)
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + attack)
-    g.gain.exponentialRampToValueAtTime(0.0001, when + dur)
-    o.connect(g).connect(dest)
-    o.start(when)
-    o.stop(when + dur + 0.05)
+  tone(dest: AudioNode, _type: OscillatorType, f0: number, f1: number, dur: number, vol: number, when = this.ctx.currentTime, attack = 0.005) {
+    if (!this.samples.length) return
+    const midi=69+12*Math.log2(Math.max(1,f0)/440)
+    const best=this.samples.reduce((a,b)=>Math.abs(a.midi-midi)<Math.abs(b.midi-midi)?a:b)
+    const source=this.ctx.createBufferSource(),gain=this.ctx.createGain()
+    source.buffer=best.buf;source.playbackRate.value=Math.pow(2,(midi-best.midi)/12)
+    const at=Math.max(this.ctx.currentTime,when)
+    source.playbackRate.setValueAtTime(Math.pow(2,(midi-best.midi)/12),at)
+    if(f1!==f0)source.playbackRate.exponentialRampToValueAtTime(Math.max(.01,Math.pow(2,(midi-best.midi)/12)*f1/f0),at+dur)
+    gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(Math.max(.0002,vol),at+Math.max(.005,attack))
+    gain.gain.setTargetAtTime(.0001,at+Math.max(.015,dur),.07)
+    source.connect(gain).connect(dest);source.start(at);source.stop(at+dur+.65)
+    source.onended=()=>{source.disconnect();gain.disconnect()}
+
   }
 
-  noiseBurst(dest: AudioNode, dur: number, ftype: BiquadFilterType, freq: number, q: number, vol: number, when = this.ctx.currentTime, freqEnd?: number) {
-    const ctx = this.ctx
-    const s = ctx.createBufferSource()
-    s.buffer = this.noise
-    const f = ctx.createBiquadFilter()
-    f.type = ftype
-    f.frequency.setValueAtTime(freq, when)
-    if (freqEnd) f.frequency.exponentialRampToValueAtTime(freqEnd, when + dur)
-    f.Q.value = q
-    const g = ctx.createGain()
-    g.gain.setValueAtTime(0.0001, when)
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + Math.min(0.01, dur / 3))
-    g.gain.exponentialRampToValueAtTime(0.0001, when + dur)
-    s.connect(f).connect(g).connect(dest)
-    s.start(when, rand(0, 1.5))
-    s.stop(when + dur + 0.05)
+  noiseBurst(dest: AudioNode, dur: number, _ftype: BiquadFilterType, freq: number, _q: number, vol: number, when = this.ctx.currentTime, _freqEnd?: number) {
+    this.sample(freq>4000?'ui-click':'movement',dest,vol,when,Math.min(1.5,Math.max(.04,dur)))
+  }
+
+  getSample(id:string):Promise<AudioBuffer> {
+    this.prepare()
+    if(!this.bank.has(id))this.bank.set(id,fetch(`./assets/audio/sfx/${id}.ogg`).then(response=>{if(!response.ok)throw Error(`Sound ${id}: ${response.status}`);return response.arrayBuffer()}).then(bytes=>this.ctx.decodeAudioData(bytes)).catch(error=>{this.bank.delete(id);throw error}))
+    return this.bank.get(id)!
+  }
+  sample(id:string,destination:AudioNode,volume=.2,when=this.ctx.currentTime,duration?:number,rate=1){
+    const requested=this.ctx.currentTime
+    void this.getSample(id).then(buffer=>{
+      if(this.ctx.currentTime-requested>1&&when<=requested)return
+      const source=this.ctx.createBufferSource(),gain=this.ctx.createGain(),at=Math.max(this.ctx.currentTime,when)
+      source.buffer=buffer;source.playbackRate.value=rate
+      const length=Math.min(duration??buffer.duration/rate,buffer.duration/rate)
+      gain.gain.setValueAtTime(volume,at);gain.gain.setTargetAtTime(.0001,at+Math.max(.005,length-.035),.012)
+      source.connect(gain).connect(destination);source.start(at);source.stop(at+length+.05)
+      source.onended=()=>{source.disconnect();gain.disconnect()}
+    }).catch(()=>{})
+  }
+  private loopSample(id:string,destination:AudioNode,volume:number,key:string){
+    if(this.loops.has(key))return;this.loops.add(key)
+    void this.getSample(id).then(buffer=>{
+      const source=this.ctx.createBufferSource(),gain=this.ctx.createGain();source.buffer=buffer;source.loop=true
+      gain.gain.setValueAtTime(0,this.ctx.currentTime);gain.gain.setTargetAtTime(volume,this.ctx.currentTime,1.8)
+      source.connect(gain).connect(destination);source.start()
+    }).catch(()=>this.loops.delete(key))
   }
 
   // ---------- Piano ----------
   playPiano(bus: Bus, midi: number, vel: number, when: number, dur: number) {
     if (!this.started) return
-    // Original ZIP has no piano MP3 assets; the single-file HTML already
-    // provides this physically spatialized, synthesized fallback.
-    if (!this.pianoReady) {
-      const whenSafe = Math.max(this.ctx.currentTime, when ?? this.ctx.currentTime)
-      const freq = 440 * Math.pow(2, (midi - 69) / 12)
-      const ctx = this.ctx
-      const gain = ctx.createGain()
-      gain.gain.setValueAtTime(0.0001, whenSafe)
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, (vel ?? 0.55) * 0.24), whenSafe + 0.012)
-      gain.gain.exponentialRampToValueAtTime(0.0001, whenSafe + Math.max(0.35, dur ?? 0.9) * 1.7)
-      gain.connect(bus.input)
-      for (const [harmonic, amplitude] of [[1, 1], [2, 0.28], [3, 0.13]]) {
-        const osc = ctx.createOscillator()
-        osc.type = 'sine'
-        osc.frequency.value = freq * harmonic
-        const g = ctx.createGain()
-        g.gain.value = amplitude
-        osc.connect(g).connect(gain)
-        osc.start(whenSafe)
-        osc.stop(whenSafe + Math.max(0.45, dur ?? 0.9) * 1.75 + 0.04)
-      }
-      return
-    }
-    let best = this.samples[0]
-    let bd = 999
-    for (const s of this.samples) {
-      const d = Math.abs(s.midi - midi)
-      if (d < bd) {
-        bd = d
-        best = s
-      }
-    }
-    const ctx = this.ctx
-    const src = ctx.createBufferSource()
-    src.buffer = best.buf
-    src.playbackRate.value = Math.pow(2, (midi - best.midi) / 12)
-    const g = ctx.createGain()
-    const v = Math.pow(THREE.MathUtils.clamp(vel, 0.05, 1), 1.4)
-    g.gain.setValueAtTime(v * 1.5, when)
-    const rel = when + Math.max(0.2, dur)
-    g.gain.setValueAtTime(v * 1.5, rel)
-    g.gain.setTargetAtTime(0, rel, 0.35)
-    src.connect(g).connect(bus.input)
-    src.start(when)
-    src.stop(rel + 2.5)
+    if (!this.pianoReady) return // Local recorded bank is still decoding; never fake a piano.
+    const frequency=mtof(midi)
+    this.tone(bus.input,'sine',frequency,frequency,dur,Math.pow(THREE.MathUtils.clamp(vel,.05,1),1.4)*1.3,when)
+
   }
 
   // ---------- Ambient vũ trụ ----------
   private startAmbient() {
-    if (this.ambientStarted) return
-    this.ambientStarted = true
-    const ctx = this.ctx
-    const bed = ctx.createGain()
-    bed.gain.value = 0
-    bed.gain.setTargetAtTime(0.5, ctx.currentTime, 2.5)
-    const lp = ctx.createBiquadFilter()
-    lp.type = 'lowpass'
-    lp.frequency.value = 700
-    const lfoF = ctx.createOscillator()
-    lfoF.frequency.value = 0.04
-    const lfoFG = ctx.createGain()
-    lfoFG.gain.value = 320
-    lfoF.connect(lfoFG).connect(lp.frequency)
-    lfoF.start()
-    lp.connect(bed)
-    bed.connect(this.master)
-    const send = ctx.createGain()
-    send.gain.value = 0.7
-    bed.connect(send).connect(this.reverbSend)
-
-    const freqs = [55, 82.41, 110, 164.81, 220, 277.18]
-    freqs.forEach((f, i) => {
-      const o = ctx.createOscillator()
-      o.type = i % 2 ? 'sine' : 'triangle'
-      o.frequency.value = f
-      o.detune.value = rand(-8, 8)
-      const g = ctx.createGain()
-      g.gain.value = 0.07
-      const lfo = ctx.createOscillator()
-      lfo.frequency.value = rand(0.03, 0.09)
-      const lg = ctx.createGain()
-      lg.gain.value = 0.05
-      lfo.connect(lg).connect(g.gain)
-      lfo.start()
-      o.connect(g).connect(lp)
-      o.start()
-    })
-    // gió vũ trụ
-    const ns = ctx.createBufferSource()
-    ns.buffer = this.noise
-    ns.loop = true
-    const nf = ctx.createBiquadFilter()
-    nf.type = 'lowpass'
-    nf.frequency.value = 260
-    const ng = ctx.createGain()
-    ng.gain.value = 0.12
-    ns.connect(nf).connect(ng).connect(bed)
-    ns.start()
-
-    // chuông pha lê ngẫu nhiên
-    const scale = [74, 76, 78, 81, 83, 86, 88, 90, 93]
-    const bell = () => {
-      if (ctx.state === 'running') {
-        const m = scale[Math.floor(Math.random() * scale.length)]
-        const f = mtof(m)
-        const g = ctx.createGain()
-        g.gain.value = 0.05
-        g.connect(this.master)
-        const sd = ctx.createGain()
-        sd.gain.value = 1.4
-        g.connect(sd).connect(this.reverbSend)
-        this.tone(g, 'sine', f, f, 4.5, 0.6, ctx.currentTime, 0.02)
-        this.tone(g, 'sine', f * 2.76, f * 2.76, 2.2, 0.15, ctx.currentTime, 0.02)
-      }
-      window.setTimeout(bell, rand(4500, 11000))
-    }
-    window.setTimeout(bell, 3000)
+    if(this.ambientStarted)return
+    this.ambientStarted=true
+    this.loopSample('ambience',this.master,.12,'island-ambience')
   }
 
   // ---------- SFX ----------
   step() {
     if (!this.started) return
-    this.noiseBurst(this.sfx, 0.08, 'bandpass', rand(200, 300), 1.1, 0.05)
-    this.tone(this.sfx, 'sine', 95, 48, 0.1, 0.07)
+    this.sample('movement',this.sfx,.045,undefined,.09,.84)
   }
   uiClick() {
     if (!this.started) return
-    this.tone(this.sfx, 'sine', 1200, 1800, 0.07, 0.07)
+    this.sample('ui-click',this.sfx,.16)
   }
   uiOpen() {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(this.sfx, 'sine', 660, 660, 0.4, 0.07, t)
-    this.tone(this.sfx, 'sine', 990, 990, 0.5, 0.06, t + 0.07)
-    this.tone(this.sfx, 'sine', 1320, 1320, 0.6, 0.05, t + 0.14)
+    this.sample('ui-open',this.sfx,.19)
   }
   jump() {
     if (!this.started) return
-    this.tone(this.sfx, 'sine', 180, 420, 0.25, 0.05)
+    this.sample('whoosh',this.sfx,.08,undefined,.36,1.2)
   }
   land() {
     if (!this.started) return
-    this.noiseBurst(this.sfx, 0.14, 'lowpass', 500, 0.8, 0.12)
-    this.tone(this.sfx, 'sine', 80, 40, 0.18, 0.12)
+    this.sample('movement',this.sfx,.13,undefined,.2,.7)
   }
   cubeClick(bus: Bus, pitch = 1) {
     if (!this.started) return
-    this.noiseBurst(bus.input, 0.045, 'bandpass', 2600 * pitch, 2, 0.35)
-    this.tone(bus.input, 'triangle', 520 * pitch, 380 * pitch, 0.06, 0.18)
+    this.sample('ui-click',bus.input,.3,undefined,.12,pitch)
   }
   cubeWin(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    ;[72, 76, 79, 84, 88].forEach((m, i) => this.tone(bus.input, 'sine', mtof(m), mtof(m), 1.6, 0.18, t + i * 0.08))
+    this.sample('ui-confirm',bus.input,.38)
   }
   orbCharge(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sawtooth', 60, 800, 1.1, 0.25, t, 0.4)
-    this.noiseBurst(bus.input, 1.1, 'bandpass', 300, 2, 0.3, t, 5000)
-    this.tone(bus.input, 'sine', 55, 30, 2.2, 0.8, t + 1.05)
-    this.noiseBurst(bus.input, 1.8, 'lowpass', 900, 0.6, 0.7, t + 1.05, 80)
-    for (let i = 0; i < 6; i++) this.zap(bus, t + 1.1 + i * 0.12)
+    this.sample('progress',bus.input,.3)
   }
   zap(bus: Bus, when = this.ctx.currentTime) {
     if (!this.started) return
-    this.tone(bus.input, 'sawtooth', rand(1500, 3200), rand(60, 200), rand(0.08, 0.2), 0.12, when)
-    this.noiseBurst(bus.input, 0.1, 'highpass', 3500, 0.7, 0.2, when)
+    this.sample('zap',bus.input,.14,when)
   }
   orbHum(bus: Bus) {
-    if (!this.started) return
-    const ctx = this.ctx
-    ;[48, 72.1, 96.3].forEach((f, i) => {
-      const o = ctx.createOscillator()
-      o.type = i === 0 ? 'sine' : 'triangle'
-      o.frequency.value = f
-      const g = ctx.createGain()
-      g.gain.value = i === 0 ? 0.5 : 0.18
-      const lfo = ctx.createOscillator()
-      lfo.frequency.value = 0.2 + i * 0.13
-      const lg = ctx.createGain()
-      lg.gain.value = 0.12
-      lfo.connect(lg).connect(g.gain)
-      lfo.start()
-      o.connect(g).connect(bus.input)
-      o.start()
-    })
+    if(this.started)this.loopSample('orb-hum',bus.input,.18,'orb-'+bus.id)
   }
   servo(bus: Bus, dur = 0.8) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    const f = ctx_rand(this)
-    this.tone(bus.input, 'sawtooth', f, f * 1.8, dur, 0.18, t, 0.1)
-    this.noiseBurst(bus.input, dur, 'bandpass', 900, 3, 0.18, t, 1800)
-    this.tone(bus.input, 'square', f / 2, f, dur * 0.8, 0.07, t, 0.1)
+    this.sample('movement',bus.input,.22,undefined,dur)
   }
   robotBoom(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sine', 90, 35, 0.9, 0.8, t)
-    this.noiseBurst(bus.input, 0.5, 'lowpass', 600, 0.7, 0.5, t, 80)
+    this.sample('zap',bus.input,.4,undefined,1.8,.65)
   }
   laserSweep(bus: Bus, dur = 2.0) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sawtooth', 110, 440, dur, 0.14, t, 0.15)
-    this.tone(bus.input, 'sine', 330, 880, dur, 0.09, t, 0.2)
-    this.noiseBurst(bus.input, dur, 'bandpass', 1200, 3.2, 0.16, t, 3600)
+    this.sample('whoosh',bus.input,.32,undefined,dur)
   }
   materializeChime(bus: Bus, pitch = 1) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    ;[60, 67, 72, 76].forEach((m, i) => {
-      const f = mtof(m) * pitch
-      this.tone(bus.input, 'triangle', f, f, 1.3, 0.14, t + i * 0.06, 0.01)
-    })
+    this.sample('ping',bus.input,.3,undefined,undefined,pitch)
   }
   retractSweep(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sawtooth', 520, 95, 0.9, 0.16, t, 0.04)
-    this.noiseBurst(bus.input, 0.8, 'bandpass', 2400, 2.0, 0.14, t, 380)
+    this.sample('whoosh',bus.input,.22,undefined,1,.75)
   }
   newbotDash(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sawtooth', 260, 95, 0.24, 0.22, t, 0.005)
-    this.noiseBurst(bus.input, 0.18, 'bandpass', 1800, 1.4, 0.3, t, 400)
-    this.tone(bus.input, 'sine', 130, 45, 0.35, 0.5, t + 0.18, 0.004)
-    this.noiseBurst(bus.input, 0.14, 'highpass', 2400, 0.8, 0.25, t + 0.18)
+    this.sample('whoosh',bus.input,.3)
   }
   newbotShield(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sine', 180, 540, 0.75, 0.2, t, 0.05)
-    this.tone(bus.input, 'triangle', 360, 720, 0.65, 0.12, t + 0.05, 0.05)
+    this.sample('ui-open',bus.input,.3)
   }
   pixelSlash(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.noiseBurst(bus.input, 0.09, 'bandpass', 2400, 1.5, 0.28, t, 700)
-    this.tone(bus.input, 'square', 480, 140, 0.11, 0.12, t, 0.002)
+    this.sample('zap',bus.input,.18,undefined,.3,1.2)
   }
   pixelLoot(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'square', 987.77, 987.77, 0.09, 0.08, t, 0.002)
-    this.tone(bus.input, 'square', 1318.51, 1318.51, 0.22, 0.09, t + 0.08, 0.002)
+    this.sample('ui-confirm',bus.input,.25)
   }
   pixelBoss(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sawtooth', 110, 55, 0.65, 0.22, t, 0.02)
-    this.noiseBurst(bus.input, 0.45, 'lowpass', 700, 0.8, 0.35, t, 120)
+    this.sample('zap',bus.input,.35,undefined,1,.55)
   }
   ping(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    ;[0, 0.28, 0.56].forEach((d, i) => {
-      this.tone(bus.input, 'sine', 880 * (i + 1) * 0.75, 880 * (i + 1) * 0.75, 2.2, 0.3 / (i + 1), t + d)
-      this.tone(bus.input, 'sine', 1320, 1320, 1.6, 0.12, t + d)
-    })
+    this.sample('ping',bus.input,.3)
   }
   confetti(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.noiseBurst(bus.input, 0.12, 'lowpass', 1200, 0.7, 0.9, t, 200)
-    this.noiseBurst(bus.input, 0.9, 'highpass', 4000, 0.5, 0.25, t + 0.05)
+    this.sample('ui-confirm',bus.input,.3)
   }
   stageHit(bus: Bus) {
     if (!this.started) return
-    const t = this.ctx.currentTime
-    this.tone(bus.input, 'sine', 200, 40, 0.5, 0.7, t)
-    this.noiseBurst(bus.input, 0.4, 'highpass', 6000, 0.6, 0.3, t)
+    this.sample('movement',bus.input,.4,undefined,.5,.6)
   }
 
-  speak(text: string) {
-    try {
-      const synth = window.speechSynthesis
-      if (!synth) return
-      synth.cancel()
-      const u = new SpeechSynthesisUtterance(text)
-      const voices = synth.getVoices()
-      const vi = voices.find((v) => v.lang.toLowerCase().startsWith('vi'))
-      if (vi) {
-        u.voice = vi
-        u.lang = vi.lang
-      } else u.lang = 'vi-VN'
-      u.pitch = 0.35
-      u.rate = 0.88
-      u.volume = 0.8
-      synth.speak(u)
-    } catch {
-      /* ignore */
-    }
-  }
+  speak(_text: string) { voice.request('welcome-island') }
 
   // ---------- Beat sân khấu ----------
   isBeatOn() {
@@ -649,22 +474,7 @@ class AudioEngine {
       c.forEach((m) => {
         const f = mtof(m)
         const t = sc.nextChord
-        ;[-7, 7].forEach((det) => {
-          const o = this.ctx.createOscillator()
-          o.type = 'sawtooth'
-          o.frequency.value = f
-          o.detune.value = det
-          const lp = this.ctx.createBiquadFilter()
-          lp.type = 'lowpass'
-          lp.frequency.value = 900
-          const g = this.ctx.createGain()
-          g.gain.setValueAtTime(0.0001, t)
-          g.gain.linearRampToValueAtTime(0.045, t + 2)
-          g.gain.linearRampToValueAtTime(0.0001, t + 7.5)
-          o.connect(lp).connect(g).connect(dest)
-          o.start(t)
-          o.stop(t + 7.6)
-        })
+        this.tone(dest,'sine',f,f,7.5,.07,t,2)
       })
       sc.chord++
       sc.nextChord += 6
@@ -679,9 +489,5 @@ class AudioEngine {
   }
 }
 
-function ctx_rand(a: AudioEngine) {
-  void a
-  return rand(90, 150)
-}
 
 export const audio = new AudioEngine()

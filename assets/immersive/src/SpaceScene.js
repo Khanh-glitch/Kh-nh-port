@@ -911,16 +911,20 @@ export default function SpaceScene() {
         // The original physical display meshes now show project photography,
         // readable credits and destination readiness. The floodlight stays a light.
         const interactiveScreens = [];
-        let cabinInstruments=null;
+        let cabinInstruments=null,smoothGuideGain=1,smoothSkyGain=1,downPoint=null;
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
+        const onCabinDown = event => { if (event.button === 0) downPoint = [event.clientX, event.clientY]; };
         const onScreenClick = event => {
             if (!introCompleted || event.button !== 0) return;
+            const dragged = downPoint ? Math.hypot(event.clientX - downPoint[0], event.clientY - downPoint[1]) > 8 : false;
+            downPoint = null;
             if(cabinInstruments?.tourClick(event,camera,renderer.domElement))return;
+            if(dragged)return;
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
-            const key=screenRaycaster.intersectObjects(cabinInstruments?.keys??[],false)[0];
+            const key=screenRaycaster.intersectObjects(cabinInstruments?.targets??[],false)[0];
             if(key){event.preventDefault();event.stopImmediatePropagation();cabinInstruments.activate(key.object);return;}
             const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
@@ -934,16 +938,17 @@ export default function SpaceScene() {
             screenRaycaster.setFromCamera(screenPointer,camera);
             const guideHit=cabinInstruments.tourHover(event,camera,renderer.domElement);
             if(guideHit){cabinInstruments.hover(null);renderer.domElement.style.cursor=guideHit==='button'?'pointer':'default';return;}
-            const key=screenRaycaster.intersectObjects(cabinInstruments.keys,false)[0]?.object;
+            const key=screenRaycaster.intersectObjects(cabinInstruments.targets,false)[0]?.object;
             cabinInstruments.hover(key??null);renderer.domElement.style.cursor=key?'pointer':'default';
         };
-        const leaveCabinKeys=()=>cabinInstruments?.hover(null);
+        const leaveCabinKeys=()=>{downPoint=null;cabinInstruments?.hover(null);};
+        renderer.domElement.addEventListener('pointerdown',onCabinDown);
         renderer.domElement.addEventListener('pointermove',onCabinHover);
         renderer.domElement.addEventListener('pointerleave',leaveCabinKeys);
         renderer.domElement.addEventListener('click',onScreenClick,true);
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
-        const readingView = createReadingView(camera,screens,dockPosition,dockLook);
+        const readingView = createReadingView(camera,screens,dockPosition,dockLook,()=>cabinInstruments?.targets||[]);
         const lookTarget = new THREE.Vector3();
         // The visitor sits in the pilot seat from the very first frame, so the
         // whole assembly is watched from inside the cabin. The head turns toward
@@ -1110,7 +1115,7 @@ export default function SpaceScene() {
             animateCockpit(t, dt, assemblyDt);
             cabinInstruments?.update(performance.now(),f.reduced);
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
-            const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
+            const readingBlend = readingView.update(f,assemblyDt,introCompleted,size.w,size.h);
             if (introCompleted) {
                 camera.rotation.x += (-f.lookY * .028 + Math.sin(t * 47.3) * shake)*(1-readingBlend);
                 camera.rotation.y += (-f.lookX * .05 + Math.sin(t * 59.1 + 1.7) * shake)*(1-readingBlend);
@@ -1145,20 +1150,24 @@ export default function SpaceScene() {
             pivot.worldToLocal(camObj);
             try {
                 camera.updateMatrixWorld();
-                // Focus actual architecture lighting, never place a black
-                // sheet over the screen or touch project/video visibility.
-                const guideGain=cabinInstruments?.touring?.42:1;
+                // Smoothly ease actual cabin architecture lighting during onboarding
+                // like theatre house lights — zero abrupt pop, zero dark cover over glass.
+                const targetGuide=cabinInstruments?.touring?.82:1;
+                const targetSky=cabinInstruments?.touring?.85:1;
+                const easeLight=f.reduced?1:1-Math.exp(-6.5*Math.min(dt,.05));
+                smoothGuideGain+=(targetGuide-smoothGuideGain)*easeLight;
+                smoothSkyGain+=(targetSky-smoothSkyGain)*easeLight;
                 for(const light of cockpitRoot.children.filter(o=>o.isLight&&introCompleted)){
                     light.userData.guideBaseIntensity??=light.intensity;
-                    light.intensity=light.userData.guideBaseIntensity*guideGain;
+                    light.intensity=light.userData.guideBaseIntensity*smoothGuideGain;
                 }
-                skyMesh.material.uniforms.uGuideGain.value=cabinInstruments?.touring?.3:1;
+                skyMesh.material.uniforms.uGuideGain.value=smoothSkyGain;
                 displays.frameGuide(camera,size.w,size.h);
-                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
                 renderer.render(scene, camera);
                 frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
                 frameGpu.flush();
                 displays.project(camera,size.w,size.h,introCompleted,f.warp);
+                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
             }
             catch (error) {
                 rendererFailed = true;
@@ -1242,6 +1251,7 @@ export default function SpaceScene() {
             renderer.domElement.removeEventListener('click', onScreenClick, true);
             window.removeEventListener('resize', resize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
+            renderer.domElement.removeEventListener('pointerdown',onCabinDown);
             renderer.domElement.removeEventListener('pointermove',onCabinHover);
             renderer.domElement.removeEventListener('pointerleave',leaveCabinKeys);
             cabinInstruments?.dispose();

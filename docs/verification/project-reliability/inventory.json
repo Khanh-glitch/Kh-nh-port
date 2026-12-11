@@ -1,0 +1,610 @@
+{
+  "catalogCount": 26,
+  "islandCount": 26,
+  "missingOnIsland": [],
+  "githubChecks": [
+    {
+      "repo": "Khanh-glitch/RIPPLE",
+      "public": true,
+      "url": "https://github.com/Khanh-glitch/RIPPLE",
+      "defaultBranch": "main"
+    },
+    {
+      "repo": "Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+      "public": true,
+      "url": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+      "defaultBranch": "main"
+    },
+    {
+      "repo": "Khanh-glitch/APEX-CHAOS-SHOWCASE",
+      "public": true,
+      "url": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+      "defaultBranch": "main"
+    },
+    {
+      "repo": "Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "public": true,
+      "url": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "defaultBranch": "main"
+    }
+  ],
+  "sharedDriveEvidence": [
+    {
+      "driveId": "1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG",
+      "projects": [
+        "heroes-assemble-cinematic",
+        "heroes-assemble"
+      ]
+    },
+    {
+      "driveId": "1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko",
+      "projects": [
+        "war-remnants-documentary",
+        "thanh-am-cua-hoa-binh"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "que-qua-quao",
+      "name": "Que Quá Quao",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "ripple",
+      "name": "RIPPLE",
+      "zone": "robot",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": "ripple",
+      "source": "https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md",
+      "live": "https://ripple-five-xi.vercel.app/",
+      "gaps": []
+    },
+    {
+      "id": "heroes-assemble-cinematic",
+      "name": "HEROES ASSEMBLE Cinematic Trailer",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 0,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view",
+      "live": null,
+      "gaps": [
+        "đóng góp cụ thể"
+      ]
+    },
+    {
+      "id": "mot-chut-yeu-thuong-3",
+      "name": "Một Chút Yêu Thương 3",
+      "zone": "stage",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://plo.vn/mot-chut-yeu-thuong-lan-3-thap-sang-niem-tin-cho-nan-nhan-tai-nan-giao-thong-post890553.html",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "heroes-assemble",
+      "name": "Heroes Assemble",
+      "zone": "robot",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": "heroes",
+      "source": "https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "scammaze-cinematic",
+      "name": "SCAMMAZE Cinematic Trailer",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 0,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1DwwedjkDo5SOYvS_CAh1V-DJAe8lssAX/view",
+      "live": null,
+      "gaps": [
+        "đóng góp cụ thể"
+      ]
+    },
+    {
+      "id": "mathpath",
+      "name": "MathPath",
+      "zone": "products",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://mathpath.mencan308.workers.dev/",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "neu-ngay-mai",
+      "name": "Nếu Ngày Mai",
+      "zone": "piano",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "get-downtown-2023",
+      "name": "GET DOWNTOWN 2023",
+      "zone": "stage",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "ai-event-visual-research",
+      "name": "Nghiên cứu AI & hình ảnh quảng bá sự kiện",
+      "zone": "rubik",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": false,
+      "localReadme": null,
+      "source": null,
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "apex-chaos",
+      "name": "APEX CHAOS",
+      "zone": "robot",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": "apex",
+      "source": "https://apex-chaos.pages.dev/",
+      "live": "https://apex-chaos.pages.dev/",
+      "gaps": []
+    },
+    {
+      "id": "china-town",
+      "name": "China Town",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "eventflow",
+      "name": "EventFlow",
+      "zone": "products",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": false,
+      "localReadme": null,
+      "source": null,
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "mua-ha-thu-18",
+      "name": "Mùa Hạ Thứ 18",
+      "zone": "piano",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://www.facebook.com/reel/848691413758411",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "ban-giao-huong-xanh",
+      "name": "Bản Giao Hưởng Xanh",
+      "zone": "stage",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "advanced-math-tutoring",
+      "name": "Advanced Mathematics Tutoring",
+      "zone": "rubik",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": false,
+      "localReadme": null,
+      "source": null,
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "ragnarok-the-last-island",
+      "name": "Ragnarok: The Last Island",
+      "zone": "robot",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": true,
+      "localReadme": "ragnarok",
+      "source": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "crowd-effect-experiment",
+      "name": "Crowd Effect Experiment",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "live-performance",
+      "name": "Biểu diễn trực tiếp",
+      "zone": "orb",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": true,
+      "localReadme": null,
+      "source": null,
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "prompt-to-play-vnggames",
+      "name": "Prompt To Play · VNGGames",
+      "zone": "vng",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 3,
+      "visual": true,
+      "localReadme": null,
+      "source": "https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "war-remnants-documentary",
+      "name": "War Remnants Documentary",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 2,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "veinora-interior-film",
+      "name": "VEINORA Interior Film",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "motivational-voiceover",
+      "name": "Motivational Voice-over",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1cvvIfw154wCIpcGK_S4fpzkUlRDmplkb/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "historical-voiceover",
+      "name": "Historical Voice-over",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": true,
+      "contributions": 1,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1uKsSNLJGACpJOpttvteuexWEZr-Oj8NH/view",
+      "live": null,
+      "gaps": []
+    },
+    {
+      "id": "bigbass-splash-ads",
+      "name": "BigBass Splash Ads",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": false,
+      "summary": true,
+      "contributions": 0,
+      "visual": false,
+      "localReadme": null,
+      "source": null,
+      "live": null,
+      "gaps": [
+        "vai trò",
+        "đóng góp cụ thể"
+      ]
+    },
+    {
+      "id": "thanh-am-cua-hoa-binh",
+      "name": "THANH ÂM CỦA HÒA BÌNH - Storytelling Vlog",
+      "zone": "cinema",
+      "islandPresent": true,
+      "role": true,
+      "summary": false,
+      "contributions": 0,
+      "visual": false,
+      "localReadme": null,
+      "source": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+      "live": null,
+      "gaps": [
+        "bối cảnh/tóm tắt",
+        "đóng góp cụ thể"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "url": "https://www.tiktok.com/@quequaquao/video/7530989283956559122",
+      "projects": [
+        "que-qua-quao"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://www.tiktok.com/@quequaquao",
+      "projects": [
+        "que-qua-quao"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RIPPLE/blob/main/README.md",
+      "projects": [
+        "ripple"
+      ],
+      "accessChecked": "repository metadata only"
+    },
+    {
+      "url": "https://ripple-five-xi.vercel.app/",
+      "projects": [
+        "ripple"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view",
+      "projects": [
+        "heroes-assemble-cinematic",
+        "heroes-assemble"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE",
+      "projects": [
+        "heroes-assemble-cinematic",
+        "heroes-assemble"
+      ],
+      "accessChecked": "repository metadata only"
+    },
+    {
+      "url": "https://plo.vn/mot-chut-yeu-thuong-lan-3-thap-sang-niem-tin-cho-nan-nhan-tai-nan-giao-thong-post890553.html",
+      "projects": [
+        "mot-chut-yeu-thuong-3"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://www.sggp.org.vn/mot-chut-yeu-thuong-xoa-diu-noi-dau-tai-nan-giao-thong-post832615.html",
+      "projects": [
+        "mot-chut-yeu-thuong-3"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1DwwedjkDo5SOYvS_CAh1V-DJAe8lssAX/view",
+      "projects": [
+        "scammaze-cinematic"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://mathpath.mencan308.workers.dev/",
+      "projects": [
+        "mathpath"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://open.spotify.com/track/2AkPSNohBGtrZMGeTtwV12",
+      "projects": [
+        "neu-ngay-mai"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=179btG24VE8",
+      "projects": [
+        "neu-ngay-mai"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+      "projects": [
+        "get-downtown-2023"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://apex-chaos.pages.dev/",
+      "projects": [
+        "apex-chaos"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE",
+      "projects": [
+        "apex-chaos"
+      ],
+      "accessChecked": "repository metadata only"
+    },
+    {
+      "url": "https://realbae.itch.io/apex-chaos",
+      "projects": [
+        "apex-chaos"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1Q8fq-i-Of1jMqeuFCPNCpLhZTatq4j4h/view",
+      "projects": [
+        "china-town"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://www.facebook.com/reel/848691413758411",
+      "projects": [
+        "mua-ha-thu-18"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm",
+      "projects": [
+        "ban-giao-huong-xanh"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND",
+      "projects": [
+        "ragnarok-the-last-island"
+      ],
+      "accessChecked": "repository metadata only"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY/view",
+      "projects": [
+        "crowd-effect-experiment"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy",
+      "projects": [
+        "prompt-to-play-vnggames"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko/view",
+      "projects": [
+        "war-remnants-documentary",
+        "thanh-am-cua-hoa-binh"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1EbOndbX6Dd3Sd7Z_jm9yjuQPM8YKiyYH/view",
+      "projects": [
+        "veinora-interior-film"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1cvvIfw154wCIpcGK_S4fpzkUlRDmplkb/view",
+      "projects": [
+        "motivational-voiceover"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    },
+    {
+      "url": "https://drive.google.com/file/d/1uKsSNLJGACpJOpttvteuexWEZr-Oj8NH/view",
+      "projects": [
+        "historical-voiceover"
+      ],
+      "accessChecked": "not permission/frame-policy verified"
+    }
+  ]
+}

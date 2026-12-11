@@ -1,3 +1,4 @@
+import {currentTrailerReference} from './editing-program.js';
 import {language,say} from './deck-locale.js';
 import {file,localWork} from './recruiter-catalog.js';
 const allowed=new Set('p hr h1 h2 h3 h4 h5 h6 a img picture source div b strong em i s del sub sup span pre code ul ol li dl dt dd blockquote details summary table thead tbody tr th td br kbd'.split(' '));
@@ -14,7 +15,7 @@ function safeHref(url){
  if(mediaURL(url))return mediaURL(url);
  if(typeof url!=='string'||!url)return null;
  if(/^#[\p{L}\p{N}_-]+$/u.test(url))return url;
- try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!/soul-of-hero\.vercel\.app|\/Khanh-glitch\/(?:APEX-CHAOS|Heroes-Assemble|Soul-of-Hero)(?:\/|$)/i.test(u.href)?u.href:null;}catch{return null;}
+ try{const u=new URL(currentTrailerReference(url));return u.protocol==='https:'&&!u.username&&!u.password&&!/soul-of-hero\.vercel\.app|\/Khanh-glitch\/(?:APEX-CHAOS|HEROES-ASSEMBLE-SHOWCASE|Heroes-Assemble|Soul-of-Hero)(?:\/|$)/i.test(u.href)?u.href:null;}catch{return null;}
 }
 export function mountReadme(root,doc){
  const create=n=>{
@@ -29,11 +30,11 @@ export function mountReadme(root,doc){
   }
   if(n.t==='img'){
    const src=mediaURL(n.src);if(!src)return document.createTextNode(n.alt??'');
-   node.src=src;node.alt=n.alt??'';node.loading='lazy';if(n.badge)node.className='mrd-doc-badge';
+   node.src=src;node.alt=n.alt??'';node.loading='eager';node.decoding='async';if(n.badge)node.className='mrd-doc-badge';
   }
   if(n.t==='source'){const src=mediaURL(n.src);if(src&&n.media){node.srcset=src;node.media=n.media;}}
   for(const k of n.children??[])node.append(create(k));
-  if(n.t==="pre"&&n.diagram){const src=mediaURL(n.diagram.src);if(src){const wrap=document.createDocumentFragment(),img=document.createElement("img");img.src=src;img.alt=n.diagram.alt??"";img.loading="lazy";wrap.append(img,node);return wrap;}}
+  if(n.t==="pre"&&n.diagram){const src=mediaURL(n.diagram.src);if(src){const wrap=document.createDocumentFragment(),img=document.createElement("img");img.src=src;img.alt=n.diagram.alt??"";img.loading="eager";img.decoding="async";wrap.append(img,node);return wrap;}}
   return node;
  };
  for(const n of doc.tree)root.append(create(n));
