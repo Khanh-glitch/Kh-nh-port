@@ -61,7 +61,7 @@ const map = JSON.parse(standalone.slice(open, standalone.indexOf('</script>', op
 const decode = name => Buffer.from(map['orbita/scene/' + name].split(',')[1], 'base64').toString('utf8')
 assert.match(decode('ShowcaseWarmup'), /cloneDrawableForPrewarm\(object\)/)
 assert.match(decode('ShowcaseWarmup'), /isLiveSdfText\(obj\)/)
-assert.equal(/!isLiveSdfText\(node\)\s*&&\s*node\.material\)\s*queue\.push\(node\)/.test(decode('Experience')), true, 'Embedded entry shader discovery must exclude live text before reading material')
+assert.match(decode('Experience'), /if \(!isLiveSdfText\(node\) && mesh\.material\) \{/, 'Embedded entry shader discovery must exclude live text before reading material; current discovery also deduplicates shared geometry/material requests')
 assert.match(decode('prewarm-materials'), /return isLiveSdfText\(node\) \? undefined : node\.clone\(false\)/)
 const reality = Buffer.from(map['orbita/reality/RealityHost'].split(',')[1], 'base64').toString('utf8')
 assert.equal(/remapPlainDrawableMaterials\(o, isolated\)/.test(reality), true, 'HEX isolation must not assign a render-pass array into live Troika Text')

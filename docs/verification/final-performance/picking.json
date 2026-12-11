@@ -1,0 +1,14 @@
+{
+  "scope": "CPU synthetic 6000 blockers / no candidate, not whole-island FPS",
+  "cases": 400,
+  "sharedAncestorUpdates": 1,
+  "emptyPicksSceneTraversals": 0,
+  "baseline": {
+    "medianMs": 0.39690199999995457,
+    "p95Ms": 0.49873999999999796
+  },
+  "current": {
+    "medianMs": 0.0069100000000617,
+    "p95Ms": 0.06272500000000036
+  }
+}

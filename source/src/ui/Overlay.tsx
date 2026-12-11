@@ -161,6 +161,8 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     let lastAssemblyProgress = started
     let mostParts = 0
     let mostAssemblyTime = 0
+    let lastIslandProgress = performance.now()
+    let islandMilestone = ''
     let islandMountRaf = 0
     let islandIdle = 0
     let islandTimer = 0
@@ -256,6 +258,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
           const paused = Math.max(0, now - hiddenAt)
           started += paused
           lastAssemblyProgress += paused
+          lastIslandProgress += paused
           if (islandRequestedAt.current) islandRequestedAt.current += paused
           if (recoveryDismissedUntil.current) recoveryDismissedUntil.current += paused
           hiddenAt = 0
@@ -287,6 +290,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         __orbitaExhibitPrep?:{mounted:number;total:number}
         __orbitaSkyBake?:{status:string;done:number;total:number}
         __orbitaHexShaderPrep?:{setupStatus:string}
+        __orbitaHexWarmSetup?:{phase:string;remaining?:number}
         __orbitaEntryShaders?:{status:string;preparedObjects:number;totalObjects:number}
         __orbitaIslandFirstPaint?:{status:string;goodFrames?:number}
       }
@@ -296,6 +300,11 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const exhibitFraction=exhibits?bounded(exhibits.mounted/exhibits.total):0
       const skyFraction=sky?.status==='ready'?1:sky?bounded(sky.done/(sky.total+1)):0
       const setupReady=prep.__orbitaHexShaderPrep?.setupStatus==='ready'
+      // A timer is not evidence of failure. Real advancing CPU/GPU work
+      // resets the stall clock, even when the rounded percent has not moved.
+      const milestone=[exhibits?.mounted,sky?.status,sky?.done,prep.__orbitaHexWarmSetup?.phase,
+        prep.__orbitaHexWarmSetup?.remaining,shaders?.status,shaders?.preparedObjects,paint?.status].join('|')
+      if(milestone!==islandMilestone){islandMilestone=milestone;lastIslandProgress=now;setIslandTrouble(false)}
       const shaderFraction=shaders?.status==='ready'?1:
         shaders?.totalObjects?bounded(shaders.preparedObjects/shaders.totalObjects):
         paint?.status==='preparing-visible-quality'||paint?.status==='confirming-visible-quality'||islandRendered?1:0
@@ -308,7 +317,12 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       const progress=ready?100:Math.floor(completedProgress.current)
       const language=entryLanguageRef.current
       const stage=ready?entryText(language,'Sẵn sàng','Ready'):!shipRendered?entryText(language,'Đang mở buồng lái','Opening the cockpit'):
-        islandRequestedAt.current?entryText(language,'Đang dựng hòn đảo','Preparing the island'):entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island')
+        !islandRequestedAt.current?entryText(language,'Đang tự chuẩn bị hòn đảo','Automatically preparing the island'):
+        exhibitFraction<1?entryText(language,'Đang dựng các khu trải nghiệm','Preparing the exhibits'):
+        skyFraction<1?entryText(language,'Đang chuẩn bị ánh sáng','Preparing the lighting'):
+        !setupReady?entryText(language,'Đang chuẩn bị vật liệu','Preparing the materials'):
+        shaderFraction<1?entryText(language,'Đang biên dịch hiệu ứng','Compiling the effects'):
+        entryText(language,'Đang kiểm tra khung hình thật','Checking the rendered frames')
       ;(window as unknown as { __orbitaEntryGate?: unknown }).__orbitaEntryGate = {
         ready, progress, status,
         stage,progressKind:'preparation-milestones',
@@ -342,7 +356,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
       }
       // If island loading fails, offer an actual retry, never a false 100%
       // or silently bypass the readiness gate.
-      if (!document.hidden && !islandRendered && islandRequestedAt.current > 0 && now-islandRequestedAt.current>150000) setIslandTrouble(true)
+      if (!document.hidden && !islandRendered && islandRequestedAt.current > 0 && now-islandRequestedAt.current>150000 && now-lastIslandProgress>45000) setIslandTrouble(true)
       if (islandRendered) setIslandTrouble(false)
     }
     const heartbeat = window.setInterval(update, 150)

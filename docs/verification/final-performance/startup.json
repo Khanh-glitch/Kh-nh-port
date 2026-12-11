@@ -1,0 +1,37 @@
+{
+  "first": {
+    "messages": [
+      {
+        "type": "ORBITA_SPACE_FIRST_FRAME",
+        "renderedFrames": 2,
+        "gpuComplete": true,
+        "at": 3341.7999999998137
+      }
+    ],
+    "painted": "true",
+    "frames": 0
+  },
+  "resize": {
+    "before": 1,
+    "after": 1
+  },
+  "ready": {
+    "paint": {
+      "status": "ready",
+      "frames": 221,
+      "dpr": 1,
+      "width": 640,
+      "height": 420,
+      "shaderPrograms": 88
+    },
+    "prep": {
+      "status": "preparing",
+      "framesRequested": 15,
+      "gpuBackpressure": 771,
+      "cadenceMs": 90,
+      "maxCpuMs": 5172.200000000186
+    },
+    "canvases": 1
+  },
+  "errors": []
+}

@@ -1,0 +1,17 @@
+const {chromium}=require('playwright'),pkg=require('@sparticuz/chromium'),ch=pkg.default||pkg,fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const {publicSecurityHeaders}=await import('../../scripts/publish-security.mjs');const browser=await chromium.launch({executablePath:await ch.executablePath(),args:ch.args.filter(a=>a!=='--disable-web-security'&&!a.includes('autoplay-policy'))});const p=await browser.newPage();try{
+const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+await p.route('**/security-review.html',r=>r.fulfill({headers:{...publicSecurityHeaders,'Content-Type':'text/html; charset=utf-8'},body:`<!doctype html><html><body><main id="reader"></main><button id="normal">Normal button</button><button id="injected" onclick="window.attributeExecuted=true">Injected attribute</button><script type="module">
+import {documentFor,mountReadme} from '/assets/immersive/src/readme-reader.js';
+window.violations=[];addEventListener('securitypolicyviolation',e=>violations.push(e.violatedDirective));
+const doc=await documentFor('ripple','vi');mountReadme(document.getElementById('reader'),doc);
+document.getElementById('normal').addEventListener('click',()=>window.normalWorked=true);window.loaded=true;
+</script></body></html>`}));
+await p.goto('http://127.0.0.1:4190/security-review.html');await p.waitForFunction(()=>window.loaded);
+const content=await p.evaluate(()=>({text:reader.textContent,images:reader.querySelectorAll('img').length,details:reader.querySelectorAll('details').length,links:[...reader.querySelectorAll('a[target=_blank]')].every(a=>a.rel.includes('noopener')&&a.href.startsWith('https:'))}));assert(content.text.includes('20 hồ · 60 sao')); assert(content.images>20);assert.equal(content.details,4);assert(content.links);
+await p.locator('#normal').click();await p.locator('#injected').click();await p.evaluate(()=>{const b=document.createElement('base');b.href='https://untrusted.invalid/';document.head.append(b);const o=document.createElement('object');o.data='/should-not-load.pdf';document.body.append(o);});
+await p.waitForTimeout(150);
+const security=await p.evaluate(()=>{const range=document.createRange();range.selectNodeContents(document.getElementById('reader'));getSelection().removeAllRanges();getSelection().addRange(range);const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.dispatchEvent(e);return {normalWorked:window.normalWorked,attributeExecuted:!!window.attributeExecuted,baseUnchanged:document.baseURI===location.href,violations,selectable:getSelection().toString().length>100,contextMenuNotBlocked:!e.defaultPrevented,href:document.querySelector('#reader a[target=_blank]')?.href}});
+assert(security.normalWorked);assert(!security.attributeExecuted);assert(security.baseUnchanged);assert(security.violations.includes('script-src-attr'));assert(security.violations.includes('object-src'));assert(security.selectable);assert(security.contextMenuNotBlocked);assert.equal(errors.length,0);
+fs.writeFileSync('docs/verification/final-performance/security-browser.json',JSON.stringify({scope:'scoped deployed-header policy exercised on actual current Vietnamese RIPPLE reader; not a penetration test or live-host header audit',headers:publicSecurityHeaders,content:{images:content.images,details:content.details,safeLinks:content.links},security,errors},null,2)+'\n');console.log('FINAL_SECURITY_BROWSER_PASS');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

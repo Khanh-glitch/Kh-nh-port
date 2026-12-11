@@ -1,4 +1,5 @@
 import {createRequire} from 'node:module'
+import {auditPhysicalDisplays} from './physical-display-audit.mjs'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || '../source/node_modules/playwright')
@@ -117,18 +118,7 @@ try{
     throw Error('Real spaceship first frame failed; no false-ready or bypass allowed')
   }
   results.first=probe
-  await shipFrame.locator('.ex-panel').first().waitFor({state:'visible',timeout:90000})
-  const displayAudit=await shipFrame.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
-    label:node.getAttribute('aria-label'),
-    text:node.innerText,
-    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
-  })))
-  results.screens=displayAudit
-  if(displayAudit.length!==3||displayAudit.some(x=>!x.visible)||
-    !displayAudit[0].text.toLocaleUpperCase().includes('LÊ QUỐC KHÁNH')||
-    !displayAudit[1].text.toLocaleLowerCase().includes('heroes assemble')||
-    !/readme/i.test(displayAudit[2].label||''))
-    throw Error('The three physical recruiter displays did not present real portfolio content: '+JSON.stringify(displayAudit))
+  results.screens=await auditPhysicalDisplays(shipFrame,'Desktop',90000)
   const shipBody=await shipFrame.locator('body').innerText()
   if(/Hành trình đang hình thành|Đang chuẩn bị ghế phi công|BƯỚC VÀO ORBITA/.test(shipBody))
     throw Error('A blocking React loader or duplicate entry CTA remains visible')
@@ -147,7 +137,7 @@ try{
   }
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
 
-  // Portrait acceptance: the same three real screens must remain readable
+  // Portrait acceptance: the same three real screens must remain reachable
   // inside the original cockpit; no mobile-only React loader is permitted.
   // The desktop page is closed first: a phone does not hold two live copies of
   // a 52 MB cockpit, and keeping both starves the software renderer so that the
@@ -208,18 +198,10 @@ try{
     throw Error('Portrait ship reported a real renderer failure: '+
       JSON.stringify(results.mobileShipDiagnostic?.diagnostics?.failed||[]))
   }
-  await mobileShip.locator('.ex-panel').first().waitFor({state:'visible',timeout:150000})
-  const mobileScreens=await mobileShip.locator('.ex-panel').evaluateAll(nodes=>nodes.map(node=>({
-    label:node.getAttribute('aria-label'),
-    text:node.innerText,
-    visible:node.getBoundingClientRect().width>0&&getComputedStyle(node).visibility!=='hidden'
-  })))
-  results.mobileScreens=mobileScreens
-  if(mobileScreens.length!==3||mobileScreens.some(x=>!x.visible)||
-    !mobileScreens[0].text.toLocaleUpperCase().includes('LÊ QUỐC KHÁNH')||
-    !mobileScreens[1].text.toLocaleLowerCase().includes('heroes assemble')||
-    !/readme/i.test(mobileScreens[2].label||''))
-    throw Error('Portrait recruiter displays failed: '+JSON.stringify(mobileScreens))
+  results.mobileScreens=await auditPhysicalDisplays(mobileShip,'Portrait',150000,{
+    portrait:true,
+    onScreen:screen=>mobilePage.screenshot({path:`browser-evidence/entry/05-mobile-display-${screen}.png`,timeout:120000}),
+  })
   await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
   await mobilePage.close()
   console.log('SPACE_FIRST_REAL_LOADER_PASS '+JSON.stringify(results))

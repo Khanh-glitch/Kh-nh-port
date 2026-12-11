@@ -32,7 +32,7 @@ jobs:
         run: |
           node --check scripts/sync-space-first-standalone.mjs
           node scripts/sync-space-first-standalone.mjs
-          node --test tests/space-first-entry-contract.mjs
+          node --test tests/space-first-entry-contract.mjs tests/physical-display-audit.mjs
           node tests/integration-regression.mjs
           node scripts/build-pages.mjs
           cmp -s index.html dist-pages/index.html
@@ -64,13 +64,16 @@ jobs:
           test -f browser-evidence/entry/first-paint-test.json || exit 0
           node -e '
             const d = require("./browser-evidence/entry/first-paint-test.json");
+            const screens = entries => entries?.map(({ text, readme, ...rest }) => ({
+              ...rest, text: text?.slice(0, 800), readmeCharacters: readme?.length,
+            }));
             const pick = {
               error: d.error,
               gate: d.gate,
               firstGate: d.first?.gate,
               firstPaint: d.first?.firstPaint,
-              screens: d.screens,
-              mobileScreens: d.mobileScreens,
+              screens: screens(d.screens),
+              mobileScreens: screens(d.mobileScreens),
               shipDiagnostic: d.shipDiagnostic,
               parentDiagnostic: d.parentDiagnostic,
               jsErrors: (d.jsErrors || []).slice(0, 6),
@@ -95,7 +98,8 @@ jobs:
             fs.appendFileSync(
               "/tmp/browser-gate.md",
               "\nrecovery gate\n\n\`\`\`json\n" +
-                JSON.stringify({ error: r.error, checks: r.checks, blocked: r.blocked,
+                JSON.stringify({ error: r.error, checks: r.checks, blocked: r.blockedModels,
+                  retryReadiness: r.retryReadiness,
                   retryDebug: r.retryDebug, retryShipDebug: r.retryShipDebug,
                   debug: r.debug, jsErrors: (r.jsErrors || []).slice(0, 6),
                   failedRequests: (r.failedRequests || []).slice(0, 6) }, null, 1).slice(0, 6000) +

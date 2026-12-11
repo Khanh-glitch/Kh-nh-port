@@ -1,0 +1,31 @@
+const {chromium}=require('playwright'),pkg=require('@sparticuz/chromium'),ch=pkg.default||pkg,fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const out='docs/verification/final-performance/';fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({executablePath:await ch.executablePath(),args:ch.args.filter(a=>a!=='--disable-web-security'&&!a.includes('autoplay-policy'))});const p=await browser.newPage({viewport:{width:640,height:420}}),errors=[],events=[];
+p.on('console',m=>{if(m.text().startsWith('FINAL_DIAG'))console.log(m.text());});
+p.on('pageerror',e=>{errors.push(String(e));console.error(String(e))});
+try{
+ const {publicSecurityHeaders}=await import('../../scripts/publish-security.mjs');
+ await p.route('**/*',async r=>{if(r.request().resourceType()==='document'&&r.request().url().startsWith('http://127.0.0.1:4190/')){const response=await r.fetch();return r.fulfill({response,headers:{...response.headers(),...publicSecurityHeaders}})}return r.continue()});
+ await p.addInitScript(()=>{
+  window.audit={messages:[],sizeWrites:0};
+  if(window===parent)setInterval(()=>console.log('FINAL_DIAG '+JSON.stringify({paint:window.__orbitaIslandFirstPaint,exhibits:window.__orbitaExhibitPrep,setup:window.__orbitaHexWarmSetup,sky:window.__orbitaSkyBake,shaders:window.__orbitaEntryShaders,budget:window.__orbitaHiddenRenderBudget})),15000);
+  const d=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');Object.defineProperty(HTMLCanvasElement.prototype,'width',{...d,set(value){if(this.closest?.('.space-host'))window.audit.sizeWrites++;d.set.call(this,value)}});
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type?.startsWith('ORBITA_SPACE_'))window.audit.messages.push({...e.data,at:performance.now()})});
+ });
+ await p.goto('http://127.0.0.1:4190/?stationQA=1',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>window.audit.messages.some(e=>e.type==='ORBITA_SPACE_FIRST_FRAME'),null,{timeout:120000});
+ const first=await p.evaluate(()=>({messages:audit.messages.filter(e=>['ORBITA_SPACE_FIRST_FRAME','ORBITA_SPACE_FRAME_READY'].includes(e.type)),painted:document.getElementById('orbita-early-entry').dataset.painted,frames:document.querySelectorAll('#root canvas').length}));assert(first.messages[0].gpuComplete);assert(first.messages[0].renderedFrames>=2);assert.equal(first.painted,'true');assert.equal(first.frames,0);
+ await p.screenshot({path:out+'first-space.png',timeout:60000});
+ const ship=p.frames().find(f=>f.url().includes('/assets/immersive/index.html'));assert(ship);
+ const resize=await ship.evaluate(async()=>{const before=audit.sizeWrites;for(let n=0;n<8;n++)dispatchEvent(new Event('resize'));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {before,after:audit.sizeWrites}});assert.equal(resize.after,resize.before);
+ await ship.waitForFunction(()=>window.__orbitaHx9?.complete===true,null,{timeout:150000});
+ await p.waitForFunction(()=>window.__orbitaIslandFirstPaint?.status==='ready',null,{timeout:180000});
+ const ready=await p.evaluate(()=>({paint:__orbitaIslandFirstPaint,prep:window.__orbitaHiddenRenderBudget,canvases:document.querySelectorAll('#root canvas').length}));assert.equal(ready.canvases,1);
+ await p.screenshot({path:out+'cockpit-ready.png',timeout:60000});
+ fs.writeFileSync(out+'startup.json',JSON.stringify({first,resize,ready,errors},null,2)+'\n');
+ await ship.locator('.space-host canvas').click({position:{x:400,y:50}});await p.keyboard.press('j');
+ await p.waitForFunction(()=>window.__orbitaShipGpuReleased===true,null,{timeout:45000});
+ await p.evaluate(async()=>{const {_roots}=await import('@react-three/fiber');window.rootState=[..._roots.values()][0].store.getState();});
+ await p.screenshot({path:out+'island-handoff.png',timeout:60000});
+ assert.equal(errors.length,0);
+ const report={scope:'actual built root, normal default cinematic speed, cold page through native J handoff; software Chromium GPU, not hardware FPS/descent-time certification',first,resize,ready,errors};fs.writeFileSync(out+'journey.json',JSON.stringify(report,null,2)+'\n');for(const name of ['journey-error.json','journey-error.png'])fs.rmSync(out+name,{force:true});console.log('FINAL_JOURNEY_PASS',JSON.stringify(report));
+} catch(e){fs.writeFileSync(out+'journey-error.json',JSON.stringify({error:String(e),errors,events,diagnostics:await p.evaluate(()=>({paint:window.__orbitaIslandFirstPaint,exhibits:window.__orbitaExhibitPrep,setup:window.__orbitaHexWarmSetup,sky:window.__orbitaSkyBake,shaders:window.__orbitaEntryShaders,budget:window.__orbitaHiddenRenderBudget})).catch(()=>null)},null,2));await p.screenshot({path:out+'journey-error.png',timeout:15000}).catch(()=>{});throw e}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

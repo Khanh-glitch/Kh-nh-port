@@ -1,0 +1,51 @@
+{
+  "warmup": {
+    "old": {
+      "changedDuringRender": 0,
+      "finalChanged": 0,
+      "calls": 1,
+      "targetRestored": true,
+      "viewport": [
+        0,
+        0,
+        160,
+        120
+      ],
+      "scissorTest": false,
+      "autoClear": true
+    },
+    "current": {
+      "changedDuringRender": 0,
+      "finalChanged": 0,
+      "calls": 1,
+      "targetRestored": true,
+      "viewport": [
+        0,
+        0,
+        160,
+        120
+      ],
+      "scissorTest": false,
+      "autoClear": true
+    },
+    "exception": {
+      "threw": true,
+      "target": true,
+      "viewport": [
+        2,
+        3,
+        20,
+        15
+      ],
+      "scissor": [
+        1,
+        2,
+        10,
+        11
+      ],
+      "scissorTest": true,
+      "autoClear": false
+    }
+  },
+  "errors": []
+}

@@ -21,6 +21,8 @@ assert.equal(boots,0,'No island allocation before the cockpit is genuinely ready
 a.send({type:'ORBITA_SPACE_FRAME_READY'}, {},'https://other.test')
 assert.equal(boots,0,'Origin/source checked')
 a.send({type:'ORBITA_SPACE_FRAME_PROGRESS',loadedParts:1})
+assert.equal(a.node.dataset.painted,undefined,'submission heartbeat cannot reveal an unfinished frame')
+a.send({type:'ORBITA_SPACE_FIRST_FRAME',renderedFrames:2,gpuComplete:true})
 assert.equal(a.node.dataset.painted,'true')
 assert.equal(boots,0,'An assembly heartbeat is not the completed cockpit')
 a.send({type:'ORBITA_SPACE_FRAME_READY'})

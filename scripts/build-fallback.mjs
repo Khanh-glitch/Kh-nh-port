@@ -61,7 +61,7 @@ const stats = (PANELS.about.stats ?? [])
 const section = `<!-- orbita-fallback:begin -->
 <section id="orbita-fallback" aria-label="Hồ sơ" tabindex="-1">
   <div class="of-wrap">
-    <button type="button" class="of-retry" onclick="location.reload()">THỬ LẠI BẢN 3D</button>
+    <button type="button" class="of-retry">THỬ LẠI BẢN 3D</button>
     <header>
       <p class="of-kicker">${esc(PANELS.about.kicker)}</p>
       <h1>${esc(STUDIO.name)}</h1>

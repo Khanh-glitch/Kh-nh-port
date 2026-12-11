@@ -1,0 +1,28 @@
+{
+  "scope": "scoped deployed-header policy exercised on actual current Vietnamese RIPPLE reader; not a penetration test or live-host header audit",
+  "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "base-uri 'self'; object-src 'none'; form-action 'self'; script-src-attr 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()"
+  },
+  "content": {
+    "images": 28,
+    "details": 4,
+    "safeLinks": true
+  },
+  "security": {
+    "normalWorked": true,
+    "attributeExecuted": false,
+    "baseUnchanged": true,
+    "violations": [
+      "script-src-attr",
+      "base-uri",
+      "object-src"
+    ],
+    "selectable": true,
+    "contextMenuNotBlocked": true,
+    "href": "https://ripple-five-xi.vercel.app/"
+  },
+  "errors": []
+}

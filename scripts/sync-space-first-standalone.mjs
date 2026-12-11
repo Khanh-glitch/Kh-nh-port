@@ -58,7 +58,7 @@ const sourceRoot=resolve(root,'source/src')
 // Optical artifact review: ShowSystem motes now use defined radial falloff;
 // Sky/Platform and the shared glass helpers retain their original geometry.
 const addedModules=['scene/playableCover','scene/localFrameInput','scene/interactionPicking','voice','scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
-const rootModules=['scene/SocialDrops','scene/playableCover','scene/localFrameInput','scene/interactionPicking','world','scene/FohStation','voice','scene/cinema/ExteriorBanner','audio','reality/music','scene/RagnarokWeather','stage/showState','scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','stage/ShowSystem','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
+const rootModules=['reality/RealityHost','scene/SocialDrops','scene/playableCover','scene/localFrameInput','scene/interactionPicking','world','scene/FohStation','voice','scene/cinema/ExteriorBanner','audio','reality/music','scene/RagnarokWeather','stage/showState','scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','stage/ShowSystem','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
@@ -112,6 +112,11 @@ for(const [key,value] of Object.entries(original))
 assert.deepEqual([...Object.keys(mainMap)].sort(),
   [...new Set([...Object.keys(original),...addedModules.map(x=>'orbita/'+x)])].sort())
 html=html.slice(0,begin+script.length)+JSON.stringify(mainMap)+html.slice(end)
+// CSP forbids string-valued event attributes; retain the accessible retry via
+// a real event listener. Re-run safely if the fallback is regenerated.
+html=html.replace(' onclick="location.reload()"','')
+const retryBinding="document.querySelectorAll('.of-retry').forEach(button=>button.addEventListener('click',()=>location.reload()));"
+if(!html.includes(retryBinding))html=html.replace('window.__orbitaImported = function () {',retryBinding+'\n  window.__orbitaImported = function () {')
 const firstPaintStyle='<style id="orbita-first-paint-document">'+
   'html,body,#root{min-height:100%;background:#02040a!important}'+
   'body{margin:0}</style>'

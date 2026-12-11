@@ -20,9 +20,21 @@ try{
   page.on('pageerror',e=>report.jsErrors.push(String(e)))
   await page.addInitScript(()=>{
     if(window!==top)return
-    window.__orbitaShipDiagnostics={failed:[],messages:[]}
+    window.__orbitaShipDiagnostics={failed:[],messages:[],firstShipFrameAt:0,firstIslandCanvasAt:0}
+    const observe=()=>{
+      const check=()=>{
+        if(!window.__orbitaShipDiagnostics.firstIslandCanvasAt&&document.querySelector('#root canvas'))
+          window.__orbitaShipDiagnostics.firstIslandCanvasAt=performance.now()
+      }
+      new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true})
+      check()
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observe,{once:true})
+    else observe()
     window.addEventListener('message',e=>{
       if(e.origin!==location.origin || e.source!==document.querySelector('iframe[src*="assets/immersive/index.html"]')?.contentWindow)return
+      if(['ORBITA_SPACE_FIRST_FRAME','ORBITA_SPACE_FRAME_READY'].includes(e.data?.type)&&!window.__orbitaShipDiagnostics.firstShipFrameAt)
+        window.__orbitaShipDiagnostics.firstShipFrameAt=performance.now()
       if(e.data?.type==='ORBITA_SPACE_RENDERER_FAILED')
         window.__orbitaShipDiagnostics.failed.push(e.data.reason||'renderer-failed')
       if(e.data?.type?.startsWith('ORBITA_SPACE_'))
@@ -116,28 +128,31 @@ try{
   if(!report.retryTransport.length)throw Error('Retry painted without a successful real seat model transfer')
   report.checks.push('mobile-ship-retry-renders-original-galaxy')
 
-  const beforeTap=await page.evaluate(()=>({
-    gate:window.__orbitaEntryGate,
-    island:window.__orbitaIslandFirstPaint??null,
-    canvas:document.querySelectorAll('#root canvas').length
-  }))
-  if(beforeTap.gate?.ready||beforeTap.gate?.islandReady||beforeTap.island?.status==='ready'||
-    beforeTap.canvas||(await signals()).some(s=>s==='ORBITA_SPACE_PREPARE'||s==='ORBITA_SPACE_ENGAGE'))
-    throw Error('Retry must restore the cockpit alone; physical Explore gates the island')
-  await page.screenshot({path:evidence+'/mobile-recovered-cockpit.png',timeout:24000})
-  const explore=page.frameLocator(frameSelector).locator('.mrd-dock .mrd-launch')
-  await explore.tap()
-  await page.waitForFunction(()=>window.__orbitaShipDiagnostics?.messages?.includes('ORBITA_SPACE_PREPARE'),
-    null,{timeout:25000,polling:350})
+  // Successful retry follows the normal automatic background preparation
+  // contract (already present on main): never demand an obsolete Explore tap
+  // to mount the island, and never permit an unsolicited warp.
   if((await signals()).includes('ORBITA_SPACE_ENGAGE'))
-    throw Error('First touch launched the ship rather than requesting real island preparation')
-  report.checks.push('visitor-touch-requests-island-after-cockpit-only-recovery')
+    throw Error('Retry launched the ship without visitor input')
+  await page.screenshot({path:evidence+'/mobile-recovered-cockpit.png',timeout:24000})
   await page.waitForFunction(()=>{
     const g=window.__orbitaEntryGate,paint=window.__orbitaIslandFirstPaint
     return g?.ready===true&&g.islandReady===true&&paint?.status==='ready'&&
       paint.frames>1&&paint.width>250
   },null,{timeout:270000,polling:350})
+  report.retryReadiness=await page.evaluate(()=>({
+    gate:window.__orbitaEntryGate,
+    island:window.__orbitaIslandFirstPaint,
+    diagnostics:window.__orbitaShipDiagnostics,
+    canvasCount:document.querySelectorAll('#root canvas').length,
+  }))
+  const {firstShipFrameAt,firstIslandCanvasAt}=report.retryReadiness.diagnostics
+  if(!firstShipFrameAt||!firstIslandCanvasAt||firstIslandCanvasAt<firstShipFrameAt)
+    throw Error('Retry mounted the island before a genuine cockpit frame')
+  if(report.retryReadiness.canvasCount!==1||(await signals()).includes('ORBITA_SPACE_ENGAGE'))
+    throw Error('Background recovery duplicated the island or warped without visitor input')
+  report.checks.push('retry-automatically-prepares-one-island-after-genuine-ship-frame')
   report.checks.push('recovered-island-physical-paint-required-before-warp')
+  const explore=page.frameLocator(frameSelector).locator('.sd-touch-dock .sd-td-island')
   await explore.tap()
   await page.waitForFunction(()=>window.__orbitaShipDiagnostics?.messages?.includes('ORBITA_SPACE_ENGAGE'),
     null,{timeout:35000,polling:350})
@@ -148,7 +163,7 @@ try{
     const canvas=document.querySelector('#root canvas')
     return !!canvas&&canvas.getBoundingClientRect().width>250
   },null,{timeout:90000,polling:400})
-  report.checks.push('mobile-retry-real-warp-and-island-visible')
+  report.checks.push('visitor-touch-launches-real-warp-and-island-visible')
   if(report.jsErrors.length)throw Error('Browser errors: '+report.jsErrors.join(';'))
   console.log('SPACE_FIRST_ERROR_RECOVERY_PASS '+JSON.stringify(report))
 }catch(error){

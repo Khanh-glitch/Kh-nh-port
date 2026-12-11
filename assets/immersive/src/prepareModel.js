@@ -104,8 +104,9 @@ export async function batchStaticPart(part, yieldWork, cancelled) {
 }
 
 // Shader compilation does not allocate geometry buffers or upload PBR maps.
-// Warm those separately, with the SAME backbuffer program/lighting variants.
-// A zero-area scissor writes no pixels and autoClear is disabled throughout.
+// Upload offscreen. A zero-area default-framebuffer scissor is NOT isolation:
+// transmission/internal passes can rebind the default target and reset it.
+// Keep the original maps, geometry, lighting and output color space intact.
 export async function uploadPart(renderer, scene, camera, part, yieldWork, cancelled) {
     const textures = new Set(), nodes = [];
     part.traverse(node => {
@@ -126,6 +127,11 @@ export async function uploadPart(renderer, scene, camera, part, yieldWork, cance
     scene.traverseVisible(node => {
         if (node.isLight) warmScene.add(node.clone());
     });
+    const target = new THREE.WebGLRenderTarget(8,8,{depthBuffer:true,stencilBuffer:false});
+    target.texture.colorSpace = renderer.outputColorSpace;
+    const gpu = renderer.getContext();
+    let fence = null;
+    try {
     for (let index=0;index<nodes.length;) {
         if (cancelled()) return;
         const proxies = [];
@@ -146,19 +152,42 @@ export async function uploadPart(renderer, scene, camera, part, yieldWork, cance
             warmScene.add(proxy);
             proxies.push(proxy);
         }
+        const previous = renderer.getRenderTarget();
+        const face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
+        const viewport = renderer.getViewport(new THREE.Vector4());
         const scissor = renderer.getScissor(new THREE.Vector4());
         const scissorTest = renderer.getScissorTest(), autoClear = renderer.autoClear;
+        const xr = renderer.xr.enabled;
         try {
-            renderer.autoClear = false;
-            renderer.setScissorTest(true);
-            renderer.setScissor(0,0,0,0);
+            renderer.xr.enabled = false;
+            renderer.setRenderTarget(target);
+            renderer.setViewport(0,0,8,8);
+            renderer.setScissorTest(false);
+            renderer.autoClear = true;
             renderer.render(warmScene,camera);
         } finally {
+            renderer.setRenderTarget(previous,face,mip);
+            renderer.setViewport(viewport);
             renderer.setScissor(scissor);
             renderer.setScissorTest(scissorTest);
             renderer.autoClear = autoClear;
+            renderer.xr.enabled = xr;
             proxies.forEach(proxy => warmScene.remove(proxy));
         }
+        // Do not queue the next warm batch behind unfinished GPU uploads.
+        // Poll without blocking the main thread; the real cockpit keeps flying.
+        fence = gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE,0);
+        gpu.flush();
+        while(fence && !cancelled() && !gpu.isContextLost()) {
+            const status = gpu.clientWaitSync(fence,0,0);
+            if(status !== gpu.TIMEOUT_EXPIRED) break;
+            await new Promise(resolve=>setTimeout(resolve,8));
+        }
+        if(fence){gpu.deleteSync(fence);fence=null;}
         await yieldWork();
+    }
+    } finally {
+        if(fence)gpu.deleteSync(fence);
+        target.dispose();
     }
 }
