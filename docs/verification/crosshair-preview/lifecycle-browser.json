@@ -1,0 +1,12 @@
+{
+  "result": "PASS_LIFECYCLE_FIXTURE_ONLY",
+  "eagerFrames": 5,
+  "farMount": true,
+  "reticleSelectionIdleWake": true,
+  "pointerLockPreserved": true,
+  "iframeSessionPreserved": true,
+  "cockpitPaintGatePreservesSession": true,
+  "activitySignalingVerified": true,
+  "remotePlaybackVerified": false,
+  "errors": []
+}

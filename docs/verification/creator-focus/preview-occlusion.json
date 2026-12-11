@@ -1,0 +1,47 @@
+{
+  "result": "PASS_INTEGRATED_COCKPIT_OCCLUSION",
+  "host": {
+    "display": "none",
+    "visibility": "visible",
+    "isolation": "isolate",
+    "zIndex": "0",
+    "rect": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "frames": [
+    {
+      "id": "0",
+      "src": "https://heroes-assemble.onrender.com/"
+    },
+    {
+      "id": "1",
+      "src": "https://soul-of-hero.vercel.app/"
+    },
+    {
+      "id": "2",
+      "src": "https://ripple-five-xi.vercel.app/"
+    },
+    {
+      "id": "3",
+      "src": "https://mathpath.mencan308.workers.dev/"
+    },
+    {
+      "id": "4",
+      "src": "https://apex-chaos.pages.dev/"
+    }
+  ],
+  "earlyZ": "25",
+  "sessions": [
+    "preloaded-0",
+    "preloaded-1",
+    "preloaded-2",
+    "preloaded-3",
+    "preloaded-4"
+  ],
+  "pageErrors": [],
+  "remoteGameplayVerified": false
+}

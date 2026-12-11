@@ -23,7 +23,8 @@ html=html.replace(pattern,(_,json)=>{
     if(!map.imports[id])throw Error('Missing original HX-9 module '+id)
     map.imports[id]='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/'+file+'.js',root)).toString('base64')
   }
-  map.imports['ship/cabinInstruments']='./src/cabin-instruments.js?v=1211-overhaul1'
+  map.imports['ship/voice']='./src/voice.js'
+  map.imports['ship/cabinInstruments']='./src/cabin-instruments.js?v='+createHash('sha256').update(readFileSync(new URL('assets/immersive/src/cabin-instruments.js',root))).digest('hex').slice(0,12)
   map.imports['ship/prepareModel']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/prepareModel.js',root)).toString('base64')
   map.imports['ship/displays']='data:text/javascript;base64,'+readFileSync(new URL('assets/immersive/src/displays.js',root)).toString('base64')
   delete map.imports['ship/Brief']

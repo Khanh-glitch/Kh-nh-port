@@ -111,7 +111,8 @@ class Music {
     if (this.rainGain || !audio.prepared || !audio.noise) return
     const ctx = audio.ctx
     const src = ctx.createBufferSource()
-    src.buffer = audio.noise
+    // Wait for the original recording, never loop a synthesized noise placeholder.
+    void audio.getSample('rain').then(buffer=>{src.buffer=buffer;src.start()}).catch(()=>{})
     src.loop = true
     const lp = ctx.createBiquadFilter()
     lp.type = 'lowpass'
@@ -125,7 +126,6 @@ class Music {
     src.connect(lp).connect(g)
     src.connect(bp).connect(g)
     g.connect(audio.master)
-    src.start()
     this.rainSrc = src
     this.rainGain = g
   }
@@ -371,7 +371,7 @@ class Music {
     // ---- pad ----
     if (q === 0) {
       const padLen = spb * 4
-      ch.forEach((m, i) => {
+      ch.forEach((m) => {
         const g = audio.ctx.createGain()
         const f = audio.ctx.createBiquadFilter()
         f.type = 'lowpass'
@@ -380,15 +380,7 @@ class Music {
         g.gain.linearRampToValueAtTime((sec === 0 ? 0.05 : 0.07) * fade, when + 0.9)
         g.gain.linearRampToValueAtTime(0.0001, when + padLen + 0.8)
         f.connect(g).connect(o)
-        ;[-7, 7].forEach((det) => {
-          const osc = audio.ctx.createOscillator()
-          osc.type = 'sawtooth'
-          osc.frequency.value = mtof(m - 12 + (sec === 3 ? 12 : 0))
-          osc.detune.value = det + i * 2
-          osc.connect(f)
-          osc.start(when)
-          osc.stop(when + padLen + 1)
-        })
+        audio.tone(f,'sine',mtof(m-12+(sec===3?12:0)),mtof(m),padLen,.5,when,.9)
       })
     }
     // ---- arpeggio: guitar (pluck) / chuông (bell) ----
@@ -420,36 +412,11 @@ class Music {
     }
   }
 
-  private voice(m: number, when: number, dur: number, f: [number, number, number], vol: number) {
+  private voice(m: number, when: number, dur: number, _f: [number, number, number], vol: number) {
     const ctx = audio.ctx
     const o = this.out!
-    const osc = ctx.createOscillator()
-    osc.type = 'sawtooth'
-    osc.frequency.setValueAtTime(mtof(m) * 0.985, when)
-    osc.frequency.linearRampToValueAtTime(mtof(m), when + 0.08)
-    const lfo = ctx.createOscillator()
-    lfo.frequency.value = 5.4
-    const lg = ctx.createGain()
-    lg.gain.value = mtof(m) * 0.012
-    lfo.connect(lg).connect(osc.frequency)
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, when)
-    env.gain.linearRampToValueAtTime(vol, when + 0.07)
-    env.gain.setTargetAtTime(0.0001, when + dur, 0.12)
-    f.forEach((fr, i) => {
-      const bp = ctx.createBiquadFilter()
-      bp.type = 'bandpass'
-      bp.frequency.value = fr
-      bp.Q.value = 6 + i * 3
-      const g = ctx.createGain()
-      g.gain.value = [1, 0.55, 0.25][i]
-      osc.connect(bp).connect(g).connect(env)
-    })
-    env.connect(o)
-    osc.start(when)
-    lfo.start(when)
-    osc.stop(when + dur + 0.8)
-    lfo.stop(when + dur + 0.8)
+    const env=ctx.createGain();env.gain.value=1;env.connect(o)
+    audio.tone(env,'sine',mtof(m),mtof(m),dur,vol,when,.07)
     this.voices.push(env)
     if (this.voices.length > 16) this.voices.shift()
   }

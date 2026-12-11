@@ -268,6 +268,7 @@
 }
 .sx-theatre-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:22px 28px}
 .sx-theatre-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sx-theatre.has-photo .sx-theatre-meta{padding-right:156px;flex-wrap:wrap}
 .sx-theatre-switch{display:flex;gap:6px}
 .sx-theatre-copy .sx-display-serif{font-size:48px;font-style:italic;max-width:16ch;margin-top:auto}
 .sx-theatre-hook{font:480 18px/1.35 Manrope,sans-serif;color:#efe3ce;max-width:48ch;margin-top:8px!important}
@@ -418,3 +419,19 @@
 @media(prefers-reduced-motion:reduce){
  .hx9-spatial-panel,.hx9-spatial-panel *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+/* Original photo reader and compact physical-glass focus actions. */
+
+.hx9-spatial-panel .sx-photo-open{position:absolute;right:18px;top:16px;z-index:5;background:#0b1c28ed;border:1px solid #badcd4;color:#ecf9f4;font:650 18px/1.2 Manrope,sans-serif;padding:10px 14px;border-radius:4px;min-height:44px}
+.sd-photo-view{position:absolute;inset:0;z-index:20;background:#07121b;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.sd-photo-original{display:block;width:100%;height:calc(100% - 52px);min-height:0;object-fit:contain;flex:1}
+.sd-photo-view[data-zoom=true] .sd-photo-original{width:auto;height:auto;max-width:none;max-height:none;flex:none;object-fit:none;align-self:flex-start}
+.sd-photo-tools{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:16px;background:#10222bf5;min-height:52px;flex:none;padding:5px 12px;color:#e0f1eb;font:600 17px/1.2 Manrope,sans-serif}
+.hx9-spatial-panel .sd-photo-tools button{background:#16303b;border:1px solid #a7d2ca77;border-radius:3px;min-width:44px;min-height:40px;padding:8px 12px;font:inherit}
+.sd-photo-tools button[aria-pressed=true]{border-color:#effff8;background:#315b5d}
+
+.sd-closer{white-space:nowrap;color:#cde5d7!important;border:1px solid #b5d8bf55!important;padding:5px 8px!important}
+.sd-guide-btn{white-space:nowrap;min-width:44px}
+
+/* Keep all six original touch controls reachable on 320px phones. */
+@media(max-width:360px){.sd-touch-dock{gap:2px;padding:5px}.sd-td-btn{padding:0 4px}.sd-td-island{padding:0 6px;font-size:11px}}

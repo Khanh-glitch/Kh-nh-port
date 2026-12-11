@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ComponentProps } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { Sparkles as DreiSparkles } from '@react-three/drei'
 import { useStore } from '../store'
 import * as THREE from 'three'
 import { PanelText } from './PanelText'
@@ -266,4 +267,23 @@ export function SpatialAction({
       <Hit id={id} label={label} hint={hint} maxDist={12} size={[width, 0.158, 0.04]} onClick={onClick} />
     </group>
   )
+}
+
+/** Preserve Drei's particle geometry, animation, density and glow while fixing
+ * its unbounded 0.05/r - 0.1 alpha. Negative corner alpha darkens an HDR sky
+ * into visible squares; r=0 can also produce non-finite values before bloom. */
+export function OpticalSparkles(props: ComponentProps<typeof DreiSparkles>) {
+  const points=useRef<THREE.Points>(null)
+  useLayoutEffect(()=>{
+    const material=points.current?.material as THREE.ShaderMaterial|undefined
+    if(!material)return
+    if(material.userData.opticalRadialAlpha)return
+    const original='float strength = 0.05 / distanceToCenter - 0.1;'
+    if(!material.fragmentShader.includes(original))throw new Error('Sparkle shader contract changed; review radial alpha before shipping')
+    material.fragmentShader=material.fragmentShader.replace(original,`float strength = clamp(0.05 / max(distanceToCenter, 0.0001) - 0.1, 0.0, 1.0);
+          if (strength <= 0.0) discard;`)
+    material.userData.opticalRadialAlpha=true
+    material.needsUpdate=true
+  },[props.count,props.scale])
+  return <DreiSparkles {...props} ref={points}/>
 }

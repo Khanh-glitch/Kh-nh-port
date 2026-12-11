@@ -1,0 +1,9 @@
+{
+  "scope": "Real delivered Player + Hit + original FohStation geometry/callbacks; overlapping broad dossier volume. Native keyboard and pointer events, not direct callback invocation.",
+  "events": [
+    "play",
+    "play"
+  ],
+  "panel": null,
+  "errors": []
+}

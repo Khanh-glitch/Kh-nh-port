@@ -1,0 +1,51 @@
+{
+  "gate": {
+    "ready": true,
+    "progress": 100,
+    "status": "ready",
+    "stage": "Sẵn sàng",
+    "progressKind": "preparation-milestones",
+    "shipRendered": true,
+    "islandReady": true,
+    "launchReady": true,
+    "shipGpuReleased": false,
+    "loadingIsMeasured": true,
+    "shader": "warming",
+    "gpuPreparationIsNonBlocking": true
+  },
+  "paint": {
+    "status": "ready",
+    "frames": 1574,
+    "dpr": 1,
+    "width": 400,
+    "height": 240,
+    "shaderPrograms": 89
+  },
+  "render": {
+    "geometries": 1065,
+    "textures": 67,
+    "programs": 89,
+    "drawCalls": 1,
+    "width": 400,
+    "height": 240,
+    "contextLost": false
+  },
+  "budget": {
+    "status": "suspended",
+    "framesRequested": 0,
+    "gpuBackpressure": 0,
+    "cadenceMs": 90,
+    "maxCpuMs": 0
+  },
+  "shaders": {
+    "status": "ready",
+    "sceneDraws": 8,
+    "submitMs": 684.1000000089407,
+    "waitMs": 5295.4000000003725,
+    "error": "",
+    "preparedObjects": 1011,
+    "totalObjects": 1011,
+    "discoveredObjects": 1299,
+    "duplicateRequests": 288
+  }
+}

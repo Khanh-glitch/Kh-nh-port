@@ -1,4 +1,4 @@
-import {applyDossier} from './project-dossiers.js?v=1210-audience1';
+import {applyDossier} from './project-dossiers.js?v=optical-media1';
 import {language,say} from './deck-locale.js';
 import {EDITING_TRAILERS,driveFilmUrl,nativeEditingFilm} from './editing-program.js';
 const mediaRoot = new URL('../portfolio/', import.meta.url);
@@ -55,8 +55,8 @@ const newWorks = [
   points:['Thiết kế chuỗi đánh xác nhận đòn trúng để mở cửa sổ dùng tuyệt kỹ.',
   'Dựng góc máy và hiệu ứng để cú ra chiêu đọc được mà không tách rời trận đấu.',
   'Thử lại các nhịp đánh, góc quay và khả năng nhìn rõ hiệu ứng trên từng cảnh.'],
-  image:'deck-heroes-duel.webp', jacket:'theatre-heroes-cover.webp', clip:'deck-heroes-duel.mp4', silent:true, kind:'video', readme:'heroes',showcase:'https://github.com/Khanh-glitch/HEROES-ASSEMBLE-SHOWCASE',
-  source:'https://drive.google.com/file/d/1acxcQeQ_L-zYm1XWfazCddU6jsF8AefG/view', sourceLabel:'Xem trailer đầy đủ' },
+  image:'deck-heroes-duel.webp', jacket:'theatre-heroes-cover.webp', clip:'deck-heroes-duel.mp4', silent:true, kind:'video', readme:'heroes',
+  source:driveFilmUrl(EDITING_TRAILERS[0].driveId), sourceLabel:'Xem trailer đầy đủ' },
  {id:'ripple', name:'RIPPLE', type:'games-interactive', color:'#8fd7ff', year:'2026',
   tagline:'Puzzle vật lý · Chơi trên trình duyệt', hook:'Một lần chạm. Cả mặt nước lên tiếng',
   role:'Thiết kế trải nghiệm · Phản hồi vật lý · Sản xuất hình và âm',
@@ -72,7 +72,7 @@ function editorialWork(base,film,slot,other){
  const heading=film.title, source=driveFilmUrl(film.driveId);
  const role=slot==='01'?'Dựng trailer · Định hướng sáng tạo':'Trailer giới thiệu';
  const roleEn=slot==='01'?'Trailer editing · Creative direction':'Trailer showcase';
- return {...base,id:film.project+'-cinematic', readme:undefined, name:film.screenTitle+' Cinematic Trailer', type:'film-content', color:base?.color??'#ef927c',year:base?.year??'',
+ return {...base,showcase:undefined,id:film.project+'-cinematic', readme:undefined, name:film.screenTitle+' Cinematic Trailer', type:'film-content', color:base?.color??'#ef927c',year:base?.year??'',
    role,hook:heading,tagline:heading,summary:base?'Trailer cinematic của Heroes Assemble.':'Trailer gameplay của SCAMMAZE.',points:[],
    en:{...base?.en,role:roleEn,hook:heading,tagline:heading,summary:base?'The Heroes Assemble cinematic trailer.':'The SCAMMAZE gameplay trailer.',points:[],sourceLabel:'Open original trailer'},
    source,sourceLabel:'Mở trailer gốc', image:film.poster, jacket:base?.jacket??film.poster, clip:nativeEditingFilm(film.driveId),
@@ -85,12 +85,12 @@ export function makeCatalog(content, release={}, query=typeof window==='undefine
        !(w.id==='ragnarok-the-last-island'&&l.kind==='playable_link'));
    const mode={...(games[w.id]??{})};
    if(w.id==='apex-chaos'&&release.apexDuel===true){mode.target='https://apex-chaos.pages.dev/?play=portfolio-duel';mode.matchReady=true;}
-   const film=w.media?.find(m=>m.kind==='original_link'&&/^https:\/\//.test(m.url??''));
+   const film=w.media?.find(m=>['original_link','audio_link'].includes(m.kind)&&/^https:\/\//.test(m.url??''));
    return {id:w.id,name:vi(w.title),type:w.section,color:colors[w.section]??'#bbcdd4',
       en:{role:en(w.role),tagline:en(w.tagline),hook:en(w.headline),summary:en(w.summary),points:(w.contributions??[]).map(en),outcome:en(w.outcome?.text),sourceLabel:film?'Watch original work':linkCopy(allowed[0]?.label)},
       year:String(w.year??''),tagline:vi(w.tagline),hook:vi(w.headline),role:vi(w.role),summary:vi(w.summary),
       points:(w.contributions??[]).map(vi),outcome:vi(w.outcome?.text),
-       status:w.status,image:images[w.id],embed:film?.url?.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]?film.url.replace(/\/view(?:\?.*)?$/,'/preview'):undefined,source:film?.url??allowed[0]?.url,sourceLabel:film?'Xem tư liệu gốc':allowed[0]?.label,
+       status:w.status,mediaKind:film?.kind==='audio_link'?'audio':'video',image:images[w.id],embed:film?.url?.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]?film.url.replace(/\/view(?:\?.*)?$/,'/preview'):undefined,source:film?.url??allowed[0]?.url,sourceLabel:film?'Xem tư liệu gốc':allowed[0]?.label,
        links:allowed,kind:mode.kind??'feature',...mode};
  });
  const [first,second]=EDITING_TRAILERS;
@@ -109,17 +109,18 @@ export function audienceMode(query){
  return ['editing','cinematic','trailer'].includes(value)?'editing':['product','vng','short'].includes(value)?'product':'ux';
 }
 export const FEATURED={
- ux:['que-qua-quao','ripple','heroes-assemble-cinematic','mot-chut-yeu-thuong-3'],
- product:['ripple','heroes-assemble','ragnarok-the-last-island','apex-chaos'],
- editing:['heroes-assemble-cinematic','scammaze-cinematic','veinora-interior-film','bigbass-splash-ads','thanh-am-cua-hoa-binh']
+ ux:['heroes-assemble-cinematic','ripple','mot-chut-yeu-thuong-3','que-qua-quao'],
+ product:['heroes-assemble','ragnarok-the-last-island','ripple','mathpath'],
+ editing:['heroes-assemble-cinematic','scammaze-cinematic','veinora-interior-film','thanh-am-cua-hoa-binh','mot-chut-yeu-thuong-3']
 };
 export function orderCatalog(list,mode='ux'){
  const ids=FEATURED[mode]??FEATURED.ux,byId=new Map(list.map(w=>[w.id,w]));
  const featured=ids.map(id=>byId.get(id)).filter(Boolean),rest=list.filter(w=>!ids.includes(w.id)),result=[...featured];
- // Round-robin remaining disciplines; never make recruiters work through a
- // discipline-sized block to discover the next kind of work.
- const buckets=new Map();for(const w of rest){if(!buckets.has(w.type))buckets.set(w.type,[]);buckets.get(w.type).push(w);}
- while([...buckets.values()].some(b=>b.length))for(const b of buckets.values())if(b.length)result.push(b.shift());
+ // A chapter is a sustained capability, not a shuffled list of media types.
+ // Unfinished/no-evidence entries close the journey, never lead it.
+ const chapters=['games-interactive','film-content','live-production','music-performance','digital-products','research-experiments'];
+ const rank=w=>w.id==='bigbass-splash-ads'?100:chapters.includes(w.type)?chapters.indexOf(w.type):chapters.length;
+ result.push(...rest.map((w,i)=>({w,i})).sort((a,b)=>rank(a.w)-rank(b.w)||a.i-b.i).map(x=>x.w));
  return result;
 }
 
@@ -128,6 +129,7 @@ function deckQuery() {
  try {if(!query.has('project')&&!query.has('for')&&parent!==window)return new URL(parent.location.href).searchParams;}catch{}
  return query;
 }
+export const currentAudience=()=>audienceMode(typeof window==='undefined'?null:deckQuery());
 export const opening = (list, query=deckQuery()) => {
  const request=query.get('project');
  return list.find(x=>x.id===request)?.id ?? FEATURED[audienceMode(query)][0];

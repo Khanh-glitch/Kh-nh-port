@@ -1,0 +1,72 @@
+{
+  "scope": "Real browser audio under explicit permissive and restrictive policies; no input before initial play attempt. Restricted recovery uses ordinary Shift, not voice opt-in. Not a guarantee that arbitrary visitors can autoplay.",
+  "results": [
+    {
+      "name": "allowed",
+      "policy": "no-user-gesture-required",
+      "initial": {
+        "attempts": [
+          {
+            "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+            "activated": false,
+            "result": "playing"
+          }
+        ],
+        "enabled": true,
+        "blocked": false,
+        "current": "welcome-aboard",
+        "toggle": "Voice guidance: on"
+      },
+      "final": {
+        "attempts": [
+          {
+            "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+            "activated": false,
+            "result": "playing"
+          }
+        ],
+        "blocked": false,
+        "enabled": true,
+        "current": "welcome-aboard",
+        "time": 0.114309
+      },
+      "errors": []
+    },
+    {
+      "name": "restricted",
+      "policy": "document-user-activation-required",
+      "initial": {
+        "attempts": [
+          {
+            "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+            "activated": false,
+            "result": "NotAllowedError"
+          }
+        ],
+        "enabled": true,
+        "blocked": true,
+        "current": "welcome-aboard",
+        "toggle": "Voice guidance: on"
+      },
+      "final": {
+        "attempts": [
+          {
+            "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+            "activated": false,
+            "result": "NotAllowedError"
+          },
+          {
+            "src": "http://127.0.0.1:4189/assets/audio/voice/welcome-aboard.ogg",
+            "activated": true,
+            "result": "playing"
+          }
+        ],
+        "blocked": false,
+        "enabled": true,
+        "current": "welcome-aboard",
+        "time": 0.010996
+      },
+      "errors": []
+    }
+  ]
+}

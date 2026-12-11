@@ -86,7 +86,7 @@ assert.match(ytLoader, /if \(ytPromise === pending\) ytPromise = null/)
 assert.match(exp, /video\.defaultMuted = summer/)
 assert.match(gallery, /id="vng-project-link"[\s\S]*changeSlide\(1\)/)
 assert.match(player, /it\.id\.startsWith\('panel-'\)/)
-assert.match(player, /const canMove = !s\.paused && s\.liveApp == null && !trans\.active && !seated/)
+assert.match(player, /const canMove = !s\.paused && !trans\.active && !seated/)
 assert.doesNotMatch(overlay.slice(overlay.indexOf('function PanelView'), overlay.indexOf('function Paused')), /width: 'min\(62%/)
 const html = read('index.html'), tag = '<script id="orbita-embedded-map" type="application/json">'
 const a = html.indexOf(tag) + tag.length, b = html.indexOf('</script>', a)

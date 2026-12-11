@@ -1,3 +1,5 @@
+import {voice} from '../voice'
+import {createPlayableCover} from './playableCover'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -201,6 +203,7 @@ export function LocalCinemaFilm({ index, onNext, onFail }: { index: number | nul
         }).catch(error => {
           if(!wantedSound || error?.name==='AbortError')return
           if(error?.name==='NotAllowedError'){
+            voice.request('video-waiting',{repeat:true})
             toast(cinemaLang('Bấm màn hình để phát phim này','Tap the screen to play this film'),4200)
             return // Retain this exact selection; a gesture resumes, never skips.
           }
@@ -309,16 +312,11 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
     // immediately: the only Play for that source belongs to the provider.
     if(awaitPlay && film.src && !forceEmbed){
       layer.replaceChildren();layer.style.pointerEvents='auto';layer.style.background='#07121e'
-      const card=document.createElement('div')
-      card.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:40px;box-sizing:border-box;color:white;background:linear-gradient(#07121ecc,#07121ef5);font:28px "Be Vietnam Pro",sans-serif;text-align:center'
-      if(film.poster){const poster=document.createElement('img');poster.src=film.poster;poster.alt='';poster.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.25';layer.append(poster)}
-      const title=document.createElement('h2');title.textContent=film.label;title.style.cssText='font-size:34px;margin:0;max-width:90%;overflow-wrap:anywhere'
-      const play=document.createElement('button');play.className='cinema-click-to-play';play.textContent=cinemaLang('▶ CLICK TO PLAY · BẤM ĐỂ PHÁT','▶ CLICK TO PLAY')
-      play.style.cssText='font:700 30px "Be Vietnam Pro",sans-serif;padding:22px 36px;color:#06121c;background:#a6f4dc;border:2px solid white;border-radius:12px;cursor:pointer;min-height:70px'
-      play.onclick=()=>{play.disabled=true;play.className='cinema-starting';play.textContent=cinemaLang('ĐANG MỞ PHIM…','OPENING FILM…');onPlay()}
-      const back=document.createElement('button');back.textContent=cinemaLang('← Chọn phim khác','← Choose another film');back.style.cssText='font:22px "Be Vietnam Pro",sans-serif;padding:12px 20px;color:white;background:#1a2c3c;border:1px solid #8499a9;border-radius:8px;cursor:pointer';back.onclick=onClose
-      card.append(title,play,back);layer.append(card);gl.domElement.parentElement?.append(layer);projectLayer(false)
-      if(document.pointerLockElement)document.exitPointerLock()
+      const card=createPlayableCover({poster:film.poster,title:film.label,caption:cinemaLang('Tâm ngắm · Bấm PLAY để chiếu phim','Crosshair · Press PLAY to screen the film'),eyebrow:'MINI CINEMA · ORIGINAL FILM',onPlay})
+      const play=card.querySelector('button')!;play.classList.add('cinema-click-to-play')
+      const back=document.createElement('button');back.textContent=cinemaLang('← Chọn phim khác','← Choose another film');back.style.cssText='position:absolute;right:6%;bottom:7%;font:18px system-ui;padding:12px 18px;color:#e3eddf;background:#0a161bc9;border:1px solid #b2d2c455;border-radius:4px;cursor:pointer';back.onclick=onClose
+      card.append(back);layer.append(card);gl.domElement.parentElement?.append(layer);projectLayer(false)
+      // Keep world pointer lock; the projector Hit invokes startFilm().
       return ()=>{layer.replaceChildren();layer.remove()}
     }
     const frame = film.src && !forceEmbed ? document.createElement('video') : document.createElement('iframe')
@@ -338,7 +336,8 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
       frame.referrerPolicy = 'strict-origin-when-cross-origin'
       // Embedded playback has its own play/audio button. While seated, release
       // pointer lock so the visitor can use the original player's controls.
-      if (useSeat.getState().seated && document.pointerLockElement) document.exitPointerLock()
+      // Cross-origin Drive controls cannot receive synthetic locked clicks.
+      // Keep world input; the existing physical original-link target remains available.
     }
     frame.title = film.label
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#000;object-fit:contain'
@@ -850,6 +849,11 @@ export function Cinema() {
         bulbCount={bulbPos.length}
         posters={posters}
         teaser={<CinemaExteriorBanner />}
+        rightPreviews={[
+          <CinemaExteriorBanner key="que-screen-1" source="" poster="./assets/media/que-qua-quao/IMG_3862.PNG" name="cinema-que-screenshot-1" />,
+          <CinemaExteriorBanner key="que-screen-2" source="" poster="./assets/media/que-qua-quao/IMG_3864.PNG" name="cinema-que-screenshot-2" />,
+          <CinemaExteriorBanner key="que-film" source="./assets/media/que-qua-quao/que-qua-quao-web.mp4" poster="./assets/media/que-qua-quao/video-poster.jpg" name="cinema-que-video" />,
+        ]}
         screenTex={screenTex.tex}
         beamGeo={beamGeo}
         beamMat={beamMat}
@@ -899,6 +903,7 @@ export function Cinema() {
           press starts the aimed film; while a film plays it moves on. */}
       <Hit
         id="cinema-screen"
+        priority={5}
         label="Mini Cinema · Màn hình"
         hint={seated && chooser ? cinemaLang('Chiếu dòng đang ngắm','Watch the selected film') : cinemaLang('Chọn phim','Choose film')}
         panel="cinema"

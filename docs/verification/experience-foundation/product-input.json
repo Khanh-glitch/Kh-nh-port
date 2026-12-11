@@ -1,0 +1,8 @@
+{
+  "scope": "Real Player + Products, real cross-origin fixture (NOT a real-game certification). Native E selects; second E grants browser input; transformed iframe receives real pointer click; visible release returns and frees remote document.",
+  "initialRemoteFrames": 0,
+  "maxRemoteFrames": 1,
+  "fixturePointerReceived": true,
+  "remoteFramesAfterRelease": 0,
+  "errors": []
+}

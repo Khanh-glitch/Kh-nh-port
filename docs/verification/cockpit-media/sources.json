@@ -1,0 +1,121 @@
+{
+  "scope": "Autonomously sourced factual project imagery. Existing local videos remain unchanged. Public availability does not establish a reuse licence; source credits are retained. No AI-generated project evidence.",
+  "assets": [
+    {
+      "file": "get-downtown-2023.png",
+      "projects": [
+        "get-downtown-2023"
+      ],
+      "source": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+      "originalImage": "https://youth.ueh.edu.vn/wp-content/uploads/2024/01/Screenshot-2024-01-17-090940.png",
+      "credit": "Youth UEH / CLB Giai Điệu Trẻ",
+      "acquisition": "image_search source image; copied unchanged",
+      "caption": "GET DOWNTOWN 2023 |SI:N| stage photograph",
+      "sha256": "ca91977dde628a6c7ad15ebcbc11506958f5edbdedc93dc6b5a9009b0cdf528d",
+      "bytes": 856472,
+      "dimensions": [
+        895,
+        588
+      ]
+    },
+    {
+      "file": "get-downtown-2023-wide.jpg",
+      "projects": [
+        "get-downtown-2023"
+      ],
+      "source": "https://youth.ueh.edu.vn/tin-tuc/clb-giai-dieu-tre-live-concert-get-downtown-2023-sin/",
+      "originalImage": "https://youth.ueh.edu.vn/wp-content/uploads/2024/01/10-1.jpg",
+      "credit": "Youth UEH / CLB Giai Điệu Trẻ",
+      "acquisition": "image_search source image; copied unchanged",
+      "caption": "GET DOWNTOWN 2023 wide stage photograph",
+      "sha256": "5d97c66730c369f22517c95d68b04135fb1377112149b29f8f31035be620065c",
+      "bytes": 60711,
+      "dimensions": [
+        512,
+        341
+      ],
+      "usage": "additional-gallery-photo"
+    },
+    {
+      "file": "ban-giao-huong-xanh-context.jpg",
+      "projects": [
+        "ban-giao-huong-xanh"
+      ],
+      "source": "https://nld.com.vn/ldld-tphcm-chinh-thuc-khai-mac-thang-cong-nhan-2026-196260428195216262.htm",
+      "originalImage": "https://nld.mediacdn.vn/thumb_w/660/291774122806476800/2026/4/28/z77724942974652612a931582a90df3b62a2f3b8bb42ae-17773800703351242254371.jpg",
+      "credit": "Hoàng Triều / Báo Người Lao Động",
+      "acquisition": "image_search source image; copied unchanged",
+      "caption": "Opening ceremony of Workers Month, 28 April 2026. Context for the event whose programme included Bản Giao Hưởng Xanh; NOT claimed as a photograph of that performance or of the portfolio owner working.",
+      "sha256": "66a98d6468a927c07364d5f53bb51f1e70bbb8330ce49b4cfab201aed574ebf4",
+      "bytes": 92692,
+      "dimensions": [
+        660,
+        440
+      ]
+    },
+    {
+      "file": "crowd-effect-frame.png",
+      "projects": [
+        "crowd-effect-experiment"
+      ],
+      "source": "source/public/portfolio/films/social-3/part-*",
+      "driveId": "1O5hcaN86PB4KGd9Sb476Mdahqgv6W-bY",
+      "frameSeconds": 60,
+      "acquisition": "ffmpeg single lossless PNG frame from existing local film; no resize/upscale",
+      "sha256": "10e799167a38af8e7019b00dedb667535d999ec0a56e0d94c7a1415195e3aecc",
+      "bytes": 333656,
+      "dimensions": [
+        854,
+        480
+      ]
+    },
+    {
+      "file": "thanh-am-frame.png",
+      "projects": [
+        "thanh-am-cua-hoa-binh",
+        "war-remnants-documentary"
+      ],
+      "source": "source/public/portfolio/films/social-1/part-*",
+      "driveId": "1sR4CaGBWVUNnmaIQK-gWbmYP_0W4KDko",
+      "frameSeconds": 40,
+      "acquisition": "ffmpeg single lossless PNG frame from existing local film; no resize/upscale",
+      "identityNote": "Both existing catalogue entries share this exact Drive film. The image is evidence of the shared source, not proof that these are two distinct films.",
+      "sha256": "67d290cf1dd12c8cdd08dc6649ca8a5b912d2aee98a948c0cbabe1a4e70f8df1",
+      "bytes": 412934,
+      "dimensions": [
+        854,
+        480
+      ]
+    },
+    {
+      "file": "mua-ha-frame.png",
+      "projects": [
+        "mua-ha-thu-18"
+      ],
+      "source": "source/public/portfolio/films/mua-ha.mp4",
+      "frameSeconds": 15,
+      "acquisition": "ffmpeg single lossless PNG frame from existing local video; no resize/upscale",
+      "sha256": "79e83f7fe518dcc5613a9fa6aa62f71b771d512f796960e16751ba24ba5c9916",
+      "bytes": 393601,
+      "dimensions": [
+        854,
+        480
+      ]
+    }
+  ],
+  "unfilled": [
+    "ai-event-visual-research",
+    "eventflow",
+    "advanced-math-tutoring",
+    "veinora-interior-film",
+    "motivational-voiceover",
+    "historical-voiceover",
+    "bigbass-splash-ads"
+  ],
+  "limitations": [
+    "VEINORA Drive source is 158209059 bytes (2560x1440), above connector 104857600-byte download limit; its thumbnail host is blocked by this sandbox. No low-resolution or invented substitute assigned.",
+    "Crowd and storytelling full Drive sources also exceed connector download limit; selected frames are losslessly extracted from already-shipped 854x480 previews, not misrepresented as full-resolution Drive originals.",
+    "EventFlow/research/tutoring use their authored procedural/text/workflow surfaces; voiceover projects retain supplied audio recordings. They do not need unrelated decorative photographs.",
+    "BigBass Splash Ads remains without imagery: existing splashbass-exterior.jpg identity is not established as that ad."
+  ]
+}

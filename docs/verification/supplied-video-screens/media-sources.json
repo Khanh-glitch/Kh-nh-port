@@ -1,0 +1,62 @@
+{
+  "queQuaQuao": [
+    {
+      "path": "assets/media/que-qua-quao/IMG_3862.PNG",
+      "bytes": 673037,
+      "sha256": "30deb6c147cca0e7af94ad4a2cabcb7e2db6c348604ab1765232dc45a4de1c55",
+      "sourceId": "16KNLGwKFgbyAZPtkqMabPY-Vsf-b8lb6",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "path": "assets/media/que-qua-quao/IMG_3864.PNG",
+      "bytes": 372800,
+      "sha256": "dcffdbd56a4145d2267ca95fd5a61d7f0e2031633e764c848c3d5514fa5847f9",
+      "sourceId": "1QTWAKwAu2LygJyRCkJReiSW1Qe6I9Pv2",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "path": "assets/media/que-qua-quao/v14044g50000d21n4ovog65oligv87hg.mp4",
+      "bytes": 1931472,
+      "sha256": "7817fbc451c400c92d2311c94ff71edeeaa456fcb68b7a674c49e9602dc511d3",
+      "sourceId": "1eMtmRYyOyAHdd_a23qwQePUKjjolM1lM"
+    },
+    {
+      "path": "assets/media/que-qua-quao/video-poster.jpg",
+      "bytes": 36801,
+      "sha256": "d95c1113f896c58a69d5877d8e131260c1834014c766bbd042667e02d8f95206",
+      "sourceId": null
+    },
+    {
+      "path": "assets/media/que-qua-quao/que-qua-quao-web.mp4",
+      "bytes": 4951387,
+      "sha256": "b240745a9a34c129088c359895680bccfd63cede446bf591edccb38094402f4a",
+      "sourceId": null
+    }
+  ],
+  "vngMain": {
+    "mode": "native-video-unresolved; original native-photo-reel-retained; Drive iframe experiment removed",
+    "localDownload": false,
+    "permissionChanges": false,
+    "thirdPartyProxy": false,
+    "files": [
+      {
+        "id": "1glLZBFohmIDAj1IvhBH5Q0i4gBClA1AU",
+        "name": "K_0187.MP4",
+        "bytes": 134928280,
+        "width": 3840,
+        "height": 2160,
+        "seconds": 4.504
+      },
+      {
+        "id": "1yuLx8eSv8xs-0dAmYQdFLbHEJa_z2zSg",
+        "name": "K_0277.MP4",
+        "bytes": 336258250,
+        "width": 3840,
+        "height": 2160,
+        "seconds": 15.515
+      }
+    ]
+  }
+}

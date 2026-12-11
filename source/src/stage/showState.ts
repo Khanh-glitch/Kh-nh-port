@@ -1,3 +1,4 @@
+import {voice} from '../voice'
 import { create } from 'zustand'
 import * as THREE from 'three'
 import { SHOWS, photoAllowed, type ShowId } from './shows'
@@ -28,7 +29,7 @@ export const useShow = create<ShowStore>((set, get) => ({
   video: 'off',
   videoMuted: false,
   focus: null,
-  select: (id) => set({ active: id, startedAt: performance.now(), selectorOpen: false, clip: 0, video: id ? 'loading' : 'off', focus: null }),
+  select: (id) => { if(id)voice.request('work-selected',{repeat:true}); set({ active: id, startedAt: performance.now(), selectorOpen: false, clip: 0, video: id ? 'loading' : 'off', focus: null }) },
   setSelector: (selectorOpen) => set({ selectorOpen }),
   nextClip: () => {
     const s = get()
@@ -36,7 +37,7 @@ export const useShow = create<ShowStore>((set, get) => ({
     if (!show) return
     set({ clip: (s.clip + 1) % show.clips.length, video: 'loading' })
   },
-  setVideo: (video) => set({ video }),
+  setVideo: (video) => {if(video==='blocked')voice.request('video-waiting',{repeat:true});set({ video })},
   setVideoMuted: (videoMuted) => set({ videoMuted }),
   setFocus: (focus) => set({ focus }),
 }))

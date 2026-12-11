@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8'),s=read('source/src/scene/Experience.tsx');
+assert.match(s,/compileKeys=new Set<string>/);assert.match(s,/compileKeys.has\(key\)/);assert.match(s,/duplicateRequests\+\+/);
+for(const flag of ['isSkinnedMesh','isInstancedMesh','isBatchedMesh','morphTargetInfluences'])assert(s.includes(flag),'Keep special variants independently prepared: '+flag);
+assert.match(s,/report.totalObjects=queue.length/);assert.match(s,/gl.compileAsync\(batch,view,scene\)/);
+assert.match(s,/IslandFirstPaintGate/);assert.match(s,/IslandVisibleQualityGate/);
+assert.doesNotMatch(s,/SpatialHint|SpatialWelcome/);
+const root=read('dist-pages/index.html'),map=JSON.parse(root.match(/<script id="orbita-embedded-map" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+const live=Buffer.from(map['orbita/scene/Experience'].split(',')[1],'base64').toString();assert(live.includes('duplicateRequests++'));assert(!live.includes('SpatialWelcome'));
+const report=JSON.parse(read('docs/verification/orientation/loading-browser.json'));
+assert(report.gate.ready&&report.gate.progress===100);assert.equal(report.paint.status,'ready');assert.equal(report.render.contextLost,false);assert.equal(report.shaders.status,'ready');
+assert(report.shaders.duplicateRequests>0);assert.equal(report.shaders.discoveredObjects,report.shaders.totalObjects+report.shaders.duplicateRequests);assert.equal(report.shaders.preparedObjects,report.shaders.totalObjects);
+console.log('LOADING_DEDUP_CONTRACT_PASS:',report.shaders.duplicateRequests,'exact duplicate compile requests skipped; real first paint and 100% gate retained. Not a global FPS or wall-time speedup claim.');

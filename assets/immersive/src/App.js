@@ -1,3 +1,4 @@
+import {voice} from 'ship/voice';
 import { portfolio } from 'ship/portfolioData';
 import { jsx as h, jsxs } from 'react/jsx-runtime';
 import { useState, useEffect, useCallback } from 'react';
@@ -5,10 +6,14 @@ import SpaceScene from 'ship/components/SpaceScene';
 import { flight } from 'ship/lib/flight';
 
 export default function App() {
+  useEffect(()=>{
+    const warn=()=>voice.request('island-loading',{repeat:true,ttl:6000});
+    window.addEventListener('orbita-island-not-ready',warn);
+    return()=>window.removeEventListener('orbita-island-not-ready',warn);
+  },[]);
   const [painted,setPainted]=useState(false);
   const [cockpitReady,setCockpitReady]=useState(false);
   const [gate,setGate]=useState(false);
-  const [pending,setPending]=useState(false);
   const [jump,setJump]=useState('idle');
   const [spooled,setSpooled]=useState(false);
   const [selection,setSelection]=useState('');
@@ -22,7 +27,7 @@ export default function App() {
       // must never eat a launch press.
       setGate(prev=>prev || e.data.ready===true);
     };
-    const ready=()=>setCockpitReady(true);
+    const ready=()=>{setCockpitReady(true);voice.request('welcome-aboard',{priority:100,ttl:60000});};
     window.addEventListener('orbita-hx9-progress',progress);
     window.addEventListener('ORBITA_SPACE_LOCAL_PAINTED',ready);
     window.addEventListener('message',msg);
@@ -35,6 +40,7 @@ export default function App() {
   },[]);
 
   useEffect(()=>{window.dispatchEvent(new CustomEvent('orbita-exhibition-flight',{detail:jump}));},[jump]);
+  useEffect(()=>{if(gate&&cockpitReady)voice.request('island-ready',{ttl:60000});},[gate,cockpitReady]);
 
   useEffect(()=>{
     if(jump!=='charging')return;
@@ -54,7 +60,7 @@ export default function App() {
       waitForSpeed();
       return ()=>cancelAnimationFrame(frame);
     }
-    if(jump==='flash' && !gate)setJump('charging');
+    if(jump==='flash' && !gate){voice.request('connection-interrupted',{priority:30});setJump('charging');}
   },[jump,gate,spooled]);
 
   useEffect(()=>{
@@ -71,13 +77,12 @@ export default function App() {
 
   const engage=useCallback(()=>{
     if(!cockpitReady || window.__orbitaHx9?.complete!==true)return;
-    // Preparation starts automatically. Remember a single launch press until
-    // the real island renderer reports readiness; never reveal an empty scene.
-    if(!gate){setPending(true);parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin);return;}
-    setPending(false);
+    // Preparation starts automatically. An early press warns, never queues a surprise departure.
+    if(!gate){window.dispatchEvent(new Event('orbita-island-not-ready'));parent.postMessage({type:'ORBITA_SPACE_PREPARE'},location.origin);return;}
     // Leaving a zoomed screen first, so the jump is always seen from the seat.
     window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:'dock'}));
     if(jump==='idle'){
+      voice.request('course-confirmed',{priority:20,ttl:8000});
       setSpooled(false);
       setJump('charging');
       flight.warp=true;
@@ -88,7 +93,6 @@ export default function App() {
     }
   },[cockpitReady,gate,jump]);
 
-  useEffect(()=>{if(gate&&pending&&cockpitReady)engage();},[gate,pending,cockpitReady,engage]);
 
   // Parent forwards J when keyboard focus has not yet entered the iframe.
   useEffect(()=>{
@@ -132,7 +136,7 @@ export default function App() {
   const accessibleText=gate
     ? [selection,portfolio.person.name?.vi,portfolio.person.role.vi,portfolio.person.lead.vi,
        'Phi thuyền đã sẵn sàng. Chọn màn hình điều hướng hoặc nhấn J để tăng tốc vào đảo MENNIVERSE.'].filter(Boolean).join('. ')
-    : cockpitReady ? 'Buồng lái HX—9 đã sẵn sàng. Đảo MENNIVERSE đang tự chuẩn bị. Nhấn J một lần để vào khi sẵn sàng.' : '';
+    : cockpitReady ? 'Buồng lái HX—9 đã sẵn sàng. Đảo MENNIVERSE đang tự chuẩn bị. Có thể tiếp tục xem tác phẩm. Khi ĐẢO đạt 100%, nhấn J để khởi hành.' : '';
 
   return jsxs('div',{
     className:'app hx9-app',

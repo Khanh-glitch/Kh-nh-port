@@ -1,0 +1,11 @@
+{
+  "scope": "Synthetic 1296-leaf scene, actual IslandMiniature implementation; CPU matrix-call count, NOT FPS",
+  "leaves": 1296,
+  "optimizedCalls": 1398,
+  "legacyCalls": 2691,
+  "reductionPercent": 48,
+  "sharedGeometry": true,
+  "sharedMaterials": true,
+  "transformAndVisibilityParity": true,
+  "dynamicReparentBetweenScans": true
+}

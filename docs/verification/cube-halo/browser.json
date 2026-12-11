@@ -1,0 +1,633 @@
+{
+  "scope": "Full delivered high-quality Experience; controlled camera and manually advanced still frames to avoid SwiftShader GPU queue contention; original composer retained. Remote requests blocked; gameplay and real-time performance not tested",
+  "sparkles": [
+    {
+      "count": 60,
+      "shader": true
+    },
+    {
+      "count": 70,
+      "shader": true
+    }
+  ],
+  "readout": {
+    "anchor": 10.05,
+    "texts": [
+      {
+        "text": "CAPABILITY CUBE",
+        "width": 3.87036,
+        "height": 0.49335
+      },
+      {
+        "text": "EDUCATION · RESEARCH · PRACTICE",
+        "width": 3.5255550000000007,
+        "height": 0.208725
+      },
+      {
+        "text": "STANDBY",
+        "width": 0.6084,
+        "height": 0.1625,
+        "limit": 1.42
+      },
+      {
+        "text": "SOLVES 000",
+        "width": 0.7426799999999999,
+        "height": 0.15,
+        "limit": 1.22
+      },
+      {
+        "text": "—",
+        "width": 0.31248,
+        "height": 0.44999999999999996,
+        "limit": 1.02
+      },
+      {
+        "text": "0/0 moves",
+        "width": 0.78945,
+        "height": 0.1875,
+        "limit": 1.65
+      }
+    ]
+  },
+  "projected": [
+    [
+      {
+        "text": "CAPABILITY CUBE",
+        "left": 521.7288842721961,
+        "right": 758.2711157278044,
+        "top": 132.85826907355255,
+        "bottom": 159.98374521643984
+      },
+      {
+        "text": "EDUCATION · RESEARCH · PRACTICE",
+        "left": 531.871167262177,
+        "right": 748.1288327378235,
+        "top": 158.8164460687877,
+        "bottom": 170.44027469779655
+      },
+      {
+        "text": "STANDBY",
+        "left": 561.0472347033881,
+        "right": 595.9852014778372,
+        "top": 215.06637661142153,
+        "bottom": 223.67321662045487
+      },
+      {
+        "text": "SOLVES 000",
+        "left": 675.2181124112783,
+        "right": 717.7996779311518,
+        "top": 215.39647077881617,
+        "bottom": 223.34124361247746
+      },
+      {
+        "text": "—",
+        "left": 561.9203585665535,
+        "right": 580.4856406281859,
+        "top": 231.32948246266753,
+        "bottom": 255.55859167988774
+      },
+      {
+        "text": "0/0 moves",
+        "left": 643.1800433253613,
+        "right": 688.7653779045118,
+        "top": 239.9657264046053,
+        "bottom": 250.0721479864379
+      }
+    ],
+    [
+      {
+        "text": "CAPABILITY CUBE",
+        "left": 530.1368301218306,
+        "right": 749.8631698781697,
+        "top": 205.44203266063846,
+        "bottom": 220.26092037043895
+      },
+      {
+        "text": "EDUCATION · RESEARCH · PRACTICE",
+        "left": 538.6475208101988,
+        "right": 741.3524791898017,
+        "top": 219.60900588975915,
+        "bottom": 226.15954566420217
+      },
+      {
+        "text": "STANDBY",
+        "left": 562.4108319680726,
+        "right": 597.0811613846685,
+        "top": 250.65088147687794,
+        "bottom": 255.97322841363183
+      },
+      {
+        "text": "SOLVES 000",
+        "left": 674.3514155183199,
+        "right": 716.4329312045065,
+        "top": 250.85348272391298,
+        "bottom": 255.76639738259138
+      },
+      {
+        "text": "—",
+        "left": 560.9785509010233,
+        "right": 581.103627265979,
+        "top": 260.77823511314654,
+        "bottom": 276.43809493975414
+      },
+      {
+        "text": "0/0 moves",
+        "left": 643.1720987188443,
+        "right": 689.1014079701779,
+        "top": 266.27974378789247,
+        "bottom": 272.8301748070795
+      }
+    ]
+  ],
+  "outside": [
+    {
+      "outside": true,
+      "sector": 0,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 0,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 1,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 1,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 2,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 2,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 3,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 3,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 4,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 4,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 5,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 5,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 6,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 6,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 7,
+      "radius": 6.035,
+      "visible": true,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 7,
+      "radius": 5.965,
+      "visible": false,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    }
+  ],
+  "inside": [
+    {
+      "outside": true,
+      "sector": 0,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 0,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 1,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 1,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 2,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 2,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 3,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 3,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 4,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 4,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 5,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 5,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    },
+    {
+      "outside": true,
+      "sector": 6,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.167625633966778
+    },
+    {
+      "outside": false,
+      "sector": 6,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 2.85144,
+      "height": 0.3,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.1695741038304209
+    },
+    {
+      "outside": true,
+      "sector": 7,
+      "radius": 6.035,
+      "visible": false,
+      "curve": -6.035,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.33656133956591894
+    },
+    {
+      "outside": false,
+      "sector": 7,
+      "radius": 5.965,
+      "visible": true,
+      "curve": 5.965,
+      "detail": 4,
+      "width": 4.05,
+      "height": 0.5488000000000001,
+      "center": [
+        0,
+        0
+      ],
+      "sag": 0.3404353696036049
+    }
+  ],
+  "field": {
+    "height": 5.2,
+    "radialSegments": 256,
+    "fade": true
+  },
+  "errors": [],
+  "shaderErrors": []
+}

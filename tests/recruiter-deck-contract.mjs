@@ -29,11 +29,18 @@ assert.ok(bezelUI.includes('[[2,\'trái\'],[0,\'giữa\'],[3,\'phải\']]'));
 assert.ok(bezelUI.includes("open('archive',key)"));
 assert.ok(exhibit.includes('bezelKeys=new Map([[2,[.069,.094,.021]],[0,[.18,.134,.0245]],[3,[.069,.094,.021]]])'));
 const privateOrigin=/https?:\/\/(?:www\.)?github\.com\/Khanh-glitch\/(?:APEX-CHAOS|Heroes-Assemble|Soul-of-Hero)(?=$|[/?#'"&<>\s])/i;
-const oldRPG=/https?:\/\/(?:soul-of-hero\.vercel\.app|khanh-glitch\.github\.io\/Soul-of-Hero\/)/i;
+// The public RAGNAROK README now links this live build; anonymous fetch
+// returned its actual title/menu. Permit it ONLY in the phone app registry,
+// not in the old cockpit play route or any private GitHub source link.
+const oldRPG=/https?:\/\/khanh-glitch\.github\.io\/Soul-of-Hero\//i;
+const currentRPG=/https?:\/\/soul-of-hero\.vercel\.app/i;
+const phoneMap=JSON.parse(read('index.html').match(/<script id="orbita-embedded-map" type="application\/json">([^<]+)/)[1]);
+const allowedPhone=Buffer.from(phoneMap['orbita/scene/Products'].split(',')[1],'base64').toString('utf8');
 for(const n of ['index.html','source/public/quick/index.html','assets/immersive/index.html','assets/immersive/portfolio/cockpit_content.json','assets/immersive/src/cockpit-public-content.js','assets/immersive/portfolio/deck/readme-heroes.json','assets/immersive/portfolio/deck/readme-apex.json','assets/immersive/portfolio/deck/readme-ragnarok.json']){
  const text=read(n);
  for(const v of [text,...Array.from(text.matchAll(/data:text\/javascript;base64,([A-Za-z0-9+/=]+)/g),x=>Buffer.from(x[1],'base64').toString('utf8'))]){
   assert.equal(privateOrigin.test(v),false,n);assert.equal(oldRPG.test(v),false,n);
+  if(currentRPG.test(v))assert.equal(v,allowedPhone,'Revalidated live RPG build is only authorized on the original phone glass: '+n);
  }
 }
 assert.equal(w('heroes-assemble').clip,'deck-heroes-duel.mp4');

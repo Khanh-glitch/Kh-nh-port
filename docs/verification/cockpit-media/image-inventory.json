@@ -1,0 +1,561 @@
+{
+  "scope": "Actual built standalone cockpit Screen02; loopback server; NOT a production network benchmark",
+  "projects": 26,
+  "withImage": 19,
+  "withoutImage": [
+    {
+      "id": "ai-event-visual-research",
+      "label": "10 · Nghiên cứu AI & hình ảnh quảng bá sự kiện",
+      "stage": "sx-stage sx-research",
+      "videoSources": []
+    },
+    {
+      "id": "eventflow",
+      "label": "13 · EventFlow",
+      "stage": "sx-stage sx-blueprint",
+      "videoSources": []
+    },
+    {
+      "id": "advanced-math-tutoring",
+      "label": "16 · Advanced Mathematics Tutoring",
+      "stage": "sx-stage sx-research",
+      "videoSources": []
+    },
+    {
+      "id": "veinora-interior-film",
+      "label": "22 · VEINORA Interior Film",
+      "stage": "sx-stage sx-cinema is-slate",
+      "videoSources": []
+    },
+    {
+      "id": "motivational-voiceover",
+      "label": "23 · Motivational Voice-over",
+      "stage": "sx-stage sx-cinema is-slate",
+      "videoSources": []
+    },
+    {
+      "id": "historical-voiceover",
+      "label": "24 · Historical Voice-over",
+      "stage": "sx-stage sx-cinema is-slate",
+      "videoSources": []
+    },
+    {
+      "id": "bigbass-splash-ads",
+      "label": "25 · BigBass Splash Ads",
+      "stage": "sx-stage sx-cinema is-slate",
+      "videoSources": []
+    }
+  ],
+  "imageFailures": [],
+  "failedRequests": [],
+  "pageErrors": [],
+  "rows": [
+    {
+      "id": "que-qua-quao",
+      "label": "01 · Que Quá Quao",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 0,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/que-qua-quao.webp",
+          "width": 800,
+          "height": 800,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "ripple",
+      "label": "02 · RIPPLE",
+      "stage": "sx-stage sx-game",
+      "waitMs": 183,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/deck-ripple.webp",
+          "width": 1280,
+          "height": 2276,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": [
+        "http://127.0.0.1:4187/assets/immersive/portfolio/deck-ripple-30s.mp4"
+      ]
+    },
+    {
+      "id": "heroes-assemble-cinematic",
+      "label": "03 · HEROES ASSEMBLE Cinematic Trailer",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 6,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/editing-heroes-cover.webp",
+          "width": 1152,
+          "height": 648,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "mot-chut-yeu-thuong-3",
+      "label": "04 · Một Chút Yêu Thương 3",
+      "stage": "sx-stage sx-theatre has-photo",
+      "waitMs": 24,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/mot-chut-yeu-thuong-3.webp",
+          "width": 1100,
+          "height": 825,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "heroes-assemble",
+      "label": "05 · Heroes Assemble",
+      "stage": "sx-stage sx-game",
+      "waitMs": 5,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/deck-heroes-duel.webp",
+          "width": 1280,
+          "height": 720,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": [
+        "http://127.0.0.1:4187/assets/immersive/portfolio/deck-heroes-duel.mp4"
+      ]
+    },
+    {
+      "id": "scammaze-cinematic",
+      "label": "06 · SCAMMAZE Cinematic Trailer",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 6,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/editing-scammaze-cover.webp",
+          "width": 1152,
+          "height": 448,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "mathpath",
+      "label": "07 · MathPath",
+      "stage": "sx-stage sx-product",
+      "waitMs": 7,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/mathpath.webp",
+          "width": 1100,
+          "height": 619,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "neu-ngay-mai",
+      "label": "08 · Nếu Ngày Mai",
+      "stage": "sx-stage sx-music sx-atmo-ember",
+      "waitMs": 2,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/neu-ngay-mai.webp",
+          "width": 300,
+          "height": 300,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/neu-ngay-mai.webp",
+          "width": 300,
+          "height": 300,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "get-downtown-2023",
+      "label": "09 · GET DOWNTOWN 2023",
+      "stage": "sx-stage sx-theatre has-photo",
+      "waitMs": 30,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/get-downtown-2023.png",
+          "width": 895,
+          "height": 588,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "ai-event-visual-research",
+      "label": "10 · Nghiên cứu AI & hình ảnh quảng bá sự kiện",
+      "stage": "sx-stage sx-research",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "apex-chaos",
+      "label": "11 · APEX CHAOS",
+      "stage": "sx-stage sx-game",
+      "waitMs": 13,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/deck-apex.webp",
+          "width": 1440,
+          "height": 900,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "china-town",
+      "label": "12 · China Town",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 7,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/china-town.webp",
+          "width": 1100,
+          "height": 619,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "eventflow",
+      "label": "13 · EventFlow",
+      "stage": "sx-stage sx-blueprint",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "mua-ha-thu-18",
+      "label": "14 · Mùa Hạ Thứ 18",
+      "stage": "sx-stage sx-music sx-atmo-rain",
+      "waitMs": 21,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/mua-ha-frame.png",
+          "width": 854,
+          "height": 480,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": [
+        "http://127.0.0.1:4187/portfolio/films/mua-ha.mp4"
+      ]
+    },
+    {
+      "id": "ban-giao-huong-xanh",
+      "label": "15 · Bản Giao Hưởng Xanh",
+      "stage": "sx-stage sx-theatre has-photo",
+      "waitMs": 5,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/ban-giao-huong-xanh-context.jpg",
+          "width": 660,
+          "height": 440,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "advanced-math-tutoring",
+      "label": "16 · Advanced Mathematics Tutoring",
+      "stage": "sx-stage sx-research",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "ragnarok-the-last-island",
+      "label": "17 · Ragnarok: The Last Island",
+      "stage": "sx-stage sx-game",
+      "waitMs": 1,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/deck-soul.webp",
+          "width": 1280,
+          "height": 720,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": [
+        "http://127.0.0.1:4187/assets/immersive/portfolio/deck-soul.mp4"
+      ]
+    },
+    {
+      "id": "crowd-effect-experiment",
+      "label": "18 · Crowd Effect Experiment",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 18,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/crowd-effect-frame.png",
+          "width": 854,
+          "height": 480,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "live-performance",
+      "label": "19 · Biểu diễn trực tiếp",
+      "stage": "sx-stage sx-gallery",
+      "waitMs": 1014,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/live-performance.webp",
+          "width": 1100,
+          "height": 734,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/live-performance.webp",
+          "width": 1100,
+          "height": 734,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-01-panel.jpg",
+          "width": 1600,
+          "height": 1067,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-02-panel.jpg",
+          "width": 900,
+          "height": 600,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-03-panel.jpg",
+          "width": 1600,
+          "height": 1067,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-04-panel.jpg",
+          "width": 900,
+          "height": 1600,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-05-panel.jpg",
+          "width": 722,
+          "height": 1283,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-06-panel.jpg",
+          "width": 720,
+          "height": 1600,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-07-panel.jpg",
+          "width": 900,
+          "height": 1600,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/performance/stage-08-panel.jpg",
+          "width": 900,
+          "height": 600,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "prompt-to-play-vnggames",
+      "label": "20 · Prompt To Play · VNGGames",
+      "stage": "sx-stage sx-game",
+      "waitMs": 2436,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/prompt-to-play-vnggames.webp",
+          "width": 1100,
+          "height": 733,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/vng/5dm43165.jpg",
+          "width": 1280,
+          "height": 853,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/vng/5dm43321.jpg",
+          "width": 1280,
+          "height": 853,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/vng/imj_0055.jpg",
+          "width": 853,
+          "height": 1280,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/portfolio/vng/imj_1206.jpg",
+          "width": 1280,
+          "height": 853,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/prompt-to-play-vnggames.webp",
+          "width": 1100,
+          "height": 733,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "war-remnants-documentary",
+      "label": "21 · War Remnants Documentary",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 10,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/thanh-am-frame.png",
+          "width": 854,
+          "height": 480,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    },
+    {
+      "id": "veinora-interior-film",
+      "label": "22 · VEINORA Interior Film",
+      "stage": "sx-stage sx-cinema is-slate",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "motivational-voiceover",
+      "label": "23 · Motivational Voice-over",
+      "stage": "sx-stage sx-cinema is-slate",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "historical-voiceover",
+      "label": "24 · Historical Voice-over",
+      "stage": "sx-stage sx-cinema is-slate",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "bigbass-splash-ads",
+      "label": "25 · BigBass Splash Ads",
+      "stage": "sx-stage sx-cinema is-slate",
+      "waitMs": 0,
+      "images": [],
+      "videoSources": []
+    },
+    {
+      "id": "thanh-am-cua-hoa-binh",
+      "label": "26 · THANH ÂM CỦA HÒA BÌNH - Storytelling Vlog",
+      "stage": "sx-stage sx-cinema has-still",
+      "waitMs": 1,
+      "images": [
+        {
+          "src": "http://127.0.0.1:4187/assets/immersive/portfolio/thanh-am-frame.png",
+          "width": 854,
+          "height": 480,
+          "complete": true,
+          "connected": true,
+          "loaded": true
+        }
+      ],
+      "videoSources": []
+    }
+  ]
+}

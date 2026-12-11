@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { create } from 'zustand'
 import { DISC_R, EXHIBIT_LIST, EXHIBITS, type ExhibitId } from '../layout'
-import { type PanelId } from '../content'
+import { ISLAND_PROJECTS, type PanelId } from '../content'
 import { audio, type Bus } from '../audio'
 import { toast } from '../store'
 import { beamGeometry, beamMaterial, canvasTex } from '../gfx'
@@ -185,14 +185,30 @@ export function Station() {
     busRef.current = audio.createBus('station', worldPos(ex, 0, 2, 0), { ref: 4, rolloff: 1.2, maxDist: 70, reverb: 0.5, gain: 0.5 })
   }, [])
 
+  const haloTextFaces=useRef<(THREE.Group|null)[]>([])
+  const currentFocus=useStation(s=>s.focus)
+  const haloScreen=useMemo(()=>new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,
+    uniforms:{uColor:{value:new THREE.Color('#7fdcff')}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 vUv;uniform vec3 uColor;void main(){
+      float edge=smoothstep(0.,.10,vUv.y)*smoothstep(0.,.10,1.-vUv.y);
+      float rails=(1.-smoothstep(.005,.025,min(vUv.y,1.-vUv.y)))*.32;
+      float grid=(1.-smoothstep(.01,.03,abs(fract(vUv.x*48.)-.5)))*.018;
+      gl_FragColor=vec4(vec3(.015,.05,.075)+uColor*(rails+grid),edge*.64);
+    }`
+  }),[])
+  useEffect(()=>()=>haloScreen.dispose(),[haloScreen])
   const pick = (id: ExhibitId) => {
-    if (useStation.getState().focus === id) { openPanel(PANEL_OF[id]); return }
     useStation.getState().setFocus(id)
+    openPanel(PANEL_OF[id])
     if (busRef.current) audio.cubeClick(busRef.current, 0.7)
-    toast(`${EXHIBITS[id].name} — chạm lần nữa để mở hồ sơ`)
+    toast(EXHIBITS[id].name)
   }
   const tmp = useMemo(() => new THREE.Vector3(), [])
   useFrame((state) => {
+    const outsideHalo=Math.hypot(state.camera.position.x-ex.x,state.camera.position.z-ex.z)>=HALO_R
+    haloTextFaces.current.forEach((face,index)=>{if(face)face.visible=(index%2===0)===outsideHalo})
     const t = state.clock.elapsedTime
     stripMat.uniforms.uTime.value = t
     holoMat.uniforms.uTime.value = t
@@ -276,7 +292,7 @@ export function Station() {
         </mesh>
         {NODES.map((e, i) => (
           <group key={e.id} ref={(g) => { nodeRefs.current[i] = g }} position={[e.x * HOLO_S, 0, e.z * HOLO_S]}>
-            <Hit id={`atlas-${e.id}`} label={e.name} hint="Chạm để xem · chạm lần nữa để mở hồ sơ" maxDist={14} size={[0.3, 0.7, 0.3]} position={[0, .75, 0]} onClick={() => pick(e.id)} />
+            <Hit id={`atlas-${e.id}`} label={e.name} hint="Mở hồ sơ công trình · một lần chọn" maxDist={14} size={[0.3, 0.7, 0.3]} position={[0, .75, 0]} onClick={() => pick(e.id)} />
           </group>
         ))}
         <mesh ref={focusRing} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
@@ -298,6 +314,21 @@ export function Station() {
         </mesh>
       ))}
       <mesh position={[0, 12.5, 0]} geometry={beamGeo} material={beamMat} />
+      <group name="station-halo-screen" position={[0,HALO_Y,0]}>
+        <mesh material={haloScreen}>
+          <cylinderGeometry args={[HALO_R,HALO_R,1.40,128,1,true]} />
+        </mesh>
+        {Array.from({length:8},(_,i)=>{
+          const a=i*TAU/8
+          const copy=i%2===0?'MENNIVERSE · '+ISLAND_PROJECTS.length+' DỰ ÁN':currentFocus?EXHIBITS[currentFocus].name:'UX CREATOR · GAME PRODUCT · VIDEO EDITOR'
+          return [true,false].map((outside,side)=>{
+            const radius=HALO_R+(outside ? .035 : -.035)
+            return <group key={i+'-'+side} name="station-halo-copy" ref={g=>{haloTextFaces.current[i*2+side]=g}} userData={{outside,sector:i,radius}} position={[Math.sin(a)*radius,0,Math.cos(a)*radius]} rotation={[0,a+(outside?0:Math.PI),0]}>
+              <Suspense fallback={null}><PanelText font={SPATIAL_FONT} width={4.05} height={.56} fontSize={.24} curveRadius={outside?-radius:radius} glyphGeometryDetail={4} anchorX="center" anchorY="middle" textAlign="center" color="#d5f4ff">{copy}</PanelText></Suspense>
+            </group>
+          })
+        })}
+      </group>
       {G.rings.map((g, i) => <mesh key={i} geometry={g} material={K.titanium} castShadow />)}
       <StationConsoles />
     </group>

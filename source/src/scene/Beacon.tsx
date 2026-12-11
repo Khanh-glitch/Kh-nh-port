@@ -1,3 +1,4 @@
+import {voice} from '../voice'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -193,6 +194,7 @@ export function Beacon() {
   const send = () => {
     const now = performance.now() / 1000
     if (now - st.send < 2.5) return
+    voice.request('signal-activated',{repeat:true})
     st.send = now
     waves.forEach((w, i) => (w.t0 = now + i * 0.22))
     st.secT = [now, now + 0.15, now + 0.3]

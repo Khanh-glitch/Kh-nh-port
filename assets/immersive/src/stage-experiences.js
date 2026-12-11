@@ -1,4 +1,4 @@
-import {file,localWork,projectStage} from './recruiter-catalog.js?v=1211-overhaul1';
+import {file,localWork,projectStage} from './recruiter-catalog.js?v=orientation6';
 import {say} from './deck-locale.js';
 
 // Public media shipped alongside dist-pages / dist from source/public and assets/.
@@ -59,8 +59,13 @@ const STAGE_DATES={
   {src:file('mot-chut-yeu-thuong-3.webp'),label:['Sân khấu','Stage']},
   {src:stageAsset('mcyt-crew-stage.jpg'),label:['Hậu trường','Crew & stage']},
  ]},
- 'ban-giao-huong-xanh':{num:'28.04',venue:'Chương trình nghệ thuật · 2026'},
- 'get-downtown-2023':{num:'09.12',venue:'Live concert · UEH · 2023'},
+ 'ban-giao-huong-xanh':{num:'28.04',venue:'Chương trình nghệ thuật · 2026',credit:['Ảnh bối cảnh lễ khai mạc: Hoàng Triều / NLĐ','Opening-ceremony context: Hoàng Triều / NLĐ'],photos:[
+  {src:file('ban-giao-huong-xanh-context.jpg'),label:['Lễ khai mạc','Opening ceremony'],alt:'Lễ khai mạc Tháng Công nhân 28.04.2026 — ảnh bối cảnh sự kiện, không phải ảnh tiết mục Bản Giao Hưởng Xanh'},
+ ]},
+ 'get-downtown-2023':{num:'09.12',venue:'Live concert · UEH · 2023',credit:['Ảnh tư liệu: Youth UEH','Photography: Youth UEH'],photos:[
+  {src:file('get-downtown-2023.png'),label:['Sân khấu','Stage']},
+  {src:file('get-downtown-2023-wide.jpg'),label:['Toàn cảnh','Wide shot']},
+ ]},
 };
 
 function makeAmbientVideo(src,cls='sx-ambient-video'){
@@ -297,8 +302,7 @@ function mountMusicStage(container,w,spec,openExternalOrMedia,notice){
  btnListen.setAttribute('aria-pressed','true');
  btnFilm?.setAttribute('aria-pressed','false');
  modes.append(btnListen);if(btnFilm)modes.append(btnFilm);
- const islandHint=el('span','sx-island-whisper',say('◈ Có không gian mưa UEH tại Cây Đàn trên Đảo','◈ Full UEH scene at the Piano on the Island'));
- modes.append(islandHint);
+ btnListen.title=say('Nghe bản thu · Có không gian UEH tại Cây Đàn trên đảo','Listen to recording · Full UEH scene at the Piano on the island');
  info.append(modes,spectrum);
  if(notice)info.append(el('p','sd-notice',notice));
  info.append(statusNote);
@@ -317,7 +321,7 @@ function mountMusicStage(container,w,spec,openExternalOrMedia,notice){
 }
 
 /** Curated live concert contact sheet using real local performance photography. */
-function mountPhotoSheetStage(container,w,notice){
+function mountPhotoSheetStage(container,w,notice,onPhoto){
  const root=el('div','sx-stage sx-gallery');
  let current=0;
  const mainImg=el('img','sx-gallery-hero');mainImg.alt=w.name;mainImg.decoding='async';mainImg.draggable=false;
@@ -346,27 +350,27 @@ function mountPhotoSheetStage(container,w,notice){
   b.addEventListener('click',()=>select(items.filter(x=>!x.dead).indexOf(item)));
   b.append(im);rail.append(b);item.button=b;items.push(item);
  }
- root.append(mainImg,scrim,caption,rail);
+ root.append(mainImg,scrim,caption,rail,btn(say('⤢ Xem ảnh','⤢ View photo'),()=>onPhoto?.(items.filter(x=>!x.dead).map(x=>({src:x.src,alt:w.name})),current),'sx-photo-open'));
  container.append(root);
  select(0);
  return ()=>{};
 }
 
 /** Theatrical live-production playbill inheriting the spirit of Một Chút Yêu Thương 3. */
-function mountTheatreStage(container,w,notice){
+function mountTheatreStage(container,w,notice,onPhoto){
  const meta=STAGE_DATES[w.id]||{num:w.year||'LIVE',venue:w.tagline||''};
  const root=el('div','sx-stage sx-theatre'+(meta.photos?' has-photo':' is-playbill'));
  const beam=el('div','sx-theatre-beam');beam.setAttribute('aria-hidden','true');
  root.append(beam);
- let heroImg=null;
+ let heroImg=null,photoIndex=0;
  const switcher=el('div','sx-theatre-switch');
  if(meta.photos){
-  heroImg=el('img','sx-theatre-photo');heroImg.alt=w.name;heroImg.decoding='async';heroImg.draggable=false;
+  heroImg=el('img','sx-theatre-photo');heroImg.alt=meta.photos[0].alt||w.name;heroImg.decoding='async';heroImg.draggable=false;
   heroImg.src=meta.photos[0].src;
   root.append(heroImg);
   meta.photos.forEach((p,i)=>{
    const b=btn(String(i+1).padStart(2,'0')+' '+say(p.label[0],p.label[1]),()=>{
-    heroImg.src=p.src;
+    photoIndex=i;heroImg.src=p.src;heroImg.alt=p.alt||w.name;
     switcher.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));
    },'sx-pill');
    b.setAttribute('aria-pressed',String(i===0));
@@ -381,7 +385,7 @@ function mountTheatreStage(container,w,notice){
  const layout=el('div','sx-theatre-copy');
  const topRow=el('div','sx-theatre-meta');
  topRow.append(el('span','sx-tag',say('SÂN KHẤU & SỰ KIỆN','STAGE PRODUCTION')+' · '+meta.venue));
- if(meta.photos)topRow.append(switcher);
+ if(meta.photos){if(meta.photos.length>1)topRow.append(switcher);root.append(btn(say('⤢ Xem ảnh','⤢ View photo'),()=>onPhoto?.(meta.photos.map(p=>({src:p.src,alt:p.alt||w.name})),photoIndex),'sx-photo-open'));}
  const heading=el('h3','sx-display-serif',w.name);
  const hook=w.hook?el('p','sx-theatre-hook',w.hook):null;
  const cues=el('div','sx-cue-strip');
@@ -402,6 +406,7 @@ function mountTheatreStage(container,w,notice){
   layout.append(topRow,heading);if(hook)layout.append(hook);if(points.length)layout.append(cues);
  }
  if(notice)layout.append(el('p','sd-notice',notice));
+ if(meta.credit)layout.append(el('p','sx-archival-note sx-photo-credit',say(...meta.credit)));
  root.append(layout);
  container.append(root);
  return ()=>{};
@@ -495,7 +500,7 @@ function mountProductStage(container,w,notice){
    detailCopy.textContent=say(nodes[i].detail[0],nodes[i].detail[1]);
   }
   pick(0);
-  root.append(track,detailBox,el('p','sx-archival-note',say('Không mở bản dựng công khai ở buồng lái · Chạm từng bước để xem luồng xử lý thật.','No public build embedded here · Inspect each step of the actual workflow above.')));
+  root.append(track,detailBox);track.setAttribute('aria-description',say('Chọn từng bước để xem quy trình; chưa có bản chơi công khai.','Choose a step to inspect the workflow; no public build is embedded.'));
   if(notice)root.append(el('p','sd-notice',notice));
   container.append(root);
   return ()=>{};
@@ -586,7 +591,7 @@ function mountCinemaStage(container,w,onPlay,notice){
 
  const actions=el('div','sx-game-actions');
  if(canScreen){
-  actions.append(btn(w.editing?say('▶ Chiếu trailer','▶ Screen trailer'):say('▶ Chiếu phim','▶ Screen film'),onPlay,'sd-play sx-cta'));
+  actions.append(btn(w.editing?say('▶ Chiếu trailer','▶ Screen trailer'):w.mediaKind==='audio'?say('▶ Nghe bản thu','▶ Listen to recording'):say('▶ Chiếu phim','▶ Screen film'),onPlay,'sd-play sx-cta'));
  }
  const ext=safeUrl(w.source);
  if(ext&&(!canScreen||w.embed||w.editing)){
@@ -601,12 +606,12 @@ function mountCinemaStage(container,w,onPlay,notice){
 }
 
 /** Dispatch the appropriate medium-native preview experience for the selected work. */
-export function mountStagePreview({container,work,direction,onPlay,onPlayClip,notice}){
+export function mountStagePreview({container,work,direction,onPlay,onPlayClip,onPhoto,notice}){
  const w=localWork(work);
  let dispose=()=>{};
  if(MUSIC_MEDIA[w.id])dispose=mountMusicStage(container,w,MUSIC_MEDIA[w.id],onPlay,notice);
- else if(w.id==='live-performance')dispose=mountPhotoSheetStage(container,w,notice);
- else if(w.type==='live-production')dispose=mountTheatreStage(container,w,notice);
+ else if(w.id==='live-performance')dispose=mountPhotoSheetStage(container,w,notice,onPhoto);
+ else if(w.type==='live-production')dispose=mountTheatreStage(container,w,notice,onPhoto);
  else if(w.type==='games-interactive')dispose=mountGameStage(container,w,onPlay,onPlayClip,notice);
  else if(w.type==='digital-products')dispose=mountProductStage(container,w,notice);
  else if(w.type==='research-experiments')dispose=mountResearchStage(container,w,notice);

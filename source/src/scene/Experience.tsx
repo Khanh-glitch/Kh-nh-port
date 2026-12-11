@@ -10,8 +10,6 @@ import { Phenomena, SUN_DIR } from './Phenomena'
 import { Platform } from './Platform'
 import { Player } from './Player'
 import { OrbSpace } from './orbSpace'
-import { useOrbVisit } from './orbVisit'
-import { useShow } from '../stage/showState'
 import { Exhibits } from './Exhibits'
 import { player } from '../world'
 import { SPAWN, EYE } from '../layout'
@@ -19,7 +17,6 @@ import { highGuard } from '../highGuard'
 import { perfLadder, RUNG_CONCESSIONS, type PerfRung } from '../perfLadder'
 import { RealityHost } from '../reality/RealityHost'
 import { type PanelContent } from '../content'
-import { requestLock } from './Player'
 import { Hit } from './Hit'
 import { openExternal, NGAY_MAI_CUE, NGAY_MAI_VIDEO_ID, HEX_MAIN_STAGE_VIDEO_SRC } from '../layout'
 import { loadYouTubeAPI, type YTPlayer } from '../stage/showState'
@@ -31,8 +28,6 @@ import { FONT } from '../gfx'
 import { EXHIBITS } from '../layout'
 import { SPATIAL_FONT } from './Label'
 import { EditorialDossier } from './EditorialDossier'
-import { SpatialGlass } from './SpatialGlass'
-import { PanelText } from './PanelText'
 import { isLiveSdfText } from './prewarm-materials'
 
 function Lights({ shadowEdge = 2048 }: { shadowEdge?: 2048 | 1024 }) {
@@ -391,7 +386,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
   settledRef.current=settled
   useLayoutEffect(()=>{
     if(new URLSearchParams(location.search).get('entryAsyncCompile')==='0')return
-    const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:'',preparedObjects:0,totalObjects:0}
+    const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:'',preparedObjects:0,totalObjects:0,discoveredObjects:0,duplicateRequests:0}
     ;(window as unknown as {__orbitaEntryShaders?:typeof report}).__orbitaEntryShaders=report
     const parallel=gl.extensions.has('KHR_parallel_shader_compile')
     let disposed=false
@@ -448,6 +443,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         const face=gl.getActiveCubeFace(), mip=gl.getActiveMipmapLevel()
         const stack:THREE.Object3D[]=[scene]
         const queue:THREE.Object3D[]=[]
+        const compileKeys=new Set<string>()
         let cursor=0
         const submit=()=>{
           if(disposed || report.status!=='compiling')return
@@ -506,7 +502,19 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
             // Text prepares its own atlas/outline when genuinely rendered; do not
             // trigger its lazy material getter from this isolated shader pass.
-            if(!isLiveSdfText(node) && (node as THREE.Mesh).material)queue.push(node)
+            const mesh=node as THREE.Mesh
+            if(!isLiveSdfText(node) && mesh.material){
+              report.discoveredObjects++
+              // Exact shared buffers/materials imply the same static shader
+              // inputs. Special renderables still compile independently.
+              const ordinary=mesh.isMesh && !(mesh as THREE.SkinnedMesh).isSkinnedMesh &&
+                !(mesh as THREE.InstancedMesh).isInstancedMesh && !(mesh as THREE.BatchedMesh).isBatchedMesh &&
+                !mesh.morphTargetInfluences && mesh.geometry
+              const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material]
+              const key=ordinary?mesh.geometry.uuid+':'+materials.map(m=>m.uuid).join(',')+':'+mesh.receiveShadow+':'+mesh.layers.mask:''
+              if(key&&compileKeys.has(key))report.duplicateRequests++
+              else{if(key)compileKeys.add(key);queue.push(node)}
+            }
           }
           if(stack.length){scheduleBatch(discover);return}
           report.totalObjects=queue.length
@@ -895,98 +903,6 @@ export function FloatingPanel(){ return <EditorialDossier /> }
 
 // Hints belong to the object being looked at, gently damped to prevent jitter
 // and anchored down to the targeted point with a hairline vertical leader stem.
-function SpatialHint() {
-  const hover = useStore(s => s.hover)
-  const panel = useStore(s => s.panel)
-  const paused = useStore(s => s.paused)
-  const liveApp = useStore(s => s.liveApp)
-  const touch = useStore(s => s.touch)
-  const phase = useStore(s => s.phase)
-  const focus = useShow(s => s.focus)
-  const visit = useOrbVisit(s => s.mode)
-  const group = useRef<THREE.Group>(null)
-  const cameraPosition = useMemo(() => new THREE.Vector3(), [])
-  const desired = useMemo(() => new THREE.Vector3(), [])
-  const snapped = useRef(false)
-  useFrame(({ camera }, dtRaw) => {
-    if (!group.current || !hover?.point) { snapped.current = false; return }
-    const dt = Math.min(dtRaw, 0.05)
-    camera.getWorldPosition(cameraPosition)
-    desired.set(hover.point[0], hover.point[1], hover.point[2])
-    const sc = THREE.MathUtils.clamp(cameraPosition.distanceTo(desired) / 4.9, 0.65, 4.8)
-    desired.y += 0.34 * sc
-    if (!snapped.current) { group.current.position.copy(desired); snapped.current = true }
-    else group.current.position.lerp(desired, 1 - Math.exp(-18 * dt))
-    group.current.quaternion.copy(camera.quaternion)
-    group.current.scale.setScalar(sc)
-  })
-  if (!hover?.point || !hover.label || panel || paused || liveApp != null || focus || visit !== 'out' || phase !== 'playing') return null
-  return <group ref={group}>
-    <mesh position={[0, -0.22, 0.004]} renderOrder={11}>
-      <planeGeometry args={[0.005, 0.16]} />
-      <meshBasicMaterial color="#9aead8" transparent opacity={0.62} toneMapped={false} depthWrite={false} />
-    </mesh>
-    <mesh position={[0, -0.30, 0.005]} renderOrder={12}>
-      <circleGeometry args={[0.014, 12]} />
-      <meshBasicMaterial color="#d9fff4" transparent opacity={0.85} toneMapped={false} depthWrite={false} />
-    </mesh>
-    <SpatialGlass width={1.22} height={.30} accent="#9aead8" variant="hint"/>
-    <Suspense fallback={null}>
-      <PanelText font={SPATIAL_FONT} width={1.00} height={.105} fontSize={.056} anchorX="left" position={[-.49,.062,.025]} color="#f3fbfe">{hover.label}</PanelText>
-      <PanelText font={SPATIAL_FONT} width={1.00} height={.075} fontSize={.037} anchorX="left" position={[-.49,-.058,.025]} color="#9aead8">{`${touch?'Chạm':'Click'} · ${hover.hint || (hover.hasPanel?'Mở hồ sơ · vẫn có thể di chuyển':'Tương tác')}`}</PanelText>
-    </Suspense>
-  </group>
-}
-
-// A short spatial orientation ribbon placed once after landing, then yielding
-// immediately on the visitor's first stride or tap.
-function SpatialWelcome() {
-  const phase = useStore(s => s.phase)
-  const touch = useStore(s => s.touch)
-  const panel = useStore(s => s.panel)
-  const [shown, setShown] = useState(false)
-  const { camera } = useThree()
-  const group = useRef<THREE.Group>(null)
-  useEffect(() => {
-    if (phase !== 'playing') return
-    const timer = window.setTimeout(() => setShown(true), 3400)
-    return () => window.clearTimeout(timer)
-  }, [phase])
-  useEffect(() => {
-    if (!shown || panel) return
-    const dir = new THREE.Vector3()
-    camera.getWorldDirection(dir)
-    dir.y = 0
-    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
-    dir.normalize()
-    if (group.current) {
-      group.current.position.set(camera.position.x + dir.x * 3.1, camera.position.y - 0.54, camera.position.z + dir.z * 3.1)
-      group.current.rotation.y = Math.atan2(dir.x, dir.z) + Math.PI
-    }
-    const off = () => setShown(false)
-    const key = (event: KeyboardEvent) => {
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyM'].includes(event.code)) off()
-    }
-    const timer = window.setTimeout(off, 12000)
-    window.addEventListener('keydown', key)
-    window.addEventListener('pointerdown', off)
-    return () => { window.clearTimeout(timer); window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', off) }
-  }, [shown, camera, panel])
-  if (!shown || panel) return null
-  const steps = touch
-    ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Vòng chạm trái'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm'], ['04', 'BẢN ĐỒ', 'Góc trên phải']]
-    : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'HỒ SƠ', 'Click hoặc E'], ['04', 'BẢN ĐỒ', 'Nhấn M']]
-  return <group ref={group}>
-    <SpatialGlass width={3.02} height={.40} accent="#9aead8" variant="welcome"/>
-    <Suspense fallback={null}>
-      {steps.map((step,i)=><group key={step[0]} position={[(i-1.5)*.68,0,.025]}>
-        <PanelText font={SPATIAL_FONT} width={.60} height={.085} fontSize={.041} color="#9aead8" position={[0,.072,0]}>{step[0]+' / '+step[1]}</PanelText>
-        <PanelText font={SPATIAL_FONT} width={.60} height={.095} fontSize={.046} color="#f2fafd" position={[0,-.056,0]}>{step[2]}</PanelText>
-      </group>)}
-    </Suspense>
-  </group>
-}
-
 /**
  * One video surface, for the island stage and for the HEX campus stage.
  *
@@ -1167,13 +1083,10 @@ function HexPlayerControls() {
   const phase = useReality((s) => s.phase)
   if (phase !== 'sweep' && phase !== 'active') return null
   return <group position={[HEX_STAGE.x, 0, HEX_STAGE.z]} rotation={[0, HEX_STAGE.rotY, 0]}>
-    <Hit id="hex-video-controls" label="Điều khiển video" hint="Nhả chuột để bấm phát trên màn hình"
+    <Hit id="hex-video-controls" label="Điều khiển video" hint="Phát video qua tâm ngắm"
       maxDist={28} size={[3.5, 0.7, 0.4]} position={[0, 1.0, -3.0]}
       onClick={() => {
-        useStore.getState().setFree(true)
-        if (document.pointerLockElement) document.exitPointerLock()
         window.dispatchEvent(new Event('orbita-hex-video-interact'))
-        toast('Bấm video để điều khiển · nhấn Esc để trở lại')
       }} />
   </group>
 }
@@ -1321,47 +1234,13 @@ export function HexVideoLayer() {
       canvas.style.zIndex = previous.zIndex
     }
   }, [gl, dom, wanted])
-  useEffect(() => {
-    if (!wanted) return
-    const canvas = gl.domElement
-    const prior = canvas.style.pointerEvents
-    const release = () => { canvas.style.pointerEvents = 'none' }
-    // Esc ends the video hand-off for real: the cursor goes away and the hand
-    // goes back to the look control, or the pause screen offers one click to
-    // get it back. Leaving it in free-cursor mode was a dead end.
-    const restore = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      canvas.style.pointerEvents = prior
-      if (!useStore.getState().freeMouse) return
-      useStore.getState().setFree(false)
-      requestLock()
-    }
-    window.addEventListener('orbita-hex-video-interact', release)
-    window.addEventListener('keydown', restore)
-    return () => {
-      window.removeEventListener('orbita-hex-video-interact', release)
-      window.removeEventListener('keydown', restore)
-      canvas.style.pointerEvents = prior
-    }
-  }, [gl, wanted])
   const yt = useVideoSurface('hex', wanted && track === 'ngay-mai' ? dom.h : null)
-  useEffect(() => {
-    if (!wanted || track !== 'ngay-mai' || (yt.state !== 'blocked' && yt.state !== 'error')) return
-    const parent = gl.domElement.parentElement
-    if (!parent) return
-    // The video is behind the canvas; recovery controls must be above it.
-    const button = document.createElement('button')
-    button.textContent = yt.state === 'blocked' ? '▶ Phát video và âm thanh' : 'Mở video gốc trên YouTube ↗'
-    button.style.cssText = 'position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:10000;padding:12px 18px;background:#111;color:white;border:1px solid white;border-radius:8px;pointer-events:auto;cursor:pointer;font:600 16px sans-serif'
-    button.onclick = () => yt.state === 'blocked' ? yt.resume() : openExternal('https://youtu.be/179btG24VE8?t=82')
-    document.body.appendChild(button)
-    const original = document.createElement('button')
-    original.textContent = 'Mở YouTube ↗'
-    original.style.cssText = 'position:fixed;right:16px;bottom:32px;z-index:10000;padding:12px 16px;background:#111;color:white;border:1px solid white;border-radius:8px;pointer-events:auto;cursor:pointer;font:600 14px sans-serif'
-    original.onclick = () => openExternal('https://youtu.be/179btG24VE8?t=82')
-    if (yt.state === 'blocked') document.body.appendChild(original)
-    return () => { button.remove(); original.remove() }
-  }, [wanted, track, yt.state, gl])
+  useEffect(()=>{
+    if(!wanted)return
+    const play=()=>{if(yt.state==='error')openExternal('https://youtu.be/179btG24VE8?t=82');else yt.resume()}
+    window.addEventListener('orbita-hex-video-interact',play)
+    return()=>window.removeEventListener('orbita-hex-video-interact',play)
+  },[wanted,yt.state,yt.resume])
   const corners = useMemo(
     () => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()],
     [],
@@ -1561,8 +1440,6 @@ export function Experience() {
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
         {exhibitsReady && <RealityHost onPrepared={() => setRealityReady(true)} />}
         <FloatingPanel />
-        <SpatialHint />
-        <SpatialWelcome />
         <HexLocalVideo />
         {officialYoutubeMode && <HexVideoLayer />}
         <HexStageVideoLink />

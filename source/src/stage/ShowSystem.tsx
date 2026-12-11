@@ -201,7 +201,7 @@ function SelectorRow({ show, y, index, open, live, onPick }: { show: Show | null
       <mesh ref={line} position={[0.05, -ROW_H * (show ? 0.5 : 0.3), 0]} material={lineMat} renderOrder={21}>
         <planeGeometry args={[ROW_W * 0.94, 0.008]} />
       </mesh>
-      {open && <Hit id={`show-pick-${show?.id ?? 'end'}`} label={label} hint={show ? 'Đánh thức sân khấu với chương trình này' : 'Quay lại sân khấu DJ'} maxDist={8} size={[ROW_W, ROW_H * (show ? 0.95 : 0.5), 0.12]} onClick={onPick} />}
+      {open && <Hit priority={5} id={`show-pick-${show?.id ?? 'end'}`} label={label} hint={show ? 'Đánh thức sân khấu với chương trình này' : 'Quay lại sân khấu DJ'} maxDist={8} size={[ROW_W, ROW_H * (show ? 0.95 : 0.5), 0.12]} onClick={onPick} />}
     </group>
   )
 }
@@ -315,7 +315,7 @@ function Pill({ x, text, label, hint, onClick, accent, visible }: { x: number; t
       <mesh material={mat} renderOrder={22}>
         <planeGeometry args={[0.9, 0.169]} />
       </mesh>
-      {visible && <Hit id={`show-pill-${label}`} label={label} hint={hint} maxDist={6} size={[0.9, 0.2, 0.1]} onClick={onClick} />}
+      {visible && <Hit priority={5} id={`show-pill-${label}`} label={label} hint={hint} maxDist={6} size={[0.9, 0.2, 0.1]} onClick={onClick} />}
     </group>
   )
 }
@@ -1265,7 +1265,8 @@ const MOTE_FRAG = /* glsl */ `
   void main(){
     vec2 d = gl_PointCoord - 0.5;
     float r = length(d);
-    float a = smoothstep(0.5, 0.0, r);
+    if (r >= 0.5) discard;
+  float a = 1.0 - smoothstep(0.0, 0.5, r);
     a = a * a;
     gl_FragColor = vec4(mix(uC1, uC2, vS) * 1.6, a * vA * uOpacity);
   }`

@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://soul-of-hero.vercel.app/",
+    "error": "page.goto: net::ERR_CONNECTION_CLOSED at https://soul-of-hero.vercel.app/"
+  },
+  {
+    "url": "https://ripple-menden.vercel.app/",
+    "error": "page.goto: net::ERR_CONNECTION_CLOSED at https://ripple-menden.vercel.app/"
+  },
+  {
+    "url": "https://mathpath.mencan308.workers.dev/",
+    "error": "page.goto: net::ERR_CONNECTION_CLOSED at https://mathpath.mencan308.workers.dev/"
+  },
+  {
+    "url": "https://apex-chaos.pages.dev/",
+    "error": "page.goto: net::ERR_CONNECTION_CLOSED at https://apex-chaos.pages.dev/"
+  }
+]

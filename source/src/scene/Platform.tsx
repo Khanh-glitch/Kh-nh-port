@@ -286,7 +286,8 @@ function DiscBody() {
           varying vec2 vUv; uniform float uTime;
           void main(){
             float h = vUv.y;
-            float fall = pow(h, 2.4);
+            // Fade before the open cylinder ends: never expose a hard sky seam.
+            float fall = pow(h, 2.4) * smoothstep(0.0, 0.15, 1.0 - h);
             float lines = pow(abs(sin(vUv.x*500.0)), 14.0);
             float wave = 0.5 + 0.5*sin(vUv.x*60.0 + uTime*1.2 + h*6.0);
             vec3 c = mix(vec3(0.1,0.7,1.0), vec3(0.65,0.25,1.0), 0.5+0.5*sin(vUv.x*6.2831*2.0 + uTime*0.2));
@@ -361,7 +362,7 @@ function DiscBody() {
         <torusGeometry args={[TOP_R - 0.4, 0.13, 8, 320]} />
       </mesh>
       {/* rào năng lượng */}
-      <mesh position={[0, 2.6, 0]} material={fieldMat}>
+      <mesh name="island-perimeter-field" position={[0, 2.6, 0]} material={fieldMat}>
         <cylinderGeometry args={[TOP_R - 0.2, TOP_R - 0.2, 5.2, 256, 1, true]} />
       </mesh>
       {/* sóng xung từ tâm */}
@@ -495,7 +496,7 @@ function Dust() {
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 vC; varying float vA;
-        void main(){ float d = length(gl_PointCoord-0.5); float a = smoothstep(0.5,0.0,d); gl_FragColor = vec4(vC*2.0, a*a*vA); }`,
+        void main(){ float d = length(gl_PointCoord-0.5); if (d >= 0.5) discard; float a = 1.0 - smoothstep(0.0,0.5,d); gl_FragColor = vec4(vC*2.0, a*a*vA); }`,
     })
     return { geo: g, mat: m }
   }, [])

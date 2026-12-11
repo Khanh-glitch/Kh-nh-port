@@ -58,7 +58,7 @@ export function RagnarokWeather({ weatherRef, activeRef, scanProgressRef, worldP
   } }).current
 
   useEffect(() => {
-    // Loop a short shared procedural noise buffer. Audio volume is 0 outside
+    // Loop the supplied rain recording. Audio volume is 0 outside
     // the storm, and positional bus keeps sound local to the diorama.
     const bus = audio.createBus('ragnarok-weather', new THREE.Vector3(...worldPosition), {
       ref: 4.5, rolloff: 1.1, maxDist: 65, reverb: 0.15, gain: 0.8,
@@ -66,8 +66,6 @@ export function RagnarokWeather({ weatherRef, activeRef, scanProgressRef, worldP
     const ctx = audio.ctx
     const rain = ctx.createBufferSource()
     const wind = ctx.createBufferSource()
-    rain.buffer = audio.noise
-    wind.buffer = audio.noise
     rain.loop = wind.loop = true
     wind.playbackRate.value = 0.8
     const rainFilter = ctx.createBiquadFilter()
@@ -81,12 +79,15 @@ export function RagnarokWeather({ weatherRef, activeRef, scanProgressRef, worldP
     rainGain.gain.value = windGain.gain.value = 0
     rain.connect(rainFilter).connect(rainGain).connect(bus.input)
     wind.connect(windFilter).connect(windGain).connect(bus.input)
-    rain.start()
-    wind.start()
+    let closed=false,started=false
+    void audio.getSample('rain').then(buffer=>{
+      if(closed)return
+      rain.buffer=wind.buffer=buffer;rain.start();wind.start();started=true
+    }).catch(()=>{})
     state.sources = { rain, wind, rainGain, windGain }
     return () => {
-      rain.stop()
-      wind.stop()
+      closed=true
+      if(started){rain.stop();wind.stop()}
       rain.disconnect()
       wind.disconnect()
       rainFilter.disconnect()

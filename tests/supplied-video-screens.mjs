@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+const read=p=>readFileSync(p,'utf8')
+const cinema=read('source/src/scene/Cinema.tsx'),arch=read('source/src/scene/cinema/Architecture.tsx')
+assert.match(arch,/s > 0 && rightPreviews\?\.\[i\]/,'Only the right-hand original triplet changes')
+for(const name of ['IMG_3862.PNG','IMG_3864.PNG','que-qua-quao-web.mp4'])assert(cinema.includes('./assets/media/que-qua-quao/'+name))
+assert.match(cinema,/teaser=\{<CinemaExteriorBanner \/>\}/,'Original left teaser retained')
+const sources=JSON.parse(read('docs/verification/supplied-video-screens/media-sources.json'))
+for(const f of sources.queQuaQuao)assert.equal(createHash('sha256').update(readFileSync(f.path)).digest('hex'),f.sha256)
+assert.equal(sources.vngMain.permissionChanges,false)
+assert.equal(sources.vngMain.localDownload,false)
+assert.match(sources.vngMain.mode,/unresolved/)
+const gallery=read('source/src/scene/VngGallery.tsx')
+assert.doesNotMatch(gallery,/VngMainPlayer|createElement\('iframe'\)|drive.google.com/,'Rejected Drive-player experiment must not remain')
+assert.match(gallery,/assets\.projection\.screenGroup\.add\(photoScreen\)/,'Keep the original native photograph display until actual clips work')
+assert.match(gallery,/ultrawide-monitor/,'Keep imported secondary carousel')
+const decode=JSON.parse(read('docs/verification/experience-foundation/que-video-decode.json'))
+assert(decode.ok&&decode.currentTime>.2)
+assert.equal(decode.width,576);assert.equal(decode.height,1024)
+assert(Math.abs(decode.seconds-105.6)<.1)
+console.log('QUE_NATIVE_MEDIA_PASS: supplied right triplet and actual browser decoding/advancing of the full local derivative. VNG native video remains unresolved; no iframe success claim.')

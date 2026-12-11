@@ -10,6 +10,7 @@ import {createRequire} from 'node:module'
 import {dirname,relative,resolve} from 'node:path'
 const require=createRequire(import.meta.url)
 const ts=require('../source/node_modules/typescript')
+await import('./sync-project-catalog.mjs')
 const root=resolve(import.meta.dirname,'..')
 const sha=value=>createHash('sha256').update(value).digest('hex')
 const script='<script id="orbita-embedded-map" type="application/json">'
@@ -23,7 +24,9 @@ html=html.slice(0,shellStart+shellTag.length)+'\n'+readFileSync(resolve(root,'so
 const begin=html.indexOf(script),end=html.indexOf('</script>',begin+script.length)
 assert(begin>=0&&end>begin,'Missing original production ESM map')
 const original=JSON.parse(html.slice(begin+script.length,end))
+delete original['orbita/scene/VngMainPlayer']
 const frozen=JSON.parse(readFileSync(frozenPath,'utf8'))
+delete frozen['orbita/scene/VngMainPlayer']
 const sourceRoot=resolve(root,'source/src')
 // Reviewed modules: the entry, the 2D overlay, the panel painter and the panel
 // copy. Everything else — every graphics/production module — stays byte-frozen.
@@ -52,8 +55,10 @@ const sourceRoot=resolve(root,'source/src')
 // `ui/loadReport` + `ui/LoadReport` are the report the owner opens with
 // Shift + L. All four are new, and all four are pure enough to be checked
 // without a browser.
-const addedModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
-const rootModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
+// Optical artifact review: ShowSystem motes now use defined radial falloff;
+// Sky/Platform and the shared glass helpers retain their original geometry.
+const addedModules=['scene/playableCover','scene/localFrameInput','scene/interactionPicking','voice','scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
+const rootModules=['scene/playableCover','scene/localFrameInput','scene/interactionPicking','world','scene/FohStation','voice','scene/cinema/ExteriorBanner','audio','reality/music','scene/RagnarokWeather','stage/showState','scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','stage/ShowSystem','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')

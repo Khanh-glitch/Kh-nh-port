@@ -924,9 +924,8 @@ export default function SpaceScene() {
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
-            const key=screenRaycaster.intersectObjects(cabinInstruments?.keys??[],false)[0];
+            const key=screenRaycaster.intersectObjects(cabinInstruments?.targets??[],false)[0];
             if(key){event.preventDefault();event.stopImmediatePropagation();cabinInstruments.activate(key.object);return;}
-            if(cabinInstruments?.touring)return;
             const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
@@ -939,7 +938,7 @@ export default function SpaceScene() {
             screenRaycaster.setFromCamera(screenPointer,camera);
             const guideHit=cabinInstruments.tourHover(event,camera,renderer.domElement);
             if(guideHit){cabinInstruments.hover(null);renderer.domElement.style.cursor=guideHit==='button'?'pointer':'default';return;}
-            const key=screenRaycaster.intersectObjects(cabinInstruments.keys,false)[0]?.object;
+            const key=screenRaycaster.intersectObjects(cabinInstruments.targets,false)[0]?.object;
             cabinInstruments.hover(key??null);renderer.domElement.style.cursor=key?'pointer':'default';
         };
         const leaveCabinKeys=()=>{downPoint=null;cabinInstruments?.hover(null);};
@@ -949,7 +948,7 @@ export default function SpaceScene() {
         renderer.domElement.addEventListener('click',onScreenClick,true);
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
-        const readingView = createReadingView(camera,screens,dockPosition,dockLook);
+        const readingView = createReadingView(camera,screens,dockPosition,dockLook,()=>cabinInstruments?.targets||[]);
         const lookTarget = new THREE.Vector3();
         // The visitor sits in the pilot seat from the very first frame, so the
         // whole assembly is watched from inside the cabin. The head turns toward
@@ -1116,7 +1115,7 @@ export default function SpaceScene() {
             animateCockpit(t, dt, assemblyDt);
             cabinInstruments?.update(performance.now(),f.reduced);
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
-            const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
+            const readingBlend = readingView.update(f,assemblyDt,introCompleted,size.w,size.h);
             if (introCompleted) {
                 camera.rotation.x += (-f.lookY * .028 + Math.sin(t * 47.3) * shake)*(1-readingBlend);
                 camera.rotation.y += (-f.lookX * .05 + Math.sin(t * 59.1 + 1.7) * shake)*(1-readingBlend);
@@ -1153,8 +1152,8 @@ export default function SpaceScene() {
                 camera.updateMatrixWorld();
                 // Smoothly ease actual cabin architecture lighting during onboarding
                 // like theatre house lights — zero abrupt pop, zero dark cover over glass.
-                const targetGuide=cabinInstruments?.touring?.44:1;
-                const targetSky=cabinInstruments?.touring?.32:1;
+                const targetGuide=cabinInstruments?.touring?.82:1;
+                const targetSky=cabinInstruments?.touring?.85:1;
                 const easeLight=f.reduced?1:1-Math.exp(-6.5*Math.min(dt,.05));
                 smoothGuideGain+=(targetGuide-smoothGuideGain)*easeLight;
                 smoothSkyGain+=(targetSky-smoothSkyGain)*easeLight;
@@ -1164,11 +1163,11 @@ export default function SpaceScene() {
                 }
                 skyMesh.material.uniforms.uGuideGain.value=smoothSkyGain;
                 displays.frameGuide(camera,size.w,size.h);
-                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
                 renderer.render(scene, camera);
                 frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
                 frameGpu.flush();
                 displays.project(camera,size.w,size.h,introCompleted,f.warp);
+                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
             }
             catch (error) {
                 rendererFailed = true;

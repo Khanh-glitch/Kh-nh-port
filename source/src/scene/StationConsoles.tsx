@@ -2,8 +2,9 @@ import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type * as THREE from 'three'
 import { PROFILES, EXHIBIT_LIST, EXHIBITS, openExternal } from '../layout'
-import { openPanel } from './Player'
+import { openPanel, attachPanelSurface, panelSurface } from './Player'
 import { useStation } from './Station'
+import { useStore } from '../store'
 import { PanelText } from './PanelText'
 import { SPATIAL_FONT } from './Label'
 import { SpatialGlass, SpatialAction, SpatialRule } from './SpatialGlass'
@@ -26,6 +27,7 @@ const nodes = EXHIBIT_LIST.filter((e) => e.id !== 'station')
  *  editorial panes encircling the central miniature island without kiosk desks. */
 export function StationConsoles() {
   const focus = useStation((s) => s.focus)
+  const panelOpen=useStore(s=>s.panel!==null)
   const groupRef = useRef<THREE.Group>(null)
   const cycle = (direction: number) => {
     const i = nodes.findIndex((e) => e.id === useStation.getState().focus)
@@ -86,8 +88,10 @@ export function StationConsoles() {
           key={card.title}
           position={[Math.sin(card.angle) * 4.7, 2.26, Math.cos(card.angle) * 4.7]}
           rotation={[0, card.angle + Math.PI, 0]}
+          userData={{consoleIndex:index}}
         >
           <SpatialGlass width={2.88} height={1.96} accent={card.color} variant="editorial" />
+          <group visible={!(panelOpen && panelSurface?.userData.consoleIndex===index)}>
           <SpatialRule length={2.36} position={[0, 0.08, 0.015]} color={card.color} opacity={0.28} />
           <Suspense fallback={null}>
             <PanelText width={2.26} height={0.095} font={SPATIAL_FONT} fontSize={0.056} anchorX="left" position={[-1.16, 0.76, 0.025]} color={card.color}>
@@ -113,7 +117,7 @@ export function StationConsoles() {
                       y={-0.12 - row * 0.255}
                       width={1.08}
                       accent={card.color}
-                      onClick={action.run}
+                      onClick={()=>{action.run();if(useStore.getState().panel)attachPanelSurface(groupRef.current?.children[index]??null)}}
                     />
                   )
                 })
@@ -127,10 +131,11 @@ export function StationConsoles() {
                     y={-0.12 - i * 0.26}
                     width={2.28}
                     accent={card.color}
-                    onClick={action.run}
+                    onClick={()=>{action.run();if(useStore.getState().panel)attachPanelSurface(groupRef.current?.children[index]??null)}}
                   />
                 ))}
           </Suspense>
+          </group>
         </group>
       ))}
     </group>

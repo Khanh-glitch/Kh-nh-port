@@ -1,13 +1,13 @@
-import {file,localWork,categories} from './recruiter-catalog.js?v=1211-overhaul1';
+import {file,localWork,categories} from './recruiter-catalog.js?v=orientation6';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say} from './deck-locale.js';
-import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js?v=1211-overhaul1';
+import {signedAngleDelta,detent,wheelPixels} from './spatial-projection.js';
 
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const button=(cls,txt,action)=>{const n=el('button',cls,txt);n.type='button';n.addEventListener('click',action);return n;};
 const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
-const loc=x=>typeof x==='string'?x:x?.[language()]??x?.vi??'';
 const wrap=(v,n)=>n?(v%n+n)%n:0;
+const loc=x=>typeof x==='string'?x:x?.[language()]??x?.vi??'';
 const sourceLink=(title,url,cls='ed-link')=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return null;const a=el('a',cls,title+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return null;}};
 
 const workflows={
@@ -84,9 +84,9 @@ export function orbitSlots(count,active){
  return Array.from({length:n},(_,i)=>{let d=wrap(i-wrap(active,n),n);if(d>Math.floor(n/2))d-=n;return Math.abs(d)<=1?45+d*35:null;});
 }
 const arc=(r,a,b)=>{const p=orbitPoint(r,a),q=orbitPoint(r,b);return 'M '+p.x+' '+p.y+' A '+r+' '+r+' 0 0 1 '+q.x+' '+q.y;};
-function panelHead(label,focus,screenIndex){
+function panelHead(label,_focus,_screenIndex){
  const h=el('header','ed-side-head');h.append(el('span','ed-kicker',label));
- const k=button('ed-focus','⤢',()=>focus(screenIndex));k.setAttribute('aria-label',say('Phóng to màn hình','Focus display'));k.dataset.editorialFocus=String(screenIndex);h.append(k);return h;
+ return h;
 }
 
 /** Screen 01 — Creator identity, direct copyable contact, verified channels,
@@ -299,7 +299,7 @@ export function mountEditorialReadme(panel,work,focus,ctx={}){
  const w=localWork(work),lang=language();
  const h=panelHead(w.readme?'03 / README':say('03 / HỒ SƠ SÂU','03 / DEEP DOSSIER'),focus,3);
  const body=el('div','ed-read-body'),foot=el('footer','ed-read-foot');
- const readerStatus=el('span','ed-reader-status',say('CUỘN ĐỂ ĐỌC','SCROLL TO READ'));
+ const readerStatus=el('span','ed-reader-status ed-sr-only');body.title=say('Cuộn để đọc toàn bộ hồ sơ','Scroll for the full dossier');
  foot.append(readerStatus);
  body.tabIndex=0;body.setAttribute('aria-label',say('Đọc hồ sơ chi tiết','Continuous dossier reader'));
  const source=sourceLink(w.readme?say('README gốc','Original README'):say('Tư liệu gốc','Original source'),w.showcase||w.source||w.target);
@@ -376,6 +376,7 @@ export function mountEditorialReadme(panel,work,focus,ctx={}){
    if(section.image){
     const figure=el('figure');
     const image=el('img','ed-ref-image');image.src=file(section.image);image.alt=section.caption||section.title||w.name;image.loading='lazy';
+    if(ctx.onPhoto){const open=button('ed-photo-open',say('⤢ Xem ảnh gốc','⤢ View original photo'),()=>ctx.onPhoto([{src:image.src,alt:image.alt}],0));figure.append(open);}
     figure.append(image);if(section.caption)figure.append(el('figcaption',null,section.caption));
     block.append(figure);
    }
@@ -391,7 +392,7 @@ export function mountEditorialReadme(panel,work,focus,ctx={}){
   }
   if(links.children.length){
    const block=el('section','ed-dossier-block');
-   block.append(el('h4',null,say('Liên kết xác thực','Verified references')),links);
+   block.append(el('h4',null,say('Liên kết & tư liệu','Links & references')),links);
    article.append(block);
   }
 

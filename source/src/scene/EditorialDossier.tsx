@@ -1,21 +1,39 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useStore } from '../store'
-import { PANELS, type PanelId } from '../content'
+import { PANELS, ISLAND_PROJECTS, type PanelContent } from '../content'
 import { openExternal } from '../layout'
-import { closePanel } from './Player'
-import { SpatialGlass, SpatialAction, SpatialRule, type GlassVariant } from './SpatialGlass'
+import { closePanel, panelSurface } from './Player'
+import { SpatialAction, SpatialRule } from './SpatialGlass'
 import { PanelText } from './PanelText'
 import { SPATIAL_FONT } from './Label'
 import { Hit } from './Hit'
 
-function variantFor(id: PanelId): GlassVariant {
-  if (id === 'cinema') return 'cinema'
-  if (id === 'stage' || id === 'orb') return 'stage'
-  if (id === 'piano') return 'music'
-  if (['products', 'robot', 'apex', 'ragnarok', 'heroes', 'ripple', 'vng'].includes(id)) return 'tech'
-  return 'editorial'
+/** Both native type and the opt-in keyboard reader observe the same project.
+ * Selection is an explicit event, not a second independent catalog. */
+export function useDossierContent() {
+  const id=useStore(s=>s.panel)
+  const [selectedProject,setSelectedProject]=useState<string|null>(null)
+  const panel = useMemo<PanelContent|null>(()=>{
+    const base=id?PANELS[id]:null
+    const p=ISLAND_PROJECTS.find(p=>p.id===selectedProject)
+    if(!base||!p)return base
+    const refs=[...p.links,...(p.source?[{label:'Tư liệu gốc',url:p.source}]:[]),...(p.target?[{label:'Trải nghiệm dự án',url:p.target}]:[])]
+    const seen=new Set<string>()
+    return {...base,kicker:'DỰ ÁN',title:p.name,subtitle:p.role||'Vai trò chưa được bổ sung',
+      body:[p.summary,...p.points,p.outcome].filter(Boolean),stats:[],
+      items:refs.filter(l=>{if(seen.has(l.url))return false;seen.add(l.url);return true}).map(l=>({name:typeof l.label==='string'?l.label:'Tư liệu gốc',meta:'LIÊN KẾT GỐC',desc:l.url,url:l.url})),
+      action:undefined}
+  },[id,selectedProject])
+  useEffect(()=>{if(!id)setSelectedProject(null);},[id])
+  useEffect(()=>{
+    const select=(event:Event)=>{const key=(event as CustomEvent<string>).detail;if(key===null||ISLAND_PROJECTS.some(p=>p.id===key))setSelectedProject(key)}
+    window.addEventListener('orbita-project-dossier',select)
+    return()=>window.removeEventListener('orbita-project-dossier',select)
+  },[])
+  const choose=(key:string|null)=>window.dispatchEvent(new CustomEvent('orbita-project-dossier',{detail:key}))
+  return {panel,selectedProject,setSelectedProject:choose}
 }
 
 /** One anchored architectural editorial composition matching the floating stage
@@ -30,11 +48,22 @@ export function EditorialDossier() {
   const anchorPos = useRef(new THREE.Vector3())
   const reveal = useRef(0)
   const [page, setPage] = useState(0)
+  const [storyPage,setStoryPage]=useState(0)
   const [tab, setTab] = useState<'story' | 'works'>('story')
   const [fade, setFade] = useState(1)
   const lastFade = useRef(1)
-  const panel = id ? PANELS[id] : null
-  const narrow = size.width / size.height < 1.1
+  const {panel,selectedProject,setSelectedProject}=useDossierContent()
+  useEffect(()=>{setPage(0);setStoryPage(0)},[id,selectedProject])
+  const story=useMemo(()=>{
+    const out:string[]=[]
+    for(const text of [...(panel?.body||[]),...(panel?.stats.length?[panel.stats.map(s=>s.k+': '+s.v).join(' · ')]:[])]){
+      let part=''
+      for(const word of text.split(/\s+/)){if((part+' '+word).length>230&&part){out.push(part);part=''}part+=(part?' ':'')+word}
+      if(part)out.push(part)
+    }
+    return out
+  },[panel])
+  const narrow = !panelSurface && size.width / size.height < 1.1
   const width = narrow ? 1.68 : 3.12
   const height = 2.02
   const pages = panel ? Math.max(1, Math.ceil(panel.items.length / 3)) : 1
@@ -47,12 +76,20 @@ export function EditorialDossier() {
     if (!panel || !root.current) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
     reveal.current = reduced ? 1 : 0.08
+    if(panelSurface){
+      panelSurface.updateWorldMatrix(true,false)
+      panelSurface.getWorldPosition(root.current.position)
+      panelSurface.getWorldQuaternion(root.current.quaternion)
+      root.current.translateZ(.04)
+      anchorPos.current.copy(root.current.position)
+      return
+    }
     const direction = new THREE.Vector3()
     camera.getWorldDirection(direction)
     root.current.position.copy(camera.position).addScaledVector(direction,2.4)
     anchorPos.current.copy(root.current.position)
     root.current.quaternion.copy(camera.quaternion)
-  }, [panel, camera])
+  }, [id, camera])
 
   // Keyboard pagination ([ / ]) forwarded cleanly while a dossier is open.
   useEffect(() => {
@@ -72,7 +109,13 @@ export function EditorialDossier() {
     const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 58
     const viewH = 4.96 * Math.tan(THREE.MathUtils.degToRad(fov / 2))
     const baseScale = Math.min(1, (viewH * 0.87) / height, (viewH * (size.width / Math.max(1, size.height)) * 0.91) / width)
-    root.current.scale.setScalar(baseScale * (0.94 + reveal.current * 0.06))
+    if(panelSurface){
+      panelSurface.updateWorldMatrix(true,false)
+      panelSurface.getWorldPosition(root.current.position)
+      panelSurface.getWorldQuaternion(root.current.quaternion)
+      root.current.translateZ(.04)
+      root.current.scale.setScalar(.88)
+    }else root.current.scale.setScalar(baseScale * (0.94 + reveal.current * 0.06))
     if (inner.current) inner.current.position.y = -(1 - reveal.current) * 0.065
 
     // Walking freely past ~8.6m releases the anchored dossier naturally instead of pinning the sky.
@@ -108,19 +151,18 @@ export function EditorialDossier() {
   const left = narrow ? -0.68 : -1.31
   const right = narrow ? -0.68 : 0.25
   const colW = narrow ? 1.36 : 1.34
-  const variant = variantFor(panel.id)
 
   return (
     <group ref={root} name="editorial-dossier">
      <group ref={inner}>
-      <SpatialGlass width={width} height={height} accent={panel.accent} opacity={fade} variant={variant} />
+      {/* Native outlined type has priority; no second floating glass slab over scene signage. */}
       {/* Subtle architectural grid hairlines separating header, columns, stats, and footer. */}
       <SpatialRule length={width * 0.86} position={[0, 0.69, 0.014]} color={panel.accent} opacity={0.28 * fade} />
       {!narrow && <SpatialRule vertical length={1.26} position={[0.11, -0.02, 0.014]} color={panel.accent} opacity={0.22 * fade} />}
       <SpatialRule length={width * 0.86} position={[0, -0.87, 0.014]} color="#b4ced8" opacity={0.14 * fade} />
 
       <Suspense fallback={null}>
-        {type(panel.kicker, left, 0.84, narrow ? 1.0 : 2.1, 0.085, 0.048, panel.accent)}
+        {selectedProject ? <SpatialAction id="panel-back" label="← Danh mục" x={left+.48} y={.84} width={.96} accent={panel.accent} onClick={()=>setSelectedProject(null)} /> : type(panel.kicker, left, 0.84, narrow ? 1.0 : 2.1, 0.085, 0.048, panel.accent)}
         <SpatialAction
           id="panel-close"
           label="Đóng ×"
@@ -138,18 +180,12 @@ export function EditorialDossier() {
           <>
             {type(panel.title, left, 0.61, colW, 0.30, 0.168, '#f5fafd')}
             {type(panel.subtitle, left, 0.24, colW, 0.22, 0.075, '#d1e4ec')}
-            {panel.body.length > 0 && type(panel.body.join('\n\n'), left, -0.02, colW, 0.36, 0.058, '#aec5d2')}
-            {panel.stats.length > 0 && (
-              <>
-                <SpatialRule length={colW} position={[left + colW / 2, -0.43, 0.014]} color={panel.accent} opacity={0.2 * fade} />
-                {panel.stats.slice(0, 3).map((s, i) => (
-                  <group key={s.k}>
-                    {type(s.v, left + i * 0.455, -0.48, 0.42, 0.125, 0.102, panel.accent)}
-                    {type(s.k, left + i * 0.455, -0.615, 0.42, 0.09, 0.041, '#b6cbd7')}
-                  </group>
-                ))}
-              </>
-            )}
+            {story.length>0 && type(story[storyPage]||story[0],left,-.02,colW,.48,.065,'#c9dce5')}
+            {story.length>1 && <>
+              <SpatialAction id="panel-story-prev" label="‹ Đọc trước" x={left+.26} y={-.59} width={.52} accent={panel.accent} onClick={()=>setStoryPage(p=>(p-1+story.length)%story.length)} />
+              <SpatialAction id="panel-story-next" label="Đọc tiếp ›" x={left+colW-.27} y={-.59} width={.54} accent={panel.accent} onClick={()=>setStoryPage(p=>(p+1)%story.length)} />
+              {type(`${storyPage+1} / ${story.length}`,left+.5,-.66,.36,.06,.04,panel.accent)}
+            </>}
             {panel.action && (
               <SpatialAction
                 id="panel-original"
@@ -170,7 +206,7 @@ export function EditorialDossier() {
           <>
             {type('KHÁM PHÁ', right, 0.60, 1.24, 0.09, 0.048, panel.accent)}
             {panel.items.slice(page*3,page*3+3).map((item, i) => {
-              const hot = Boolean(item.url) && hoverLabel === item.name
+              const hot = Boolean(item.url || item.projectId) && hoverLabel === item.name
               return (
                 <group key={page + ':' + i} position={[0, -i * 0.385, hot ? 0.016 : 0]}>
                   {hot && (
@@ -184,18 +220,18 @@ export function EditorialDossier() {
                     <meshBasicMaterial color={panel.accent} transparent opacity={(hot ? 0.95 : 0.34) * fade} toneMapped={false} depthWrite={false} />
                   </mesh>
                   {type(String(page * 3 + i + 1).padStart(2, '0') + ' / ' + item.meta.replace(/^\d{2}\s*[·/\-]\s*/, ''), right, 0.42, 1.26, 0.075, 0.037, panel.accent)}
-                  {type(item.name + (item.url ? ' ↗' : ''), right, 0.32, 1.26, 0.125, 0.076, hot ? '#ffffff' : '#eef6fa')}
+                  {type(item.name + (item.projectId ? ' →' : item.url ? ' ↗' : ''), right, 0.32, 1.26, 0.125, 0.076, hot ? '#ffffff' : '#eef6fa')}
                   {item.desc && type(item.desc, right, 0.175, 1.26, 0.135, 0.045, hot ? '#cfe2ec' : '#aac1cf')}
                   <SpatialRule length={1.26} position={[right + 0.63, 0.07, 0.014]} color={hot ? panel.accent : '#9ab9c8'} opacity={(hot ? 0.62 : 0.14) * fade} />
-                  {item.url && (
+                  {(item.url || item.projectId) && (
                     <Hit
                       id={'panel-item-' + (page * 3 + i)}
                       label={item.name}
-                      hint="Mở tư liệu gốc ↗"
+                      hint={item.projectId?"Đọc hồ sơ ngay trong đảo":"Mở tư liệu gốc ↗"}
                       size={[1.28, 0.34, 0.04]}
                       position={[right + 0.64, 0.25, 0.04]}
                       maxDist={12}
-                      onClick={() => openExternal(item.url!)}
+                      onClick={() => item.projectId ? setSelectedProject(item.projectId) : openExternal(item.url!)}
                     />
                   )}
                 </group>

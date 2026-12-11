@@ -35,16 +35,20 @@ export function IslandMiniature() {
  const sourceInverse = useMemo(() => new THREE.Matrix4(), [])
  const position = useMemo(() => new THREE.Vector3(), [])
  const lastScan = useRef(-Infinity)
- useEffect(() => { root.name = 'station-island-miniature'; root.userData.islandMiniature = true; return () => { root.clear(); copies.current.clear();for(const m of pointMaterials.values())m.dispose();pointMaterials.clear() } }, [root])
+ const sourceRef=useRef<THREE.Object3D|null>(null)
+ const sourceNodesUpdated=useRef(0)
+ const visibility=useRef(new Map<THREE.Object3D,boolean>())
+ const probing=useMemo(()=>new URLSearchParams(location.search).has('stationQA'),[])
+ useEffect(() => { root.name = 'station-island-miniature'; root.userData.islandMiniature = true; return () => { root.clear(); copies.current.clear();visibility.current.clear();sourceRef.current=null;for(const m of pointMaterials.values())m.dispose();pointMaterials.clear() } }, [root])
  useFrame(({ camera, clock }) => {
   // Hidden while far away, never downgrade the real island's render quality.
   const near = Math.hypot(camera.position.x-EXHIBITS.station.x,camera.position.z-EXHIBITS.station.z)<26
   root.visible=near
   if(!near)return
-  const source=scene.getObjectByName('menniverse-island-source')
+  const source=sourceRef.current?.parent?sourceRef.current:scene.getObjectByName('menniverse-island-source')
+  sourceRef.current=source||null
   if(!source)return
-  source.updateWorldMatrix(true,true)
-  sourceInverse.copy(source.matrixWorld).invert()
+
   if(clock.elapsedTime-lastScan.current>.75){
    lastScan.current=clock.elapsedTime
    const live=new Set<Renderable>()
@@ -74,11 +78,24 @@ export function IslandMiniature() {
     for(const child of object.children)visit(child)
    }
    visit(source)
+   visibility.current.clear()
    for(const [original,copy] of copies.current)if(!live.has(original)){root.remove(copy);copies.current.delete(original)}
   }
+  // One parent-first source pass. Never recurse into our own thousands of
+  // mirrored leaves, and never walk each leaf's ancestor chain a second time.
+  source.updateWorldMatrix(true,false)
+  sourceInverse.copy(source.matrixWorld).invert()
+  sourceNodesUpdated.current=0
+  const updateSource=(object:THREE.Object3D,parentVisible:boolean)=>{
+   if(object===root||object.userData.islandMiniature||object.userData.miniatureExclude)return
+   const visible=parentVisible&&object.visible
+   object.updateWorldMatrix(false,false,true)
+   visibility.current.set(object,visible);sourceNodesUpdated.current++
+   for(const child of object.children)updateSource(child,visible)
+  }
+  updateSource(source,true)
   for(const [original,copy] of copies.current){
-   let visible=true
-   for(let p:THREE.Object3D|null=original;p&&p!==source;p=p.parent)if(!p.visible){visible=false;break}
+   const visible=visibility.current.get(original)??false
    copy.visible=visible
    if(!visible)continue
    copy.geometry=original.geometry;copy.material=(original as THREE.Points).isPoints?(Array.isArray(original.material)?original.material.map(scaledPoints):scaledPoints(original.material)):original.material
@@ -93,8 +110,8 @@ export function IslandMiniature() {
    }
   }
   root.getWorldPosition(position)
-  if(new URLSearchParams(location.search).has('stationQA')){
-   ;(window as unknown as {__orbitaMiniature?:unknown}).__orbitaMiniature={meshes:copies.current.size,scale:MINI_SCALE,radius:MINI_RADIUS,source:source.name,recursive:false,sharedGeometry:[...copies.current].every(([a,b])=>a.geometry===b.geometry),sharedMaterials:[...copies.current].filter(([a])=>!(a as THREE.Points).isPoints).every(([a,b])=>a.material===b.material),pointSizeScale:MINI_SCALE}
+  if(probing){
+   ;(window as unknown as {__orbitaMiniature?:unknown}).__orbitaMiniature={meshes:copies.current.size,sourceNodesUpdated:sourceNodesUpdated.current,excludedMirrorLeaves:copies.current.size,scale:MINI_SCALE,radius:MINI_RADIUS,source:source.name,recursive:false,sharedGeometry:[...copies.current].every(([a,b])=>a.geometry===b.geometry),sharedMaterials:[...copies.current].filter(([a])=>!(a as THREE.Points).isPoints).every(([a,b])=>a.material===b.material),pointSizeScale:MINI_SCALE}
   }
  })
  return <primitive object={root} scale={MINI_SCALE} dispose={null} />

@@ -8,16 +8,18 @@ for(const file of ['source/entry/cockpit-shell.js','source/src/ui/Overlay.tsx'])
  const s=read(file);for(const param of ['for','project','lang'])assert.ok(s.includes("'"+param+"'"),file+' must retain audience on first load and retry');
 }
 const s=read('assets/immersive/src/cabin-instruments.js');
-assert.match(s,/hover\(mesh\)/);assert.match(s,/guided.includes\(s.action\)/);assert.match(s,/depthWrite:false,toneMapped:false/);assert.match(s,/text.color=0x03121d/);
+assert.match(s,/hover\(mesh\)/);assert.match(s,/help=guided.includes\(s.action\)\|\|linked/);assert.match(s,/depthWrite:false,toneMapped:false/);assert.match(s,/text.color=0x03121d/);
 const tour=read('assets/immersive/src/cabin-tour.js');
-assert.match(tour,/Bỏ qua/);assert.equal((tour.split('const root=')[0].match(/actions:\[/g)||[]).length,3);
-assert.match(tour,/sessionStorage.setItem\('menniverse-context-tour-v5'/);
-assert.match(tour,/new THREE.LineSegments/);assert.match(tour,/material.depthTest=true/);
-assert.match(tour,/ray.intersectObjects\(\[...buttons,face\],false\)/);
-assert.doesNotMatch(tour,/depthTest:false|const shades=|root.hidden|inert=true/);
+assert.match(tour,/localStorage.getItem/,'First-visit orientation is dismissible and persistent');
+assert.match(tour,/co-cutout/,'Dim surroundings, preserve the actual screens');
+assert.match(tour,/mesh.updateWorldMatrix/,'Project the actual existing button geometry');
+assert.match(tour,/pointer-events:none/,'The visitor can use the cockpit directly');
+const caps=s.match(/export const CABIN_KEYS = \[([\s\S]*?)\];/)[1];
+assert.equal([...caps.matchAll(/\[\d+,/g)].length,14,'Keep all original physical controls, including cross-screen shortcuts');
+for(const entry of ["[20,'‹','previous']","[22,'01',2]","[24,'02',0]","[26,'03',3]","[28,'ĐẢO','island']","[30,'›','next']","[125,'‹','previous']","[126,'02',0]","[127,'03',3]","[128,'›','next']","[161,'‹','previous']","[162,'01',2]","[163,'02',0]","[164,'›','next']"])assert(caps.includes(entry),'Preserve original control: '+entry);
+assert.doesNotMatch(s,/const inactive=|neutral\.color/,'Do not neutralize any original key');
+const deck=read('assets/immersive/src/spatial-deck.js');assert.match(deck,/touchDock.append\(tdPrev,td01,td02,td03,tdNext,tdIsland\)/,'All six original touch controls must remain');
+assert.doesNotMatch(tour,/Raycaster|PlaneGeometry|setInterval/,'No invisible 3D blocker or second render loop');
 assert.doesNotMatch(read('assets/immersive/src/SpaceScene.js'),/event.button !== 0 \|\| cabinInstruments\?\.touring/);
-assert.match(tour,/event.stopImmediatePropagation/);
-assert.match(read('assets/immersive/src/prepareModel.js'),/p.userData.hx9Dynamic/);
-assert.doesNotMatch(tour,/setTimeout/,'Visitors control the pace, not an automatic timer');
 assert.match(s,/ĐẢO · /);assert.doesNotMatch(s,/ĐẢO ĐANG CHUẨN BỊ/,'Keep the small physical loading label concise');
-console.log('CABIN_AFFORDANCES_PASS: 3-group world instrument without screen blocking, skip/replay, compact readiness and 3 audience routes');
+console.log('CABIN_AFFORDANCES_PASS: guide-only redesign; all 14 original physical keys and all 6 touch controls preserved with exact actions');

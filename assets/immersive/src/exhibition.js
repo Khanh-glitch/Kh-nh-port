@@ -15,10 +15,10 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
-import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-tour3';
+import { makeCatalog,opening } from './recruiter-catalog.js?v=orientation6';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-tour3';
-import { createSpatialDeck } from './spatial-deck.js?v=1211-overhaul1';
+import { createSpatialDeck } from './spatial-deck.js?v=orientation6';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1166,87 +1166,52 @@ function paintDestination(p) {
     const hintW = colW - keyW - 18;
     fit(c, tx(ui.destKey), hintX, keyY + keyH * 0.44, hintW, Math.round(keyH * 0.42), C.amberHi, 800, 'left', 0.4, 14);
     fit(c, tx(ui.destKeyAlt), hintX, keyY + keyH * 0.44 + Math.round(keyH * 0.36), hintW, 16, C.mute, 700, 'left', 0.2, 11);
-    // The destination charge is genuinely full: this bar cannot be partial,
-    // because it only exists once the island reported its own first paint.
-    const barY = keyY + keyH + Math.round(h * 0.055);
-    const barW = colW;
-    rr(c, m, barY, barW, 8, 4);
-    c.fillStyle = 'rgba(255,255,255,.07)';
-    c.fill();
-    rr(c, m, barY, barW, 8, 4);
-    c.fillStyle = grad(c, m, 0, m + barW, 0, [[0, accent], [0.55, accentAlt], [1, ok]]);
-    c.fill();
-    // readiness is the bar itself; the percentage label was redundant
     c.restore();
     if (s.embedded && s.islandReady)
         regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
 }
 function accentHiSafe() { return C.amberHi; }
 const DESTINATION_SCREENS = new Set([0, 2, 3]);
-function paintNav(p) {
-    const { c, w, h, s, regions, tx } = p;
-    c.drawImage(p.backdrop, 0, 0);
-    rail(p, tx(ui.navRail), '', C.amber);
-    const vi = s.lang === 'vi';
-    const ready = s.islandReady;
-    const hot = p.hot('nav:launch');
-    if (s.embedded && ready) {
-        regions.push({ x: 0, y: 0, w, h, id: 'nav:launch', kind: 'launch', cursor: 'pointer' });
+// Original small canopy display: one label, measured progress, no extra card.
+let islandWarningUntil=0;
+window.addEventListener('orbita-island-not-ready',()=>{islandWarningUntil=performance.now()+1300;});
+function paintNav({c,w,h,s,regions}) {
+    const now=performance.now(), warning=now<islandWarningUntil;
+    const pct=s.islandReady?100:Math.max(0,Math.min(99,Math.round(s.islandProgress||0)));
+    const edge=w*pct/100;
+    c.fillStyle='#071219';c.fillRect(0,0,w,h);
+    // Translucent light, not an opaque rectangular charge bar.
+    if(edge>0){
+      const light=c.createLinearGradient(0,0,Math.max(1,edge),0);
+      light.addColorStop(0,'rgba(255,211,66,.12)');
+      light.addColorStop(.72,'rgba(255,218,83,.27)');
+      light.addColorStop(1,'rgba(255,232,133,.64)');
+      c.fillStyle=light;c.fillRect(0,0,edge,h);
+      c.save();c.beginPath();c.rect(0,0,edge,h);c.clip();
+      const x=(now*.14)%(w+180)-90;
+      const gleam=c.createLinearGradient(x-90,0,x+90,0);
+      gleam.addColorStop(0,'rgba(255,224,108,0)');gleam.addColorStop(.5,'rgba(255,236,167,.28)');gleam.addColorStop(1,'rgba(255,224,108,0)');
+      c.fillStyle=gleam;c.fillRect(x-90,0,180,h);c.restore();
     }
-    text(c, tx(ui.navHeadline), 56, 168, 52, '#fff', 800, 'left', -1);
-    const statusCol = ready ? C.mint : C.amberHi;
-    c.beginPath();
-    c.arc(64, 218, 6, 0, Math.PI * 2);
-    c.fillStyle = statusCol;
-    c.shadowColor = statusCol;
-    c.shadowBlur = 14;
-    c.fill();
-    c.shadowBlur = 0;
-    const statusText = ready ? tx(ui.navReady) : tx(ui.navPrep);
-    fit(c, statusText, 82, 225, 560, 20, hot && ready ? '#fff' : statusCol, 800, 'left', 1.6, 14);
-    rr(c, 56, 262, 520, 10, 5);
-    c.fillStyle = 'rgba(255,255,255,.08)';
-    c.fill();
-    const fillW = ready ? 520 : Math.max(36, Math.round(520 * (s.islandProgress / 100)));
-    rr(c, 56, 262, fillW, 10, 5);
-    c.fillStyle = grad(c, 56, 0, 576, 0, [[0, C.amber], [1, C.cyan]]);
-    c.fill();
-    text(c, `${portfolio.works.length} ${tx(ui.works)} · ${String(portfolio.sections.length).padStart(2, '0')} ${tx(ui.discipline)}`, 56, 330, 15, C.mute, 700, 'left', 3);
-    // destination planet
-    const px = w - 210, py = 238;
-    const g = c.createRadialGradient(px - 28, py - 34, 6, px, py, 96);
-    g.addColorStop(0, '#ffe3bd');
-    g.addColorStop(0.4, '#c98a52');
-    g.addColorStop(1, '#2b1b13');
-    c.save();
-    c.strokeStyle = hot && ready ? C.amberHi : 'rgba(150,196,224,.2)';
-    c.lineWidth = hot && ready ? 2 : 1.2;
-    c.setLineDash([3, 8]);
-    c.beginPath();
-    c.arc(px, py, 150, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-    c.translate(px, py);
-    c.rotate(-0.38);
-    c.strokeStyle = 'rgba(255,205,150,.5)';
-    c.lineWidth = 7;
-    c.beginPath();
-    c.ellipse(0, 0, 150, 34, 0, Math.PI, Math.PI * 2);
-    c.stroke();
-    c.beginPath();
-    c.arc(0, 0, 78, 0, Math.PI * 2);
-    c.fillStyle = g;
-    c.shadowColor = 'rgba(255,154,60,.55)';
-    c.shadowBlur = 36;
-    c.fill();
-    c.shadowBlur = 0;
-    c.strokeStyle = 'rgba(255,205,150,.85)';
-    c.lineWidth = 7;
-    c.beginPath();
-    c.ellipse(0, 0, 150, 34, 0, 0, Math.PI);
-    c.stroke();
-    c.restore();
+    // Allocate independent columns before drawing. Four glyphs in 100% used
+    // to collide with ĐẢO because both inherited the same large font size.
+    const glyphs=ink=>{
+      c.direction='ltr';c.textBaseline='middle';
+      const fit=(copy,maxWidth,size)=>{
+        c.font=font(size,800);
+        while(size>24&&c.measureText(copy).width>maxWidth)c.font=font(--size,800);
+      };
+      fit('ĐẢO',w*.41,Math.round(h*.43));
+      c.fillStyle=ink||'#fff4ce';c.textAlign='left';c.fillText('ĐẢO',w*.065,h*.52);
+      fit('100%',w*.43,Math.round(h*.43));
+      c.fillStyle=ink||(pct===100?'#0c211f':'#fff4ce');c.textAlign='right';c.fillText(pct+'%',w*.935,h*.52);
+    };
+    // Adapt the complete percentage, never cut a dark stripe through a glyph.
+    glyphs();
+    if(warning){c.fillStyle=`rgba(255,75,24,${.30+.27*Math.sin(now*.022)**2})`;c.fillRect(0,0,w,h);glyphs('#fff8ed');}
+    regions.push({x:0,y:0,w,h,id:'nav:launch',kind:'launch',cursor:'pointer'});
 }
+
 function paintLogo(p) {
     const { c, w, h } = p;
     c.fillStyle = '#060d15';
@@ -1650,7 +1615,7 @@ class TriadSurfaces {
                     window.open(r.data, '_blank', 'noopener,noreferrer');
                 return 'consumed';
             case 'launch':
-                if (this.state.islandReady && this.onLaunch) {
+                if (this.onLaunch) {
                     this.onLaunch();
                     return 'consumed';
                 }
@@ -1714,6 +1679,7 @@ class TriadSurfaces {
     setFocus(f) { this.state.focused = f; this.mark(0); }
     tick(_t, dt) {
         const st = this.state;
+        if(!this.lastCanopyPaint || performance.now()-this.lastCanopyPaint>=33){this.lastCanopyPaint=performance.now();this.mark(5);} // 30Hz light, full-resolution glyphs
         if (this.lite) {
             const now = performance.now();
             const scrolling = this.lite.tick(now);
@@ -2021,7 +1987,6 @@ export function createExhibition(renderer) {
     syncA11y();
   };
   triad.onLaunch = () => {
-    if (!triad.state.islandReady) return;
     window.dispatchEvent(new Event('orbita-hx9-enter'));
   };
 
@@ -2507,6 +2472,8 @@ export function createExhibition(renderer) {
     // Written after hover(), so the run sees the cursor the visitor would see.
     if (window.__orbitaProbe) {
       window.__orbitaProbeState = { mode, parked, introCompleted, inside: pointer.inside, armed: pointer.armed, cursor: canvas?.style.cursor ?? null };
+      window.__orbitaProbeCanopy=triad.surfaces.get(5)?.canvas;
+      window.__orbitaProbeCanopyProgress=triad.state.islandProgress;
       window.__orbitaProbeLiteState = triad.lite?.state() ?? null;
       window.__orbitaProbeLiteRegions = triad.lite?.regions() ?? [];
       window.__orbitaProbeLiteTexture = triad.surfaces.get(0)?.texture ?? null;

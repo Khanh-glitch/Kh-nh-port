@@ -1,0 +1,44 @@
+{
+  "scope": "Exact byte-faithful owner RIPPLE dist build, not a fixture or recreated UI. Actual locked Player ray + E opens Play, starts Dive in, delivers pointer events to original gameplay canvas. No game-completion/physics/drag certification.",
+  "source": "assets/apps/ripple/index.html",
+  "before": "STILLWATER · 01\nEvery ripple, a possibility.\nPlay\n★ 0/60\nLevels\nWater lab\nSettings\nToy guide",
+  "after": "01 · FIRST RIPPLE\n0\n/ 20\n59\nSEC\n★\n★\n★\nGoals\nRoll every coral ball into the coral ring.\n?",
+  "gameplay": {
+    "events": [
+      {
+        "target": "CANVAS",
+        "x": 179.2848798995945,
+        "y": 370.32624164020734
+      },
+      {
+        "target": "CANVAS",
+        "x": 143.40537416333137,
+        "y": 370.32624164020865
+      },
+      {
+        "target": "CANVAS",
+        "x": 215.1643856358504,
+        "y": 370.3262416402074
+      },
+      {
+        "target": "CANVAS",
+        "x": 179.2848798995918,
+        "y": 444.0785589869617
+      },
+      {
+        "target": "CANVAS",
+        "x": 179.2848798995945,
+        "y": 296.57392429345305
+      },
+      {
+        "target": "CANVAS",
+        "x": 179.2848798995945,
+        "y": 370.32624164020734
+      }
+    ],
+    "score": "0"
+  },
+  "pointerLocked": true,
+  "freeMouse": false,
+  "errors": []
+}

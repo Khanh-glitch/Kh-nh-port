@@ -7,6 +7,7 @@ export interface Interactive {
   id: string
   label: string
   hint?: string
+  priority?: number
   maxDist: number
   panel?: PanelId
   onClick?: (hit: THREE.Intersection) => void

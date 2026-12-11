@@ -34,6 +34,9 @@
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · Đã tốt nghiệp",
       "en": "UEH · Event & Entertainment Services Management · Graduated"
+    },
+    "gpa": {
+      "value": "3.79"
     }
   },
   "home_order": [

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import * as THREE from 'three'
+import { useStore } from '../store'
 
 /** Local OFL font with Vietnamese glyphs; no runtime dependency on a font CDN. */
 export const SPATIAL_FONT = new URL('assets/immersive/fonts/MenniSpatial-Regular.ttf', document.baseURI).href
@@ -21,6 +22,9 @@ interface Props {
 // protect legibility against sky glow or stage beams, luminous tapered horizon
 // filament matching ShowSystem's SelectorHeader, and real depth-tested SDF type.
 export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], scale = 1, fadeNear = 4, fadeFar = 85, visible = true }: Props) {
+  const panelOpen=useStore(s=>s.panel!==null)
+  const lastOpacity=useRef(NaN)
+  const invalidateOpacity=()=>{lastOpacity.current=NaN}
   const ref = useRef<THREE.Group>(null)
   const wp = useMemo(() => new THREE.Vector3(), [])
   const parentQ = useMemo(() => new THREE.Quaternion(), [])
@@ -95,13 +99,16 @@ export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], sca
     } else group.quaternion.copy(targetQ)
     const d = Math.hypot(dx, camera.position.y - wp.y, dz)
     const opacity = THREE.MathUtils.smoothstep(d, fadeNear * 0.55, fadeNear) * (1 - THREE.MathUtils.smoothstep(d, fadeFar * 0.62, fadeFar))
-    group.visible = visible && opacity > 0.01
+    group.visible = visible && !panelOpen && opacity > 0.01
     mistMat.uniforms.uOpacity.value = opacity
     ruleMat.uniforms.uOpacity.value = opacity
+    if(opacity===lastOpacity.current)return
+    lastOpacity.current=opacity
     group.traverse((child) => {
       const mesh = child as THREE.Mesh
       if (!mesh.isMesh || !mesh.material || Array.isArray(mesh.material)) return
       if (mesh.material === mistMat || mesh.material === ruleMat) return
+      mesh.material.depthWrite = false
       mesh.material.transparent = true
       mesh.material.opacity = opacity
     })
@@ -119,6 +126,8 @@ export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], sca
       </mesh>
       <Suspense fallback={null}>
         <Text
+          onSync={invalidateOpacity}
+          material-depthWrite={false}
           font={SPATIAL_FONT}
           fontSize={0.39}
           letterSpacing={0.07}
@@ -135,7 +144,9 @@ export function Label({ title, sub, color = '#ffffff', position = [0, 0, 0], sca
         </Text>
         {sub && (
           <Text
-            font={SPATIAL_FONT}
+            onSync={invalidateOpacity}
+          material-depthWrite={false}
+          font={SPATIAL_FONT}
             fontSize={0.165}
             letterSpacing={0.12}
             maxWidth={6.8}

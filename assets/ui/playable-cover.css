@@ -1,0 +1,19 @@
+.orbita-play-cover{--play-accent:#9cead9;position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#071018;color:#f6f4ec;font-family:system-ui,sans-serif;container-type:size}
+.orbita-play-cover__image{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:blur(2px) brightness(.64) saturate(.82);transform:scale(1.025);z-index:-3}
+.orbita-play-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#040b10a8 0%,#040b1026 34%,#040b1099 66%,#040b10f5 100%);z-index:-2}
+.orbita-play-cover::after{content:"";position:absolute;inset:14px;border:1px solid #f2e8d02e;border-radius:3px;pointer-events:none;z-index:-1}
+.orbita-play-cover__head{position:absolute;left:6%;right:6%;top:7%;display:flex;align-items:center;gap:12px;font-size:clamp(12px,2.4cqw,20px);font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#e9e6dbb0}
+.orbita-play-cover__head::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--play-accent);box-shadow:0 0 16px var(--play-accent)}
+.orbita-play-cover__head span:last-child{margin-left:auto;font:500 .9em monospace;letter-spacing:.08em}
+.orbita-play-cover__play{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:clamp(78px,18cqw,148px);aspect-ratio:1;border:1px solid #ecf5e8ad;border-radius:50%;background:#09171485;box-shadow:0 0 0 10px #e6f5e509,0 12px 50px #0007,inset 0 0 30px #dbffe514;color:var(--play-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12%;padding:0;cursor:pointer;backdrop-filter:blur(8px)}
+.orbita-play-cover__play::after{content:"";position:absolute;inset:-12px;border:1px dashed #d9efdf49;border-radius:50%;pointer-events:none}
+.orbita-play-cover__triangle{width:0;height:0;border-top:clamp(10px,2.4cqw,19px) solid transparent;border-bottom:clamp(10px,2.4cqw,19px) solid transparent;border-left:clamp(16px,3.8cqw,29px) solid currentColor;margin-left:6%}
+.orbita-play-cover__play strong{font-size:clamp(10px,2.5cqw,18px);font-weight:650;letter-spacing:.25em;margin-left:.25em}
+.orbita-play-cover__play:focus-visible{outline:3px solid white;outline-offset:15px}
+.orbita-play-cover__foot{position:absolute;left:6%;right:6%;bottom:9%;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.orbita-play-cover__rule{width:42px;height:2px;background:var(--play-accent);box-shadow:0 0 10px #e1edd044}
+.orbita-play-cover__title{font-size:clamp(23px,6cqw,46px);line-height:1.06;letter-spacing:-.035em;font-weight:650;margin:0;max-width:95%;text-wrap:balance;text-shadow:0 2px 20px #0008}
+.orbita-play-cover__caption{display:flex;align-items:center;gap:8px;font-size:clamp(11px,2.3cqw,18px);line-height:1.45;color:#e3ebdfa8;margin:0;max-width:92%}
+.orbita-play-cover__caption::before{content:"↗";font-size:1.15em;color:var(--play-accent)}
+@container (min-aspect-ratio: 1.6){.orbita-play-cover__play{left:76%;top:51%;width:clamp(78px,17cqw,148px)}.orbita-play-cover__foot{bottom:15%;max-width:57%}.orbita-play-cover__title{font-size:clamp(23px,4.6cqw,42px)}.orbita-play-cover__head{top:10%}}
+@media(prefers-reduced-motion:no-preference){.orbita-play-cover__play{transition:background .2s,box-shadow .2s}.orbita-play-cover__play:hover{background:#1d4032c9;box-shadow:0 0 0 14px #e6f5e510,0 12px 50px #0008}}

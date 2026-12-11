@@ -7,7 +7,8 @@ import { closePanel, enableFreeLook, enableLockedLook, resumeGame, startGame } f
 import { LoadReport } from './LoadReport'
 import { useOrbVisit } from '../scene/orbVisit'
 import { useShow } from '../stage/showState'
-import { ISLAND_FACTS, PANELS } from '../content'
+import { ISLAND_FACTS } from '../content'
+import { useDossierContent } from '../scene/EditorialDossier'
 
 // The published stylesheet is a reduced Tailwind build. Utilities written
 // after it was generated — arbitrary values like `bottom-[11rem]`, and even
@@ -148,7 +149,7 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
     }, 8000)
   }, [early,markReleased,onWarpReveal])
   useEffect(() => {
-    const lost=()=>setIslandContextLost(true)
+    const lost=()=>{setIslandContextLost(true);frame.current?.contentWindow?.postMessage({type:'ORBITA_ISLAND_CONNECTION_INTERRUPTED'},location.origin)}
     window.addEventListener('orbita-island-context-lost',lost)
     return ()=>{window.removeEventListener('orbita-island-context-lost',lost);window.clearTimeout(releaseTimer.current)}
   }, [])
@@ -682,6 +683,28 @@ function IslandIndex({ mark, onMark, onClose }: {
   )
 }
 
+/** Only view activity wakes the reticle; hovering a rotating app does not.
+ * DOM opacity updates avoid a React render on every mouse event/frame. */
+function AimReticle({hover,panel}:{hover:boolean,panel:boolean}) {
+  const ref=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    let frame=0,last=performance.now(),yaw=player.yaw,pitch=player.pitch
+    const wake=()=>{last=performance.now();if(ref.current)ref.current.style.opacity='1'}
+    const move=(event:PointerEvent)=>{if(event.movementX||event.movementY)wake()}
+    const update=()=>{
+      const now=performance.now()
+      if(Math.abs(player.yaw-yaw)+Math.abs(player.pitch-pitch)>.00001){wake();yaw=player.yaw;pitch=player.pitch}
+      if(ref.current)ref.current.style.opacity=String(Math.max(.12,1-Math.max(0,now-last-1600)/900))
+      frame=requestAnimationFrame(update)
+    }
+    frame=requestAnimationFrame(update)
+    window.addEventListener('pointerdown',wake)
+    window.addEventListener('pointermove',move)
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointerdown',wake);window.removeEventListener('pointermove',move)}
+  },[])
+  return <div ref={ref} data-world-reticle style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',transition:'opacity 120ms ease',width:hover?30:panel?8:6,height:hover?30:panel?8:6,borderRadius:999,border:hover?'1.5px solid rgba(156,240,220,.95)':'1px solid rgba(242,250,248,.8)',background:hover?'rgba(143,242,213,.14)':'rgba(246,252,250,.85)',boxShadow:hover?'0 0 18px rgba(143,242,213,.45)':'0 0 6px rgba(0,0,0,.55)'}} />
+}
+
 function Hud() {
   const [indexOpen, setIndexOpen] = useState(false)
   const [mark, setMark] = useState<string | null>(null)
@@ -701,7 +724,7 @@ function Hud() {
   // camera chui qua mặt quả cầu; ra thì tối suốt chặng lùi.
   const flash = useOrbVisit((s) => s.flash)
   const veil = visit === 'leaving' || flash
-  const active = !panel && !paused && !focus && liveApp == null && visit === 'out'
+  const active = !panel && !paused && !focus && visit === 'out'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -719,20 +742,8 @@ function Hud() {
   return (
     <div className="pointer-events-none absolute inset-0 z-20 text-white">
       {/* Crosshair remains active while aiming at an anchored 3D EditorialDossier during locked look. */}
-      {(active || Boolean(panel)) && !touch && !freeMouse && !paused && !focus && liveApp == null && visit === 'out' && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div
-            style={{
-              width: hover ? 30 : panel ? 8 : 6,
-              height: hover ? 30 : panel ? 8 : 6,
-              borderRadius: 999,
-              border: hover ? '1.5px solid rgba(156,240,220,0.95)' : '1px solid rgba(242,250,248,0.8)',
-              background: hover ? 'rgba(143,242,213,0.14)' : 'rgba(246,252,250,0.85)',
-              boxShadow: hover ? '0 0 18px rgba(143,242,213,0.45)' : '0 0 6px rgba(0,0,0,0.55)',
-              transition: 'width 160ms ease, height 160ms ease, border-color 160ms ease, background 160ms ease',
-            }}
-          />
-        </div>
+      {(active || Boolean(panel)) && !touch && !freeMouse && !paused && !focus && visit === 'out' && (
+        <AimReticle hover={Boolean(hover)} panel={Boolean(panel)} />
       )}
       {/* Clear, quiet indicator only when desktop visitor is in free drag-look mode. */}
       {freeMouse && !touch && !paused && liveApp == null && visit === 'out' && (
@@ -816,9 +827,9 @@ export function PanelView() {
   // users; the normal visual controls stay in the 3D scene.
   const id = useStore((s) => s.panel)
   const [reading, setReading] = useState(false)
+  const {panel,selectedProject,setSelectedProject}=useDossierContent()
   useEffect(() => setReading(false), [id])
-  if (!id) return null
-  const panel = PANELS[id]
+  if (!id||!panel) return null
   return (
     <div
       className="absolute inset-0 z-40 flex"
@@ -835,6 +846,7 @@ export function PanelView() {
         Mở bản đọc hồ sơ có thể dùng bàn phím
       </button>
       {reading && <section aria-label={`Bản đọc ${panel.title}`} style={{ position:'absolute', top:16, left:16, width:'min(90vw, 480px)', maxHeight:'85vh', overflowY:'auto', pointerEvents:'auto', background:'#07111f', color:'#f6faff', padding:22, borderRadius:14, border:`1px solid ${panel.accent}`, boxShadow:'0 8px 28px #000a', fontFamily:'system-ui, sans-serif' }}>
+        {selectedProject && <button type="button" onClick={()=>setSelectedProject(null)} style={BTN}>← Danh mục</button>}
         <p style={{ color:panel.accent }}>{panel.kicker}</p>
         <h2>{panel.title}</h2><p>{panel.subtitle}</p>
         {panel.body.map((text,i) => <p key={i}>{text}</p>)}
@@ -842,7 +854,7 @@ export function PanelView() {
         {panel.action && <p><a href={panel.action.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{panel.action.label}</a></p>}
         <h3>KHÁM PHÁ</h3>
         <ul>{panel.items.map((item,i) => <li key={i} style={{marginBottom:10}}>
-          {item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{item.name}</a> : <strong>{item.name}</strong>}
+          {item.projectId ? <button type="button" onClick={()=>setSelectedProject(item.projectId!)} style={{...BTN,color:panel.accent}}>{item.name} →</button> : item.url ? <a href={item.url} target="_blank" rel="noopener noreferrer" style={{color:panel.accent}}>{item.name}</a> : <strong>{item.name}</strong>}
           {' · '}{item.meta}{item.desc && ` · ${item.desc}`}
         </li>)}</ul>
         <button type="button" onClick={() => setReading(false)} style={{ ...BTN, background:'#142a39' }}>ẨN BẢN ĐỌC</button>

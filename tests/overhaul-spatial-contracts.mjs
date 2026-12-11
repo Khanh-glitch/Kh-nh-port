@@ -7,15 +7,15 @@ const read = p => readFileSync(resolve(root, p), 'utf8');
 
 // 1. Cockpit contextual onboarding & selective attention guidance
 const tour = read('assets/immersive/src/cabin-tour.js');
-assert.match(tour, /orbita-project-step/, 'Tour reacts to physical project stepping');
-assert.match(tour, /orbita-deck-browsed/, 'Tour reacts to swipe/wheel/keyboard browsing');
-assert.match(tour, /orbita-locale-change/, 'Tour updates copy dynamically on locale switch');
-assert.match(tour, /uAccent/, 'Tour glass carries step-reactive accent tint');
-assert.match(tour, /originX/, 'Tour draws staggered elbowed leader lines instead of colliding rays');
+assert.match(tour,/localStorage.getItem/,'Persistent first-visit orientation');
+assert.match(tour,/co-cutout/,'Real-key spotlight');
+assert.match(tour,/orbita-locale-change/,'Localized guide');
+assert.match(tour,/prefers-reduced-motion/,'Respect reduced motion');
+assert.match(tour,/orbita-cabin-guide-step/,'The legend locates actual existing key groups, not substitute screen-name buttons');
 
 const inst = read('assets/immersive/src/cabin-instruments.js');
 assert.match(inst, /cabin-key-tip/, 'Physical keys expose world-space hover micro-labels (recognition over recall)');
-assert.match(inst, /touringNow\?\.08/, 'Unrelated physical keys dim during onboarding for selective salience');
+assert.match(inst, /touringNow\?\.1/, 'Unrelated physical keys dim during onboarding for selective salience');
 assert.match(inst, /pressTimes/, 'Physical keycaps produce tactile press rebound feedback');
 
 const space = read('assets/immersive/src/SpaceScene.js');
@@ -74,7 +74,8 @@ assert.match(glass, /vGrazing/, 'SpatialGlass shader includes oblique Fresnel gr
 assert.match(glass, /export function SpatialRule/, 'Shared tapered hairline rule exported from SpatialGlass');
 
 const dossier = read('source/src/scene/EditorialDossier.tsx');
-assert.match(dossier, /variantFor/, 'EditorialDossier adapts surface grammar to each island exhibition zone');
+assert.doesNotMatch(dossier, /<SpatialGlass/, 'Owner correction: native dossier text takes priority without a duplicate glass slab');
+assert.match(dossier, /ISLAND_PROJECTS/, 'Every zone reads the canonical project facts');
 assert.match(dossier, /orbita-dossier-page/, 'EditorialDossier supports [ / ] keyboard pagination while moving');
 assert.match(dossier, /dist > 8\.6/, 'EditorialDossier gently releases when visitor walks far away');
 
@@ -82,7 +83,7 @@ const cinema = read('source/src/scene/Cinema.tsx');
 assert.match(cinema, /SpatialGlass width=\{2\.48\} height=\{\.44\} accent="#e5c68d" variant="cinema"/, 'Cinema controls use feathered warm-brass spatial glass instead of hard boxes');
 
 const player = read('source/src/scene/Player.tsx');
-assert.match(player, /const canMove = !s\.paused && s\.liveApp == null && !trans\.active && !seated/, 'Walking remains active when an anchored world dossier is open');
+assert.match(player, /const canMove = !s\.paused && !trans\.active && !seated/, 'Walking remains active when an anchored world dossier is open');
 assert.match(player, /export function enableFreeLook/, 'Graceful free drag-look fallback exported for locked-pointer limits');
 assert.match(player, /visibilitychange/, 'Held keys are reset cleanly on tab hide to prevent stuck movement');
 
@@ -100,6 +101,6 @@ const playerJs = Buffer.from(map['orbita/scene/Player'].split(',')[1], 'base64')
 const glassJs = Buffer.from(map['orbita/scene/SpatialGlass'].split(',')[1], 'base64').toString('utf8');
 assert.ok(playerJs.includes('enableFreeLook'), 'Built standalone ships updated Player input ownership');
 assert.ok(glassJs.includes('vGrazing'), 'Built standalone ships upgraded Fresnel SpatialGlass');
-assert.ok(read('dist-pages/assets/immersive/index.html').includes('cabin-instruments.js?v=1211-overhaul1'), 'Built cockpit import map references updated cabin-instruments revision');
+assert.ok(/cabin-instruments\.js\?v=[a-f0-9]{12}/.test(read('dist-pages/assets/immersive/index.html')), 'Built cockpit import map references updated cabin-instruments revision');
 
 console.log('OVERHAUL_SPATIAL_CONTRACTS_PASS: all onboarding, tri-screen media, spatial art direction, input freedom, and built bundle contracts verified');
