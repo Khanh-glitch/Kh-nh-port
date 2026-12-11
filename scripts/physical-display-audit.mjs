@@ -39,14 +39,34 @@ export function assertPhysicalDisplays(displays, context) {
   assert.ok(displays[2].readme.trim().length > 100, `${context}: original project README loaded`)
 }
 
-export async function auditPhysicalDisplays(frame, context, timeout) {
+export async function auditPhysicalDisplays(frame, context, timeout, {portrait = false, onScreen = async () => {}} = {}) {
   const panels = frame.locator('.hx9-spatial-panel')
-  for (const screen of ['2', '0', '3']) {
-    await frame.locator(`.hx9-spatial-panel[data-screen="${screen}"]`).waitFor({state: 'visible', timeout})
+  if (portrait) {
+    // Narrow cameras intentionally cull off-screen side glass. Use the actual
+    // visitor controls and verify every display when it has been brought close.
+    await frame.locator('.sd-touch-dock [data-td="0"]').click({timeout})
+    await frame.locator('.hx9-spatial-panel[data-screen="0"]').waitFor({state: 'visible', timeout})
+  } else {
+    for (const screen of ['2', '0', '3']) {
+      await frame.locator(`.hx9-spatial-panel[data-screen="${screen}"]`).waitFor({state: 'visible', timeout})
+    }
   }
   await frame.locator('.sd-select').selectOption('heroes-assemble', {timeout})
-  await frame.locator('.ed-continuous-readme').waitFor({state: 'visible', timeout})
-  const displays = await panels.evaluateAll(readPhysicalDisplays)
+  if (!portrait) {
+    await frame.locator('.ed-continuous-readme').waitFor({state: 'visible', timeout})
+    const displays = await panels.evaluateAll(readPhysicalDisplays)
+    assertPhysicalDisplays(displays, context)
+    return displays
+  }
+  const displays = []
+  for (const screen of ['2', '0', '3']) {
+    await frame.locator(`.sd-touch-dock [data-td="${screen}"]`).click({timeout})
+    const panel = frame.locator(`.hx9-spatial-panel[data-screen="${screen}"][data-focused="true"]`)
+    await panel.waitFor({state: 'visible', timeout})
+    if (screen === '3') await panel.locator('.ed-continuous-readme').waitFor({state: 'visible', timeout})
+    displays.push(...await panel.evaluateAll(readPhysicalDisplays))
+    await onScreen(screen)
+  }
   assertPhysicalDisplays(displays, context)
   return displays
 }

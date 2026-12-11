@@ -137,7 +137,7 @@ try{
   }
   await page.screenshot({path:'browser-evidence/entry/02-loaded-three-physical-displays.png',timeout:120000})
 
-  // Portrait acceptance: the same three real screens must remain readable
+  // Portrait acceptance: the same three real screens must remain reachable
   // inside the original cockpit; no mobile-only React loader is permitted.
   // The desktop page is closed first: a phone does not hold two live copies of
   // a 52 MB cockpit, and keeping both starves the software renderer so that the
@@ -198,7 +198,10 @@ try{
     throw Error('Portrait ship reported a real renderer failure: '+
       JSON.stringify(results.mobileShipDiagnostic?.diagnostics?.failed||[]))
   }
-  results.mobileScreens=await auditPhysicalDisplays(mobileShip,'Portrait',150000)
+  results.mobileScreens=await auditPhysicalDisplays(mobileShip,'Portrait',150000,{
+    portrait:true,
+    onScreen:screen=>mobilePage.screenshot({path:`browser-evidence/entry/05-mobile-display-${screen}.png`,timeout:120000}),
+  })
   await mobilePage.screenshot({path:'browser-evidence/entry/05-mobile-three-physical-displays.png',timeout:120000})
   await mobilePage.close()
   console.log('SPACE_FIRST_REAL_LOADER_PASS '+JSON.stringify(results))
