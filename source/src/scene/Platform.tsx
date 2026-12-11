@@ -444,7 +444,7 @@ function Debris() {
     if (grp.current) grp.current.rotation.y += dt * 0.006
   })
   return (
-    <group ref={grp}>
+    <group ref={grp} name="outer-asteroid-belt" userData={{miniatureExclude:true}}>
       <instancedMesh ref={rocks} args={[geo, undefined, 170]} frustumCulled={false}>
         <meshStandardMaterial color="#3b3946" roughness={0.9} metalness={0.15} flatShading envMapIntensity={0.8} />
       </instancedMesh>

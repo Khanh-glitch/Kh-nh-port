@@ -54,7 +54,7 @@ for (const film of ['social-1', 'social-2', 'social-3']) {
 }
 assert.match(cinema, /MediaSource\.isTypeSupported/)
 assert.match(cinema, /controller\.abort\(\)/)
-assert.match(cinema, /realityPhase !== 'idle'\) setProjectFilm\(null\)/)
+assert.match(cinema, /realityPhase !== 'idle'\) \{setProjectFilm\(null\);setPendingFilm\(null\)\}/)
 assert.match(cinema, /<CinemaExteriorBanner \/>/)
 assert.match(cinema, /new THREE\.VideoTexture\(video\)/)
 assert.match(cinema, /createMediaElementSource\(media\.video\)/)
@@ -86,7 +86,7 @@ assert.match(ytLoader, /if \(ytPromise === pending\) ytPromise = null/)
 assert.match(exp, /video\.defaultMuted = summer/)
 assert.match(gallery, /id="vng-project-link"[\s\S]*changeSlide\(1\)/)
 assert.match(player, /it\.id\.startsWith\('panel-'\)/)
-assert.match(player, /const canMove = !s\.paused && !trans\.active/)
+assert.match(player, /const canMove = !s\.paused && !s\.panel && s\.liveApp==null && !trans\.active/)
 assert.doesNotMatch(overlay.slice(overlay.indexOf('function PanelView'), overlay.indexOf('function Paused')), /width: 'min\(62%/)
 const html = read('index.html'), tag = '<script id="orbita-embedded-map" type="application/json">'
 const a = html.indexOf(tag) + tag.length, b = html.indexOf('</script>', a)

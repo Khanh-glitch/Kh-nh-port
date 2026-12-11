@@ -24,7 +24,7 @@ const deck=read('assets/immersive/src/spatial-deck.js');
 assert.doesNotMatch(deck,/getContext\(['"]2d|CanvasTexture|requestAnimationFrame/);
 assert.match(deck,/matrixForQuad\(q,w,h\)/);
 assert.match(deck,/video\.playsInline=true/);
-assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-orbit6/);
+assert.match(read('assets/immersive/index.html'),/exhibition\.js\?deck=1210-[a-z0-9]+/);
 console.log('HX9_SPATIAL_PROJECTION_PASS: exact perspective corners, native controls, canvas-free recruiter triad, no hover camera');
 
 for(const key of ['heroes','ripple','apex','ragnarok'])for(const suffix of ['','-vi']){

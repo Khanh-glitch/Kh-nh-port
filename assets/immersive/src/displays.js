@@ -10,6 +10,7 @@ export function createDisplays(renderer){
  // the launch prompt on screen 05 (the only screen that starts the jump).
  const receive=event=>{
   if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='ORBITA_SPACE_READY')return;
+  window.__orbitaCabinReadiness=event.data;
   const progress=Number(event.data.progress);
   exhibition.setIslandGate(event.data.ready===true,Number.isFinite(progress)?progress:0,event.data.status);
  };
@@ -19,6 +20,7 @@ export function createDisplays(renderer){
   attach:screen=>exhibition.attach(screen),
   setHologramAnchor:anchor=>exhibition.setHologramAnchor(anchor),
   update:(now,introCompleted,warp,reduced)=>exhibition.update(now,introCompleted,warp,reduced),
+  frameGuide:(camera,w,h)=>exhibition.frameGuide(camera,w,h),
   project:(camera,w,h,introCompleted,warp)=>exhibition.project(camera,w,h,introCompleted,warp),
   park:()=>exhibition.park(),
   dispose:()=>{window.removeEventListener('message',receive);exhibition.dispose();},

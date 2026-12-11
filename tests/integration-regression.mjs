@@ -22,10 +22,10 @@ function moduleSource(id) {
 const experience=moduleSource('scene/Experience');
 // The island keeps its DPR throttle exactly while the ship still covers it and
 // the visitor's own render scale afterwards; only the guard became explicit.
-assert(experience.includes("!directIsland && phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5"),
+assert(experience.includes("phase === 'intro' && !islandPrepared ? 0.5"),
   'Published scene throttles unseen island rasterization during spaceship');
 const experienceSource=readFileSync('source/src/scene/Experience.tsx','utf8');
-assert(experienceSource.includes("!directIsland && phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]"),
+assert(experienceSource.includes("phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]"),
   'Low/high DPR remains available; performance mode reduces pixel load');
 assert(experienceSource.includes('shadow-mapSize={[2048, 2048]}'),
   'Full original shadows must remain unchanged in the visible world');

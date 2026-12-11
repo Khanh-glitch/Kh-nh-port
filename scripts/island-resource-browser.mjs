@@ -21,7 +21,7 @@ try {
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000})
   await page.waitForFunction(()=>document.getElementById('orbita-early-entry')?.dataset.painted==='true',{},{timeout:180000})
   await page.waitForFunction(()=>document.getElementById('orbita-early-frame')?.contentWindow?.__orbitaHx9?.complete===true,{},{timeout:240000})
-  await page.waitForFunction(()=>window.__orbitaEntryGate?.islandReady===false&&['preparing-visible-quality','confirming-visible-quality'].includes(window.__orbitaIslandFirstPaint?.status)&&window.__orbitaEntryGate?.ready===true,{},{timeout:480000})
+  await page.waitForFunction(()=>window.__orbitaEntryGate?.islandReady===true&&window.__orbitaIslandFirstPaint?.status==='ready'&&window.__orbitaEntryGate?.ready===true,{},{timeout:480000})
   evidence.before=await page.evaluate(()=>({gate:window.__orbitaEntryGate,paint:window.__orbitaIslandFirstPaint,heap:performance.memory?.usedJSHeapSize??null,audit:window.__handoffAudit}))
   await page.screenshot({path:dir+'/cockpit.png',timeout:60000})
   await page.keyboard.press('j')

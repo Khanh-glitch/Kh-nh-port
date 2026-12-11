@@ -36,4 +36,4 @@ for(const file of ['source/src/App.tsx','source/src/ui/Overlay.tsx',
   const source=readFileSync(file,'utf8')
   assert(!source.includes('assetsReadyAt'),'Synthetic entry timer regressed')
 }
-console.log('ISLAND_ENTRY_TYPECHECK_NO_NEW_ERRORS_PASS (4 explicitly reported legacy errors)')
+console.log(`ISLAND_ENTRY_TYPECHECK_NO_NEW_ERRORS_PASS (${lines.length} existing errors)`)

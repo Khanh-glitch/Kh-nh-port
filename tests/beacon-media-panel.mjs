@@ -108,18 +108,18 @@ assert.match(exp, /host === 'stage'\) return null/, 'the island stage must not b
 
 // --- 3. Panels float -------------------------------------------------------
 assert.doesNotMatch(exp, /backdrop-blur-2xl/, 'no full-height DOM sheet')
-assert.match(exp, /const DISTANCE = 2\.4/, 'the card floats at a fixed distance')
+assert.match(read('source/src/scene/EditorialDossier.tsx'), /addScaledVector\(direction,2\.4\)/, 'the card floats at a fixed distance')
 // The panels use separately positioned spatial surfaces, not the old canvas
 // painting; anchoring happens on open, not every frame.
-const panel = exp.slice(exp.indexOf('export function FloatingPanel()'), exp.indexOf('// Hints belong to'))
-assert.match(panel, /anchor\.current\.pos\.set\(/, 'panel is anchored where it was opened')
-assert.match(panel, /<Text font=\{SPATIAL_FONT\}/, 'text is native to the scene')
-assert.match(panel, /boxGeometry/, 'each surface has real 3D depth')
+const panel = read('source/src/scene/EditorialDossier.tsx')
+assert.match(panel, /root.current.position.copy\(camera.position\).addScaledVector/, 'panel is anchored where it was opened')
+assert.match(panel, /font=\{SPATIAL_FONT\}/, 'text is native to the scene')
+assert.match(panel, /<SpatialGlass/, 'scene glass replaces monitor cases')
 assert.match(panel, /closePanel\(true\)/, 'close remains reachable')
 assert.match(panel, /openExternal\(item\.url!\)/, 'project destinations remain real links')
 assert.match(read('source/src/ui/Overlay.tsx'), /href=\{item\.url\}/, 'keyboard accessible real links remain available')
-const frame = panel.slice(panel.indexOf('useFrame('), panel.indexOf('if (!panel) return null'))
-assert.doesNotMatch(frame, /anchor\.current\.pos\.set/, 'panel does not track the camera')
+const frame = panel.slice(panel.indexOf('useFrame('), panel.indexOf('if(!panel)return null'))
+assert.doesNotMatch(frame, /root.current.position.copy/, 'panel does not track the camera')
 
 // --- 4. Published standalone carries it ------------------------------------
 const html = read('index.html')
@@ -130,7 +130,7 @@ const map = JSON.parse(html.slice(a + tag.length, b))
 const decode = (k) => Buffer.from(map[k].split(',')[1], 'base64').toString('utf8')
 assert.ok(decode('orbita/scene/SocialDrops').includes('rotateX(Math.PI)'), 'published icons are upright')
 assert.ok(decode('orbita/layout').includes('MUA_HA_CUE = 114'), 'published layout carries the cues')
-assert.ok(decode('orbita/scene/Experience').includes('const DISTANCE = 2.4'), 'published panels float')
+assert.ok(decode('orbita/scene/EditorialDossier').includes('addScaledVector(direction, 2.4)'), 'published panels float')
 assert.ok(!decode('orbita/ui/Overlay').includes('backdrop-blur-2xl'), 'published Overlay has no sheet')
 
 console.log(

@@ -97,3 +97,12 @@
  .spatial-deck-live .mrd-dock .mrd-open{display:inline-flex}
 }
 @media(prefers-reduced-motion:reduce){.hx9-spatial-panel *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.sd-audience{font:inherit;font-size:14px;letter-spacing:.06em;background:#111c22;color:#c6e3d5;border:1px solid #95bdaa55;border-radius:5px;padding:6px 10px;margin-bottom:8px;max-width:100%;cursor:pointer;color-scheme:dark}
+.sd-audience:focus-visible{outline:2px solid #bcecd6;outline-offset:3px}
+.ed-side-head{touch-action:pan-y}
+.sd-head{height:90px;flex-basis:90px;padding-top:8px;padding-bottom:8px}
+.sd-title>.sd-eyebrow{display:none}
+.sd-title{gap:4px}
+.sd-title>.sd-audience{align-self:flex-start;margin:0;padding:2px 6px;line-height:18px;font-size:14px!important}
+.sd-compact .sd-head{height:72px;flex-basis:72px}

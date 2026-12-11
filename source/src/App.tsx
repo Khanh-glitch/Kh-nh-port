@@ -1,64 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Experience } from './scene/Experience'
 import { Overlay } from './ui/Overlay'
 import { RealityHud } from './ui/RealityHud'
 import { LiveApp } from './ui/LiveApp'
-import { useStore } from './store'
 import { startGame } from './scene/Player'
 
-// The cockpit and island are different document lifetimes, not overlapping canvases.
-function Arrival() {
-  const [progress,setProgress]=useState(0)
-  const [issue,setIssue]=useState('')
-  const fired=useRef(false)
-  const phase=useStore(s=>s.phase)
-  const en=new URLSearchParams(location.search).get('lang')==='en'
-  useEffect(()=>{
-    const begin=performance.now()
-    const tick=()=>{
-      const w=window as unknown as {__orbitaIslandFirstPaint?:{status:string};__orbitaExhibitPrep?:{mounted:number;total:number};__orbitaSkyBake?:{status:string;done:number;total:number};__orbitaIslandContextLost?:boolean;__orbitaEntryGate?:unknown}
-      if(w.__orbitaIslandContextLost){setIssue('context');return}
-      const paint=w.__orbitaIslandFirstPaint?.status
-      if(paint==='ready'&&!fired.current){
-        fired.current=true
-        w.__orbitaEntryGate={ready:true,progress:100,status:'ready',islandReady:true,shipGpuReleased:true}
-        setProgress(100);startGame();return
-      }
-      const e=w.__orbitaExhibitPrep,s=w.__orbitaSkyBake
-      const exhibits=e&&e.total>0?Math.min(1,e.mounted/e.total):0
-      const sky=s?.status==='ready'?1:s&&s.total>0?Math.min(1,s.done/(s.total+1)):0
-      setProgress(Math.floor(55*exhibits+25*sky+(paint==='preparing-visible-quality'||paint==='confirming-visible-quality'?15:0)))
-      if(performance.now()-begin>90000)setIssue('timeout')
-    }
-    tick();const timer=window.setInterval(tick,150)
-    return ()=>window.clearInterval(timer)
-  },[])
-  if(phase==='playing')return null
-  return <div role="status" style={{position:'absolute',inset:0,zIndex:65,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:12,background:'#02040a',color:'#e5f3ff'}}>
-    <p style={{fontSize:15,letterSpacing:'.08em'}}>{issue==='context'?(en?'Graphics context lost':'Mất kết nối đồ họa'):(en?'MENNIVERSE · LANDING':'MENNIVERSE · ĐANG TIẾP ĐẤT')}</p>
-    <progress aria-label={en?'Building the 3D island':'Đang dựng đảo 3D'} value={progress} max={100} style={{width:'min(260px,65vw)',height:4,accentColor:'#7fdcff'}}/>
-    <span style={{fontSize:12,opacity:.7}}>{progress}%</span>
-    {issue&&<><button onClick={()=>location.reload()}>{en?'RETRY':'THỬ LẠI'}</button></>}
-  </div>
-}
-export default function App(){
-  const directIsland=new URLSearchParams(location.search).get('world')==='island'
-  const [spacePresented,setSpacePresented]=useState(directIsland)
-  const [graphicsLost,setGraphicsLost]=useState(false)
-  const phase=useStore(s=>s.phase)
-  const prepare=useCallback(()=>setSpacePresented(true),[])
-  useEffect(()=>{
-    const lost=()=>setGraphicsLost(true)
-    window.addEventListener('orbita-island-context-lost',lost)
-    return ()=>window.removeEventListener('orbita-island-context-lost',lost)
-  },[])
-  return <div data-orbita-island-entry={directIsland?'true':undefined} className="relative h-full w-full overflow-hidden bg-[#02040a] font-sans">
-    <Overlay directIsland={directIsland} onSpacePresented={prepare} onSpaceUnavailable={prepare}/>
-    {spacePresented && <><Experience/><RealityHud/></>}
-    {directIsland&&<Arrival/>}
+/** One island lifetime: prepare behind the live cockpit, reveal the SAME Canvas. */
+export default function App() {
+  const directIsland = new URLSearchParams(location.search).get('world') === 'island'
+  const [spacePresented, setSpacePresented] = useState(directIsland)
+  const [basicView, setBasicView] = useState(false)
+  const acceptSpace = useCallback(() => setSpacePresented(true), [])
+  useEffect(() => {
+    const openBasic = () => setBasicView(true)
+    window.addEventListener('orbita-open-basic', openBasic)
+    return () => window.removeEventListener('orbita-open-basic', openBasic)
+  }, [])
+  // Direct links use the identical readiness gate, not a second loading app.
+  useEffect(() => {
+    if (!directIsland) return
+    const timer = window.setInterval(() => {
+      const paint = (window as unknown as {__orbitaIslandFirstPaint?:{status:string}}).__orbitaIslandFirstPaint
+      if (paint?.status !== 'ready') return
+      window.clearInterval(timer)
+      startGame()
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [directIsland])
+  if (basicView) return null
+  return <div data-orbita-island-entry={directIsland ? 'true' : undefined} className="relative h-full w-full overflow-hidden bg-[#02040a] font-sans">
+    <Overlay directIsland={directIsland} onSpacePresented={acceptSpace} onSpaceUnavailable={acceptSpace}/>
+    {spacePresented && <Experience/>}
+    {spacePresented && <RealityHud/>}
     <LiveApp/>
-    {graphicsLost&&phase==='playing'&&<div role="alert" style={{position:'absolute',bottom:20,left:'50%',transform:'translateX(-50%)',zIndex:110,padding:16,background:'#02040a',color:'#e5f3ff',textAlign:'center'}}>
-      <p>WebGL · MENNIVERSE</p><button onClick={()=>location.reload()}>THỬ LẠI / RETRY</button>
-    </div>}
   </div>
 }

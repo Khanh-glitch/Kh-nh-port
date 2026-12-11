@@ -83,9 +83,9 @@ const section = `<!-- orbita-fallback:begin -->
 const style = `<style id="orbita-fallback-style">
 #orbita-fallback{display:none;position:fixed;inset:0;z-index:70;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#15102a,#02040a 60%);color:#efeaff;font:500 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 /* Never on the way in: the island is the first thing a visitor should meet.
-   The content appears only when the island has failed, or when there is no
-   JavaScript at all (the noscript rule further down). */
-body.orbita-boot-failed #orbita-fallback{display:block}
+   The content appears only on an explicit recovery choice, or when there is
+   no JavaScript at all (the noscript rule further down). */
+/* Recovery content is opt-in, never an automatic boot/error splash. */
 body.orbita-ready #orbita-fallback{display:none}
 body.orbita-basic-portfolio #orbita-fallback{display:block}
 #orbita-fallback .of-retry{border:1px solid #a285ceaa;background:#6e4bab47;padding:9px 14px;color:#fff;border-radius:7px;cursor:pointer;font:600 12px system-ui,sans-serif;margin-bottom:20px}
@@ -120,7 +120,8 @@ body.orbita-basic-portfolio #orbita-fallback{display:block}
 const note = `<!-- orbita-fallback-note:begin -->
 <noscript><style>#orbita-fallback{display:block!important}</style></noscript>
 <div id="orbita-fallback-note" hidden>
-  <span>Không dựng được không gian 3D. Nội dung ở trên vẫn đầy đủ.</span>
+  <span>Không khởi tạo được không gian 3D. Bạn có thể thử lại.</span>
+  <button id="orbita-fallback-basic" type="button">Xem hồ sơ cơ bản</button>
   <details>
     <summary>Chi tiết kỹ thuật</summary>
     <pre id="orbita-fallback-error"></pre>

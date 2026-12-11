@@ -14,10 +14,9 @@ import { PadRing, isFacing, useWorldColliders, worldPos } from './common'
 import { canvasRef, player } from '../world'
 import { CinemaArchitecture } from './cinema/Architecture'
 import { CinemaExteriorBanner } from './cinema/ExteriorBanner'
-import { SEATS, DEFAULT_SEAT, SCREEN_LOCAL, SCREEN_HALF_W, SCREEN_HALF_H } from './cinema/seats'
-import { film } from './cinema/ambientFilm'
-import { aimOnPicture, tileRect, PICK_W, PICK_H } from './cinema/pickList'
-import { screenPlan } from './cinema/screenPlan'
+import { SEATS, DEFAULT_SEAT } from './cinema/seats'
+import { aimOnPicture, drawPickList } from './cinema/pickList'
+import { screenPlan, projectorAction } from './cinema/screenPlan'
 import { EDITING_TRAILERS, driveFilmUrl, nativeEditingFilm } from './cinema/editing-program'
 import { create } from 'zustand'
 
@@ -30,8 +29,8 @@ const cinemaLang = (vi: string, en: string) => {
   try { return (new URLSearchParams(location.search).get('lang') || localStorage.getItem('menniverse.cockpit.locale')) === 'en' ? en : vi }
   catch { return vi }
 }
-const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string; featured?: boolean; codec?: string }[] = [
-  ...EDITING_TRAILERS.map(f => ({ id: f.driveId, label: f.screenTitle, src: nativeEditingFilm(f.driveId), featured: true, codec: f.codec })),
+export const PROJECT_FILMS: { id: string; label: string; src?: string; parts?: string[]; projectRole?: string; featured?: boolean; codec?: string; poster?: string }[] = [
+  ...EDITING_TRAILERS.map(f => ({ id: f.driveId, label: f.screenTitle, src: nativeEditingFilm(f.driveId), featured: true, codec: f.codec, poster: `./assets/immersive/portfolio/${f.poster}` })),
 
   { id: '1fkUo-py1nE_pqeGVYvpnJCJCs1IlWAKe', label: 'THE FOOT BETRAYS YOU', src: './portfolio/films/the-foot-betrays-you.mp4' },
   { id: '1RfgyAe0LeKlENlNUTLRYanoFpslrKDz3', label: 'UNHEARD · MUSIC DISCOVERY', src: './portfolio/films/unheard-music-discovery.mp4' },
@@ -152,11 +151,12 @@ export function attachSplitFilm(video: HTMLVideoElement, parts: string[], start:
 // Same-origin films are real WebGL textures, so the screen is depth-tested
 // pixel-for-pixel against the cinema, furniture and moving objects. The media
 // element enters the existing HRTF/reverb bus rather than playing in 2D.
-function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNext: () => void; onFail: (why: string) => void }) {
+export function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNext: () => void; onFail: (why: string) => void }) {
   const phase = useReality(s => s.phase)
   const media = useMemo(() => {
     const video = document.createElement('video')
     video.playsInline = true
+    video.autoplay = true
     video.preload = 'auto'
     const texture = new THREE.VideoTexture(video)
     texture.colorSpace = THREE.SRGBColorSpace
@@ -190,13 +190,21 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
       void media.video.play().catch(() => { /* stays silent, stays visible */ })
     }
     const start = () => {
-      void media.video.play().catch(() => {
+      void media.video.play().catch(error => {
+        if (!wantedSound || error?.name==='AbortError') return
         if (media.video.muted) return
         media.video.muted = true
         void media.video.play().then(() => {
           toast('Phim đang chạy không tiếng · bấm vào màn hình để bật tiếng', 4200)
           window.addEventListener('pointerdown', unmute, { once: true })
-        }).catch(() => onFail('Trình duyệt không phát được phim này.'))
+        }).catch(error => {
+          if(!wantedSound || error?.name==='AbortError')return
+          if(error?.name==='NotAllowedError'){
+            toast(cinemaLang('Bấm màn hình để phát phim này','Tap the screen to play this film'),4200)
+            return // Retain this exact selection; a gesture resumes, never skips.
+          }
+          onFail('Trình duyệt không phát được phim này.')
+        })
       })
     }
     let releaseMedia: (() => void) | undefined
@@ -213,10 +221,12 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
     }
     window.addEventListener('pointerdown', resume)
     window.addEventListener('keydown', resume)
+    window.addEventListener('orbita-cinema-resume', resume)
     return () => {
       wantedSound = false
       window.removeEventListener('pointerdown', resume)
       window.removeEventListener('keydown', resume)
+      window.removeEventListener('orbita-cinema-resume', resume)
       window.removeEventListener('pointerdown', unmute)
       media.video.onended = null
       releaseMedia?.()
@@ -228,7 +238,7 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
   }, [index, phase, media, onNext, onFail])
   // Report the film's first decoded frame, and count a film as blank again the
   // moment another one is chosen. `screenPlan` reads this to decide whether the
-  // video texture or the reel owns the projector.
+  // video texture or the programme owns the projector.
   useEffect(() => {
     const video = media.video
     useFilmFrame.setState({ ready: false })
@@ -258,14 +268,14 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
       video.removeEventListener('playing', frame)
       video.removeEventListener('error', failed)
     }
-  }, [index, media, onFail])
+  }, [index, phase, media, onFail])
   useEffect(() => () => media.texture.dispose(), [media])
   const film = index === null ? null : PROJECT_FILMS[index]
   if (!film?.src || phase !== 'idle' || !ready) return null
-  const h = film.featured ? Math.min(3.64, 8.3 / aspect) : 3.64
-  const w = film.featured ? Math.min(8.3, 3.64 * aspect) : 8.3
+  const h = Math.min(3.64, 8.3 / aspect)
+  const w = Math.min(8.3, 3.64 * aspect)
   return <group>
-    {film.featured && <mesh position={[0, 2.95, -5.96]}><planeGeometry args={[8.3, 3.64]} /><meshBasicMaterial color="#000000" /></mesh>}
+    <mesh position={[0, 2.95, -5.96]}><planeGeometry args={[8.3, 3.64]} /><meshBasicMaterial color="#000000" /></mesh>
     <mesh position={[0, 2.95, -5.94]}>
       <planeGeometry args={[w, h]} />
       <meshBasicMaterial map={media.texture} toneMapped={false} />
@@ -273,13 +283,16 @@ function LocalCinemaFilm({ index, onNext, onFail }: { index: number | null; onNe
   </group>
 }
 
-function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | null; onClose: () => void; onNext: () => void; forceEmbed: boolean }) {
+// Match physical glass aspect before perspective projection. A 16:9 DOM
+// rectangle stretched over 8.3 × 3.64 m would distort the external original.
+const FILM_DOM_H=720, FILM_DOM_W=FILM_DOM_H*8.3/3.64
+function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPlay }: { index: number | null; onClose: () => void; onNext: () => void; forceEmbed: boolean; awaitPlay?:boolean; onPlay:()=>void }) {
   const { gl, camera, scene } = useThree()
   const occlusion = useMemo(() => new DomOcclusion(), [])
   const worldCorners = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector3()), [])
   const layer = useMemo(() => {
     const el = document.createElement('div')
-    Object.assign(el.style, { position: 'absolute', left: '0', top: '0', width: '1280px', height: '720px', transformOrigin: '0 0', visibility: 'hidden', overflow: 'hidden', pointerEvents: 'none' })
+    Object.assign(el.style, { position: 'absolute', left: '0', top: '0', width: FILM_DOM_W+'px', height: FILM_DOM_H+'px', transformOrigin: '0 0', visibility: 'hidden', overflow: 'hidden', pointerEvents: 'none' })
     return el
   }, [])
   const phase = useReality((s) => s.phase)
@@ -289,8 +302,24 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | n
     if (video) video.muted = muted
   }, [muted, layer, index])
   useEffect(() => {
-    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed)) return
+    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed && !awaitPlay)) return
     const film = PROJECT_FILMS[index]
+    // Native films use an explicit action. Drive renders its original player
+    // immediately: the only Play for that source belongs to the provider.
+    if(awaitPlay && film.src && !forceEmbed){
+      layer.replaceChildren();layer.style.pointerEvents='auto';layer.style.background='#07121e'
+      const card=document.createElement('div')
+      card.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:40px;box-sizing:border-box;color:white;background:linear-gradient(#07121ecc,#07121ef5);font:28px "Be Vietnam Pro",sans-serif;text-align:center'
+      if(film.poster){const poster=document.createElement('img');poster.src=film.poster;poster.alt='';poster.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.25';layer.append(poster)}
+      const title=document.createElement('h2');title.textContent=film.label;title.style.cssText='font-size:34px;margin:0;max-width:90%;overflow-wrap:anywhere'
+      const play=document.createElement('button');play.className='cinema-click-to-play';play.textContent=cinemaLang('▶ CLICK TO PLAY · BẤM ĐỂ PHÁT','▶ CLICK TO PLAY')
+      play.style.cssText='font:700 30px "Be Vietnam Pro",sans-serif;padding:22px 36px;color:#06121c;background:#a6f4dc;border:2px solid white;border-radius:12px;cursor:pointer;min-height:70px'
+      play.onclick=()=>{play.disabled=true;play.className='cinema-starting';play.textContent=cinemaLang('ĐANG MỞ PHIM…','OPENING FILM…');onPlay()}
+      const back=document.createElement('button');back.textContent=cinemaLang('← Chọn phim khác','← Choose another film');back.style.cssText='font:22px "Be Vietnam Pro",sans-serif;padding:12px 20px;color:white;background:#1a2c3c;border:1px solid #8499a9;border-radius:8px;cursor:pointer';back.onclick=onClose
+      card.append(title,play,back);layer.append(card);gl.domElement.parentElement?.append(layer);projectLayer(false)
+      if(document.pointerLockElement)document.exitPointerLock()
+      return ()=>{layer.replaceChildren();layer.remove()}
+    }
     const frame = film.src && !forceEmbed ? document.createElement('video') : document.createElement('iframe')
     if (frame instanceof HTMLVideoElement) {
       frame.src = film.src!
@@ -303,26 +332,22 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | n
       void frame.play().catch(() => { frame.muted = true; void frame.play().catch(() => {}) })
     } else {
       frame.src = driveFilmUrl(film.id, 'preview')
-      frame.allow = 'fullscreen'
+      frame.allow = 'autoplay; fullscreen'
+      frame.setAttribute('allowfullscreen', '')
       frame.referrerPolicy = 'strict-origin-when-cross-origin'
       // Embedded playback has its own play/audio button. While seated, release
       // pointer lock so the visitor can use the original player's controls.
-      if (film.featured && useSeat.getState().seated && document.pointerLockElement) document.exitPointerLock()
+      if (useSeat.getState().seated && document.pointerLockElement) document.exitPointerLock()
     }
     frame.title = film.label
     frame.style.cssText = 'width:100%;height:100%;border:0;background:#000;object-fit:contain'
     frame.style.pointerEvents = 'auto'
     layer.style.pointerEvents = 'auto'
     layer.style.background = film.featured ? '#000' : ''
-    if (film.featured) {
-      frame.style.width = '78.1%'
-      frame.style.marginInline = 'auto'
-      frame.style.display = 'block'
-    }
     layer.appendChild(frame)
     const nextButton = document.createElement('button')
     nextButton.textContent = film.featured ? cinemaLang('Trở lại','Back') : cinemaLang('Phim tiếp','Next film')
-    const controlStyle = 'position:absolute;right:12px;z-index:2;padding:10px 12px;color:white;background:#171f2d;border:1px solid #899aa9;border-radius:6px;cursor:pointer;font:600 21px sans-serif'
+    const controlStyle = 'position:absolute;right:12px;z-index:2;padding:10px 12px;color:white;background:#171f2d;border:1px solid #899aa9;border-radius:6px;cursor:pointer;font:600 21px "Be Vietnam Pro",sans-serif'
     nextButton.style.cssText = controlStyle + ';top:18px'
     nextButton.onclick = () => {
       if (!film.featured) { onNext(); return }
@@ -339,21 +364,23 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | n
     layer.appendChild(nextButton)
     if (film.featured) layer.appendChild(original)
     gl.domElement.parentElement?.appendChild(layer)
+    projectLayer(false)
     return () => {
       original.remove()
       if (frame instanceof HTMLVideoElement) { frame.onended = null; frame.pause(); frame.removeAttribute('src'); frame.load() }
       nextButton.remove(); frame.remove(); layer.remove()
     }
-  }, [index, phase, layer, gl, onNext, onClose, forceEmbed])
+  }, [index, phase, layer, gl, onNext, onClose, forceEmbed, awaitPlay, onPlay])
   const points = useMemo(() => [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], [])
-  useFrame(() => {
-    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed) || !layer.parentElement) return
+  function projectLayer(mask=true) {
+    if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed && !awaitPlay) || !layer.parentElement) return
+    camera.updateMatrixWorld()
     const dx = camera.position.x - ex.x, dz = camera.position.z - ex.z
     const localZ = dx * Math.sin(ex.rotY) + dz * Math.cos(ex.rotY)
     if (Math.hypot(dx, dz) > 38) { onClose(); return }
     if (localZ < -5.7) { layer.style.visibility = 'hidden'; return }
     const c = Math.cos(ex.rotY), s = Math.sin(ex.rotY)
-    const xy = [[-4.2,4.85], [4.2,4.85], [-4.2,1.05], [4.2,1.05]]
+    const xy = [[-4.15,4.77], [4.15,4.77], [-4.15,1.13], [4.15,1.13]]
     const dst: number[][] = []
     for (let i=0; i<4; i++) {
       const [x,y] = xy[i], z = -5.75
@@ -363,12 +390,13 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed }: { index: number | n
       v.project(camera)
       dst.push([(v.x+1)*gl.domElement.clientWidth/2, (1-v.y)*gl.domElement.clientHeight/2])
     }
-    const matrix = cinemaHomography([[0,0],[1280,0],[0,720],[1280,720]], dst)
+    const matrix = cinemaHomography([[0,0],[FILM_DOM_W,0],[0,FILM_DOM_H],[FILM_DOM_W,FILM_DOM_H]], dst)
     if (!matrix) { layer.style.visibility = 'hidden'; return }
     layer.style.visibility = 'visible'
     layer.style.transform = `matrix3d(${matrix.join(',')})`
-    occlusion.update(layer, camera, scene, worldCorners, performance.now() / 1000)
-  })
+    if(mask)occlusion.update(layer, camera, scene, worldCorners, performance.now() / 1000)
+  }
+  useFrame(()=>projectLayer())
   return null
 }
 
@@ -421,7 +449,7 @@ export const useSeat = create<{ seated: boolean; chooser: boolean; seat: number 
  * A nine-megabyte teaser needs seconds to buffer, and the screen texture is the
  * video element: until it paints, the projector is black. That is not a loading
  * state a visitor can read — it is indistinguishable from a broken room. So the
- * screen asks this store. While it says no, the ambient reel keeps painting and
+ * screen asks this store. While it says no, the programme remains visible and
  * the film takes over the moment it has pixels.
  */
 export const useFilmFrame = create<{ ready: boolean }>(() => ({ ready: false }))
@@ -435,17 +463,18 @@ export const seatWorld = () => {
 export const seatBlend = { t: 1, fromP: new THREE.Vector3(), fromQ: new THREE.Quaternion() }
 export const seatSit = (id: number = DEFAULT_SEAT) => {
   const st = useStore.getState()
-  if (useSeat.getState().seated) return
+  const current=useSeat.getState()
+  if(current.seated&&current.seat===id)return
   const seat = seatAt(id)
   // Turn to the screen first, then let the camera blend into it: the visitor
   // must end up on the seat he chose, looking at the film.
   player.yaw = seat.yaw
   player.pitch = seat.pitch
   seatBlend.t = 0
-  useSeat.setState({ seated: true, chooser: true, seat: seat.id })
-  // The whole session keeps one pointer story from here on: aiming with the
-  // crosshair, keys 1-6 for the list. Nothing hands the cursor back, so the
-  // seat can never end with a pointer that cannot press a row.
+  useSeat.setState({ seated: true, chooser: current.seated ? current.chooser : true, seat: seat.id })
+  // Crosshair owns the programme; provider playback intentionally releases
+  // the cursor for its original controls. Returning to the programme reacquires
+  // the canvas, with unlocked drag-look available if the browser declines.
   st.setFree(false)
   st.setPaused(false)
   if (st.panel) st.openPanel(null)
@@ -460,7 +489,7 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
       }
     }
   }
-  toast(`Đã ngồi vào ghế ${seat.id + 1} · ngắm hoặc phím 1–6 để chiếu · E / Esc đứng dậy`, 4600)
+  toast(`Đã ngồi vào ghế ${seat.id + 1} · [ / ] đổi ghế · E / Esc đứng dậy`, 4600)
 }
 export const seatStand = () => {
   const st = useStore.getState()
@@ -486,18 +515,34 @@ export const seatStand = () => {
   // brings the lock back.
   window.setTimeout(() => {
     const s2 = useStore.getState()
-    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) s2.setPaused(true)
+    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch && !s2.freeMouse && s2.liveApp==null && !useSeat.getState().seated) s2.setPaused(true)
   }, 750)
   toast('Đứng dậy · đi tiếp', 2400)
 }
 
 export function Cinema() {
+  const language = cinemaLang('vi','en')
   const busRef = useRef<Bus | null>(null)
   const [projectFilm, setProjectFilm] = useState<number | null>(null)
+  const [pendingFilm, setPendingFilm] = useState<number | null>(null)
   const [embedFailed, setEmbedFailed] = useState(false)
   const seated = useSeat((s) => s.seated)
   const chooser = useSeat((s) => s.chooser)
+  const seatId = useSeat((s) => s.seat)
   const [inside, setInside] = useState(false)
+  const [thumbnails,setThumbnails]=useState<(HTMLImageElement|null)[]>([])
+  useEffect(()=>{
+    if(!inside || thumbnails.length)return
+    let disposed=false
+    const images=PROJECT_FILMS.map((entry,i)=>{
+      const image=new Image()
+      image.onload=()=>{if(!disposed)setThumbnails(current=>[...current])}
+      image.src=entry.poster || `./portfolio/films/thumbs/film-${i-2}.jpg`
+      return image
+    })
+    setThumbnails(images)
+    return ()=>{disposed=true;for(const image of images)image.onload=null}
+  },[inside])
   const insideRef = useRef(false)
   const cinemaGroup = useRef<THREE.Group>(null)
   const localCamera = useMemo(() => new THREE.Vector3(), [])
@@ -508,12 +553,13 @@ export function Cinema() {
     suppressedLights.current.clear()
   }, [])
   const realityPhase = useReality((s) => s.phase)
-  useEffect(() => { if (realityPhase !== 'idle') setProjectFilm(null) }, [realityPhase])
+  useEffect(() => { if (realityPhase !== 'idle') {setProjectFilm(null);setPendingFilm(null)} }, [realityPhase])
   // A film that cannot be played must not leave the room dark and silent: drop
   // it and let the screen fall back to the list, with the reason said out loud.
   const showList = useCallback(() => {
     setEmbedFailed(false)
     setProjectFilm(null)
+    setPendingFilm(null)
     if (useSeat.getState().seated) useSeat.setState({ chooser: true })
   }, [])
   const filmFailed = useCallback((why: string) => {
@@ -544,7 +590,7 @@ export function Cinema() {
     wasSeated.current = seated
   }, [seated, showList])
   // Diagnostic only: do not read Cinema screen pixels to update a distant
-  // room light during HEX. The full 1024x450 film keeps drawing, unchanged.
+  // room light during HEX. The full 1024x450 screen stays intact, unchanged.
   // A/B ONLY: keep the real 1024×450 cinema pixels and exact CanvasTexture,
   // but opt into a CPU-backed 2D canvas to avoid a native readback fence when
   // the 4×2 room-light sampler calls getImageData(). No display changes allowed.
@@ -568,8 +614,7 @@ export function Cinema() {
     c.height = 2
     return c.getContext('2d', { willReadFrequently: true })!
   }, [])
-  const st = useRef({ reel: 0, reelT: 0, flash: 0, lastDraw: 0, scoreOn: false, lastAvg: 0 }).current
-  const [aimedTile, setAimedTile] = useState(-1)
+  const st = useRef({ lastDraw: 0, lastAvg: 0, screenKey: '' }).current
   // Which painted card the crosshair is on. Read by the screen's own click and
   // by the painter, so what is lit is exactly what a press would choose.
   const aimRow = useRef(-1)
@@ -610,21 +655,20 @@ export function Cinema() {
 
   useEffect(() => {
     busRef.current = audio.createBus('cinema', worldPos(ex, 0, 2.8, -4.5), { ref: 3, rolloff: 1.5, maxDist: 70, reverb: 0.5, gain: 0.8 })
-    film(screenTex.ctx, SW, SH, 0, 0, 0)
+    drawPickList(screenTex.ctx, {t:0,aimRow:-1,rows:PROJECT_FILMS.map(f=>f.label),headline:cinemaLang('CHƯƠNG TRÌNH CHIẾU','SCREENING PROGRAMME')})
     screenTex.tex.needsUpdate = true
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const advanceFilm = useCallback(() => setProjectFilm(i => i === null ? 0 : (i + 1) % PROJECT_FILMS.length), [])
+  const advanceFilm = useCallback(() => {const i=projectFilm === null ? 0 : (projectFilm+1)%PROJECT_FILMS.length;setProjectFilm(PROJECT_FILMS[i].src?null:i);setPendingFilm(PROJECT_FILMS[i].src?i:null)}, [projectFilm])
   const pickFilm = useCallback((index: number) => {
     aimRow.current = -1
     useSeat.setState({ chooser: false })
     setEmbedFailed(false)
-    setProjectFilm(index)
-    st.reel = index
-    st.reelT = 0
-    st.flash = 1
-  }, [st])
+    setProjectFilm(PROJECT_FILMS[index].src?null:index)
+    setPendingFilm(PROJECT_FILMS[index].src?index:null)
+  }, [])
+  const startFilm=useCallback(()=>{if(pendingFilm===null)return;audio.prepare();setProjectFilm(pendingFilm);setPendingFilm(null)},[pendingFilm])
   // Number keys reach the seat without aiming: the crosshair stays where the
   // visitor left it while his hand is on the keyboard.
   useEffect(() => {
@@ -645,26 +689,10 @@ export function Cinema() {
     }
     advanceFilm()
   }, [advanceFilm, projectFilm, showList])
-  const next = () => {
-    if (useSeat.getState().seated && projectFilm !== null && PROJECT_FILMS[projectFilm]?.featured) {
-      showList()
-      return
-    }
-    const nextFilm = projectFilm === null ? 0 : (projectFilm + 1) % PROJECT_FILMS.length
-    setEmbedFailed(false)
-    setProjectFilm(nextFilm)
-    // The film plays on the room's own screen, not in a DOM overlay, so there
-    // is nothing to click inside it: the pointer stays locked and the cursor
-    // stays out of the way.
-    st.reel = nextFilm
-    st.reelT = 0
-    st.flash = 1
-    if (busRef.current) audio.cubeClick(busRef.current, 0.6)
-    toast(`Rạp phim: ${PROJECT_FILMS[nextFilm].label} · chọn nút phát nếu trình duyệt yêu cầu`)
-  }
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
+    const cinemaDistance = Math.hypot(state.camera.position.x-ex.x,state.camera.position.z-ex.z)
     const approachingDoor = Math.hypot(state.camera.position.x - entrance.x, state.camera.position.z - entrance.z) < 3
     const group = cinemaGroup.current
     if (group) {
@@ -698,14 +726,7 @@ export function Cinema() {
     if (leftDoor.current) leftDoor.current.position.x = THREE.MathUtils.damp(leftDoor.current.position.x, -0.82 - doorOffset, 3, dt)
     if (rightDoor.current) rightDoor.current.position.x = THREE.MathUtils.damp(rightDoor.current.position.x, 0.82 + doorOffset, 3, dt)
     // Proximity alone never starts a feature film or its sound.
-    if (projectFilm !== null && Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) > 32) showList()
-    if (!st.scoreOn && projectFilm === null && audio.started && busRef.current) {
-      st.scoreOn = true
-      audio.startScore(busRef.current)
-    }
-    if (busRef.current) busRef.current.input.gain.setTargetAtTime(projectFilm === null ? 0.8 : 0.0001, audio.ctx.currentTime, 0.15)
-    st.reelT += dt
-    st.flash = Math.max(0, st.flash - dt * 3)
+    if ((projectFilm !== null || pendingFilm !== null) && cinemaDistance > 32) showList()
     const seatNow = useSeat.getState()
     // One decision, taken once per frame, about who owns the projector. See
     // `cinema/screenPlan.ts`: a chosen film only takes the screen once it has a
@@ -719,13 +740,9 @@ export function Cinema() {
       seated: seatNow.seated,
       chooser: seatNow.chooser,
       facing: isFacing(state.camera, ex.x, ex.z),
-      near: Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) < CINEMA_READABLE_RANGE,
+      near: cinemaDistance < CINEMA_READABLE_RANGE,
       sincePaint: t - st.lastDraw,
     })
-    if (plan.mode === 'reel' && st.reelT > 16) {
-      st.reel = (st.reel + 1) % 4
-      st.reelT = 0
-    }
     if (plan.mode === 'chooser' && group && seatNow.seated && seatNow.chooser) {
       // Where does the crosshair land on the picture? Read it in the room's own
       // space, the same space the list is painted in, in the same pixels.
@@ -740,26 +757,29 @@ export function Cinema() {
         PROJECT_FILMS.length,
       )
       const row = aim.row
-      if (aimRow.current !== row) { aimRow.current = row; setAimedTile(row) }
-      if (plan.redraw) st.lastDraw = t
-    } else if (plan.redraw) {
-      aimRow.current = -1
+      aimRow.current = row
+    } else { aimRow.current = -1 }
+    const screenKey = [plan.mode, projectFilm, aimRow.current, thumbnails.filter(i=>i?.complete).length, language].join(':')
+    if (plan.redraw && screenKey !== st.screenKey) {
+      st.screenKey = screenKey
       st.lastDraw = t
       const ctx = screenTex.ctx
       ctx.save()
-      film(ctx, SW, SH, t, st.reel, st.reelT)
+      drawPickList(ctx, {
+        t, aimRow:aimRow.current, rows:PROJECT_FILMS.map(f=>f.label), thumbs:thumbnails,
+        headline: projectFilm !== null ? cinemaLang('ĐANG MỞ PHIM','OPENING FILM') :
+          seatNow.seated && seatNow.chooser ? cinemaLang('CHỌN PHIM','CHOOSE A FILM') : cinemaLang('CHƯƠNG TRÌNH CHIẾU','SCREENING PROGRAMME'),
+        footer: projectFilm !== null ? cinemaLang('BẤM MÀN HÌNH ĐỂ PHÁT / BẬT TIẾNG · ', 'TAP TO PLAY / UNMUTE · ') + PROJECT_FILMS[projectFilm].label :
+          cinemaLang('NGẮM THẺ VÀ BẤM · PHÍM 1–8 · E / ESC ĐỨNG DẬY','AIM AND SELECT · KEYS 1–8 · E / ESC TO STAND'),
+      })
       ctx.restore()
-      if (st.flash > 0) {
-        ctx.fillStyle = `rgba(255,255,255,${st.flash})`
-        ctx.fillRect(0, 0, SW, SH)
-      }
       screenTex.tex.needsUpdate = true
       // màu trung bình của phim -> ánh sáng phòng
       // A synchronous canvas readback caused multi-second main-thread stalls.
       // The cinema light contributes nothing useful during HEX or from far
       // away, so never read its pixels in those cases.
       const skipReadback = useReality.getState().phase !== 'idle' ||
-        Math.hypot(state.camera.position.x - ex.x, state.camera.position.z - ex.z) > 24
+        cinemaDistance > 24
       if (t - st.lastAvg > 0.2 && !skipReadback) {
         st.lastAvg = t
         tiny.drawImage(screenTex.canvas, 0, 34, SW, SH - 68, 0, 0, 4, 2)
@@ -777,7 +797,7 @@ export function Cinema() {
     }
     // bóng đèn marquee chạy
     const m = bulbs.current
-    if (m) {
+    if (m && realityPhase === 'idle' && cinemaDistance < CINEMA_READABLE_RANGE) {
       const n = m.count
       const ph = Math.floor(t * 9)
       for (let i = 0; i < n; i++) {
@@ -815,7 +835,7 @@ export function Cinema() {
   return (
     <group ref={cinemaGroup} position={[ex.x, 0, ex.z]} rotation={[0, ex.rotY, 0]}>
       <LocalCinemaFilm index={embedFailed ? null : projectFilm} onNext={filmEnded} onFail={filmFailed} />
-      <CinemaVideo index={projectFilm} onClose={showList} onNext={filmEnded} forceEmbed={embedFailed} />
+      <CinemaVideo index={pendingFilm ?? projectFilm} awaitPlay={pendingFilm!==null} onPlay={startFilm} onClose={showList} onNext={filmEnded} forceEmbed={embedFailed} />
       <PadRing radius={10.2} color={ex.color} />
       <Label title="Mini Cinema" sub="Film · Social · Editing" color={ex.color} position={[0, 9.4, 3]} scale={1.2} />
 
@@ -833,34 +853,34 @@ export function Cinema() {
         beamGeo={beamGeo}
         beamMat={beamMat}
       />
-      {projectFilm === null && inside && <group position={[SCREEN_LOCAL[0], SCREEN_LOCAL[1], SCREEN_LOCAL[2] + 0.07]}>
-        <mesh position={[0, 0, -0.07]}><boxGeometry args={[8.25, 3.63, 0.05]} /><meshBasicMaterial color="#080c16" /></mesh>
-        <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-3.65, 1.35, 0.05]} anchorX="left" fontSize={0.28} color="#ff8a8a">{seated && chooser ? cinemaLang('CHỌN PHIM','CHOOSE A FILM') : cinemaLang('CHƯƠNG TRÌNH CHIẾU','SCREENING PROGRAMME')}</Text>
-          <Text font={SPATIAL_FONT} position={[0, -1.65, 0.05]} fontSize={0.15} color="#d7e3f0">{seated && chooser ? cinemaLang('NGẮM VÀ CHỌN · PHÍM 1–8 · E / ESC ĐỨNG DẬY','AIM TO SELECT · KEYS 1–8 · E / ESC TO STAND') : cinemaLang('CHỌN GHẾ ĐỂ XEM','CHOOSE A SEAT TO WATCH')}</Text>
-          {PROJECT_FILMS.map((filmEntry, i) => {
-            const r = tileRect(i, PROJECT_FILMS.length)
-            const x = ((r.x + r.w / 2) / PICK_W - 0.5) * SCREEN_HALF_W * 2
-            const y = (0.5 - (r.y + r.h / 2) / PICK_H) * SCREEN_HALF_H * 2
-            const w = r.w / PICK_W * SCREEN_HALF_W * 2
-            const h = r.h / PICK_H * SCREEN_HALF_H * 2
-            const active = seated && chooser && aimedTile === i
-            return <group key={filmEntry.id} position={[x, y, 0.04]}>
-              <mesh><boxGeometry args={[w * 0.96, h * 0.9, active ? 0.16 : 0.07]} /><meshStandardMaterial color={active ? '#552336' : filmEntry.featured ? '#342530' : '#172332'} emissive={active ? '#742638' : filmEntry.featured ? '#482433' : '#000000'} emissiveIntensity={0.5} /></mesh>
-              <Text font={SPATIAL_FONT} position={[-w * 0.4, h * 0.2, 0.10]} anchorX="left" fontSize={0.14} color="#ff9494">{String(i + 1).padStart(2, '0')}</Text>
-              <Text font={SPATIAL_FONT} position={[0, -0.03, 0.10]} fontSize={filmEntry.featured ? 0.24 : 0.17} maxWidth={w * 0.8} textAlign="center" color="white">{filmEntry.label}</Text>
-              {filmEntry.featured && <Text font={SPATIAL_FONT} position={[w * .38, h * .22, .10]} anchorX="right" fontSize={.125} color="#ffd0a5">{cinemaLang('TUYỂN CHỌN','FEATURED')}</Text>}
-            </group>
-          })}
-        </Suspense>
+      {(projectFilm !== null || pendingFilm !== null) && <group position={[0, .82, -5.48]}>
+        <mesh position={[2.85,0,0]}><boxGeometry args={[2.4,.4,.07]}/><meshBasicMaterial color="#16212c"/></mesh>
+        <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[2.85,0,.05]} fontSize={.13} color="#e6c792">{cinemaLang('DANH SÁCH PHIM','FILM PROGRAMME')}</Text></Suspense>
+        <Hit id="cinema-programme" label={cinemaLang('Danh sách phim','Film programme')} hint={cinemaLang('Chọn phim khác','Choose another film')} maxDist={30} size={[2.4,.4,.15]} position={[2.85,0,.1]} onClick={()=>{
+          showList()
+          if(useSeat.getState().seated && !useStore.getState().touch){
+            try {void Promise.resolve(canvasRef.el?.requestPointerLock()).catch(()=>{})}catch{/* optional */}
+          }
+        }}/>
       </group>}
       <pointLight position={[0, 4.2, 0]} color="#ffb98a" intensity={projectFilm === null ? 22 : 0} distance={13} decay={2} />
       <pointLight ref={roomLight} position={[0, 2.8, -4.2]} color="#ffffff" intensity={projectFilm === null ? 55 : 0} distance={13} decay={2} />
       <pointLight position={[0, 4, 9]} color="#ff4d4d" intensity={90} distance={14} decay={2} />
 
+      {seated && <group position={[0,.82,-5.46]}>
+        {([
+          {x:-2.9,label:'‹ GHẾ',run:()=>seatSit((useSeat.getState().seat-1+SEATS.length)%SEATS.length)},
+          {x:-1.35,label:'GHẾ ›',run:()=>seatSit((useSeat.getState().seat+1)%SEATS.length)},
+          {x:.35,label:'ĐỨNG DẬY',run:seatStand},
+        ]).map((b,i)=><group key={i} position={[b.x,0,0]}>
+          <mesh><boxGeometry args={[1.4,.4,.07]}/><meshBasicMaterial color="#16212c"/></mesh>
+          <Suspense fallback={null}><Text font={SPATIAL_FONT} position={[0,0,.05]} fontSize={.13} color="#e6c792">{b.label}</Text></Suspense>
+          <Hit id={'cinema-seat-control-'+i} label={b.label} hint={i===2?'E / Esc':'[ / ]'} maxDist={30} size={[1.4,.4,.15]} position={[0,0,.1]} onClick={b.run}/>
+        </group>)}
+      </group>}
       {/* Every cushion is a seat: the eye goes where the visitor aimed, not to
           one remembered chair in the bank. */}
-      {!seated && SEATS.map((seat) => (
+      {SEATS.filter(seat=>!seated||seat.id!==seatId).map((seat) => (
         <Hit
           key={`cinema-seat-${seat.id}`}
           id={`cinema-seat-${seat.id}`}
@@ -883,14 +903,13 @@ export function Cinema() {
         size={[8.4, 3.8, 0.3]}
         position={[0, 2.95, -5.8]}
         onClick={() => {
+          if(pendingFilm!==null){startFilm();return}
           const seat = useSeat.getState()
-          if (seat.seated && seat.chooser) {
-            // Nothing aimed means nothing chosen: a stray press must not put a
-            // film the visitor never looked at on the screen.
-            if (aimRow.current >= 0) pickFilm(aimRow.current)
-            return
-          }
-          next()
+          const action=projectorAction(projectFilm,seat.seated,seat.chooser,aimRow.current)
+          if(action==='pick')pickFilm(aimRow.current)
+          else if(action==='sit')seatSit(DEFAULT_SEAT)
+          else if(action==='programme')showList()
+          else if(action==='resume')window.dispatchEvent(new Event('orbita-cinema-resume'))
         }}
       />
       <Hit id="cinema-project-link" label="Phim dự án" hint="Mở video trên Drive" maxDist={35}

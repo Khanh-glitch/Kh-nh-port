@@ -15,10 +15,10 @@ import content from 'ship/content';
 import { exitByLift } from 'ship/exitRules';
 import { Text as SpatialText } from 'ship/spatialText';
 import { createPortfolioSurface } from 'ship/lite-portfolio';
-import { makeCatalog,opening } from './recruiter-catalog.js';
+import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-tour3';
 import { createDeckPainter } from './recruiter-paint.js';
-import { createDeckUI } from './recruiter-ui.js?v=1210-spatial1';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-orbit6';
+import { createDeckUI } from './recruiter-ui.js?v=1210-tour3';
+import { createSpatialDeck } from './spatial-deck.js?v=1211-context3';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -1816,8 +1816,8 @@ export function createExhibition(renderer) {
     if (!handAnchor) return false;
     const group = new THREE.Group();
     group.name = 'hx9-spatial-instruction';
-    // Suspended near the windscreen, left of the canopy display. This is a
-    // cabin coordinate: it stays put when the camera turns or approaches.
+    // Real geometry parented to the cabin; frameGuide keeps it inside the
+    // active asymmetric camera frustum before each render.
     group.position.set(-.15, .10, -.20);
     const glow = new THREE.ShaderMaterial({
       uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 } },
@@ -1834,6 +1834,8 @@ export function createExhibition(renderer) {
     const haze = new THREE.Mesh(new THREE.PlaneGeometry(.37,.085),glow);
     haze.position.z=-.003;
     group.add(haze);
+    const backing=new THREE.Mesh(new THREE.PlaneGeometry(.37,.085),new THREE.MeshBasicMaterial({color:0x03121e,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    backing.position.z=-.002;group.add(backing);guideMaterials.push([backing.material,.97]);
     const strokes = new THREE.BufferGeometry();
     strokes.setAttribute('position',new THREE.Float32BufferAttribute([
       -.172,.035,0, -.101,.035,0, -.172,.035,0, -.172,.023,0,
@@ -1849,11 +1851,11 @@ export function createExhibition(renderer) {
     rim.position.set(-.133,0,.001);group.add(rim);guideMaterials.push([rimMat,.75]);
     const makeText = (size,color,x,y,width) => {
       const text = new SpatialText();
-      text.font = new URL('fonts/BeVietnamPro-Regular.ttf', document.baseURI).href;
+      text.font = new URL('fonts/MenniSpatial-Regular.ttf', document.baseURI).href;
       text.fontSize=size; text.maxWidth=width; text.anchorX='left';text.anchorY='middle';
       text.color=color; text.position.set(x,y,.003);
       text.material.transparent=true; text.material.opacity=0; text.material.depthWrite=false;
-      text.material.toneMapped=false; text.material.blending=THREE.AdditiveBlending;
+      text.material.toneMapped=false; text.material.blending=THREE.NormalBlending;
       guideMaterials.push([text.material,1]);group.add(text);return text;
     };
     const key = makeText(.017,0xa4f0ff,-.133,0,.030);
@@ -1869,7 +1871,7 @@ export function createExhibition(renderer) {
     return true;
   }
   function hideHand(immediate=false) {
-    guideTarget=0;
+    guideTarget=0;window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:[]}));
     if (immediate && handGuide) { guideOpacity=0; handGuide.visible=false; }
     clearTimeout(handTimer);
     hand.textContent='';
@@ -1878,6 +1880,9 @@ export function createExhibition(renderer) {
     if (disposed || parked || !introCompleted) return;
     const touch=window.matchMedia?.('(pointer: coarse)').matches === true;
     const en=lang()==='en';
+    if(spatialRecruiter){
+      window.dispatchEvent(new Event('orbita-cabin-tour-request'));return;
+    }
     hand.textContent=touch
       ? (en ? 'Tap a display to read it.' : 'Chạm vào màn hình để xem.')
       : tx(kind === 'dock' ? ui.handDock : ui.handReading);
@@ -1900,6 +1905,8 @@ export function createExhibition(renderer) {
     clearTimeout(handTimer);
     if (kind !== 'dock') handTimer=window.setTimeout(hideHand,12000);
   }
+  const replayGuide=e=>{if(spatialRecruiter)return;if(e.code==='KeyH'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))showHand('dock');};
+  window.addEventListener('keydown',replayGuide);
   document.body.append(host);
 
   const reducedQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -2336,7 +2343,7 @@ export function createExhibition(renderer) {
     pointer.anchorY = pointer.y;
     if (canvas) canvas.style.cursor = mode === 'dock' && !recruiter ? 'none' : 'default';
     if (!spatialRecruiter&&(mode === 'dock' || mode === 'all')) showHand(mode === 'dock' ? 'dock' : 'reading');
-    else hideHand(true);
+    else if(!spatialRecruiter)hideHand(true);
   };
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerdown', onPointerDown);
@@ -2385,7 +2392,7 @@ export function createExhibition(renderer) {
     if (disposed || parked) return;
     const wasComplete = introCompleted;
     introCompleted = introDone === true;
-    if (!spatialRecruiter&&!wasComplete && introCompleted) showHand(mode === 'dock' ? 'dock' : 'reading');
+    if(!spatialRecruiter&&!wasComplete&&introCompleted){let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-guide-v2')==='seen';}catch{}if(!spatialRecruiter||!seen)showHand(mode==='dock'?'dock':'reading');}
     const time = now / 1000;
     const dt = lastNow ? Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) : 1 / 60;
     lastNow = now;
@@ -2431,7 +2438,7 @@ export function createExhibition(renderer) {
     }
     triad.flush();
   }
-  const guideEye = new THREE.Vector3(), guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2();
+  const guideCameraPoint = new THREE.Vector3(), guideViewSize = new THREE.Vector2(), guideMin=new THREE.Vector2(),guideMax=new THREE.Vector2(),guideRotation=new THREE.Quaternion();
   // Real upper-right keys from dashboard.glb (nodes 132, 42, 168).
   // These coordinates are in their sibling screen's local space, including
   // its -0.001 m inset. They remain attached as the viewer leans in or out.
@@ -2461,6 +2468,22 @@ export function createExhibition(renderer) {
     deck.displaySwitches(bezelPoints);
   }
   let spatialFramed=false;
+  function frameGuide(camera,width,height){
+    if(disposed||parked)return;
+    if (handGuide?.visible) {
+      // Real geometry, placed inside the current frustum rather than at a
+      // fixed cabin corner that can be clipped by a reading-camera move.
+      const platePixels=Math.min(width*.78,height*2.15,980),plateHeight=platePixels*.085/.37;
+      const top=24,centerY=top+plateHeight/2;
+      const depth=.65;
+      camera.getViewBounds(depth,guideMin,guideMax);guideViewSize.subVectors(guideMax,guideMin);
+      guideCameraPoint.set((guideMin.x+guideMax.x)/2,THREE.MathUtils.lerp(guideMin.y,guideMax.y,1-centerY/height),-depth).applyMatrix4(camera.matrixWorld);
+      handAnchor.worldToLocal(guideCameraPoint);handGuide.position.copy(guideCameraPoint);
+      handAnchor.getWorldQuaternion(guideRotation).invert();camera.getWorldQuaternion(handGuide.quaternion);handGuide.quaternion.premultiply(guideRotation);
+      handGuide.scale.setScalar(guideViewSize.x*(platePixels/width)/.37);
+      if(window.__orbitaProbe){handGuide.updateWorldMatrix(true,true);window.__orbitaGuideBounds=[[-.185,-.0425],[.185,.0425]].map(([x,y])=>{const v=new THREE.Vector3(x,y,0).applyMatrix4(handGuide.matrixWorld).project(camera);return {x:v.x,y:v.y};});}
+    }
+  }
   function project(camera, width, height, _introDone, warp) {
     if (disposed) return;
     cameraRef = camera;
@@ -2468,28 +2491,16 @@ export function createExhibition(renderer) {
     if(spatialRecruiter){
       if(warp){spatial?.setVisible(false);return;}
       spatial?.project(camera,surfaces,width,height);
-      if(introCompleted&&!spatialFramed&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
+      if(introCompleted&&!spatialFramed&&!document.documentElement.dataset.cabinTour&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
         spatialFramed=true;
+        // Defer only the automatic zoom while the physical guide is open.
+        // Every project control and manual screen-focus action stays enabled.
         // First impression is the readable exhibition, without a required E press.
         // Retain the original optical pose and damping; small screens lead with 02.
         window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:width<900||width/Math.max(1,height)<1.12?0:'all'}));
       }
       if(window.__orbitaProbe)measure();
     }else projectBezel(camera,width,height);
-    if (handGuide?.visible) {
-      // Keep a real cabin anchor, with a narrower, higher installation on
-      // portrait screens so the hologram stays in view above the instruments.
-      const portrait = width / Math.max(1,height) < .85;
-      handGuide.position.x = portrait ? 0 : -.15;
-      handGuide.position.y = (portrait ? .15 : .10) + (reducedQuery?.matches ? 0 : Math.sin(performance.now()*.0014)*.002);
-      camera.getWorldPosition(guideEye);
-      handGuide.lookAt(guideEye);
-      handGuide.getWorldPosition(guideCameraPoint).applyMatrix4(camera.matrixWorldInverse);
-      if (camera.isPerspectiveCamera && typeof camera.getViewSize === 'function') {
-        camera.getViewSize(Math.max(.1,-guideCameraPoint.z),guideViewSize);
-        handGuide.scale.setScalar(Math.min(1, Math.max(.25, guideViewSize.x*.80/.37)));
-      }
-    }
     // The projected quads only change when the camera does, so they are taken
     // once per frame that also needs them, never per pointer event.
     if (!spatialRecruiter&&pointer.dirty) { pointer.dirty = false; measure(); if (pointer.armed) hover(); }
@@ -2537,6 +2548,7 @@ export function createExhibition(renderer) {
         else { object.geometry?.dispose?.(); object.material?.dispose?.(); }
       });
       guideMaterials.length=0;
+      window.removeEventListener('keydown',replayGuide);
       handGuide = null; handGuideText = null; handGuideHeading = null; handGuideKey = null; handGuideSub = null;
     }
     unbindLocale?.();spatial?.dispose();deck?.dispose();
@@ -2547,7 +2559,7 @@ export function createExhibition(renderer) {
     host.remove();
     panels.clear();
   }
-  return { prepare, attach, update, project, park, dispose, setIslandGate, setHologramAnchor };
+  return { prepare, attach, update, project, park, dispose, setIslandGate, setHologramAnchor, frameGuide };
 }
 
 

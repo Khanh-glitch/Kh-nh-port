@@ -5,6 +5,7 @@ import { onFrame, VIEW_CENTER_Y } from 'ship/lib/flight';
 import { batchStaticPart, uploadPart } from 'ship/prepareModel';
 import { createDisplays } from 'ship/displays';
 import { createReadingView } from 'ship/readingView';
+import {installCabinInstruments} from 'ship/cabinInstruments';
 /* ────────────────────────────────────────────────────────────────────────────
    Deep-space view outside the canopy.
    • nebula: fbm shader baked once into a cubemap (zero per-frame cost)
@@ -110,11 +111,12 @@ const SKY_FRAG = /* glsl */ `
 precision highp float;
 varying vec3 vDir;
 uniform samplerCube uSky;
+uniform float uGuideGain;
 void main(){
   vec3 c = textureCube(uSky, normalize(vDir)).rgb;
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   c += (n - 0.5) / 255.0;
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(c*uGuideGain, 1.0);
 }
 `;
 const STAR_VERT = /* glsl */ `
@@ -453,7 +455,7 @@ export default function SpaceScene() {
         const skyMesh = new THREE.Mesh(track(new THREE.SphereGeometry(3000, 48, 32)), track(new THREE.ShaderMaterial({
             vertexShader: DIR_VERT,
             fragmentShader: SKY_FRAG,
-            uniforms: { uSky: { value: cubeRT.texture } },
+            uniforms: { uSky: { value: cubeRT.texture },uGuideGain:{value:1} },
             side: THREE.DoubleSide,
             depthTest: false,
             depthWrite: false,
@@ -690,6 +692,12 @@ export default function SpaceScene() {
         const q = new THREE.Quaternion();
         const p3 = new THREE.Vector3();
         const tmp = new THREE.Vector3();
+        // Bound outstanding work in BOTH contexts. Otherwise the visible ship
+        // can enqueue frames faster than the GPU drains them and starve the
+        // island's completion fence indefinitely. Never lower draw quality.
+        const frameGpu = renderer.getContext();
+        let frameFence = null;
+        let deferredGpuFrames = 0;
         let realRenderedFrames = 0;
         let lastProgressSent = 0;
         let lastRenderAt=0,healthSum=0,healthMax=0,healthCount=0;
@@ -838,12 +846,13 @@ export default function SpaceScene() {
                         for (const mat of mats) if ('envMap' in mat && !mat.envMap) mat.envMap = cockpitEnvironment.texture;
                         if (o.userData.hx9Screen !== undefined && o.isMesh && o.material && !Array.isArray(o.material)) {
                             o.material = o.material.clone();
-                            screens.push({ mesh:o, index:Number(o.userData.hx9Screen), base:o.material.color.clone() });
+                            screens.push({ mesh:o, index:Number(o.userData.hx9Screen), base:o.material.color.clone().multiplyScalar(Number(o.userData.hx9Screen)===4?.12:1) });
                             o.material.color.setRGB(0,0,0);
                         }
                         const actual = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
                         for (const mat of actual) if (!patched.has(mat)) { patched.add(mat); hx.patchFabrication(mat, uniforms); }
                     });
+                    if(name==='dashboard') cabinInstruments=installCabinInstruments(result);
                     cockpitRoot.add(part);
                     part.updateWorldMatrix(true, true);
                     const bounds = new THREE.Box3().setFromObject(part);
@@ -902,19 +911,36 @@ export default function SpaceScene() {
         // The original physical display meshes now show project photography,
         // readable credits and destination readiness. The floodlight stays a light.
         const interactiveScreens = [];
+        let cabinInstruments=null;
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
         const onScreenClick = event => {
             if (!introCompleted || event.button !== 0) return;
+            if(cabinInstruments?.tourClick(event,camera,renderer.domElement))return;
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
+            const key=screenRaycaster.intersectObjects(cabinInstruments?.keys??[],false)[0];
+            if(key){event.preventDefault();event.stopImmediatePropagation();cabinInstruments.activate(key.object);return;}
             const hit=screenRaycaster.intersectObjects(interactiveScreens.filter(s=>s.index===5).map(s=>s.mesh),false)[0];
             if (!hit) return;
             const screen=interactiveScreens.find(s=>s.mesh===hit.object);
             if (screen.index===5) window.dispatchEvent(new Event('orbita-hx9-enter'));
         };
-        renderer.domElement.addEventListener('click',onScreenClick);
+        const onCabinHover=event=>{
+            if(!introCompleted||!cabinInstruments)return;
+            const rect=renderer.domElement.getBoundingClientRect();
+            screenPointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+            screenRaycaster.setFromCamera(screenPointer,camera);
+            const guideHit=cabinInstruments.tourHover(event,camera,renderer.domElement);
+            if(guideHit){cabinInstruments.hover(null);renderer.domElement.style.cursor=guideHit==='button'?'pointer':'default';return;}
+            const key=screenRaycaster.intersectObjects(cabinInstruments.keys,false)[0]?.object;
+            cabinInstruments.hover(key??null);renderer.domElement.style.cursor=key?'pointer':'default';
+        };
+        const leaveCabinKeys=()=>cabinInstruments?.hover(null);
+        renderer.domElement.addEventListener('pointermove',onCabinHover);
+        renderer.domElement.addEventListener('pointerleave',leaveCabinKeys);
+        renderer.domElement.addEventListener('click',onScreenClick,true);
         const dockPosition = new THREE.Vector3(0, .135, -4.58);
         const dockLook = new THREE.Vector3(0, -.085, -5.72);
         const readingView = createReadingView(camera,screens,dockPosition,dockLook);
@@ -1068,6 +1094,12 @@ export default function SpaceScene() {
         const off = onFrame((f, dt) => {
             if (rendererFailed || parked || document.hidden)
                 return;
+            if (frameFence) {
+                const result = frameGpu.clientWaitSync(frameFence, 0, 0);
+                if (result === frameGpu.TIMEOUT_EXPIRED) { deferredGpuFrames++; return; }
+                frameGpu.deleteSync(frameFence);
+                frameFence = null;
+            }
             const t = f.time;
             const rush = smooth(1.3, 9, f.speed);
             sky.rotation.set(f.pitch, f.yaw, 0);
@@ -1076,6 +1108,7 @@ export default function SpaceScene() {
             const assemblyDt = document.hidden ? 0 : Math.min(1, Math.max(0, (assemblyNow - lastAssemblyFrameAt) / 1000));
             lastAssemblyFrameAt = assemblyNow;
             animateCockpit(t, dt, assemblyDt);
+            cabinInstruments?.update(performance.now(),f.reduced);
             displays.update(performance.now(),introCompleted,f.warp,f.reduced);
             const readingBlend = readingView.update(f,dt,introCompleted,size.w,size.h);
             if (introCompleted) {
@@ -1111,7 +1144,20 @@ export default function SpaceScene() {
             camObj.copy(camera.position);
             pivot.worldToLocal(camObj);
             try {
+                camera.updateMatrixWorld();
+                // Focus actual architecture lighting, never place a black
+                // sheet over the screen or touch project/video visibility.
+                const guideGain=cabinInstruments?.touring?.42:1;
+                for(const light of cockpitRoot.children.filter(o=>o.isLight&&introCompleted)){
+                    light.userData.guideBaseIntensity??=light.intensity;
+                    light.intensity=light.userData.guideBaseIntensity*guideGain;
+                }
+                skyMesh.material.uniforms.uGuideGain.value=cabinInstruments?.touring?.3:1;
+                displays.frameGuide(camera,size.w,size.h);
+                cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
                 renderer.render(scene, camera);
+                frameFence = frameGpu.fenceSync(frameGpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
+                frameGpu.flush();
                 displays.project(camera,size.w,size.h,introCompleted,f.warp);
             }
             catch (error) {
@@ -1141,7 +1187,7 @@ export default function SpaceScene() {
                 lastProgressSent = progressNow;
                 if(healthCount){window.parent.postMessage({type:'ORBITA_SPACE_FRAME_HEALTH',averageMs:healthSum/healthCount,maxMs:healthMax,samples:healthCount},location.origin);healthSum=0;healthMax=0;healthCount=0;}
                 window.parent.postMessage({ type: 'ORBITA_SPACE_FRAME_PROGRESS', renderedFrames: realRenderedFrames,
-                    loadedParts: parts.size, assemblyTime: cinematicTime }, window.location.origin);
+                    loadedParts: parts.size, assemblyTime: cinematicTime, deferredGpuFrames }, window.location.origin);
             }
             if (!startModel && realRenderedFrames >= 2) {
                 startModel = true;
@@ -1191,10 +1237,14 @@ export default function SpaceScene() {
             // The ship is no longer visible once the island handoff begins.
             // Return its GPU allocation immediately, before the island's
             // landing frame can compete with it; CPU cleanup remains sliced.
+            if (frameFence) { frameGpu.deleteSync(frameFence); frameFence = null; }
             renderer.forceContextLoss();
-            renderer.domElement.removeEventListener('click', onScreenClick);
+            renderer.domElement.removeEventListener('click', onScreenClick, true);
             window.removeEventListener('resize', resize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
+            renderer.domElement.removeEventListener('pointermove',onCabinHover);
+            renderer.domElement.removeEventListener('pointerleave',leaveCabinKeys);
+            cabinInstruments?.dispose();
             displays.dispose();
             readingView.dispose();
             const resources = new Set(disposables);

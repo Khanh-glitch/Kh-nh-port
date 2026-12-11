@@ -3,7 +3,7 @@
 //  Cơ sở A 59C Nguyễn Đình Chiểu: kiến trúc Pháp cổ vàng kem, hành lang lô-gia, mái ngói đất nung;
 //  Thư viện kính gỗ, sân khấu acoustic sân trường, góc bàn gỗ & xe máy sinh viên, cổng trường & cột cờ,
 //  cùng cây phượng cổ thụ & tán lá thật dưới nắng chiều Sài Gòn).
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXHIBITS } from '../../layout'
@@ -1166,25 +1166,38 @@ function CampusGate() {
   )
 }
 
-export function UEHWorld() {
+export function UEHWorld({onPrepared}:{onPrepared?:()=>void} = {}) {
+  // Admit whole original buildings between browser paints. No replacement
+  // geometry, texture resize or quality change; the world stays hidden here.
+  const [parts,setParts]=useState(1)
+  const ready=useRef(onPrepared)
+  ready.current=onPrepared
+  useEffect(()=>{
+    if(parts>=15){ready.current?.();return}
+    let idle=0,timer=0
+    const next=()=>setParts(n=>n+1)
+    if(typeof requestIdleCallback==='function')idle=requestIdleCallback(next,{timeout:300})
+    else timer=window.setTimeout(next,32)
+    return ()=>{if(idle)cancelIdleCallback(idle);window.clearTimeout(timer)}
+  },[parts])
   const track = useReality((s) => s.track) ?? 'mua-ha'
   const tr = TRACKS[track]
   return (
     <group>
       <SkyDome world="ueh" />
-      <Underside palette="ueh" />
-      <CourtyardGround />
-      <CampusB />
-      <CampusA />
-      <SmartLibrary />
-      <CampusStage />
-      <StudentCorner />
-      <CampusGate />
-      <UEHFoliage />
-      <SummerRain />
-      <FlamboyantWind />
-      <Drift mode="rise" count={140} colA="#ffe0a3" colB="#fff4d8" size={0.55} />
-      <MemoryFrames id={track} accent={tr.accent} />
+      {parts>=2 && <Underside palette="ueh" />}
+      {parts>=3 && <CourtyardGround />}
+      {parts>=4 && <CampusB />}
+      {parts>=5 && <CampusA />}
+      {parts>=6 && <SmartLibrary />}
+      {parts>=7 && <CampusStage />}
+      {parts>=8 && <StudentCorner />}
+      {parts>=9 && <CampusGate />}
+      {parts>=10 && <UEHFoliage />}
+      {parts>=11 && <SummerRain />}
+      {parts>=12 && <FlamboyantWind />}
+      {parts>=13 && <Drift mode="rise" count={140} colA="#ffe0a3" colB="#fff4d8" size={0.55} />}
+      {parts>=14 && <MemoryFrames id={track} accent={tr.accent} />}
     </group>
   )
 }

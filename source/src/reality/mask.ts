@@ -78,6 +78,8 @@ type AnyMat = THREE.Material & {
   isShaderMaterial?: boolean
   isRawShaderMaterial?: boolean
   isSpriteMaterial?: boolean
+  isDerivedMaterial?: boolean
+  baseMaterial?: THREE.Material
 }
 
 function wire(shader: { uniforms: Record<string, { value: unknown }> }) {
@@ -109,6 +111,18 @@ export interface NewOpts {
 export function patchMaterial(mat: THREE.Material, mode: 'old' | 'new', opts: NewOpts = {}) {
   const m = mat as AnyMat
   if (patched.has(m)) return
+  // Troika's onBeforeCompile is an ACCESSOR, not an ordinary callback slot.
+  // Its setter installs a post-upgrade callback. Wrapping the getter and
+  // assigning it back makes upgrade -> wrapper -> upgrade recurse forever,
+  // growing GLSL/cache strings until V8 runs out of memory. Apply HEX to the
+  // real base instead; Troika then adds glyph/outline/depth code exactly once.
+  // Outlined text's two passes share this base and are deduplicated here.
+  if (m.isDerivedMaterial && m.baseMaterial) {
+    patchMaterial(m.baseMaterial, mode, opts)
+    patched.set(m, 'derived-base')
+    m.needsUpdate = true
+    return
+  }
   if (m.isSpriteMaterial || m.isRawShaderMaterial) return
   const isShader = !!m.isShaderMaterial
   const prev = m.onBeforeCompile
@@ -255,8 +269,11 @@ export const patchNew = <T extends THREE.Material>(m: T, o?: NewOpts): T => {
   return m
 }
 
+export function frontThreshold(dist: number, y: number) {
+  return dist + 9 + Math.max(y, 0) * 0.55
+}
 export function frontReached(dist: number, y: number) {
-  return RW.uRW.value.x - dist - 9 - Math.max(y, 0) * 0.55
+  return RW.uRW.value.x - frontThreshold(dist,y)
 }
 
 export const ease = {

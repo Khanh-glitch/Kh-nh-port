@@ -1,5 +1,4 @@
 import { FONT } from '../../gfx'
-import { film } from './ambientFilm'
 import { SCREEN_HALF_H, SCREEN_HALF_W, SCREEN_LOCAL } from './seats'
 
 /** The picture's own pixel space. The grid is painted here, so the card the eye
@@ -8,8 +7,8 @@ export const PICK_W = 1024
 export const PICK_H = 450
 export const GRID_LEFT = 56
 export const GRID_RIGHT = PICK_W - 56
-export const GRID_TOP = 122
-export const GRID_BOTTOM = PICK_H - 52
+export const GRID_TOP = 112
+export const GRID_BOTTOM = PICK_H - 42
 export const GRID_GAP_X = 18
 export const GRID_GAP_Y = 14
 
@@ -18,21 +17,12 @@ export function gridLayout(count: number): { cols: number; rows: number } {
   if (count <= 3) return { cols: count, rows: 1 }
   if (count === 4) return { cols: 2, rows: 2 }
   if (count <= 6) return { cols: 3, rows: 2 }
-  if (count === 8) return { cols: 3, rows: 3 } // two featured, six catalogue
+  if (count === 8) return { cols: 4, rows: 2 }
   const cols = 3
   return { cols, rows: Math.ceil(count / cols) }
 }
 
 export function tileRect(index: number, count: number): { x: number; y: number; w: number; h: number; col: number; row: number } {
-  if (count === 8) {
-    const column = index < 2 ? 2 : 3
-    const col = (index < 2 ? index : index - 2) % column
-    const row = index < 2 ? 0 : 1 + Math.floor((index - 2) / column)
-    const w = (GRID_RIGHT - GRID_LEFT - (column - 1) * GRID_GAP_X) / column
-    const featuredH = 92
-    const h = row === 0 ? featuredH : (GRID_BOTTOM - GRID_TOP - featuredH - 2 * GRID_GAP_Y) / 2
-    return { x: GRID_LEFT + col * (w + GRID_GAP_X), y: row === 0 ? GRID_TOP : GRID_TOP + featuredH + GRID_GAP_Y + (row - 1) * (h + GRID_GAP_Y), w, h, col, row }
-  }
   const { cols, rows } = gridLayout(count)
   const col = index % cols
   const row = Math.floor(index / cols)
@@ -83,7 +73,7 @@ export function aimOnPicture(
 }
 
 export type PickListFrame = {
-  /** Seconds, used by the ambient reel that sits behind the scrim. */
+  /** Seconds, retained for callers; the programme itself is static until changed. */
   t: number
   /** Card under the crosshair, or −1. */
   aimRow: number
@@ -103,11 +93,10 @@ function roundClip(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r)
 }
 
-/** Paint the choosing screen: a dimmed still of the room's own reel, then an
- *  adaptive 2D grid of thumbnail cards, with the aimed card highlighted. */
+/** Paint the physical projector programme from original film stills, never a
+ *  synthetic movie. The aimed card uses the same geometry as pickTileAt. */
 export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame) {
   const {
-    t,
     aimRow,
     rows,
     thumbs,
@@ -117,31 +106,28 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
   const w = PICK_W
   const h = PICK_H
 
-  ctx.save()
-  film(ctx, w, h, t, 0, t)
-  ctx.restore()
   const scrim = ctx.createLinearGradient(0, 0, 0, h)
-  scrim.addColorStop(0, 'rgba(4,7,13,0.93)')
-  scrim.addColorStop(0.55, 'rgba(4,7,13,0.88)')
-  scrim.addColorStop(1, 'rgba(4,7,13,0.96)')
+  scrim.addColorStop(0, '#071019')
+  scrim.addColorStop(0.55, '#101d29')
+  scrim.addColorStop(1, '#050a11')
   ctx.fillStyle = scrim
   ctx.fillRect(0, 0, w, h)
 
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#ff4d4d'
+  ctx.fillStyle = '#d7b984'
   ctx.fillRect(56, 44, 5, 58)
   ctx.font = `700 18px ${FONT}`
-  ctx.fillStyle = '#ff9090'
-  ctx.fillText('HX—9 / RẠP PHIM', 78, 60)
-  ctx.font = `800 44px ${FONT}`
+  ctx.fillStyle = '#d7b984'
+  ctx.fillText('MENNIVERSE  /  CINÉMATHÈQUE', 78, 52)
+  ctx.font = `700 36px ${FONT}`
   ctx.fillStyle = '#ffffff'
-  ctx.fillText(headline, 76, 102)
+  ctx.fillText(headline, 76, 94)
 
   rows.forEach((label, i) => {
     const { x, y, w: cw, h: ch } = tileRect(i, rows.length)
     const on = aimRow === i
-    const radius = 10
-    const titleH = 36
+    const radius = 8
+    const titleH = 48
     const thumbH = ch - titleH
 
     ctx.save()
@@ -191,7 +177,7 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
 
     // Index badge (top-left)
     const idxText = String(i + 1).padStart(2, '0')
-    ctx.fillStyle = on ? '#ffb377' : 'rgba(4,7,13,0.78)'
+    ctx.fillStyle = on ? '#e6c792' : 'rgba(4,7,13,0.78)'
     ctx.beginPath()
     ctx.roundRect(x + 8, y + 8, 34, 22, 6)
     ctx.fill()
@@ -202,7 +188,7 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
 
     // Play badge when aimed (top-right)
     if (on) {
-      ctx.fillStyle = '#ffb377'
+      ctx.fillStyle = '#e6c792'
       ctx.beginPath()
       ctx.roundRect(x + cw - 86, y + 8, 78, 22, 6)
       ctx.fill()
@@ -215,20 +201,27 @@ export function drawPickList(ctx: CanvasRenderingContext2D, frame: PickListFrame
     ctx.textAlign = 'left'
     ctx.font = `700 15px ${FONT}`
     ctx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.86)'
-    let text = label
-    const maxW = cw - 20
-    while (text.length > 6 && ctx.measureText(text).width > maxW) {
-      text = text.slice(0, -1)
+    const words = label.split(' ')
+    const lines: string[] = []
+    let line = ''
+    for(const word of words){
+      if(line && ctx.measureText(line+' '+word).width>cw-20){lines.push(line);line=word}
+      else line+=(line?' ':'')+word
     }
-    if (text !== label) text = text.replace(/[\s·,.-]+$/, '') + '…'
-    ctx.fillText(text, x + 10, y + thumbH + 23)
+    if(line)lines.push(line)
+    lines.slice(0,2).forEach((text,j)=>{
+      let fitted=text
+      if(j===1 && lines.length>2)fitted+='…'
+      while(fitted.length>2 && ctx.measureText(fitted).width>cw-20)fitted=fitted.slice(0,-2)+'…'
+      ctx.fillText(fitted,x+10,y+thumbH+19+j*18)
+    })
 
     ctx.restore()
 
     // Crisp outer border
     ctx.save()
     roundClip(ctx, x, y, cw, ch, radius)
-    ctx.strokeStyle = on ? '#ffb377' : 'rgba(255,255,255,0.16)'
+    ctx.strokeStyle = on ? '#e6c792' : 'rgba(255,255,255,0.16)'
     ctx.lineWidth = on ? 3 : 1.5
     ctx.stroke()
     ctx.restore()

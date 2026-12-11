@@ -6,11 +6,11 @@ import {makeCatalog,opening,projectStage} from '../assets/immersive/src/recruite
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=JSON.parse(read('assets/immersive/portfolio/cockpit_content.json'));
 const list=makeCatalog(source),w=id=>list.find(x=>x.id===id);
-assert.deepEqual(new Set(list.map(x=>x.id)),new Set([...source.works.map(x=>x.id),'heroes-assemble','ripple']));
-assert.equal(list.length,22);
+assert.deepEqual(new Set(list.map(x=>x.id)),new Set([...source.works.map(x=>x.id),'heroes-assemble','ripple','heroes-assemble-cinematic','scammaze-cinematic','bigbass-splash-ads','thanh-am-cua-hoa-binh']));
+assert.equal(list.length,26);
 const open=s=>opening(list,new URLSearchParams(s));
-assert.equal(open(''),'heroes-assemble');assert.equal(open('for=vng'),'ripple');assert.equal(open('for=video'),'que-qua-quao');
-assert.equal(open('for=short'),'ripple');assert.equal(open('for=cinematic'),'heroes-assemble');
+assert.equal(open(''),'que-qua-quao');assert.equal(open('for=vng'),'ripple');assert.equal(open('for=video'),'que-qua-quao');
+assert.equal(open('for=short'),'ripple');assert.equal(open('for=cinematic'),'heroes-assemble-cinematic');
 assert.equal(open('for=vng&project=mathpath'),'mathpath');
 assert.equal(w('heroes-assemble').kind,'video');assert.equal(w('ragnarok-the-last-island').kind,'video');
 assert.equal(w('ripple').kind,'play');assert.equal(w('apex-chaos').kind,'play');
@@ -48,17 +48,17 @@ assert.equal(Buffer.from(readingImport[1],'base64').toString('utf8').replace(/\r
 assert.ok(read('assets/immersive/index.html').includes('./src/cockpit-public-content.js'));
 const editingQuery=new URLSearchParams('for=editing&lang=en');
 const editors=makeCatalog(source,{},editingQuery);
-assert.equal(editors.length,23,'the extra featured work is present only in the editing preset');
-assert.deepEqual(editors.slice(0,2).map(x=>x.id),['heroes-assemble','scammaze']);
-assert.equal(opening(editors,editingQuery),'heroes-assemble');
-assert.equal(opening(editors,new URLSearchParams('for=editing&project=scammaze')),'scammaze');
+assert.equal(editors.length,26,'all audience modes expose the complete interleaved catalogue');
+assert.deepEqual(editors.slice(0,2).map(x=>x.id),['heroes-assemble-cinematic','scammaze-cinematic']);
+assert.equal(opening(editors,editingQuery),'heroes-assemble-cinematic');
+assert.equal(opening(editors,new URLSearchParams('for=editing&project=scammaze-cinematic')),'scammaze-cinematic');
 for(const [i,work] of editors.slice(0,2).entries()){
  const film=EDITING_TRAILERS[i];
  assert.equal(work.kind,'trailer');
  assert.equal(work.source,driveFilmUrl(film.driveId));
  assert.equal(work.editing.preview,driveFilmUrl(film.driveId,'preview'));
  assert.equal(work.clip,undefined,'public entry may not ship or point to the local master');
- assert.equal(work.editing.other,EDITING_TRAILERS[1-i].project);
+ assert.equal(work.editing.other,EDITING_TRAILERS[1-i].project+'-cinematic');
  assert.ok(statSync('assets/immersive/portfolio/'+film.poster).size<160000);
 }
 const publicIndex=read('index.html');
@@ -67,4 +67,4 @@ const standalone=map['orbita/scene/cinema/editing-program'];
 assert.equal(Buffer.from(standalone.split(',')[1],'base64').toString('utf8'),read('assets/immersive/src/editing-program.js'));
 assert.doesNotMatch(read('assets/immersive/src/editing-program.js'),/127\.0\.0\.1|\/__review\/media\//);
 assert.match(read('assets/immersive/src/recruiter-ui.js'),/if\(!v\.videoWidth\)fallback\(\)/);
-console.log('MENNIVERSE_RECRUITER_DECK_PASS 22 projects; entry presets; no original source links or protected RPG play links');
+console.log('MENNIVERSE_RECRUITER_DECK_PASS 26 projects; entry presets; no original source links or protected RPG play links');

@@ -24,8 +24,7 @@ test('first ship paints before island is even mounted',()=>{
   assert.match(app,/spacePresented/)
   assert.match(app,/onSpacePresented/)
   assert.match(app,/spacePresented &&/)
-  assert.ok(app.indexOf('<Overlay')<app.indexOf('<Experience')||
-    app.indexOf('jsx\(Overlay')<app.indexOf('jsx\(Experience'),
+  assert.ok(app.indexOf('jsx(Overlay')>=0 && app.indexOf('jsx(Experience')>app.indexOf('jsx(Overlay'),
     'Overlay must be the initial renderer before island Canvas')
   assert.match(overlay,/ORBITA_SPACE_FRAME_READY/)
   assert.match(ship,/ORBITA_SPACE_FRAME_READY/)
@@ -72,9 +71,7 @@ test('the only 100% progress gate is real island-ready AND ship first paint',()=
   assert.doesNotMatch(originalOverlay,/XEM HỒ SƠ DẠNG DANH SÁCH/)
   assert.match(originalOverlay,/assets\/immersive\/index\.html/)
   assert.match(originalOverlay,/setFallbackRequested/)
-  assert.match(originalOverlay,/requestAnimationFrame\(\(\)=>requestAnimationFrame/)
-  assert.match(originalOverlay,/orbita-ship-gpu-released/)
-  assert.doesNotMatch(originalOverlay,/openBasicPortfolio/)
+  assert.match(originalOverlay,/requestAnimationFrame\(onSpaceUnavailable\)/)
   assert.match(overlay,/onSpaceUnavailable/)
 })
 test('legacy root ORBITA word loader is never visible before React or ship loads',()=>{

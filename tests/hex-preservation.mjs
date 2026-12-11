@@ -29,12 +29,15 @@ for(const flag of ['hexCinemaCpuCanvas','skipReadback']){
  assert.ok(cinemaSource.includes(flag),'Cinema source includes test option '+flag)
  assert.ok(cinemaJs.includes(flag),'Published standalone actually embeds Cinema '+flag)
 }
-assert.match(cinemaSource,/film\(ctx, SW, SH, t, st\.reel, st\.reelT\)/,
- 'Cinema full-resolution original film rendering retained')
+assert.match(cinemaSource,/drawPickList\(ctx, \{/, 'The actual programme owns the native projector')
+assert.doesNotMatch(cinemaSource,/import \{ film \}/,'Owner removed generated demo reels')
+assert.match(cinemaSource,/const SW = 1024/,'Projector resolution unchanged')
+assert.match(cinemaSource,/const SH = 450/,'Projector resolution unchanged')
+assert.match(cinemaSource,/new THREE.VideoTexture\(video\)/,'Real source video keeps its native texture')
 assert.match(cinemaSource,/tiny\.getImageData\(0, 0, 4, 2\)/,
  'Original Cinema light sample is still present near the exhibit')
 const source=read('source/src/reality/RealityHost.tsx')
-assert.match(source,/<UEHWorld\s*\/>/,'Entire source 3D environment preserved')
+assert.match(source,/<UEHWorld\s+onPrepared=\{\(\) => setWorldReady\(true\)\}\s*\/>/,'Entire source 3D environment preserved')
 assert.match(source,/<HexLattice\s*\/>/,'Source hexagonal prism mesh preserved')
 assert.match(source,/<StaffWall\s*\/>/,'Source five-line wall preserved')
 assert.match(source,/<Ignition\s*\/>/,'Ignition VFX preserved')
@@ -94,7 +97,14 @@ assert.match(front,/const WALL_H = 120/,'Original wall height unchanged')
 assert.match(front,/new THREE\.CylinderGeometry\(1, 1, 1, 160, 24, true\)/,'Original wall mesh resolution retained')
 assert.match(front,/const R = low \? 104 : 118/,'Original HEX cell radius high/low unchanged')
 const world=read('source/src/reality/worlds/UEH.tsx')
-assert.match(world,/export function UEHWorld\(\)/,'Original UEH world still complete')
+assert.match(world,/export function UEHWorld\(/,'Original UEH world still complete')
+for(const component of ['SkyDome','Underside','CourtyardGround','CampusB','CampusA',
+  'SmartLibrary','CampusStage','StudentCorner','CampusGate','UEHFoliage',
+  'SummerRain','FlamboyantWind','Drift','MemoryFrames']){
+  assert.match(world.slice(world.indexOf('export function UEHWorld')),new RegExp('<'+component+'(?:\\s|/|>)'),component+' must not be removed to make entry cheaper')
+}
+assert.match(world,/<Drift mode="rise" count=\{140\}/,'Original atmospheric particle count retained')
+assert.match(world,/if\(parts>=15\)\{ready.current\?\.\(\)/,'Cannot acknowledge readiness before every original world section mounts')
 const experience=read('source/src/scene/Experience.tsx')
 assert.match(experience,/shadow-mapSize=\{\[2048,\s*2048\]\}/,'Real 2048-px shadow unchanged')
 assert.match(experience,/<Bloom intensity=\{low \? 0\.9 : 1\.25\}/,'Original Bloom retained')

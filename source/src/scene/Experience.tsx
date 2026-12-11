@@ -18,8 +18,8 @@ import { SPAWN, EYE } from '../layout'
 import { highGuard } from '../highGuard'
 import { perfLadder, RUNG_CONCESSIONS, type PerfRung } from '../perfLadder'
 import { RealityHost } from '../reality/RealityHost'
-import { PANELS, type PanelContent, type PanelId } from '../content'
-import { closePanel, requestLock } from './Player'
+import { type PanelContent } from '../content'
+import { requestLock } from './Player'
 import { Hit } from './Hit'
 import { openExternal, NGAY_MAI_CUE, NGAY_MAI_VIDEO_ID, HEX_MAIN_STAGE_VIDEO_SRC } from '../layout'
 import { loadYouTubeAPI, type YTPlayer } from '../stage/showState'
@@ -30,6 +30,9 @@ import { campusVideo } from '../reality/kit'
 import { FONT } from '../gfx'
 import { EXHIBITS } from '../layout'
 import { SPATIAL_FONT } from './Label'
+import { EditorialDossier } from './EditorialDossier'
+import { SpatialGlass } from './SpatialGlass'
+import { PanelText } from './PanelText'
 import { isLiveSdfText } from './prewarm-materials'
 
 function Lights({ shadowEdge = 2048 }: { shadowEdge?: 2048 | 1024 }) {
@@ -295,7 +298,7 @@ function LandingGpuPreflight() {
 // actual scene and user state mounted. R3F's setFrameloop resets its Clock;
 // preserve elapsed time explicitly so returning doesn't jump animations or
 // feed a background-sized delta into physics.
-function TabVisibilityRender({ mode }: { mode: 'demand' | 'always' }) {
+function TabVisibilityRender({ mode }: { mode: 'never' | 'always' }) {
   const { clock, setFrameloop, invalidate } = useThree()
   const probe = useRef({state:'active', mode, frames:0, elapsed:0, resumedAtElapsed:0})
   const probing = new URLSearchParams(window.location.search).get('tabVisibilityProbe') === '1'
@@ -334,44 +337,43 @@ function TabVisibilityRender({ mode }: { mode: 'demand' | 'always' }) {
 }
 
 function HiddenIslandScheduler({ preparing }: { preparing: boolean }) {
-  const invalidate = useThree(state => state.invalidate)
+  const { advance, clock, gl } = useThree()
   useEffect(() => {
-    if (!preparing) {
-      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
-        .__orbitaHiddenRenderBudget = {status:'suspended'}
-      return
-    }
-    let cancelled = false
-    let handle = 0
-    let ticks = 0
-    let last = 0
-    let maxDelay = 0
+    const report = {status: preparing ? 'preparing' : 'suspended', framesRequested: 0,
+      gpuBackpressure: 0, cadenceMs: 90, maxCpuMs: 0}
+    ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown}).__orbitaHiddenRenderBudget = report
+    if (!preparing) return
+    let cancelled = false, handle = 0, last = performance.now()
+    const gpu = gl.getContext() as WebGL2RenderingContext
+    let fence: WebGLSync | null = null
     const tick = () => {
       if (cancelled) return
       const now = performance.now()
-      if (document.hidden) {
-        last = 0
-        handle = window.setTimeout(tick, 500)
-        return
+      if (!document.hidden && !gpu.isContextLost()) {
+        // Never queue a second hidden frame behind unfinished GPU work.
+        const pending = fence && gpu.clientWaitSync(fence, 0, 0) === gpu.TIMEOUT_EXPIRED
+        const input = (navigator as Navigator & {scheduling?:{isInputPending?:()=>boolean}}).scheduling?.isInputPending?.()
+        if (pending || input) report.gpuBackpressure++
+        else {
+          if (fence) { gpu.deleteSync(fence); fence = null }
+          const began = performance.now()
+          // 'never' mode is intentional: Troika/Suspense invalidations cannot
+          // silently turn preparation into a second unrestricted render loop.
+          advance(clock.elapsedTime + Math.min((now-last)/1000, .1), true)
+          report.maxCpuMs = Math.max(report.maxCpuMs, performance.now()-began)
+          report.framesRequested++
+          fence = gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE, 0)
+          gpu.flush()
+        }
       }
-      if (last) maxDelay = Math.max(maxDelay, now - last)
       last = now
-      const inputPending=(navigator as Navigator & {scheduling?:{isInputPending?:()=>boolean}}).scheduling?.isInputPending?.()??false
-      const owner=window as unknown as {__orbitaShipGpuReleased?:boolean;__orbitaIslandLaunchRequested?:boolean}
-      if(!inputPending||owner.__orbitaShipGpuReleased||owner.__orbitaIslandLaunchRequested){invalidate();ticks++}
-      // One hidden island render every ~90 ms instead of ~16.7 ms.
-      // If the browser is already missing deadlines, leave longer gaps for HX-9.
       const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-      const delay = owner.__orbitaShipGpuReleased?25:owner.__orbitaIslandLaunchRequested?85:health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 260 : maxDelay > 140 ? 180 : 110
-      ;(window as unknown as {__orbitaHiddenRenderBudget?:unknown})
-        .__orbitaHiddenRenderBudget = {status:'preparing',framesRequested:ticks,
-          cadenceMs:delay,lastRequestedAt:Math.round(now)}
-      handle = window.setTimeout(tick, delay)
-      if (ticks % 20 === 0) maxDelay = 0
+      report.cadenceMs = health && now-health.at<3000 && (health.averageMs>27 || health.maxMs>90) ? 190 : 90
+      handle = window.setTimeout(tick, document.hidden ? 500 : report.cadenceMs)
     }
     handle = window.setTimeout(tick, 0)
-    return () => { cancelled = true; window.clearTimeout(handle) }
-  },[preparing,invalidate])
+    return () => { cancelled = true; window.clearTimeout(handle); if (fence) gpu.deleteSync(fence) }
+  }, [preparing, advance, clock, gl])
   return null
 }
 
@@ -391,10 +393,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
     if(new URLSearchParams(location.search).get('entryAsyncCompile')==='0')return
     const report={status:'waiting-for-scene',sceneDraws:0,submitMs:0,waitMs:0,error:'',preparedObjects:0,totalObjects:0}
     ;(window as unknown as {__orbitaEntryShaders?:typeof report}).__orbitaEntryShaders=report
-    if(!gl.extensions.has('KHR_parallel_shader_compile')){
-      report.status='unsupported'
-      return
-    }
+    const parallel=gl.extensions.has('KHR_parallel_shader_compile')
     let disposed=false
     let timeout=0
     let nextBatch=0
@@ -407,7 +406,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         const run=pendingBatch
         pendingBatch=null
         run?.()
-      },(window as unknown as {__orbitaShipGpuReleased?:boolean;__orbitaIslandLaunchRequested?:boolean}).__orbitaShipGpuReleased?0:(window as unknown as {__orbitaIslandLaunchRequested?:boolean}).__orbitaIslandLaunchRequested?10:30)
+      },0)
     }
     const onVisibility=()=>{
       window.clearTimeout(nextBatch)
@@ -425,7 +424,9 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
         original.call(gl,object,view)
         return
       }
-      // Only visible island resources can block the entry gate.
+      // In particular, do not render pre-HEX materials and then patch them
+      // after landing: Three retains both program variants per material.
+      // This gate also applies on GPUs without parallel shader compilation.
       if(!settledRef.current)return
       if(report.status==='waiting-for-scene'){
         report.status='compiling'
@@ -454,7 +455,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           const batch=new THREE.Group()
           const began=performance.now()
           const health=(window as unknown as {__orbitaSpaceFrameHealth?:{averageMs:number;maxMs:number;at:number}}).__orbitaSpaceFrameHealth
-          const batchLimit=(window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased?24:health && performance.now()-health.at<3000 && health.averageMs>27 ? 4 : 8
+          const batchLimit=!parallel ? 4 : health && performance.now()-health.at<3000 && health.averageMs>27 ? 8 : 24
           while(cursor<queue.length && batch.children.length<batchLimit &&
               performance.now()-began<3){
             const node=queue[cursor++]
@@ -489,7 +490,6 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
             window.clearTimeout(timeout)
             report.waitMs=performance.now()-start
             report.status='ready'
-            queue.length=0;stack.length=0
             invalidate()
           },failed)
         }
@@ -502,7 +502,7 @@ function IslandShaderPreparation({settled}:{settled:boolean}) {
           let visited=0
           while(stack.length && visited++<128 && performance.now()-began<3){
             const node=stack.pop()!
-            if(!node.visible)continue
+            if (!node.visible) continue
             for(let i=node.children.length-1;i>=0;i--)stack.push(node.children[i])
             // Text prepares its own atlas/outline when genuinely rendered; do not
             // trigger its lazy material getter from this isolated shader pass.
@@ -577,11 +577,22 @@ function IslandFirstPaintGate({ onReady }: { onReady: () => void }) {
  * framebuffer is ready. Render at the actual visitor DPR while still
  * hidden, then suspend the island renderer to return GPU time to HX-9.
  */
-function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
-  const {gl}=useThree()
+function IslandVisibleQualityGate({onReady,onPending}:{onReady:()=>void;onPending:()=>void}) {
+  const {gl,size,viewport}=useThree()
+  const pendingCallback=useRef(onPending)
+  pendingCallback.current=onPending
+  const fence=useRef<WebGLSync|null>(null)
+  const gpu=gl.getContext() as WebGL2RenderingContext
   const complete=useRef(false)
   const stable=useRef(0)
   const lastFrame=useRef(0)
+  useLayoutEffect(()=>{
+    complete.current=false
+    stable.current=0
+    ;(window as unknown as {__orbitaIslandFirstPaint?:unknown}).__orbitaIslandFirstPaint={status:'preparing-visible-quality'}
+    pendingCallback.current()
+    return ()=>{if(fence.current){gpu.deleteSync(fence.current);fence.current=null}}
+  },[size.width,size.height,viewport.dpr,gpu])
   useFrame(state=>{
     if(complete.current)return
     const rendered=gl.info.render.frame
@@ -601,6 +612,15 @@ function IslandVisibleQualityGate({onReady}:{onReady:()=>void}) {
       shaderPrograms:gl.info.programs?.length??0,
     }
     if(stable.current<3)return
+    if(!fence.current){
+      fence.current=gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE,0)
+      gpu.flush()
+      return
+    }
+    const result=gpu.clientWaitSync(fence.current,0,0)
+    if(result!==gpu.ALREADY_SIGNALED && result!==gpu.CONDITION_SATISFIED)return
+    gpu.deleteSync(fence.current)
+    fence.current=null
     complete.current=true
     diag.__orbitaIslandFirstPaint={
       status:'ready',frames:rendered,dpr,
@@ -639,13 +659,11 @@ function HighGateMeter() {
 /**
  * Island dossiers are anchored spatial surfaces (FloatingPanel below). The
  * legacy painter remains here solely for the offline panel-render audit; it is
- * not mounted as the runtime interface. The new surfaces use readable DOM text
- * projected into the scene on physical 3D frames. As CSS3D, their text cannot be
- * occluded by arbitrary WebGL geometry, so the controls stay as a fallback.
+ * not mounted as the runtime interface. EditorialDossier renders live SDF type
+ * and feathered glass in the existing WebGL scene, with real Hit targets.
  */
 
 const PANEL_H = 1280
-const DISTANCE = 2.4
 
 /** A row that leads somewhere. The painter reports where it drew each one so
  *  the panel can put a real 3D target over exactly that row. */
@@ -872,107 +890,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   return y
 }
 
-// The visible dossier is scene geometry; Overlay supplies keyboard and assistive access.
-function PanelButton({ id, x, y, width, caption, accent, onClick }: {
-  id: string; x: number; y: number; width: number; caption: string; accent: string; onClick: () => void
-}) {
-  return <group position={[x, y, 0.065]}>
-    <mesh><boxGeometry args={[width, 0.18, 0.06]} /><meshStandardMaterial color="#122c3c" metalness={0.45} roughness={0.5} /></mesh>
-    <mesh position={[-width / 2 + 0.015, 0, 0.04]}><boxGeometry args={[0.018, 0.14, 0.025]} /><meshBasicMaterial color={accent} toneMapped={false} /></mesh>
-    <Text font={SPATIAL_FONT} position={[0, 0, 0.04]} fontSize={0.055} maxWidth={width - 0.06} textAlign="center" color="#f4faff">{caption}</Text>
-    <Hit id={`panel-${id}`} label={caption} hint="Chọn" maxDist={10} size={[width, 0.2, 0.15]} position={[0, 0, 0.04]} onClick={onClick} />
-  </group>
-}
-
-export function FloatingPanel() {
-  const id = useStore((s) => s.panel)
-  const { camera, size } = useThree()
-  const group = useRef<THREE.Group>(null)
-  const reveal = useRef(0)
-  const anchor = useRef({ pos: new THREE.Vector3(), rotY: 0 })
-  const [sheet, setSheet] = useState<'intro' | 'items'>('intro')
-  const [page, setPage] = useState(0)
-  const narrow = size.width < 680
-  const panel = id ? PANELS[id as PanelId] : null
-
-  useEffect(() => {
-    if (!panel) return
-    setSheet('intro')
-    setPage(0)
-    const dir = new THREE.Vector3()
-    camera.getWorldDirection(dir)
-    dir.y = 0
-    if (dir.lengthSq() < 1e-6) dir.set(0, 0, -1)
-    dir.normalize()
-    anchor.current.pos.set(camera.position.x + dir.x * DISTANCE, camera.position.y + 0.05, camera.position.z + dir.z * DISTANCE)
-    anchor.current.rotY = Math.atan2(dir.x, dir.z) + Math.PI
-    if (group.current) {
-      group.current.position.copy(anchor.current.pos)
-      group.current.rotation.set(0, anchor.current.rotY, 0)
-    }
-    reveal.current = 0
-  }, [panel, camera])
-
-  useFrame((_, dt) => {
-    if (!group.current || !panel) return
-    reveal.current = THREE.MathUtils.damp(reveal.current, 1, 9, dt)
-    const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 58
-    const visibleWidth = 2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * size.width / Math.max(1, size.height)
-    const fit = Math.min(1, visibleWidth * 0.94 / (narrow ? 1.55 : 3.05))
-    group.current.scale.setScalar((0.92 + reveal.current * 0.08) * fit)
-  })
-
-  if (!panel) return null
-  const pages = Math.max(1, Math.ceil(panel.items.length / 3))
-  const shownItems = panel.items.slice(page * 3, page * 3 + 3)
-  return (
-    <group ref={group} position={anchor.current.pos} rotation={[0, anchor.current.rotY, 0]}>
-      {/* Solid frames and luminous rails have actual depth, independent from the text surfaces. */}
-      {(narrow ? [0] : [-0.72, 0.72]).map((x) => (
-        <group key={x} position={[x, 0, -0.08]} rotation={[0, x === 0 ? 0 : x < 0 ? 0.075 : -0.075, 0]}>
-          <mesh><boxGeometry args={[1.43, 2.03, 0.1]} /><meshStandardMaterial color="#07101d" metalness={0.7} roughness={0.3} /></mesh>
-          {[-0.73, 0.73].map((rail) => <mesh key={rail} position={[rail, 0, 0.06]}><boxGeometry args={[0.018, 1.9, 0.025]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>)}
-          <mesh position={[0, -1.04, 0.02]}><boxGeometry args={[1.05, 0.025, 0.1]} /><meshBasicMaterial color={panel.accent} toneMapped={false} /></mesh>
-        </group>
-      ))}
-      {(!narrow || sheet === 'intro') && <group position={[narrow ? 0 : -0.72, 0, 0]} rotation={[0, narrow ? 0 : 0.075, 0]}>
-        <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.87, 0.02]} anchorX="left" fontSize={0.055} maxWidth={1.2} color={panel.accent}>{panel.kicker}</Text>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.72, 0.02]} anchorX="left" anchorY="top" fontSize={0.12} maxWidth={1.22} color="#f6faff">{panel.title}</Text>
-          <Text font={SPATIAL_FONT} position={[-0.61, 0.40, 0.02]} anchorX="left" anchorY="top" fontSize={0.07} maxWidth={1.22} lineHeight={1.2} color="#dce7f1">{panel.subtitle}</Text>
-          {panel.body.map((text, i) => <Text key={i} font={SPATIAL_FONT} position={[-0.61, 0.16 - i * 0.16, 0.02]} anchorX="left" anchorY="top" fontSize={0.06} maxWidth={1.2} lineHeight={1.2} color="#bacada">{text}</Text>)}
-          {panel.stats.map((stat, i) => <group key={i} position={[-0.60, -0.15 - i * 0.18, 0.02]}>
-            <mesh position={[0, 0, 0]}><boxGeometry args={[0.018, 0.13, 0.025]} /><meshBasicMaterial color={panel.accent} /></mesh>
-            <Text font={SPATIAL_FONT} position={[0.04, 0.035, 0.02]} anchorX="left" fontSize={0.075} color={panel.accent}>{stat.v}</Text>
-            <Text font={SPATIAL_FONT} position={[0.04, -0.045, 0.02]} anchorX="left" fontSize={0.05} maxWidth={1.1} color="#b8ccd9">{stat.k}</Text>
-          </group>)}
-          {panel.action && <PanelButton id="action" x={0} y={narrow ? -0.72 : -0.82} width={1.22} caption={panel.action.label} accent={panel.accent} onClick={() => openExternal(panel.action!.url)} />}
-          {narrow && <PanelButton id="items" x={0} y={-0.94} width={1.22} caption="KHÁM PHÁ" accent={panel.accent} onClick={() => setSheet('items')} />}
-          <PanelButton id="close-intro" x={0.49} y={0.86} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
-        </Suspense>
-      </group>}
-      {(!narrow || sheet === 'items') && <group position={[narrow ? 0 : 0.72, 0, 0]} rotation={[0, narrow ? 0 : -0.075, 0]}>
-        <Suspense fallback={null}>
-          <Text font={SPATIAL_FONT} position={[-0.60, 0.85, 0.03]} anchorX="left" fontSize={0.07} color={panel.accent}>KHÁM PHÁ</Text>
-          <PanelButton id="close" x={0.49} y={0.85} width={0.32} caption="ĐÓNG" accent={panel.accent} onClick={() => closePanel(true)} />
-          {shownItems.map((item, i) => <group key={`${page}:${i}`} position={[0, 0.51 - i * 0.45, 0.035]}>
-            <mesh><boxGeometry args={[1.23, 0.38, 0.045]} /><meshStandardMaterial color="#102434" metalness={0.38} roughness={0.55} /></mesh>
-            <Text font={SPATIAL_FONT} position={[-0.56, 0.13, 0.04]} anchorX="left" fontSize={0.042} maxWidth={1.1} color={panel.accent}>{`${String(page * 3 + i + 1).padStart(2, '0')} / ${item.meta}`}</Text>
-            <Text font={SPATIAL_FONT} position={[-0.56, 0.045, 0.04]} anchorX="left" fontSize={0.075} maxWidth={1.12} color="#f6faff">{item.name}</Text>
-            {item.desc && <Text font={SPATIAL_FONT} position={[-0.56, -0.035, 0.04]} anchorX="left" anchorY="top" fontSize={0.045} maxWidth={1.12} lineHeight={1.15} color="#b5c5d3">{item.desc}</Text>}
-            {item.url && <><Text font={SPATIAL_FONT} position={[0.53, -0.13, 0.04]} anchorX="right" fontSize={0.045} color={panel.accent}>MỞ</Text><Hit id={`panel-item-${page * 3 + i}`} label={item.name} hint="Mở liên kết" maxDist={10} size={[1.23, 0.38, 0.12]} position={[0, 0, 0.04]} onClick={() => openExternal(item.url!)} /></>}
-          </group>)}
-          {narrow && <PanelButton id="intro" x={-0.4} y={-0.90} width={0.42} caption="TRỞ LẠI" accent={panel.accent} onClick={() => setSheet('intro')} />}
-          {pages > 1 && <>
-            <PanelButton id="prev" x={narrow ? 0 : -0.40} y={-0.90} width={0.30} caption="TRƯỚC" accent={panel.accent} onClick={() => setPage((page - 1 + pages) % pages)} />
-            <Text font={SPATIAL_FONT} position={[narrow ? 0.25 : 0, -0.90, 0.10]} fontSize={0.05} color="#b8ccd9">{`${page + 1} / ${pages}`}</Text>
-            <PanelButton id="next" x={0.45} y={-0.90} width={0.30} caption="TIẾP" accent={panel.accent} onClick={() => setPage((page + 1) % pages)} />
-          </>}
-        </Suspense>
-      </group>}
-    </group>
-  )
-}
+// A shared stage-inspired editorial surface, not a pair of monitor cases.
+export function FloatingPanel(){ return <EditorialDossier /> }
 
 // Hints belong to the object being looked at, not to a fixed HUD card.
 function SpatialHint() {
@@ -995,11 +914,10 @@ function SpatialHint() {
   })
   if (!hover?.point || !hover.label || panel || paused || liveApp != null || focus || visit !== 'out' || phase !== 'playing') return null
   return <group ref={group}>
-    <mesh position={[0, 0, -0.015]}><boxGeometry args={[1.08, 0.29, 0.035]} /><meshBasicMaterial color="#071421" /></mesh>
-    <mesh position={[-0.54, 0, 0]}><boxGeometry args={[0.012, 0.27, 0.025]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
+    <SpatialGlass width={1.10} height={.29} accent="#9aead8"/>
     <Suspense fallback={null}>
-      <Text font={SPATIAL_FONT} position={[-0.48, 0.065, 0.02]} anchorX="left" fontSize={0.055} maxWidth={0.94} color="white">{hover.label.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
-      <Text font={SPATIAL_FONT} position={[-0.48, -0.045, 0.02]} anchorX="left" fontSize={0.042} maxWidth={0.94} color="#9fe9ff">{`${touch ? 'CHẠM' : 'CLICK'} · ${hover.hint || (hover.hasPanel ? 'Mở hồ sơ' : 'Tương tác')}${!touch && hover.hasPanel ? ' · E: hồ sơ' : ''}`.replace(/[→↗▶]/g, '>').replace(/✓/g, 'OK')}</Text>
+      <PanelText font={SPATIAL_FONT} width={.90} height={.10} fontSize={.055} anchorX="left" position={[-.44,.065,.025]} color="#edf9fc">{hover.label}</PanelText>
+      <PanelText font={SPATIAL_FONT} width={.90} height={.07} fontSize={.038} anchorX="left" position={[-.44,-.055,.025]} color="#9aead8">{`${touch?'Chạm':'Click'} · ${hover.hint || (hover.hasPanel?'Xem hồ sơ · E để trở lại':'Tương tác')}`}</PanelText>
     </Suspense>
   </group>
 }
@@ -1043,14 +961,13 @@ function SpatialWelcome() {
     ? [['01', 'NHÌN', 'Kéo màn hình'], ['02', 'DI CHUYỂN', 'Dùng điều khiển cảm ứng'], ['03', 'KHÁM PHÁ', 'Đứng gần rồi chạm']]
     : [['01', 'DI CHUYỂN', 'W · A · S · D'], ['02', 'QUAN SÁT', 'Di chuột để nhìn'], ['03', 'KHÁM PHÁ', 'Click hoặc E để mở']]
   return <group ref={group}>
-    {steps.map((step, i) => <group key={step[0]} position={[(i - 1) * 0.72, 0, -Math.abs(i - 1) * 0.08]} rotation={[0, (1 - i) * 0.10, 0]}>
-      <mesh><boxGeometry args={[0.66, 0.43, 0.06]} /><meshStandardMaterial color="#071827" metalness={0.65} roughness={0.4} /></mesh>
-      <mesh position={[0, -0.22, 0.04]}><boxGeometry args={[0.62, 0.014, 0.02]} /><meshBasicMaterial color="#7fdcff" toneMapped={false} /></mesh>
-      <Suspense fallback={null}>
-        <Text font={SPATIAL_FONT} position={[0, 0.08, 0.04]} fontSize={0.052} maxWidth={0.58} color="#7fdcff">{`${step[0]} / ${step[1]}`}</Text>
-        <Text font={SPATIAL_FONT} position={[0, -0.07, 0.04]} fontSize={0.048} maxWidth={0.58} textAlign="center" color="#f7fbff">{step[2]}</Text>
-      </Suspense>
-    </group>)}
+    <SpatialGlass width={2.5} height={.40} accent="#9aead8"/>
+    <Suspense fallback={null}>
+      {steps.map((step,i)=><group key={step[0]} position={[(i-1)*.77,0,.025]}>
+        <PanelText font={SPATIAL_FONT} width={.68} height={.09} fontSize={.045} color="#9aead8" position={[0,.075,0]}>{step[0]+' / '+step[1]}</PanelText>
+        <PanelText font={SPATIAL_FONT} width={.68} height={.10} fontSize={.048} color="#edf9fc" position={[0,-.055,0]}>{step[2]}</PanelText>
+      </group>)}
+    </Suspense>
   </group>
 }
 
@@ -1524,39 +1441,13 @@ function homography(src: number[][], dst: number[][]): number[] | null {
 export function Experience() {
   const [islandPrepared, setIslandPrepared] = useState(false)
   const [islandVisibleQualityReady, setIslandVisibleQualityReady] = useState(false)
-  const directIsland = new URLSearchParams(location.search).get('world')==='island'
-  const [shipGpuReleased, setShipGpuReleased] = useState(() => directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
-  useEffect(() => {
-    const sync=()=>setShipGpuReleased(directIsland || (window as unknown as {__orbitaShipGpuReleased?:boolean}).__orbitaShipGpuReleased===true)
-    window.addEventListener('orbita-ship-gpu-released',sync)
-    sync()
-    return ()=>window.removeEventListener('orbita-ship-gpu-released',sync)
-  }, [])
   const [exhibitsReady, setExhibitsReady] = useState(false)
   const [skyReady, setSkyReady] = useState(false)
-  // The campus replaces the island outright. Two exhibits kept showing through
-  // it — the performance photos around the orb and the event photos on the main
-  // stage's wings, both of them transparent plates the campus geometry could not
-  // occlude. Their whole subtree leaves the draw list while the campus is up; it
-  // comes back on retract, so nothing is unmounted or rebuilt.
-  const realityPhase = useReality((s) => s.phase)
-  const campusUp = realityPhase === 'sweep' || realityPhase === 'active'
+  // HEX owns per-fragment clipping. Never hide the exhibit parent at the
+  // first sweep frame: each old surface must survive until the front reaches it.
   const quality = useStore((s) => s.quality)
   const phase = useStore((s) => s.phase)
-  // Allocate the full alternate reality only near its real piano entrance.
   const [realityReady,setRealityReady]=useState(false)
-  useEffect(()=>{
-    if(realityReady||phase!=='playing')return
-    let timer=0
-    const wait=()=>{
-      const landing=(window as unknown as {__orbitaLanding?:{active:boolean}}).__orbitaLanding
-      const near=Math.hypot(player.pos.x-EXHIBITS.piano.x,player.pos.z-EXHIBITS.piano.z)<32
-      if(realityPhase!=='idle'||(!document.hidden&&landing?.active===false&&near))setRealityReady(true)
-      else timer=window.setTimeout(wait,200)
-    }
-    wait()
-    return ()=>window.clearTimeout(timer)
-  },[phase,realityPhase,realityReady])
   const low = quality !== 'high'
   const performanceMode = quality === 'performance'
   const rung: PerfRung = useSyncExternalStore(
@@ -1608,10 +1499,10 @@ export function Experience() {
   return (
     <Canvas
       // Prepare at DPR 0.5 first, then render at the original visible DPR
-      // before READY. Once confirmed, demand mode releases hidden GPU time
+      // before READY. Once confirmed, manual mode releases hidden GPU time
       // to HX-9, with no visible-resolution framebuffer jump on reveal.
-      frameloop={phase === 'intro' ? 'demand' : 'always'}
-      dpr={!directIsland && phase === 'intro' && (!islandPrepared || !shipGpuReleased) ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
+      frameloop={phase === 'intro' ? 'never' : 'always'}
+      dpr={phase === 'intro' && !islandPrepared ? 0.5 : low ? concessions.renderScale : [1, 1.6]}
       shadows="percentage"
       camera={{ fov: 72, near: 0.1, far: 9000, position: [0, 17, 88] }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
@@ -1620,14 +1511,20 @@ export function Experience() {
           ;(window as unknown as {__orbitaIslandContextLost?:boolean}).__orbitaIslandContextLost=true
           window.dispatchEvent(new Event('orbita-island-context-lost'))
         }, {once:true})
+        ;(window as unknown as {__orbitaRendererInfo?:()=>unknown}).__orbitaRendererInfo=()=>({
+          geometries:gl.info.memory.geometries,textures:gl.info.memory.textures,
+          programs:gl.info.programs?.length??0,drawCalls:gl.info.render.calls,
+          width:gl.domElement.width,height:gl.domElement.height,
+          contextLost:gl.getContext().isContextLost(),
+        })
         const query=new URLSearchParams(window.location.search)
         gl.debug.checkShaderErrors = query.get('shaderDebug')==='1' ||
           (query.get('entryAsyncCompile')==='0' && query.get('shaderDebug')!=='0')
       }}
     >
-      <TabVisibilityRender mode={phase === 'intro' ? 'demand' : 'always'} />
-      {(!directIsland || new URLSearchParams(location.search).get('entryAsyncCompile')==='1') && <IslandShaderPreparation settled={exhibitsReady && skyReady} />}
-      <HiddenIslandScheduler preparing={phase === 'intro' && (!islandPrepared || (shipGpuReleased && !islandVisibleQualityReady))} />
+      <TabVisibilityRender mode={phase === 'intro' ? 'never' : 'always'} />
+      <IslandShaderPreparation settled={exhibitsReady && skyReady && realityReady} />
+      <HiddenIslandScheduler preparing={phase === 'intro' && !islandVisibleQualityReady} />
       <HighGateMeter />
       {performanceMode && <PerfTierMeter />}
       <Suspense fallback={null}>
@@ -1639,14 +1536,14 @@ export function Experience() {
           new URLSearchParams(window.location.search).get('landingGpuPreflight') === 'on' &&
           <LandingGpuPreflight />}
         <Phenomena />
-        <Platform />
-        <group visible={!campusUp}>
+        <group name="menniverse-island-source">
+          <Platform />
           <Exhibits staged={phase === 'intro'} onAllMounted={() => setExhibitsReady(true)} />
         </group>
         <Player />
         {/* Không gian riêng của gallery: dựng ở gốc của cảnh, không thuộc đảo. */}
         <OrbSpace entry={[EXHIBITS.orb.x, 6.8, EXHIBITS.orb.z]} />
-        {exhibitsReady && realityReady && <RealityHost />}
+        {exhibitsReady && <RealityHost onPrepared={() => setRealityReady(true)} />}
         <FloatingPanel />
         <SpatialHint />
         <SpatialWelcome />
@@ -1655,10 +1552,10 @@ export function Experience() {
         <HexStageVideoLink />
         {officialYoutubeMode && <HexPlayerControls />}
         <Post low={low} portalOnly={postProbeOff} filmPasses={!concessions.dropFilmPasses} bloomLevels={performanceMode ? concessions.bloomLevels : undefined} />
-        {exhibitsReady && skyReady &&
+        {exhibitsReady && skyReady && realityReady &&
           <IslandFirstPaintGate onReady={() => setIslandPrepared(true)} />}
-        {islandPrepared && shipGpuReleased && !islandVisibleQualityReady &&
-          <IslandVisibleQualityGate onReady={() => setIslandVisibleQualityReady(true)} />}
+        {islandPrepared &&
+          <IslandVisibleQualityGate onPending={() => setIslandVisibleQualityReady(false)} onReady={() => setIslandVisibleQualityReady(true)} />}
       </Suspense>
     </Canvas>
   )

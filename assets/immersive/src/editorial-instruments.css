@@ -236,3 +236,15 @@
 .sd-compact .sd-stage[data-mode=preview] .sd-preview-copy p{font-size:10px!important}
 .sd-compact .sd-stage[data-mode=preview] .sd-play{right:9px!important;bottom:8px!important;min-height:27px;font-size:11px!important;padding:4px 7px}
 @media(prefers-reduced-motion:reduce){.sd-sequence i,.ed-grip-indicator{transition:none!important}}
+
+/* Non-code works receive the same deliberate editorial hierarchy as README. */
+.ed-ref-lead{font-size:27px;line-height:1.4;color:#f2e8ce;margin:20px 0 28px;max-width:36ch}
+.ed-dossier-flow{list-style:none;padding:0;margin:24px 0;border-left:1px solid #91bfbc44}
+.ed-dossier-flow li{padding:8px 0 16px 24px;margin-left:-1px;border-left:2px solid #91bfbc88}
+.ed-read-body h4{font-size:21px;letter-spacing:.02em;margin:32px 0 12px;color:#b9dbcf}
+.ed-read-body>.ed-ref-image{object-fit:contain;background:#080e14;max-height:330px}
+.ed-dossier-section figure{margin:22px 0}.ed-dossier-section img{max-width:100%;height:auto;display:block}.ed-dossier-section figcaption{margin-top:9px;color:#b6c9cb;font-size:16px;line-height:1.5}
+/* Keep audience selection inside the original header on both glass sizes. */
+.sd-head{height:90px;flex-basis:90px;padding-top:8px;padding-bottom:8px}
+.sd-head .sd-title>.sd-eyebrow{display:none}
+.sd-compact .sd-head{height:72px;flex-basis:72px}

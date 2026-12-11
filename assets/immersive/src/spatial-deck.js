@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {file,localWork,projectStage,categories} from './recruiter-catalog.js';
+import {file,localWork,projectStage,categories,orderCatalog} from './recruiter-catalog.js?v=1210-tour3';
 import {documentFor,mountReadme,authorRoles} from './readme-reader.js';
 import {language,say,setLocale} from './deck-locale.js';
-import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-orbit5';
-import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-orbit5';
+import {mountRadialProfile,mountEditorialReadme} from './editorial-instruments.js?v=1210-tour3';
+import {matrixForQuad,pointOnGlass,wheelPixels} from './spatial-projection.js?v=1210-tour3';
 
 // The live WebGL camera projects the original physical glass, not a second
 // camera, 2D canvas, captured screenshot, or independent scene.
@@ -20,9 +20,16 @@ function append(parent,...nodes){for(const n of nodes)if(n)parent.append(n);retu
 function heading(text){return el('div','sd-eyebrow',text);}
 
 export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,focus}){
- const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1210-spatial1',import.meta.url).href;
- document.head.append(style);
- const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1210-orbit5',import.meta.url).href;document.head.append(editorial);
+ // Dynamic CSS used to arrive AFTER setVisible/project had exposed the DOM,
+ // briefly turning the native glass into an unstyled, flat profile page.
+ let stylesReady=false;
+ const style=el('link');style.rel='stylesheet';style.href=new URL('./spatial-deck.css?v=1211-context1',import.meta.url).href;
+ const editorial=el('link');editorial.rel='stylesheet';editorial.href=new URL('./editorial-instruments.css?v=1211-context1',import.meta.url).href;
+ const loaded=link=>new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
+ Promise.all([loaded(style),loaded(editorial)]).then(()=>{stylesReady=true;},()=>{
+  if(!dead)window.parent.postMessage({type:'ORBITA_SPACE_RENDERER_FAILED',reason:'instrument-styles'},location.origin);
+ });
+ document.head.append(style,editorial);
  const root=el('div','hx9-spatial-deck');root.hidden=true;root.setAttribute('aria-label','MENNIVERSE');
  const panels=new Map();
  for(const i of indexes){
@@ -38,6 +45,10 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const left=panels.get(2),main=panels.get(0),right=panels.get(3);
  const head=el('header','sd-head'),title=el('div','sd-title'),name=el('h2'),kind=heading('');
  title.append(kind,name);
+ let audience=catalog[0]?.id==='ripple'?'product':catalog[0]?.id==='heroes-assemble-cinematic'?'editing':'ux';
+ const audienceSelect=el('select','sd-audience');audienceSelect.setAttribute('aria-label','Audience / Góc nhìn');
+ for(const [value,label] of [['ux','UX Creator'],['product','Game Product'],['editing','Video Editor']]){const option=el('option',null,label);option.value=value;audienceSelect.append(option);}audienceSelect.value=audience;
+ audienceSelect.addEventListener('change',()=>{audience=audienceSelect.value;catalog.splice(0,catalog.length,...orderCatalog(catalog,audience));fillSelector();choose(catalog[0].id);});title.prepend(audienceSelect);
  const nav=el('div','sd-nav');let direction=0;const projectIndex=el('span','sd-index-number');
  const relative=d=>{const at=catalog.findIndex(w=>w.id===getWork()?.id);if(catalog.length){direction=Math.sign(d);choose(catalog[(Math.max(at,0)+d+catalog.length)%catalog.length].id);}};
  const prev=btn('‹',()=>relative(-1),'sd-nav-button'),next=btn('›',()=>relative(1),'sd-nav-button');
@@ -45,16 +56,11 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  select.addEventListener('change',()=>choose(select.value));
  const chooser=el('label','sd-catalogue-picker'),chooserLabel=el('span','sd-catalogue-label');chooser.append(projectIndex,chooserLabel,select);nav.append(prev,chooser,next);head.append(title,nav);
  const stage=el('div','sd-stage');stage.tabIndex=0;stage.setAttribute('aria-label','Project preview');
- const foot=el('footer','sd-foot'),count=el('span','sd-count');
- const primary=btn('',primaryAction,'sd-button sd-primary'),details=btn('',()=>setStage(stageMode==='info'?'preview':'info'));
- const original=el('a','sd-button sd-source');original.target='_blank';original.rel='noopener noreferrer';
- const radialState={mode:2,items:{}};let lastRadialWork=null;let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
+ const radialState={mode:0,items:{}};let lastRadialWork=null;let radialControl=null,hovered=null,viewMode='dock',gateState={ready:false,progress:0,requested:false};
  const focusScreen=index=>focus(viewMode===index?(index===0?'all':0):index);
- const me=btn('01',()=>focusScreen(2),'ed-command'),centre=btn('02',()=>focusScreen(0),'ed-command'),read=btn('03',()=>focusScreen(3),'ed-command');
- const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command'),enter=btn('',()=>launch(),'ed-command ed-launch');
+ const lang=btn('VI / EN',()=>setLocale(language()==='en'?'vi':'en'),'ed-command');
  const direct=btn('',()=>primaryAction(),'ed-command');
- const hints=el('span','ed-key-hint');hints.setAttribute('aria-hidden','true');
- const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
+ const sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');nav.append(lang,direct);main.append(head,stage,sequence);
  for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
   if(root.inert)return;
@@ -102,25 +108,31 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   if(e.type==='pointerup'&&Math.abs(dx)>Math.abs(dy)*1.25&&(Math.abs(dx)>threshold||Math.abs(dx)>22&&Math.abs(speed)>.5))relative(dx<0?1:-1);
  }
  for(const t of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(t,endSwipe);
+ // Deliberate horizontal swipes on side-panel headers only; scrolling the
+ // dossier and rotating the profile remain completely independent.
+ let sideSwipe=null;
+ for(const p of [left,right]){
+  p.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('.ed-side-head')||e.target.closest('button,a'))return;sideSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};p.setPointerCapture(e.pointerId);});
+  p.addEventListener('pointerup',e=>{if(!sideSwipe||sideSwipe.id!==e.pointerId)return;const dx=e.clientX-sideSwipe.x,dy=e.clientY-sideSwipe.y;sideSwipe=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)relative(dx<0?1:-1);});
+  p.addEventListener('pointercancel',()=>{sideSwipe=null;});
+ }
+ const physical=e=>{if(visible&&!root.inert&&['previous','next'].includes(e.detail))relative(e.detail==='previous'?-1:1);};
+ window.addEventListener('orbita-project-step',physical);
  stage.addEventListener('wheel',e=>{
   if(stageMode!=='preview'||e.ctrlKey)return;e.preventDefault();const now=performance.now();if(now-wheelTime>180)wheelX=0;wheelTime=now;wheelX+=wheelPixels(e,stage.clientHeight);
   if(Math.abs(wheelX)>=70&&now-lastChange>360){relative(Math.sign(wheelX));wheelX=0;lastChange=now;}
  },{passive:false});
- function paintHint(){const at=typeof viewMode==='number'?viewMode:hovered;hints.textContent=at===2?say('↑↓ NHÓM · ←→ MỤC','↑↓ GROUP · ←→ ITEM'):at===3?say('CUỘN / PGUP PGDN','SCROLL / PGUP PGDN'):stageMode==='preview'?say('VUỐT / CUỘN · SPACE','SWIPE / SCROLL · SPACE'):say('V / BACKSPACE · TRỞ VỀ','V / BACKSPACE · BACK');}
- function paintGate(){
-  enter.textContent=gateState.ready?say('Vào đảo ↗','Enter island ↗'):gateState.requested?say('Đảo ','Island ')+gateState.progress+'% ↗':say('Khám phá đảo ↗','Explore island ↗');
-  enter.disabled=false;enter.title=gateState.ready?'':say('Nhấn một lần để vào khi sẵn sàng','Press once to enter when ready');
-  enter.style.setProperty('--ed-progress',gateState.progress+'%');
- }
+ function paintHint(){stage.setAttribute('aria-description',say('← → đổi dự án · Space mở · 1 / 2 / 3 đổi màn','← → browse · Space open · 1 / 2 / 3 focus display'));}
+
+ function paintGate(){root.dataset.islandReady=String(gateState.ready);root.dataset.islandProgress=String(gateState.progress);}
  function setGate(ready,progress,status){
   gateState={ready,progress:ready?100:Math.max(0,Math.min(99,Math.round(progress||0))),requested:ready||!['awaiting-request','rendering-space'].includes(status)};paintGate();
  }
- function changeView(mode){viewMode=mode;paintInstruments();}
+ function changeView(mode){viewMode=mode;root.dataset.view=String(mode);paintInstruments();}
  function paintInstruments(){
-  me.textContent='01';centre.textContent='02';read.textContent='03';lang.textContent=language()==='en'?'EN':'VI';me.title=say('Hồ sơ · 1','Profile · 1');centre.title=say('Màn chính · 2','Project · 2');read.title='README · 3';lang.title=say('Đổi ngôn ngữ · L','Switch language · L');for(const b of [me,centre,read,lang])b.setAttribute('aria-label',b.title);paintHint();
-  for(const [b,index] of [[me,2],[centre,0],[read,3]])b.setAttribute('aria-pressed',String(viewMode===index));
+  lang.textContent=language()==='en'?'EN':'VI';lang.title=say('Đổi ngôn ngữ · L','Switch language · L');lang.setAttribute('aria-label',lang.title);paintHint();
   for(const b of root.querySelectorAll('[data-editorial-focus]'))b.textContent=viewMode===Number(b.dataset.editorialFocus)?'02 ↗':'⤢';
-  if(work){const inline=work.clip||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
+  if(work){const inline=work.clip||work.embed||work.editing||work.kind==='play'&&safe(work.target);direct.hidden=stageMode==='preview'&&!!inline;direct.textContent=stageMode!=='preview'?say('← Tác phẩm','← Preview'):sourceOf(work)?say('Mở ↗','Open ↗'):say('Tư liệu','Details');}
   paintGate();
  }
 
@@ -138,11 +150,13 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   lastTransforms.clear();projectionMatrices.clear();
  }
  function stopPlayer(){
+  stage.querySelector('.sd-drive-play-hint')?.remove();
   if(!player)return;
   if(player.tagName==='VIDEO'){player.pause();player.removeAttribute('src');player.load();}
   else if(player.tagName==='IFRAME')player.removeAttribute('src');
   player.remove();player=null;
  }
+ function isDrive(w){return !w?.clip&&[w?.embed,w?.editing?.preview].some(u=>typeof u==='string'&&u.includes('https://drive.google.com/'));}
  function sourceOf(w){return safe(w?.source)||safe(w?.target)||safe(w?.showcase);}
  function setStage(mode){
   if(dead||!work)return;
@@ -152,8 +166,9 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function primaryAction(){
   if(!work)return;
+  if(isDrive(work)){setStage(stageMode==='media'?'info':'media');return;}
   if(stageMode==='media'||stageMode==='info'){setStage('preview');return;}
-  if(work.clip||work.editing||work.kind==='play'&&safe(work.target)){setStage('media');return;}
+  if(work.clip||work.embed||work.editing||work.kind==='play'&&safe(work.target)){setStage('media');return;}
   if(sourceOf(work)){window.open(sourceOf(work),'_blank','noopener,noreferrer');return;}
   setStage('info');
  }
@@ -166,24 +181,15 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   select.setAttribute('aria-label',say('Chọn dự án','Choose project'));
   select.value=work.id;
   const i=catalog.findIndex(w=>w.id===work.id)+1;
-  projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');count.textContent=String(i).padStart(2,'0')+' / '+catalog.length;ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
-  primary.textContent=stageMode==='media'||stageMode==='info'?say('← Tổng quan','← Overview'):
-   work.editing?say('▶ Xem trailer','▶ Watch trailer'):work.kind==='play'?say('▶ Chơi thử','▶ Play demo'):work.clip?say('▶ Xem video','▶ Watch video'):sourceOf(work)?say('Mở tư liệu ↗','Open original ↗'):say('Xem hồ sơ','View dossier');
-  primary.hidden=stageMode==='preview'&&!work.clip&&!work.editing&&!sourceOf(work)&&!work.image;
-  details.textContent=stageMode==='info'?say('Đóng hồ sơ','Close dossier'):say('Hồ sơ','Dossier');
-  details.setAttribute('aria-pressed',String(stageMode==='info'));
-  const src=sourceOf(work);
-  original.hidden=!src;
-  if(src){original.href=src;original.textContent=work.kind==='play'?say('Mở game ↗','Open game ↗'):say('Bản gốc ↗','Original ↗');}
-  else original.removeAttribute('href');
+  projectIndex.textContent=String(i).padStart(2,'0');chooserLabel.textContent=say('DỰ ÁN','WORKS');ticks.forEach((t,j)=>{t.dataset.active=String(j===i-1);t.dataset.past=String(j<i-1);});
   for(const p of panels.values())p.style.setProperty('--sd-tone',work.color||'#a5d9c2');
   paintInstruments();
  }
  function fillSelector(){
   select.replaceChildren();
   const groups=new Map();
-  for(const item of catalog){
-   const category=categories()[item.type]||say('Khác','Other');
+  for(const [i,item] of catalog.entries()){
+   const category=i<(audience==='editing'?5:4)?say('Tuyển chọn','Featured'):say('Khám phá tiếp','Explore further');
    if(!groups.has(category)){const g=el('optgroup');g.label=category;groups.set(category,g);select.append(g);}
    const option=el('option',null,item.name);option.value=item.id;groups.get(category).append(option);
   }
@@ -209,12 +215,14 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   if(!safe(url)){failed(say('Không có bản xem công khai.','No public preview available.'));return;}
   const f=el('iframe','sd-player');
   f.title=label;f.referrerPolicy='strict-origin-when-cross-origin';
-  f.allow='fullscreen; gamepad';
+  f.allow='autoplay; fullscreen; gamepad';f.setAttribute('allowfullscreen','');
   if(work.kind==='play')f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock');
   f.src=url;player=f;stage.append(f);
+
  }
  function mediaBody(){
   if(work.kind==='play'){frame(work.target,work.name);return;}
+  if(work.embed&&!work.clip){frame(work.embed,work.name);return;}
   if(work.editing&&!work.clip){frame(work.editing.preview,work.name);return;}
   if(!work.clip){failed(say('Không có video tại chỗ.','No inline video available.'));return;}
   const current=work,video=el('video','sd-player');
@@ -222,7 +230,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    if(current.editing){stopPlayer();stage.replaceChildren();frame(current.editing.preview,current.name);}
    else failed(say('Video chưa phát được. Hãy dùng liên kết gốc hoặc thử lại.','Video could not play. Use the original link or try again.'));
   };
-  video.controls=true;video.playsInline=true;video.preload='metadata';
+  video.controls=true;video.playsInline=true;video.preload='auto';
   video.muted=current.silent===true;video.defaultMuted=current.silent===true;
   if(current.image)video.poster=file(current.image);
   if(current.editing?.codec&&!video.canPlayType('video/mp4; codecs="'+current.editing.codec+'"')){frame(current.editing.preview,current.name);return;}
@@ -235,6 +243,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  function paintStage(){
   if(!work)return;
   stage.replaceChildren();stage.dataset.mode=stageMode;stage.setAttribute('aria-label',say('Trải nghiệm dự án','Project experience'));
+  if(stageMode==='preview'&&isDrive(work)){stageMode='media';stage.dataset.mode='media';paintControls();}
   if(stageMode==='info'){infoBody();return;}
   if(stageMode==='media'){mediaBody();return;}
   const w=localWork(work),s=projectStage(w);
@@ -244,8 +253,8 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   words.append(heading(s.tag),el('h3',null,s.heading||w.name));
   if(w.tagline&&w.tagline!==s.heading)words.append(el('p',null,w.tagline));
   if(notice){const n=el('p','sd-notice',notice);n.setAttribute('role','status');words.append(n);}
-  if(w.clip||w.editing||w.kind==='play'&&safe(w.target)){
-   const go=btn(w.kind==='play'?say('▶ Chơi thử','▶ Play demo'):say('▶ Phát','▶ Play'),()=>setStage('media'),'sd-play');
+  if(w.clip||w.embed||w.editing||w.kind==='play'&&safe(w.target)){
+   const go=btn(w.kind==='play'?say('▶ Chơi thử','▶ Play demo'):say('▶ Click to play','▶ Click to play'),()=>setStage('media'),'sd-play');
    visual.append(go);
   }
   preview.append(visual,words);stage.append(preview);if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const x=direction*32;visual.animate?.([{opacity:.2,transform:'translateX('+x+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'});words.animate?.([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:340,delay:30,easing:'ease-out'});}direction=0;
@@ -266,17 +275,18 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function suspend(){
   if(player?.tagName==='VIDEO')player.pause();
-  else if(player?.tagName==='IFRAME')setStage('preview');
+  else if(player?.tagName==='IFRAME'){revision++;stopPlayer();stageMode='preview';stage.replaceChildren();}
  }
  function setVisible(on,interactive=on){
   root.inert=!interactive;
   if(dead||on===visible)return;
-  visible=on;root.hidden=!on;if(!on){hovered=null;swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');}
+  visible=on;if(!on)root.hidden=true;if(!on){hovered=null;swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');}
   document.body.classList.toggle('spatial-deck-live',on);
   if(!on)suspend();
+  else if(work&&!stage.children.length){paintStage();paintControls();}
  }
  function project(camera,surfaces,width,height){
-  if(!visible||dead||!canvas)return;
+  if(!visible||dead||!canvas||!stylesReady)return;
   const clip=canvas.getBoundingClientRect(),vw=clip.width,vh=clip.height;
   if(!vw||!vh)return;
   setSizes(vw<760||vw/vh<1.05);
@@ -315,7 +325,9 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
    if(lastTransforms.get(i)!==transform){p.style.transform=transform;lastTransforms.set(i,transform);}
    if(p.hidden)p.hidden=false;
   }
+  // Reveal atomically only after CSS and physical-glass transforms exist.
+  root.hidden=false;
  }
  setSizes(false);render();
- return {render,project,setVisible,suspend,relative,changeView,setGate,dispose(){if(dead)return;setVisible(false);dead=true;revision++;window.removeEventListener('keydown',key,true);stopPlayer();root.remove();style.remove();editorial.remove();document.body.classList.remove('spatial-deck-live');}};
+ return {render,project,setVisible,suspend,relative,changeView,setGate,dispose(){if(dead)return;setVisible(false);dead=true;revision++;window.removeEventListener('keydown',key,true);window.removeEventListener('orbita-project-step',physical);stopPlayer();root.remove();style.remove();editorial.remove();document.body.classList.remove('spatial-deck-live');}};
 }

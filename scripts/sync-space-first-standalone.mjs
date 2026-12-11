@@ -16,6 +16,10 @@ const script='<script id="orbita-embedded-map" type="application/json">'
 const rootPath=resolve(root,'index.html')
 const frozenPath=resolve(root,'tests/integration-original-modules.json')
 let html=readFileSync(rootPath,'utf8')
+const shellTag='<script id="orbita-early-entry-runtime">'
+const shellStart=html.indexOf(shellTag),shellEnd=html.indexOf('</script>',shellStart)
+assert(shellStart>=0&&shellEnd>shellStart,'Early cockpit shell missing')
+html=html.slice(0,shellStart+shellTag.length)+'\n'+readFileSync(resolve(root,'source/entry/cockpit-shell.js'),'utf8')+html.slice(shellEnd)
 const begin=html.indexOf(script),end=html.indexOf('</script>',begin+script.length)
 assert(begin>=0&&end>begin,'Missing original production ESM map')
 const original=JSON.parse(html.slice(begin+script.length,end))
@@ -48,8 +52,8 @@ const sourceRoot=resolve(root,'source/src')
 // `ui/loadReport` + `ui/LoadReport` are the report the owner opens with
 // Shift + L. All four are new, and all four are pure enough to be checked
 // without a browser.
-const addedModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
-const rootModules=['scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
+const addedModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp']
+const rootModules=['scene/SpatialGlass','scene/EditorialDossier','scene/StationConsoles','scene/PanelText','scene/IslandMiniature','scene/cinema/seatLayout','scene/cinema/ambientFilm','scene/cinema/seats','scene/cinema/pickList','scene/cinema/Architecture','scene/cinema/screenPlan','ui/panelKeys','ui/loadReport','ui/LoadReport','ui/LiveApp','App','ui/Overlay','scene/Sky','scene/Experience','content','reality/tracks','reality/kit','scene/Player','scene/Cinema','layout','scene/Station','scene/Label','scene/Rubik','scene/FohStation','scene/VngGallery','scene/Robot','scene/ApexShowcase','scene/RagnarokShowcase','scene/Beacon','scene/Platform','scene/Products','scene/Exhibits','scene/ShowcaseWarmup']
 const allowed=new Set(rootModules.map(x=>'orbita/'+x))
 const added=new Set(addedModules.map(x=>'orbita/'+x))
 assert(original['orbita/main'],'Original entry module missing')
@@ -180,7 +184,7 @@ if(legacyShip){
   for(const key of authoredShipModules){
     const spec=existingShipMap[key]
     const local=authoredFiles[key]
-    const actualLocal=local && (spec===local || (key==='ship/exhibition' && spec?.match(/^\.\/src\/exhibition\.js\?deck=\d+$/)))
+    const actualLocal=local && (spec===local || (key==='ship/exhibition' && spec?.match(/^\.\/src\/exhibition\.js\?deck=\d+(?:-[a-z0-9]+)?$/)))
     assert(spec?.startsWith('data:text/javascript;base64,') ||
       (actualLocal && existsSync(resolve(dirname(shipPath),local))),
       'Authored cockpit module missing '+key)

@@ -62,7 +62,7 @@ try {
 
   // ── the specific bug: a film that has not decoded yet ──────────────────────
   const waiting = plan({ filmIndex: 0, filmSrc: true, filmReady: false })
-  assert.equal(waiting.mode, 'reel', 'phim chưa có khung hình thì cuộn phim nền vẫn phải chạy')
+  assert.equal(waiting.mode, 'loading', 'phim chưa có khung hình phải hiện trạng thái thật, không phát phim giả')
   const playing = plan({ filmIndex: 0, filmSrc: true, filmReady: true })
   assert.equal(playing.mode, 'film', 'phim có khung hình rồi thì nhường màn hình cho nó')
   assert.equal(playing.redraw, false, 'khi phim đang chiếu thì không vẽ đè canvas')
@@ -80,7 +80,7 @@ try {
   assert.equal(far.redraw, false)
   assert.equal(plan({ facing: false, near: false, filmIndex: 0, filmSrc: true, filmReady: true }).mode, 'film',
     'phim đang chiếu thì vẫn là phim, kể cả khi đứng xa')
-  assert.ok(SCREEN_INTERVAL.lobby > SCREEN_INTERVAL.reel, 'danh sách tĩnh phải rẻ hơn cuộn phim nền')
+  assert.ok(SCREEN_INTERVAL.lobby > SCREEN_INTERVAL.chooser, 'danh sách tĩnh phải rẻ hơn cuộn phim nền')
 
   // ── the chooser follows the crosshair ─────────────────────────────────────
   const chooser = plan({ seated: true, chooser: true, filmIndex: null })
@@ -101,7 +101,7 @@ try {
 
   // ── the room is wired to the rule ─────────────────────────────────────────
   const cinema = readFileSync('source/src/scene/Cinema.tsx', 'utf8')
-  assert.match(cinema, /import \{ screenPlan \} from '\.\/cinema\/screenPlan'/,
+  assert.match(cinema, /import \{ screenPlan, projectorAction \} from '\.\/cinema\/screenPlan'/,
     'Cinema.tsx phải hỏi screenPlan ai sở hữu màn hình')
   assert.match(cinema, /const plan = screenPlan\(\{/, 'phải có đúng một chỗ quyết định mỗi khung hình')
   assert.doesNotMatch(cinema, /else if \(projectFilm === null && isFacing\(/,
@@ -110,18 +110,12 @@ try {
   // that can never run, or a list with the wrong words, both count as nothing.
   assert.match(cinema, /facing: isFacing\(state\.camera, ex\.x, ex\.z\)/,
     'trạng thái "đang quay vào phòng" phải được đo thật, không được thay bằng true')
-  assert.match(cinema, /near: Math\.hypot\(state\.camera\.position\.x - ex\.x, state\.camera\.position\.z - ex\.z\) < CINEMA_READABLE_RANGE/,
-    'phải đo khoảng cách thật, nếu không thì màn hình bị vẽ cả khi đứng tận đầu đảo')
-  // The list is now built from spatial meshes and selectable text instead of
-  // painted onto the film canvas. It must retain the same six films and guide.
-  assert.match(cinema, /projectFilm === null && inside && <group/,
-    'khi chưa có phim, bảng chọn 3D phải ở trong phòng')
-  assert.match(cinema, /SÁU PHIM ĐANG CHIẾU/)
-  assert.match(cinema, /CHẠM VÀO MỘT GHẾ ĐỂ NGỒI/)
-  assert.match(cinema, /PROJECT_FILMS\.map\(\(filmEntry, i\)/)
-  assert.match(cinema, /tileRect\(i, PROJECT_FILMS.length\)/,
-    'thẻ 3D và raycast chọn phim phải dùng cùng tọa độ')
-  assert.match(cinema, /aimRow.current !== row/)
+  assert.match(cinema, /near: cinemaDistance < CINEMA_READABLE_RANGE/)
+  assert.match(cinema, /const cinemaDistance = Math.hypot\(state.camera.position.x-ex.x,state.camera.position.z-ex.z\)/)
+  assert.match(cinema, /drawPickList\(ctx,/,'real poster programme is on the projector')
+  assert.match(cinema, /aimRow.current = row/)
+  assert.doesNotMatch(cinema,/ambientFilm|film\(ctx,/,'No generated movie remains in the runtime')
+  assert.match(cinema,/screenKey !== st.screenKey/,'Unchanged programme does not repaint at 26fps')
   assert.match(cinema, /export const useFilmFrame = create<\{ ready: boolean \}>/,
     'phải có nơi ghi lại "phim đã có khung hình đầu chưa"')
   assert.match(cinema, /video\.addEventListener\('loadeddata', frame\)/,
@@ -135,7 +129,7 @@ try {
   const picker = readFileSync('source/src/scene/cinema/pickList.ts', 'utf8')
   assert.match(picker, /headline\?: string/, 'drawPickList phải nhận được tiêu đề khác')
   assert.match(picker, /footer\?: string/, 'drawPickList phải nhận được dòng chân khác')
-  assert.match(picker, /ctx\.fillText\(headline, 76, 102\)/, 'tiêu đề phải thật sự được vẽ')
+  assert.match(picker, /ctx\.fillText\(headline, 76, 94\)/, 'tiêu đề phải thật sự được vẽ')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }
