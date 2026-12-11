@@ -304,9 +304,9 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
   useEffect(() => {
     if (index === null || phase !== 'idle' || (PROJECT_FILMS[index].src && !forceEmbed && !awaitPlay)) return
     const film = PROJECT_FILMS[index]
-    // Selection is not playback. Both local and Drive films get the same
-    // explicit, accessible action on the physical projector surface.
-    if(awaitPlay){
+    // Native films use an explicit action. Drive renders its original player
+    // immediately: the only Play for that source belongs to the provider.
+    if(awaitPlay && film.src && !forceEmbed){
       layer.replaceChildren();layer.style.pointerEvents='auto';layer.style.background='#07121e'
       const card=document.createElement('div')
       card.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:40px;box-sizing:border-box;color:white;background:linear-gradient(#07121ecc,#07121ef5);font:28px "Be Vietnam Pro",sans-serif;text-align:center'
@@ -345,10 +345,6 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
     layer.style.pointerEvents = 'auto'
     layer.style.background = film.featured ? '#000' : ''
     layer.appendChild(frame)
-    const driveHint=document.createElement('div')
-    driveHint.textContent=cinemaLang('CLICK TO PLAY · Bấm ▶ trong trình phát Drive để bắt đầu','CLICK TO PLAY · Press ▶ in the Drive player to start')
-    driveHint.style.cssText='position:absolute;top:18px;left:18px;right:240px;padding:10px 18px;background:#07121ef2;color:#e6fff7;font:22px "Be Vietnam Pro",sans-serif;text-align:left;pointer-events:none;z-index:2'
-    if(frame instanceof HTMLIFrameElement)layer.append(driveHint)
     const nextButton = document.createElement('button')
     nextButton.textContent = film.featured ? cinemaLang('Trở lại','Back') : cinemaLang('Phim tiếp','Next film')
     const controlStyle = 'position:absolute;right:12px;z-index:2;padding:10px 12px;color:white;background:#171f2d;border:1px solid #899aa9;border-radius:6px;cursor:pointer;font:600 21px "Be Vietnam Pro",sans-serif'
@@ -370,7 +366,7 @@ function CinemaVideo({ index, onClose, onNext, forceEmbed, awaitPlay=false, onPl
     gl.domElement.parentElement?.appendChild(layer)
     projectLayer(false)
     return () => {
-      original.remove();driveHint.remove()
+      original.remove()
       if (frame instanceof HTMLVideoElement) { frame.onended = null; frame.pause(); frame.removeAttribute('src'); frame.load() }
       nextButton.remove(); frame.remove(); layer.remove()
     }
@@ -476,9 +472,9 @@ export const seatSit = (id: number = DEFAULT_SEAT) => {
   player.pitch = seat.pitch
   seatBlend.t = 0
   useSeat.setState({ seated: true, chooser: current.seated ? current.chooser : true, seat: seat.id })
-  // The whole session keeps one pointer story from here on: aiming with the
-  // crosshair, keys 1-6 for the list. Nothing hands the cursor back, so the
-  // seat can never end with a pointer that cannot press a row.
+  // Crosshair owns the programme; provider playback intentionally releases
+  // the cursor for its original controls. Returning to the programme reacquires
+  // the canvas, with unlocked drag-look available if the browser declines.
   st.setFree(false)
   st.setPaused(false)
   if (st.panel) st.openPanel(null)
@@ -519,7 +515,7 @@ export const seatStand = () => {
   // brings the lock back.
   window.setTimeout(() => {
     const s2 = useStore.getState()
-    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch) s2.setPaused(true)
+    if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch && !s2.freeMouse && s2.liveApp==null && !useSeat.getState().seated) s2.setPaused(true)
   }, 750)
   toast('Đứng dậy · đi tiếp', 2400)
 }
@@ -664,13 +660,13 @@ export function Cinema() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const advanceFilm = useCallback(() => {setProjectFilm(null);setPendingFilm(projectFilm === null ? 0 : (projectFilm+1)%PROJECT_FILMS.length)}, [projectFilm])
+  const advanceFilm = useCallback(() => {const i=projectFilm === null ? 0 : (projectFilm+1)%PROJECT_FILMS.length;setProjectFilm(PROJECT_FILMS[i].src?null:i);setPendingFilm(PROJECT_FILMS[i].src?i:null)}, [projectFilm])
   const pickFilm = useCallback((index: number) => {
     aimRow.current = -1
     useSeat.setState({ chooser: false })
     setEmbedFailed(false)
-    setProjectFilm(null)
-    setPendingFilm(index)
+    setProjectFilm(PROJECT_FILMS[index].src?null:index)
+    setPendingFilm(PROJECT_FILMS[index].src?index:null)
   }, [])
   const startFilm=useCallback(()=>{if(pendingFilm===null)return;audio.prepare();setProjectFilm(pendingFilm);setPendingFilm(null)},[pendingFilm])
   // Number keys reach the seat without aiming: the crosshair stays where the

@@ -61,7 +61,6 @@ export function createReadingView(camera,screens,dockPosition,dockLook){
    else if(d==='dock'){pair=null;setMode('dock');}
  };
  const key=e=>{
-  if(document.documentElement.hasAttribute('data-cabin-tour'))return;
   // A project dialog consumes Escape before the untouched flight controls.
   if(document.querySelector('dialog[open]'))return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select')||!ready||warping)return;

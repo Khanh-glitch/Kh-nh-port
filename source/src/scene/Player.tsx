@@ -26,7 +26,7 @@ export function requestLock() {
 function checkLockLater() {
   window.setTimeout(() => {
     const st = useStore.getState()
-    if (st.phase !== 'playing' || st.panel) return
+    if (st.phase !== 'playing' || st.panel || st.liveApp != null) return
     if (useSeat.getState().seated) return
     // Phones have no pointer lock, and the free-cursor fallback is gone from
     // the desktop entirely: a cursor that can walk but cannot aim is the state
@@ -152,7 +152,10 @@ export function Player() {
       player.pitch = THREE.MathUtils.clamp(player.pitch - dy * k, -1.5, 1.5)
     }
 
+    const resetInput = () => { dragging=false; moved=0; for(const k of Object.keys(keys)) keys[k]=false }
+    const canLook = () => { const s=st.getState(); return s.phase==='playing'&&!s.paused&&!s.panel&&s.liveApp==null&&useOrbVisit.getState().mode==='out' }
     const onLockChange = () => {
+      resetInput()
       const locked = document.pointerLockElement === el
       const s = st.getState()
       s.setLocked(locked)
@@ -169,27 +172,27 @@ export function Player() {
         s.setPaused(false)
         return
       }
-      if (s.touch) {
+      if (s.touch || s.freeMouse || s.panel || s.liveApp != null) {
         s.setPaused(false)
         return
       }
       s.setPaused(true)
     }
     const onMouseMove = (e: MouseEvent) => {
-      if (document.pointerLockElement === el) look(e.movementX, e.movementY)
+      if (document.pointerLockElement === el && canLook()) look(e.movementX, e.movementY)
     }
     const onPointerMove = (e: PointerEvent) => {
       // A phone running an app owns the cursor: no orbit drag, no raycast hover.
       if (useStore.getState().liveApp != null) return
       const r = el.getBoundingClientRect()
       pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
-      if (dragging) {
+      if (dragging && document.pointerLockElement !== el) {
         const dx = e.clientX - lx
         const dy = e.clientY - ly
         lx = e.clientX
         ly = e.clientY
         moved += Math.abs(dx) + Math.abs(dy)
-        look(dx, dy, true)
+        if(canLook())look(dx, dy, true)
       }
     }
     const onDown = (e: PointerEvent) => {
@@ -211,10 +214,11 @@ export function Player() {
         /* ignore */
       }
     }
-    const onUp = () => {
-      if (useStore.getState().liveApp != null) return
-      if (dragging && moved < 8) activate('click', pick(true))
-      dragging = false
+    const onUp = (e: PointerEvent) => {
+      const wasDragging=dragging; dragging=false
+      const s=st.getState()
+      if(e.type==='pointercancel'||s.phase!=='playing'||s.paused||s.liveApp!=null)return
+      if (wasDragging && moved < 8) activate('click', pick(true))
     }
     const onKey = (e: KeyboardEvent, down: boolean) => {
       const t = e.target as HTMLElement | null
@@ -308,9 +312,8 @@ export function Player() {
     }
     const kd = (e: KeyboardEvent) => onKey(e, true)
     const ku = (e: KeyboardEvent) => onKey(e, false)
-    const blur = () => {
-      for (const k of Object.keys(keys)) keys[k] = false
-    }
+    const blur = resetInput
+    const unsubscribe=st.subscribe((s,previous)=>{if(s.panel!==previous.panel||s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
     document.addEventListener('pointerlockchange', onLockChange)
     document.addEventListener('pointerlockerror', onLockError)
     document.addEventListener('mousemove', onMouseMove)
@@ -332,6 +335,7 @@ export function Player() {
       window.removeEventListener('keydown', kd)
       window.removeEventListener('keyup', ku)
       window.removeEventListener('blur', blur)
+      unsubscribe()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl])
@@ -370,7 +374,7 @@ export function Player() {
     // A seated visitor does not walk. The seat is a fixed point in the room;
     // only the view turns.
     const seated = useSeat.getState().seated
-    const canMove = !s.paused && !trans.active && !seated
+    const canMove = !s.paused && !s.panel && s.liveApp==null && !trans.active && !seated
     let fx = 0
     let fz = 0
     if (canMove) {
@@ -378,7 +382,7 @@ export function Player() {
       fx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + input.moveX
       if (keys.ArrowLeft) player.yaw += dt * 1.8
       if (keys.ArrowRight) player.yaw -= dt * 1.8
-    } else if (seated) {
+    } else if (seated && !s.paused && !s.panel && s.liveApp==null) {
       // Sitting still turns the head: the visitor can look around the room
       // without leaving the seat, and the film stays where he put it.
       if (keys.ArrowLeft) player.yaw += dt * 1.6

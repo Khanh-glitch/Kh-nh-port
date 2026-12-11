@@ -49,7 +49,7 @@ export function IslandMiniature() {
    lastScan.current=clock.elapsedTime
    const live=new Set<Renderable>()
    const visit=(object:THREE.Object3D)=>{
-    if(object===root||object.userData.islandMiniature)return
+    if(object===root||object.userData.islandMiniature||object.userData.miniatureExclude)return
     if((object as THREE.Mesh).isMesh || (object as THREE.Points).isPoints || (object as THREE.Line).isLine || (object as THREE.Sprite).isSprite){
      const mesh=object as Renderable;live.add(mesh)
      if(!copies.current.has(mesh)){

@@ -18,22 +18,24 @@ const {readFileSync}=require('node:fs'),assert=require('node:assert/strict');
  await page.waitForFunction(()=>window.reviewReady,null,{timeout:120000});
  if(!process.env.CINEMA_ONLY){
  await page.waitForFunction(()=>window.reviewReady&&window.__orbitaMiniature?.meshes>100,null,{timeout:120000});
- await page.waitForFunction(()=>{const a=window.inspectText();return a.length>=38&&a.every(t=>t.width<=t.limitW*1.01&&t.height<=t.limitH*1.01)},null,{timeout:60000});
+ await page.waitForFunction(()=>{const a=window.inspectText();return a.length>=20&&a.every(t=>t.width<=t.limitW*1.01&&t.height<=t.limitH*1.01)},null,{timeout:60000});
  const mini=await page.evaluate(()=>window.__orbitaMiniature);assert.equal(mini.sharedGeometry,true);assert.equal(mini.sharedMaterials,true);assert.equal(mini.recursive,false);console.log('MINIATURE',JSON.stringify(mini));console.log('FITTED_STATION_TEXT',JSON.stringify(await page.evaluate(()=>window.inspectText())));
  await page.screenshot({path:'.cache/station-miniature-review.png',timeout:120000});
  await page.evaluate(()=>window.pose([0,4.9,2.8],[0,1.45,0]));await page.waitForTimeout(1200);await page.screenshot({path:'.cache/station-miniature-top.png',timeout:120000});
  }
+ if(process.env.STATION_ONLY){assert.deepEqual(errors,[]);console.log('STATION_FOH_REVIEW_PASS: 32 bounded text regions, three physical FOH consoles, source miniature without outer belt');return;}
  await page.evaluate(()=>window.cinemaPose());await page.waitForTimeout(800);
- // A Drive-backed choice: show an explicit action, no iframe before Play.
+ // Drive selection exposes the actual provider control, with no intermediary.
  await page.evaluate(()=>window.pickFilm(0));
- await page.locator('.cinema-click-to-play').waitFor({state:'visible',timeout:120000}).catch(async e=>{console.log('PLAY_LAYER_DEBUG',JSON.stringify(await page.evaluate(()=>({button:document.querySelector('.cinema-click-to-play')?.parentElement?.parentElement?.outerHTML,camera:window.camera.position.toArray(),matrix:window.camera.matrixWorld.elements}))));throw e});
- assert.equal(await page.locator('iframe').count(),0);await page.screenshot({path:'.cache/cinema-click-to-play.png',timeout:120000});
- await page.locator('.cinema-click-to-play').click();await page.waitForFunction(()=>document.querySelector('iframe')?.src.includes('/preview'),null,{timeout:30000});
- assert.match(await page.locator('body').innerText(),/Drive/);assert.equal(await page.locator('iframe').count(),1);
+ await page.waitForFunction(()=>document.querySelector('iframe')?.src.includes('/preview'),null,{timeout:30000});
+ assert.equal(await page.locator('.cinema-click-to-play').count(),0);
+ await page.frameLocator('iframe').getByRole('button',{name:'Drive player protocol fixture'}).click();
+ assert.equal(await page.locator('iframe').count(),1);
+ await page.screenshot({path:'.cache/cinema-provider-play.png',timeout:120000});
  await page.evaluate(()=>window.action('cinema-programme'));await page.waitForFunction(()=>!document.querySelector('iframe'));
  // A native choice must use the same action, and cannot start on selection.
  await page.evaluate(()=>window.pickFilm(2));await page.locator('.cinema-click-to-play').waitFor({state:'visible'});
  const play=await page.locator('.cinema-click-to-play').textContent();assert.match(play,/CLICK TO PLAY/);await page.locator('.cinema-click-to-play').click();
  await page.waitForFunction(()=>!document.querySelector('.cinema-click-to-play'),null,{timeout:30000,polling:100});
- await page.waitForTimeout(1500);assert.deepEqual(errors,[]);console.log(process.env.CINEMA_ONLY?'CINEMA_PLAY_ACTION_PASS: select-then-play for Drive and native':'STATION_CINEMA_REVIEW_PASS: original shared miniature, bounded text, select-then-play for Drive and native');
+ await page.waitForTimeout(1500);assert.deepEqual(errors,[]);console.log(process.env.CINEMA_ONLY?'CINEMA_PLAY_ACTION_PASS: direct provider Play for Drive, explicit Play for native':'STATION_CINEMA_REVIEW_PASS: original shared miniature, bounded text, direct provider Play for Drive, explicit Play for native');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

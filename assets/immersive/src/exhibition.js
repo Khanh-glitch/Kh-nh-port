@@ -18,7 +18,7 @@ import { createPortfolioSurface } from 'ship/lite-portfolio';
 import { makeCatalog,opening } from './recruiter-catalog.js?v=1210-tour3';
 import { createDeckPainter } from './recruiter-paint.js';
 import { createDeckUI } from './recruiter-ui.js?v=1210-tour3';
-import { createSpatialDeck } from './spatial-deck.js?v=1210-entry7';
+import { createSpatialDeck } from './spatial-deck.js?v=1210-instrument4';
 
 // Small canvas-2D toolkit shared by every display in the triad.
 const C = {
@@ -2491,8 +2491,10 @@ export function createExhibition(renderer) {
     if(spatialRecruiter){
       if(warp){spatial?.setVisible(false);return;}
       spatial?.project(camera,surfaces,width,height);
-      if(introCompleted&&!spatialFramed&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
+      if(introCompleted&&!spatialFramed&&!document.documentElement.dataset.cabinTour&&surfaces.has(0)&&surfaces.has(2)&&surfaces.has(3)){
         spatialFramed=true;
+        // Defer only the automatic zoom while the physical guide is open.
+        // Every project control and manual screen-focus action stays enabled.
         // First impression is the readable exhibition, without a required E press.
         // Retain the original optical pose and damping; small screens lead with 02.
         window.dispatchEvent(new CustomEvent('orbita-screen-focus-request',{detail:width<900||width/Math.max(1,height)<1.12?0:'all'}));

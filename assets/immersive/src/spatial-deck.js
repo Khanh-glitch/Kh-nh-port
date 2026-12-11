@@ -68,7 +68,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  const instruments=el('div','ed-view-switch'),sequence=el('div','sd-sequence'),ticks=catalog.map((w,i)=>{const tick=el('i');tick.dataset.index=String(i);sequence.append(tick);return tick;});sequence.setAttribute('aria-hidden','true');instruments.append(me,centre,read);foot.append(instruments,lang,count,hints,direct,enter);main.append(head,stage,sequence,foot);
  for(const [i,p] of panels){p.addEventListener('pointerenter',()=>{hovered=i;paintHint();});p.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;paintHint();});}
  function key(event){
-  if(root.inert||document.documentElement.hasAttribute('data-cabin-tour'))return;
+  if(root.inert)return;
   if(!visible||dead||event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]')||event.target?.isContentEditable||event.target?.closest?.('input,textarea,select,video,iframe,[contenteditable=true]'))return;
   const target=event.target?.closest?.('.hx9-spatial-panel'),at=typeof viewMode==='number'?viewMode:target?Number(target.dataset.screen):hovered,code=event.code;
   let handled=true;
@@ -165,6 +165,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   else if(player.tagName==='IFRAME')player.removeAttribute('src');
   player.remove();player=null;
  }
+ function isDrive(w){return !w?.clip&&[w?.embed,w?.editing?.preview].some(u=>typeof u==='string'&&u.includes('https://drive.google.com/'));}
  function sourceOf(w){return safe(w?.source)||safe(w?.target)||safe(w?.showcase);}
  function setStage(mode){
   if(dead||!work)return;
@@ -174,6 +175,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function primaryAction(){
   if(!work)return;
+  if(isDrive(work)){setStage(stageMode==='media'?'info':'media');return;}
   if(stageMode==='media'||stageMode==='info'){setStage('preview');return;}
   if(work.clip||work.embed||work.editing||work.kind==='play'&&safe(work.target)){setStage('media');return;}
   if(sourceOf(work)){window.open(sourceOf(work),'_blank','noopener,noreferrer');return;}
@@ -234,7 +236,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   f.allow='autoplay; fullscreen; gamepad';f.setAttribute('allowfullscreen','');
   if(work.kind==='play')f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock');
   f.src=url;player=f;stage.append(f);
-  if(url.includes('drive.google.com')){const hint=el('div','sd-drive-play-hint',say('CLICK TO PLAY · Bấm ▶ trong trình phát Drive','CLICK TO PLAY · Press ▶ in the Drive player'));hint.style.cssText='position:absolute;top:8px;left:8px;max-width:75%;padding:8px 12px;color:#f1fff8;background:#071522eb;font:600 13px "Be Vietnam Pro",sans-serif;pointer-events:none;z-index:2';stage.append(hint);}
+
  }
  function mediaBody(){
   if(work.kind==='play'){frame(work.target,work.name);return;}
@@ -259,6 +261,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  function paintStage(){
   if(!work)return;
   stage.replaceChildren();stage.dataset.mode=stageMode;stage.setAttribute('aria-label',say('Trải nghiệm dự án','Project experience'));
+  if(stageMode==='preview'&&isDrive(work)){stageMode='media';stage.dataset.mode='media';paintControls();}
   if(stageMode==='info'){infoBody();return;}
   if(stageMode==='media'){mediaBody();return;}
   const w=localWork(work),s=projectStage(w);
@@ -290,7 +293,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
  }
  function suspend(){
   if(player?.tagName==='VIDEO')player.pause();
-  else if(player?.tagName==='IFRAME')setStage('preview');
+  else if(player?.tagName==='IFRAME'){revision++;stopPlayer();stageMode='preview';stage.replaceChildren();}
  }
  function setVisible(on,interactive=on){
   root.inert=!interactive;
@@ -298,6 +301,7 @@ export function createSpatialDeck({catalog,getWork,choose,canvas,person,launch,f
   visible=on;if(!on)root.hidden=true;if(!on){hovered=null;swipe=null;delete stage.dataset.gesturing;stage.style.removeProperty('--sd-drag-x');stage.style.removeProperty('--sd-drag-glow');}
   document.body.classList.toggle('spatial-deck-live',on);
   if(!on)suspend();
+  else if(work&&!stage.children.length){paintStage();paintControls();}
  }
  function project(camera,surfaces,width,height){
   if(!visible||dead||!canvas||!stylesReady)return;

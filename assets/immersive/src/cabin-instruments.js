@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Text} from 'ship/spatialText';
-import {createCabinTour} from './cabin-tour.js?v=1210-tour3';
+import {createCabinTour} from './cabin-tour.js?v=1210-instrument4';
 
 // Audited against dashboard.glb node associations (not anonymous traversal
 // order): these are the existing orange key caps below each original screen.
@@ -54,7 +54,7 @@ export function installCabinInstruments(gltf){
  window.addEventListener('message',receive);
  if(window.__orbitaCabinReadiness)receive({source:parent,origin:location.origin,data:window.__orbitaCabinReadiness});
  const tour=createCabinTour(gltf.scene,keys,strip);
- return {keys,frameTour:(camera,w,h,complete)=>tour.frame(camera,w,h,complete),get touring(){return tour.active;},hover(mesh){hovered=mesh;},update(time,reduced=false){
+ return {keys,frameTour:(camera,w,h,complete)=>tour.frame(camera,w,h,complete),tourClick:(event,camera,canvas)=>tour.click(event,camera,canvas),get touring(){return tour.active;},hover(mesh){hovered=mesh;},update(time,reduced=false){
   if(fill){fill.matrixAutoUpdate=true;fill.matrixWorldAutoUpdate=true;fill.updateMatrixWorld(true);}
   for(const s of states){s.halo.matrixAutoUpdate=true;s.halo.matrixWorldAutoUpdate=true;const over=s.mesh===hovered,active=s.action===focused,help=guided.includes(s.action);
    const pulse=help && !reduced ? .5+.5*Math.sin(time*.006) : 1;

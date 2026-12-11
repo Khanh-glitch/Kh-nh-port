@@ -111,11 +111,12 @@ const SKY_FRAG = /* glsl */ `
 precision highp float;
 varying vec3 vDir;
 uniform samplerCube uSky;
+uniform float uGuideGain;
 void main(){
   vec3 c = textureCube(uSky, normalize(vDir)).rgb;
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   c += (n - 0.5) / 255.0;
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(c*uGuideGain, 1.0);
 }
 `;
 const STAR_VERT = /* glsl */ `
@@ -454,7 +455,7 @@ export default function SpaceScene() {
         const skyMesh = new THREE.Mesh(track(new THREE.SphereGeometry(3000, 48, 32)), track(new THREE.ShaderMaterial({
             vertexShader: DIR_VERT,
             fragmentShader: SKY_FRAG,
-            uniforms: { uSky: { value: cubeRT.texture } },
+            uniforms: { uSky: { value: cubeRT.texture },uGuideGain:{value:1} },
             side: THREE.DoubleSide,
             depthTest: false,
             depthWrite: false,
@@ -914,7 +915,8 @@ export default function SpaceScene() {
         const screenRaycaster = new THREE.Raycaster(), screenPointer = new THREE.Vector2();
         screenRaycaster.layers.set(1);
         const onScreenClick = event => {
-            if (!introCompleted || event.button !== 0 || cabinInstruments?.touring) return;
+            if (!introCompleted || event.button !== 0) return;
+            if(cabinInstruments?.tourClick(event,camera,renderer.domElement))return;
             const rect=renderer.domElement.getBoundingClientRect();
             screenPointer.set((event.clientX-rect.left)/rect.width*2-1, 1-(event.clientY-rect.top)/rect.height*2);
             screenRaycaster.setFromCamera(screenPointer,camera);
@@ -1141,6 +1143,14 @@ export default function SpaceScene() {
             pivot.worldToLocal(camObj);
             try {
                 camera.updateMatrixWorld();
+                // Focus actual architecture lighting, never place a black
+                // sheet over the screen or touch project/video visibility.
+                const guideGain=cabinInstruments?.touring?.42:1;
+                for(const light of cockpitRoot.children.filter(o=>o.isLight&&introCompleted)){
+                    light.userData.guideBaseIntensity??=light.intensity;
+                    light.intensity=light.userData.guideBaseIntensity*guideGain;
+                }
+                skyMesh.material.uniforms.uGuideGain.value=cabinInstruments?.touring?.3:1;
                 displays.frameGuide(camera,size.w,size.h);
                 cabinInstruments?.frameTour(camera,size.w,size.h,introCompleted);
                 renderer.render(scene, camera);

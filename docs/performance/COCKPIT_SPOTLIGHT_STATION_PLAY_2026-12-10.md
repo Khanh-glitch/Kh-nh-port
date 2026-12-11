@@ -1,60 +1,65 @@
-# Spotlight từng phím · Trụ sở · Đảo mini · Click to play
+# Cockpit: hướng dẫn 3 nhóm · HQ theo FOH · Play của Drive
 
-Bản này thay cách hướng dẫn dạng plate cố định trong báo cáo `CABIN_CONTROLS_AND_ROLE_LINKS_2026-12-10.md`. Chưa merge/deploy.
+Revision ngày 10/12/2026, thay thế thiết kế 15 bước đã bị người dùng từ chối. Chưa merge/deploy. Kết quả cũ của hướng dẫn 15 bước **không** được dùng làm bằng chứng cho bản này.
 
-## 1. Hướng dẫn từng nút
+## Sáu chỉnh sửa
 
-- Luồng **15 bước**: 14 phím GLB thật và thanh tiến độ đảo. Mỗi phím có giải thích riêng, kể cả các phím tắt lặp lại dưới màn trái/phải.
-- Bốn mặt phẳng 3D làm tối xung quanh một khoảng hở bám theo đúng phím đang giải thích. Chỉ phím đó lộ sáng; không bật sáng tất cả các keycap liên tục.
-- Chú giải là Troika text/geometry 3D, có đường nối tới phím. Khung thay vị trí theo từng phím, lật trên/dưới và giới hạn trong viewport.
-- **Quay lại / Tiếp / Bỏ qua**, `Esc` bỏ qua, `H` xem lại. Không có hẹn giờ tự chuyển bước. Native controls có nhãn hỗ trợ đọc màn hình và vòng Tab nội bộ; lời giải thích được thông báo qua live region.
-- Trong hướng dẫn, tạm ẩn lớp DOM nội dung màn hình để nó không vẽ đè lên lời giải thích WebGL. Đóng hướng dẫn khôi phục nguyên trạng; không điều hướng qua portfolio 2D.
-- Đã xử lý transform động sau bước tối ưu GLB đóng băng matrix; không để backing/viền trở thành mặt phẳng phủ kín màn hình. Cập nhật bố trí ngay khi đổi bước, không chỉ chờ GPU frame tiếp theo.
-- Nhãn tải đảo rút thành **`ĐẢO · 47%`**, lúc hoàn tất **`ĐẢO · 100%`** màu xanh ngọc, có khoảng thở dưới thanh vàng. Con số vẫn nhận từ trạng thái chuẩn bị thật.
+### 1–3. Hướng dẫn ngắn, nằm trong cockpit, không khóa dự án
 
-## 2. Chữ ở trụ sở
+- Ba nhóm: **ba màn hình**, **duyệt/xem tác phẩm**, **khám phá đảo**. Không giải thích riêng 14 phím lặp lại.
+- Một thiết bị 3D có vỏ, viền, mặt chìm, chữ Troika và ba keycap raycast thật. Neo vào thanh điều khiển của cockpit; dùng perspective/depth test của cảnh. Không có mặt phẳng đen phủ viewport, canvas lời nhắc hay CSS ẩn màn dự án.
+- Dùng ánh sáng cockpit và gain shader bầu trời để giảm sáng môi trường; mặt guide/chữ tự sáng. Không giảm DPR, texture, chất lượng video hay render resolution.
+- Bỏ guard chặn thao tác dự án trong lúc hướng dẫn. Browser đã chọn RIPPLE trên màn thật trong khi guide vẫn mở.
+- Chỉ hoãn **auto-zoom lần đầu** trong lúc guide mở để nó không chạy ra khỏi khung nhìn khi app tự đưa camera tới màn 02. Manual focus/keyboard và nội dung vẫn hoạt động. Vì guide là vật thể trong cảnh, người xem chủ động nhìn sang màn khác có thể nhìn ra ngoài guide; không biến nó thành HUD bám camera.
+- Nút 3D Quay lại / Tiếp / Bỏ qua; `H` xem lại, `N` bước tiếp, `Esc` kết thúc. Có nav/live region ẩn thị giác cho công nghệ hỗ trợ. Trạng thái phiên mới `menniverse-cabin-instrument-v4`.
+- Readiness giữ số thật `ĐẢO · N%`, đủ 100% chuyển xanh ngọc.
 
-- `PanelText` đo **blockBounds thực sau font shaping** để giới hạn cả chiều rộng lẫn chiều cao. Không chỉ đặt `maxWidth` rồi để các dòng tiếp tục tràn xuống dưới.
-- Bảng thông tin vòng trên có backing phẳng ở phía trong cung tròn. Toàn bộ mặt chữ nằm trong lòng vòng, tránh hai đầu chữ bị chính mặt trụ cong che.
-- Phân cấp lại cỡ chữ/khoảng cách của tiêu đề, nội dung, nhãn sàn và kiosk; tăng diện tích mặt kiosk, đặt chữ phía trước mặt kính/nút để tránh z-fighting/xén dấu tiếng Việt.
-- Giữ font cục bộ có đủ glyph tiếng Việt. Các nút HTML mới dùng cùng họ chữ của trang.
+### 4. Drive: không còn Play trung gian
 
-## 3. Đảo mini trên bàn
+- Chọn phim Drive trong cockpit/rạp đưa **trình phát Drive gốc** lên mặt màn hình ngay. Không có poster gate hay nút “Click to play” tự tạo để rồi đòi bấm thêm lần nữa.
+- Nút Play người xem bấm là nút **bên trong iframe của provider**. Không giả lập click xuyên origin, không hứa iframe sẽ tự phát nhờ tham số URL.
+- Native media giữ hành động Play rõ ràng và file gốc. Play không đổi kênh.
+- Khi ẩn cockpit, iframe được tháo, không vô tình remount trong `suspend`; quay lại dựng lại provider. Nút Tổng quan vẫn mở phần thông tin thay vì lặp lại player.
+- Rạp nhường cursor cho controls của provider; quay lại programme lấy lại quyền điều khiển canvas.
 
-- `IslandMiniature` lấy trực tiếp đối tượng trong nhóm **`menniverse-island-source`** gồm Platform và toàn bộ Exhibits. Không dựng một bộ công trình gần giống từ tọa độ biểu tượng.
-- Dùng tỉ lệ đồng nhất **1.72 / 60 = 0.0286666667**, không bóp chiều cao. Chia sẻ hình học, texture và surface material, skeleton, instance data và morph data; cập nhật transform/visibility/layers theo bản gốc.
-- Bao gồm mesh, instanced/skinned mesh, line, points, sprite. Shader kích thước điểm được nhân cùng tỉ lệ vì `gl_PointSize` không tự theo scale của model; không biến bụi sáng thành những đốm khổng lồ che đảo mini. Không thay đổi vật liệu/độ phân giải của đảo gốc.
-- Không nhân đôi game logic, audio, video decoder hoặc Hit registry; không sao chép mô hình mini vào chính nó. Tài nguyên chia sẻ không bị dispose khi tháo bản mini.
-- Mặt bàn thấp hơn để chứa **nguyên phần đáy đảo**: mặt đảo mini ở y=1.48, đáy gốc -26 m sau scale nằm khoảng y=0.735, phía trên kính bàn y=0.575. Không cắt đáy hoặc nén model để nhét vào bàn.
-- Marker chọn công trình vẫn tương tác được. Hình học mini giữ bố cục gốc; chưa coi đây là chứng minh hình ảnh toàn cảnh giống từng pixel trên mọi thiết bị (ánh sáng/góc nhìn/effect world-space cần review thực tế).
+### 5. HQ: console theo FOH, bỏ vệ tinh quanh bàn
 
-## 4. Chọn phim rồi bấm phát
+- Bỏ sáu bảng vòng trên/kiosk cũ và các cột sáng/octahedron/marker vệ tinh thêm quanh bàn.
+- Ba console mới **Creator / Explore / Connect** dùng trực tiếp `getArchMaterials` và `bevelBox` cùng hệ FOH: vỏ anodized slate, viền machined alloy, mặt kính tối #07121b, mặt nghiêng, vít, dải trạng thái, keycap nhô khỏi mặt kính. Không dán chữ phẳng lên backing cong.
+- Chữ thật, font tiếng Việt cục bộ, phân cấp tiêu đề/nội dung/action và giới hạn cả chiều rộng lẫn chiều cao qua `PanelText`.
+- Giữ thao tác chọn công trình trên mô hình, duyệt công trình và mở hồ sơ/liên kết gốc.
+- Miniature dùng geometry/surface material và transform của đảo thật, giữ scale 1.72/60. **Không sao chép vành asteroid ngoài đảo** vào mô hình trên bàn; asteroid của môi trường full-size vẫn giữ nguyên. Không nhân đôi logic/audio/decoder.
 
-- Chọn phim trong rạp chỉ đặt `pendingFilm`; chưa mount phim được chọn vào player.
-- Cả phim nội bộ và Drive đều có poster/tên phim cùng nút **`▶ CLICK TO PLAY · BẤM ĐỂ PHÁT`**, kèm **Chọn phim khác**. Sau click, nút bị khóa và báo đang mở để tránh bấm lặp.
-- Phim Drive mở player gốc, bỏ giả định `autoplay=1` sẽ hoạt động; có chỉ dẫn rõ **bấm ▶ trong trình phát Drive**. Không hứa có thể điều khiển hoặc vượt chính sách của iframe khác origin. Chỉ dẫn nằm phía trên, không che thanh điều khiển ở đáy player.
-- Phim nội bộ tiếp tục dùng original-quality VideoTexture/media gốc sau hành động Play, không re-encode.
-- Cockpit dùng cùng nhãn Click to play; có lời nhắc khi mở khung Drive. Chọn dự án vẫn không tự phát phim.
-- Đặt lớp Play đúng mặt màn chiếu ngay khi mount, không đợi một GPU frame có thể đang bận. Giữ nguyên aspect màn hình và quy tắc click phim đang chạy là resume, không đổi kênh.
+### 6. Quyền sở hữu input
 
-## Kiểm tra và giới hạn
+- Hủy drag và phím đang giữ khi đổi owner panel/app/pause/free-cursor, khi blur hoặc pointer-lock thay đổi.
+- Chỉ một nhánh xử lý look: delta pointer-lock hoặc unlocked drag, không cộng cả hai.
+- Panel/app đang giữ input thì không quay camera hay di chuyển người chơi bên dưới; các Hit của panel vẫn được phép tương tác.
+- `pointercancel` chỉ kết thúc thao tác, không kích hoạt công trình. Khôi phục drag-look sau khi đóng drawer; kiểm tra acquire/reacquire pointer lock thật trong browser.
+- Vẫn tuân thủ Escape/chính sách pointer-lock của browser; không cố giữ khóa khi người dùng muốn dùng provider hoặc rời trải nghiệm.
+
+## Kiểm tra bản sửa
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Pages build, TypeScript, `git diff --check` | PASS |
-| cabin-affordances, cockpit-audiences, cinema-seat-contract, portfolio-media-contract | PASS; hợp đồng hướng dẫn/play được cập nhật theo hành vi mới |
-| Browser cockpit-audiences | PASS 14 phím, hover/highlight riêng, readiness 47%, thứ tự vai trò và phim gốc 1920×1080 |
-| Cockpit đầy đủ 1024×640 | PASS đủ 15 bước, bounds chú giải, kết thúc, replay và Skip, không page error |
-| Browser Station/Cinema fixture | PASS 38 vùng chữ nằm trong giới hạn; 350 đối tượng render trong cảnh kiểm tra dùng geometry/surface material gốc; không đệ quy |
-| Cinema-only browser | PASS chọn trước/phát sau cho Drive và native, chưa có iframe Drive trước click, trở lại danh sách |
-| Bộ verify-all | Vẫn 6 hợp đồng cũ chưa qua: exit-rules, panel-keys, pointer-contract, screen-only, product-live-previews, quick-portfolio. Không phải bộ xanh hoàn toàn |
+| TypeScript `source`, sync standalone/HX9, Pages build, diff whitespace | PASS |
+| cabin-affordances / cockpit-audiences / cinema-seat-contract / portfolio-media-contract | PASS |
+| Full delivered cockpit, `GUIDE_ONLY=1`, 640×400 | PASS 3 bước bằng click raycast thật, đổi dự án khi guide mở, hoàn tất/replay/Escape, không page error |
+| Cockpit audience fixture, 1600×900 | PASS thứ tự vai trò, 14 phím, readiness 47%, nút provider trực tiếp, tháo/tạo iframe khi ẩn/hiện |
+| Video gốc trong fixture nhẹ | 1920×1080, time 6.0567 s, 151 frames / 3 dropped; **không** phải FPS toàn cockpit |
+| Station-only browser | PASS 32 vùng chữ trong bounds; 292 renderables trong miniature của cảnh cô lập, geometry/surface material chia sẻ, không đệ quy |
+| Cinema-only browser | PASS Drive không có gate, bấm được nút trong provider fixture, quay về programme; native vẫn có Play |
+| Player input browser | PASS free drag, đổi owner giữa drag, panel freeze/recovery, acquire/reacquire pointer lock thật và delta look |
+| `verify-all --skip-build` | Còn **6 bài đỏ** như trước: hx9-exit-rules, hx9-panel-keys, hx9-pointer-contract, hx9-screen-only, product-live-previews, quick-portfolio |
 
-### Không phóng đại kết quả
+## Giới hạn / lỗi QA được ghi nhận
 
-- Browser kiểm tra trụ sở là cảnh cô lập gồm Platform, Station và Cinema, **không phải** ảnh kiểm chứng mọi công trình trong toàn đảo production. Cơ chế mini production duyệt toàn bộ nhóm đảo thật, nhưng chưa có visual diff toàn cảnh/thiết bị thật để khẳng định “100%”.
-- Drive được chặn bằng fixture giao thức trong bài browser; bài đó kiểm chứng giao diện/URL/lifecycle, không kiểm chứng quyền truy cập hay phát video từ máy chủ Drive thật.
-- Bài cockpit đầy đủ dùng Chromium headless/SwiftShader. Lượt đo sau luồng hướng dẫn giữ 1920×1080, **310 frames / 29 dropped / 2 stalls**, time 12.7886 s. Lượt fixture nhẹ riêng là **147 frames / 2 dropped**. Không dùng số đo nhẹ thay số đo toàn cảnh và không tuyên bố zero-drop.
-- Các lần QA đầu đã phát hiện static-matrix và DOM che chữ, cùng độ trễ đặt lớp Play; đã sửa và chạy lại. Bộ tổng hợp Station/Cinema PASS trước chỉnh cuối về hạ mặt bàn và giữ layers/sprite/instance metadata; chỉnh cuối qua build/typecheck/static checks, chưa có lượt đo FPS phần cứng.
-- Không giảm render quality, DPR, chất lượng phim hay độ phân giải texture của đảo/cockpit. Chưa merge/deploy; các acceptance gap APEX/BigBass, kiểm tra ghế vật lý và thiết bị thật trong báo cáo trước vẫn còn mở.
+- Drive được intercept bằng **protocol fixture**. Chưa xác nhận quyền truy cập và playback từ Drive thật. Không gọi việc mount iframe là “video đã phát”.
+- Bài toàn cockpit có video ở lượt đầu không qua predicate playback: khi poll lại phim đã ở cuối (37.833333 s). Không dùng lượt đó làm đo hiệu năng hay tuyên bố zero-drop. Browser guide và media fixture được chạy tách, giữ nguyên chất lượng.
+- Lượt Station+Cinema gộp timeout ở click native sau phần miniature/text/provider; các lượt Station-only và Cinema-only qua riêng. Không giấu timeout này bằng cách gọi bài gộp là PASS.
+- Chromium headless có warp mouse delta theo cặp trái dấu trong pointer lock. Bài input kiểm tra look handler đã thay đổi yaw trên các sự kiện, không dùng tổng yaw cuối cùng sau warp làm thước đo. Chưa thay thế kiểm tra chuột/thiết bị thật.
+- Ảnh Station kiểm tra Platform + Station + Cinema, không phải visual diff mọi công trình production. Chưa khẳng định miniature giống toàn đảo từng pixel hoặc trải nghiệm đạt “100%” trên mọi máy.
+- Acceptance gap về APEX/BigBass và kiểm tra ghế vật lý/thiết bị thật từ báo cáo trước chưa được giải quyết ở revision này. Không bịa dữ liệu dự án/cá nhân.
+- Không merge/deploy khi các kiểm tra/acceptance còn mở. PR35 vẫn draft.
 
-Evidence cục bộ không đưa Git: `.cache/tour-real-ship.log`, `.cache/tour-audiences.log`, `.cache/station-cinema-review.log`, `.cache/cinema-play-action.log`, `.cache/tour-suite.log`, `.cache/redesign-real-ship.png`, `.cache/station-miniature-review.png`, `.cache/station-miniature-top.png`, `.cache/cinema-click-to-play.png`.
+Evidence cục bộ (không đưa Git): `.cache/grouped-guide.log`, `.cache/grouped-audiences.log`, `.cache/grouped-input.log`, `.cache/grouped-station-only.log`, `.cache/grouped-cinema.log`, `.cache/grouped-station.log`, `.cache/grouped-suite.log`, `.cache/grouped-cockpit.log`; ảnh `.cache/redesign-real-ship.png`, `.cache/station-miniature-review.png`, `.cache/station-miniature-top.png`, `.cache/cinema-provider-play.png`.

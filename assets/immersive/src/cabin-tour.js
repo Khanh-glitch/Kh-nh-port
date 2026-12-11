@@ -1,92 +1,77 @@
 import * as THREE from 'three';
 import {Text} from 'ship/spatialText';
 
-// The explanation is real scene text. Only the navigation controls use native
-// buttons, for keyboard/touch access. No screenshot, canvas label or flat HUD.
-export function createCabinTour(parent, keys, strip){
+// A real instrument floating in the cabin. No frustum-sized sheets, screen
+// masking, or camera-locked canvas. Architecture lighting supplies the focus.
+export function createCabinTour(parent,keys,strip){
  const steps=[
-  [1,'01 · CÁ NHÂN','Mở màn hình bên trái để xem thông tin, vai trò và quá trình làm việc.','01 · PROFILE','Focus the left display: background, roles and working process.'],
-  [2,'02 · TÁC PHẨM','Mở màn hình giữa. Chọn vai trò, duyệt dự án và bấm phát để xem phim.','02 · WORK','Focus the centre display. Choose a role, browse projects and click to play.'],
-  [3,'03 · HỒ SƠ DỰ ÁN','Mở màn hình bên phải: vai trò, đóng góp và tư liệu của dự án đang chọn.','03 · DOSSIER','Focus the right display: role, contributions and sources for this project.'],
-  [0,'‹ · DỰ ÁN TRƯỚC','Chuyển về dự án trước trong danh sách của vai trò đang xem.','‹ · PREVIOUS PROJECT','Go to the previous project in the current audience list.'],
-  [5,'› · DỰ ÁN TIẾP','Chuyển sang dự án tiếp theo. Không đổi vai trò đang chọn.','› · NEXT PROJECT','Go to the next project without changing the selected audience.'],
-  [4,'ĐẢO · KHÁM PHÁ TỰ DO','Vào đảo khi đã sẵn sàng. Bạn có thể tiếp tục xem hồ sơ trong lúc đảo chuẩn bị.','ISLAND · EXPLORE','Enter the island when ready. Keep exploring the cockpit while it prepares.'],
-  [6,'‹ · LÙI DỰ ÁN','Nút lùi ngay dưới màn cá nhân, cùng chức năng với nút lùi ở màn giữa.','‹ · PREVIOUS PROJECT','A nearby shortcut below the profile display: previous project.'],
-  [7,'02 · VỀ TÁC PHẨM','Từ màn cá nhân, đưa góc nhìn trở lại màn tác phẩm ở giữa.','02 · BACK TO WORK','Return from the profile display to the central work display.'],
-  [8,'03 · ĐỌC HỒ SƠ','Từ màn cá nhân, chuyển thẳng sang hồ sơ của dự án đang chọn.','03 · OPEN DOSSIER','Jump from the profile to the selected project dossier.'],
-  [9,'› · TIẾP DỰ ÁN','Nút tiếp ngay dưới màn cá nhân. Dự án ở cả ba màn được đồng bộ.','› · NEXT PROJECT','Next-project shortcut below the profile. All three displays stay in sync.'],
-  [10,'‹ · LÙI DỰ ÁN','Duyệt về dự án trước mà không cần trở về màn giữa.','‹ · PREVIOUS PROJECT','Browse the previous project directly from the dossier display.'],
-  [11,'01 · VỀ CÁ NHÂN','Từ hồ sơ dự án, chuyển về màn thông tin cá nhân bên trái.','01 · BACK TO PROFILE','Return from the dossier to the profile display on the left.'],
-  [12,'02 · VỀ TÁC PHẨM','Từ hồ sơ dự án, trở về màn tác phẩm để xem ảnh, phim hoặc bản chơi thử.','02 · BACK TO WORK','Return to the central display for images, films or playable work.'],
-  [13,'› · TIẾP DỰ ÁN','Duyệt dự án kế tiếp ngay từ màn hồ sơ bên phải.','› · NEXT PROJECT','Browse the next project directly from the right-hand dossier.'],
-  [-1,'TIẾN ĐỘ ĐẢO','Phần trăm là tiến độ tải thật. Đủ 100% thì nút ĐẢO mới đưa bạn vào khám phá.','ISLAND READINESS','This is real loading progress. At 100%, the ISLAND key can take you there.'],
+  {actions:[2,0,3],target:strip,title:['BA MÀN HÌNH · MỘT HỒ SƠ','THREE DISPLAYS · ONE STORY'],body:['01 Cá nhân · 02 Tác phẩm · 03 Hồ sơ. Chạm phím để đổi góc nhìn; dự án luôn hoạt động.','01 Profile · 02 Work · 03 Dossier. Choose a physical key to focus a display; your project stays live.']},
+  {actions:['previous','next'],target:strip,title:['DUYỆT DỰ ÁN · XEM TÁC PHẨM','BROWSE PROJECTS · EXPLORE WORK'],body:['‹ / › đổi dự án · chọn vai trò ở màn giữa để lọc. Phim phát bằng nút ▶ của trình phát.','‹ / › browse projects. The centre display selects an audience. For films, use the player’s own Play control.']},
+  {actions:['island'],target:strip,title:['ĐẢO · CHUYẾN KHÁM PHÁ THÊM','THE ISLAND · KEEP EXPLORING'],body:['Thanh vàng là tiến độ tải thật. Đủ 100%, chọn ĐẢO để vào. Toàn bộ hồ sơ đã có ở cockpit.','The gold strip shows real loading progress. At 100%, choose ISLAND. The complete portfolio is already here.']},
  ];
- const root=new THREE.Group();root.name='cabin-key-tour';parent.add(root);root.visible=false;
- const mats=[],geometries=[],texts=[];
- const plane=(color,opacity,order)=>{const g=new THREE.PlaneGeometry(1,1),m=new THREE.MeshBasicMaterial({color,opacity,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const mesh=new THREE.Mesh(g,m);mesh.renderOrder=order;mesh.layers.set(1);root.add(mesh);mats.push(m);geometries.push(g);return mesh;};
- const shades=Array.from({length:4},()=>plane(0x000409,.82,2000));
- const card=plane(0x071522,1,2002),accent=plane(0x86edda,1,2003);
- const makeText=(color)=>{const t=new Text();t.font=new URL('fonts/MenniSpatial-Regular.ttf',document.baseURI).href;t.color=color;t.anchorX='left';t.anchorY='top';t.material.depthTest=false;t.material.depthWrite=false;t.material.toneMapped=false;t.renderOrder=2004;t.layers.set(1);root.add(t);texts.push(t);return t;};
- const heading=makeText(0x93f5df),body=makeText(0xf3f8ff),counter=makeText(0x9eafbf);
- const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
- const lineMat=new THREE.LineBasicMaterial({color:0x93f5df,depthTest:false,depthWrite:false,transparent:true,opacity:.9});
- const line=new THREE.Line(lineGeo,lineMat);line.layers.set(1);line.renderOrder=2001;root.add(line);mats.push(lineMat);geometries.push(lineGeo);
- const style=document.createElement('style');style.textContent='html[data-cabin-tour] .hx9-spatial-deck{visibility:hidden!important}html[data-cabin-tour] .hx9-spatial-deck,html[data-cabin-tour] .hx9-spatial-deck *{pointer-events:none!important}';document.head.append(style);
- const nav=document.createElement('nav');nav.className='cabin-tour-controls';nav.setAttribute('aria-label','Hướng dẫn các nút / Control tour');nav.setAttribute('role','dialog');nav.setAttribute('aria-modal','true');
- nav.style.cssText='position:fixed;z-index:2147483000;display:none;gap:8px;padding:9px;background:#071522;border:1px solid #7996a8;border-radius:8px;box-shadow:0 6px 24px #0008;font:14px "Be Vietnam Pro",sans-serif;pointer-events:auto;max-width:calc(100vw - 24px);box-sizing:border-box';
- const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.type='button';b.style.cssText='border:1px solid #6a8597;border-radius:5px;padding:9px 12px;background:#172d3c;color:#f5fbff;cursor:pointer;font:inherit;min-height:38px';b.onclick=fn;nav.append(b);return b;};
- const announcement=document.createElement('span');announcement.setAttribute('aria-live','polite');announcement.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';nav.append(announcement);
- const previous=button('←',()=>show(index-1)),next=button('Tiếp →',()=>show(index+1)),skip=button('Bỏ qua',()=>stop(true));
- previous.setAttribute('aria-label','Bước trước / Previous step');
- nav.addEventListener('keydown',e=>{if(e.code==='Tab'){const buttons=[previous,next,skip].filter(b=>!b.disabled),at=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(at+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}e.stopPropagation();});
- nav.addEventListener('click',e=>e.stopPropagation());document.body.append(nav);
+ const root=new THREE.Group();root.name='cabin-floating-guide';root.userData.hx9Dynamic=true;root.visible=false;parent.add(root);
+ const geometries=[],materials=[],texts=[],buttons=[];
+ const box=(w,h,d,color,x=0,y=0,z=0,lit=false)=>{
+  const geo=new THREE.BoxGeometry(w,h,d),mat=lit?new THREE.MeshBasicMaterial({color,toneMapped:false}):new THREE.MeshStandardMaterial({color,metalness:.65,roughness:.34,emissive:0x07121d,emissiveIntensity:.45});
+  const mesh=new THREE.Mesh(geo,mat);mesh.position.set(x,y,z);root.add(mesh);geometries.push(geo);materials.push(mat);return mesh;
+ };
+ // Solid rear casing, raised trim, recessed luminous face: depth is visible
+ // when the pilot moves. Text and controls all participate in scene depth.
+ box(.62,.205,.019,0x223546,0,0,-.009);
+ box(.606,.191,.008,0x87b5c7,0,0,.003);
+ box(.594,.179,.008,0x091622,0,0,.009,true);
+ box(.003,.15,.004,0x88f5d4,-.284,0,.015,true);
+ const make=(copy,size,x,y,width,color=0xeefaff)=>{
+  const t=new Text();t.text=copy;t.font=new URL('fonts/MenniSpatial-Regular.ttf',document.baseURI).href;t.fontSize=size;t.maxWidth=width;t.lineHeight=1.3;t.anchorX='left';t.anchorY='top';t.color=color;t.position.set(x,y,.017);t.material.depthTest=true;t.material.depthWrite=false;t.material.toneMapped=false;root.add(t);texts.push(t);t.sync();return t;
+ };
+ const counter=make('',.009,-.268,.075,.53,0x8bb2c6),heading=make('',.022,-.268,.054,.535,0x9cf5dd),body=make('',.019,-.268,.025,.534);
+ const en=()=>{try{return(new URLSearchParams(location.search).get('lang')||localStorage.getItem('menniverse.cockpit.locale'))==='en';}catch{return false;}};
  let index=0,active=false,started=false,dead=false,view=null;
- const en=()=>{try{return (new URLSearchParams(location.search).get('lang')||localStorage.getItem('menniverse.cockpit.locale'))==='en';}catch{return false;}};
- const dispatch=()=>window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:active&&steps[index][0]>=0?[keys[steps[index][0]]?.userData.hx9CabinAction]:[]}));
+ const nav=document.createElement('nav');nav.className='cabin-tour-controls';nav.setAttribute('aria-label','Hướng dẫn cockpit / Cockpit guide');
+ // Accessibility mirror only. The visible buttons are raycast 3D keys.
+ nav.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);display:none';
+ const live=document.createElement('span');live.setAttribute('aria-live','polite');nav.append(live);
+ const addButton=(copy,x,fn)=>{
+  const cap=box(.14,.025,.007,0x214451,x,-.068,.019,true);cap.userData.tourAction=fn;buttons.push(cap);
+  const label=make(copy,.013,x-.06,-.068,.13);label.position.z=.024;label.anchorY='middle';label.sync();
+  const accessible=document.createElement('button');accessible.type='button';accessible.textContent=copy;accessible.onclick=fn;nav.append(accessible);return {label,accessible,cap};
+ };
+ const previous=addButton('←',-.19,()=>show(index-1)),next=addButton('Tiếp →',0,()=>show(index+1)),skip=addButton('Bỏ qua',.19,()=>stop(true));document.body.append(nav);
+ const dispatch=()=>window.dispatchEvent(new CustomEvent('orbita-cabin-guide-step',{detail:active?steps[index].actions:[]}));
  function show(i){
-  if(i>=steps.length){stop(true);return;}index=Math.max(0,i);active=true;document.documentElement.dataset.cabinTour='active';root.visible=true;nav.style.display='flex';
-  const s=steps[index],english=en();heading.text=s[english?3:1];body.text=s[english?4:2];counter.text=String(index+1).padStart(2,'0')+' / '+steps.length;
-  previous.disabled=index===0;next.textContent=index===steps.length-1?(english?'Done ✓':'Xong ✓'):(english?'Next →':'Tiếp →');skip.textContent=english?'Skip':'Bỏ qua';
-  announcement.textContent=heading.text+'. '+body.text;nav.dataset.step=String(index);for(const t of texts)t.sync();dispatch();if(view)frame(...view);
+  if(dead)return;if(i>=steps.length){stop(true);return;}index=Math.max(0,i);active=true;root.visible=true;nav.style.display='block';document.documentElement.dataset.cabinTour='instrument';
+  const s=steps[index],english=en()?1:0;heading.text=s.title[english];body.text=s.body[english];counter.text=`MENNIVERSE / ${index+1} — ${steps.length}`;
+  next.label.text=index===steps.length-1?(english?'Done ✓':'Xong ✓'):(english?'Next →':'Tiếp →');skip.label.text=english?'Skip':'Bỏ qua';previous.accessible.disabled=index===0;next.accessible.textContent=next.label.text;skip.accessible.textContent=skip.label.text;live.textContent=heading.text+'. '+body.text;
+  for(const t of texts)t.sync();dispatch();if(view)frame(...view);
  }
- function stop(remember=false){active=false;if(window.__orbitaKeyTour)window.__orbitaKeyTour.active=false;delete document.documentElement.dataset.cabinTour;root.visible=false;nav.style.display='none';dispatch();if(remember)try{sessionStorage.setItem('menniverse-key-tour-v3','seen');}catch{}}
- const request=()=>show(0),keydown=e=>{if(e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))return;if(e.code==='KeyH'&&!e.repeat)show(0);if(active&&e.code==='Escape'){e.preventDefault();stop(true);}};
- window.addEventListener('orbita-cabin-tour-request',request);window.addEventListener('keydown',keydown);
- const min=new THREE.Vector2(),max=new THREE.Vector2(),box=new THREE.Box3();
- const corners=Array.from({length:8},()=>new THREE.Vector3());
+ function stop(remember=false){active=false;root.visible=false;nav.style.display='none';delete document.documentElement.dataset.cabinTour;dispatch();if(window.__orbitaKeyTour)window.__orbitaKeyTour.active=false;if(remember)try{sessionStorage.setItem('menniverse-cabin-instrument-v4','seen');}catch{}}
+ const keydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,iframe,video,[contenteditable=true]'))return;if(e.code==='KeyH')show(0);else if(active&&e.code==='Escape')stop(true);else if(active&&e.code==='KeyN'){e.preventDefault();show(index+1);}};
+ const request=()=>show(0);window.addEventListener('keydown',keydown);window.addEventListener('orbita-cabin-tour-request',request);
+ const position=new THREE.Vector3(),anchor=new THREE.Vector3(),localCamera=new THREE.Vector3();
+ const ray=new THREE.Raycaster();ray.layers.set(1);const pointer=new THREE.Vector2();
+ function click(event,camera,canvas){
+  if(!active)return false;
+  const rect=canvas.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);ray.setFromCamera(pointer,camera);
+  const hit=ray.intersectObjects(buttons,false)[0];if(!hit)return false;hit.object.userData.tourAction();return true;
+ }
  function frame(camera,w,h,introComplete){
   if(dead)return;view=[camera,w,h,introComplete];
-  if(introComplete&&!started){started=true;let seen=false;try{seen=sessionStorage.getItem('menniverse-key-tour-v3')==='seen';}catch{}if(!seen)show(0);}
+  if(introComplete&&!started){started=true;let seen=false;try{seen=sessionStorage.getItem('menniverse-cabin-instrument-v4')==='seen';}catch{}if(!seen)show(0);}
   if(!active)return;
-  // The GLB preparation freezes original static transforms. Tour geometry
-  // is dynamic and must opt back in after that one-time preparation.
-  root.traverse(o=>{o.matrixAutoUpdate=true;o.matrixWorldAutoUpdate=true;});
-  parent.updateWorldMatrix(true,false);camera.updateMatrixWorld();root.matrix.copy(parent.matrixWorld).invert().multiply(camera.matrixWorld);root.matrix.decompose(root.position,root.quaternion,root.scale);root.updateMatrixWorld(true);
-  const depth=.12;camera.getViewBounds(depth,min,max);const sx=(max.x-min.x)/w,sy=(max.y-min.y)/h;
-  const point=(x,y,z=depth)=>new THREE.Vector3(min.x+x*sx,max.y-y*sy,-z);
-  const rect=(mesh,x,y,width,height,z=depth)=>{mesh.position.copy(point(x+width/2,y+height/2,z));mesh.scale.set(width*sx,height*sy,1);};
-  const target=steps[index][0]<0?strip:keys[steps[index][0]];
-  let left=w/2-14,right=w/2+14,top=h*.65-10,bottom=top+20;
-  if(target?.geometry){
-   target.geometry.computeBoundingBox();box.copy(target.geometry.boundingBox);target.updateWorldMatrix(true,false);
-   let n=0;for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])corners[n++].set(x,y,z).applyMatrix4(target.matrixWorld).project(camera);
-   left=Math.min(...corners.map(p=>(p.x+1)*w/2))-9;right=Math.max(...corners.map(p=>(p.x+1)*w/2))+9;
-   top=Math.min(...corners.map(p=>(1-p.y)*h/2))-9;bottom=Math.max(...corners.map(p=>(1-p.y)*h/2))+9;
+  root.traverse(o=>{o.matrixAutoUpdate=true;o.matrixWorldAutoUpdate=true;o.layers.set(1);});
+  const target=steps[index].target;if(!target)return;
+  target.updateWorldMatrix(true,false);target.getWorldPosition(anchor);parent.worldToLocal(anchor);
+  // Use cabin geometry as the anchor, never NDC. All three positions stay
+  // above the glass/screens rather than replacing the project displays.
+  position.copy(anchor);position.y+=.125;position.z-=.12;
+  root.position.copy(position);root.scale.setScalar(.90);
+  camera.getWorldPosition(localCamera);parent.worldToLocal(localCamera);
+  // Look toward the pilot from this instrument, retaining real perspective.
+  root.lookAt(parent.localToWorld(localCamera.clone()));root.updateMatrixWorld(true);
+  if(window.__orbitaProbe){
+   const bounds=[[-.31,-.103],[.31,.103]].map(([x,y])=>{const v=new THREE.Vector3(x,y,0).applyMatrix4(root.matrixWorld).project(camera);return{x:v.x,y:v.y};});
+   window.__orbitaKeyTour={active,step:index,total:steps.length,worldSpace:true,bounds,buttons:buttons.map(b=>{const v=b.getWorldPosition(new THREE.Vector3()).project(camera);return{x:(v.x+1)*w/2,y:(1-v.y)*h/2};}),actions:steps[index].actions,projectDisplayUntouched:true};
   }
-  if(steps[index][0]<0)bottom+=26; // include the progress label below the strip
-  left=THREE.MathUtils.clamp(left,0,w);right=THREE.MathUtils.clamp(right,left,w);top=THREE.MathUtils.clamp(top,0,h);bottom=THREE.MathUtils.clamp(bottom,top,h);
-  rect(shades[0],0,0,w,top);rect(shades[1],0,bottom,w,h-bottom);rect(shades[2],0,top,left,bottom-top);rect(shades[3],right,top,w-right,bottom-top);
-  // Callout follows this key, flips above/below it, and is clamped to viewport.
-  const cw=Math.min(360,w-24),ch=Math.min(154,h*.36),cx=THREE.MathUtils.clamp((left+right-cw)/2,12,w-cw-12);
-  const cy=top>ch+98?Math.max(12,top-ch-86):Math.min(h-ch-76,bottom+22);
-  rect(card,cx,cy,cw,ch,.119);rect(accent,cx,cy,3,ch,.118);
-  const place=(t,x,y,size,width)=>{t.position.copy(point(x,y,.117));t.fontSize=size*sy;t.maxWidth=width*sx;t.lineHeight=1.35;if(t.userData.tourSize!==size*sy){t.userData.tourSize=size*sy;t.sync();}};
-  place(counter,cx+16,cy+12,11,cw-32);place(heading,cx+16,cy+33,15,cw-32);place(body,cx+16,cy+62,14,cw-32);
-  const p1=point((left+right)/2,cy<top?top:bottom,.118),p2=point(THREE.MathUtils.clamp((left+right)/2,cx+12,cx+cw-12),cy<top?cy+ch:cy,.118);
-  line.geometry.setFromPoints([p1,p2]);
-  if(!nav.matches(':hover')&&!nav.contains(document.activeElement)){nav.style.left=Math.round(Math.max(12,Math.min(w-300,cx)))+'px';nav.style.top=Math.round(Math.min(h-62,cy+ch+7))+'px';}
-  root.updateMatrixWorld(true);
-  if(window.__orbitaProbe)window.__orbitaKeyTour={step:index,total:steps.length,key:steps[index][0],hole:{left,right,top,bottom},card:{x:cx,y:cy,width:cw,height:ch},active};
  }
- return {frame,get active(){return active;},stop,dispose(){dead=true;stop();window.removeEventListener('orbita-cabin-tour-request',request);window.removeEventListener('keydown',keydown);nav.remove();style.remove();parent.remove(root);for(const t of texts)t.dispose();for(const g of geometries)g.dispose();for(const m of mats)m.dispose();}};
+ return {frame,click,get active(){return active;},stop,dispose(){dead=true;stop();window.removeEventListener('keydown',keydown);window.removeEventListener('orbita-cabin-tour-request',request);nav.remove();parent.remove(root);for(const t of texts)t.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
 }
