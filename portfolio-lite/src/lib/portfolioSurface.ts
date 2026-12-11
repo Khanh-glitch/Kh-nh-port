@@ -34,7 +34,7 @@ export function createPortfolioSurface(canvas:HTMLCanvasElement, opts:{reduced:b
  function videoState(){if(!heroesVideo)return;heroesVideoStatus=heroesVideo.error?'error':heroesVideo.paused?'paused':'playing';if(!disposed)opts.invalidate()}
  function toggleHeroesVideo(){
   if(!heroesVideo){const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;
-   const format=v.canPlayType('video/mp4')?'mp4':'webm';v.src=new URL('../portfolio/heroes-1v1-preview.'+format,import.meta.url).href;
+   v.src=new URL('../portfolio/heroes-gameplay-v2-preview.mp4',import.meta.url).href;
    for(const event of ['loadeddata','play','pause','ended','error','seeked'])v.addEventListener(event,videoState);heroesVideo=v;}
   const v=heroesVideo;if(!v.paused){v.pause();return}if(v.ended)v.currentTime=0;
   heroesVideoStatus='loading';opts.invalidate();void v.play().catch(()=>{heroesVideoStatus='error';opts.invalidate()});
@@ -173,20 +173,20 @@ export function createPortfolioSurface(canvas:HTMLCanvasElement, opts:{reduced:b
   t(c,'Phía sau sân khấu là những người phối hợp để',40,base+280,36,ink,'Fraunces Variable',400,'left',true);t(c,'từng khoảnh khắc diễn ra đúng nhịp.',40,base+325,36,ink,'Fraunces Variable',400,'left',true);
   EVENTS.forEach((ev,i)=>{const y=base+390+i*110;line(c,40,y,w-40,y,ink,2);t(c,ev.name.toUpperCase()+' ↗',40,y+70,56,ink,'Bricolage Grotesque Variable',800);mono(c,ev.meta+' · '+ev.year,w-40,y+70,11,ink,'right');add('event:'+i,40,y,w-80,100,()=>open(ev.url))});
  }};
- const games:TextureSection={id:'games',height:1531,visibility(v){if(!v){gameInView=false;pauseHeroesVideo()}},paint(c,local){rect(c,0,0,w,1531,blue);sectionHead(c,'03','Trò chơi','Play / Game design',paper,'Heroes Assemble: video gameplay 1v1 từ bản demo trước · game đang phát triển.');
+ const games:TextureSection={id:'games',height:1531,visibility(v){if(!v){gameInView=false;pauseHeroesVideo()}},paint(c,local){rect(c,0,0,w,1531,blue);sectionHead(c,'03','Trò chơi','Play / Game design',paper,'Heroes Assemble: video gameplay do tác giả cung cấp · game đang phát triển.');
   const x=40,y=530,gw=930,gh=523;gameInView=local<y+gh+90&&local+h>y;
   if(!gameInView && heroesVideo && !heroesVideo.paused)pauseHeroesVideo();
   rect(c,x+12,y+12,gw+32,gh+110,ink,22);rect(c,x,y,gw+32,gh+110,ink,22);
-  mono(c,'● HEROES ASSEMBLE · GAMEPLAY 1V1',x+16,y+27,11);mono(c,'VIDEO · DEMO CŨ',x+gw+15,y+27,10,'rgba(239,233,221,.6)','right');
+  mono(c,'● HEROES ASSEMBLE · GAMEPLAY',x+16,y+27,11);mono(c,'VIDEO · GAMEPLAY',x+gw+15,y+27,10,'rgba(239,233,221,.6)','right');
   const sx=x+16,sy=y+42;rect(c,sx,sy,gw,gh,'#121019',8);
-  if(heroesVideo && heroesVideo.readyState>=2)c.drawImage(heroesVideo,sx,sy,gw,gh);else image(c,'heroes-preview.webp',sx,sy,gw,gh);
+  if(heroesVideo && heroesVideo.readyState>=2)c.drawImage(heroesVideo,sx,sy,gw,gh);else image(c,'heroes-gameplay-v2.webp',sx,sy,gw,gh);
   if(heroesVideoStatus!=='playing') {rect(c,sx+gw/2-95,sy+gh/2-34,190,68,'rgba(13,13,12,.88)',34);t(c,heroesVideoStatus==='loading'?'ĐANG TẢI…':heroesVideoStatus==='error'?'THỬ LẠI':'▶  XEM VIDEO',sx+gw/2,sy+gh/2+7,19,paper,'Bricolage Grotesque Variable',700,'center')}
   add('heroes-video',sx,sy,gw,gh,toggleHeroesVideo);
-  mono(c,'TRỌN MỘT HIỆP · THAO TÁC TỰ ĐỘNG · DEMO CŨ',x+16,y+gh+79,11,paper);
+  mono(c,'BẢN GHI GAMEPLAY · GAME ĐANG PHÁT TRIỂN',x+16,y+gh+79,11,paper);
   const rx=1035;mono(c,'HEROES ASSEMBLE',rx,y+25,12,paper);t(c,'TỪ Ý TƯỞNG',rx,y+100,43,paper,'Bricolage Grotesque Variable',800);t(c,'ĐẾN TRẬN ĐẤU.',rx,y+152,43,paper,'Bricolage Grotesque Variable',800);
-  wrap(c,'Video ghi lại một trận 1v1 từ demo trước. Đây không phải toàn bộ game đang phát triển.',rx,y+205,410,21,30,paper);
+  wrap(c,'Video gameplay do tác giả cung cấp. Đây không phải toàn bộ game đang phát triển.',rx,y+205,410,21,30,paper);
   rect(c,rx,y+315,260,52,lime,26);t(c,heroesVideoStatus==='playing'?'Ⅱ  TẠM DỪNG':'▶  XEM VIDEO',rx+130,y+349,18,ink,'Bricolage Grotesque Variable',700,'center');add('heroes-video-control',rx,y+315,260,52,toggleHeroesVideo);
-  mono(c,'KHÔNG CÓ ÂM THANH · 00:54',rx,y+399,11,paper);
+  mono(c,'PREVIEW TẮT TIẾNG · 01:16',rx,y+399,11,paper);
   mono(c,'KHÁNH LÊN Ý TƯỞNG · CHIA HỆ THỐNG · THIẾT KẾ VÀ CHƠI THỬ',40,1155,12,paper);
   mono(c,'AI HỖ TRỢ TẠO SẢN PHẨM · ĐÂY KHÔNG PHẢI TOÀN BỘ GAME',40,1178,12,paper);
   [['APEX CHAOS','Game 2D · playable demo','Đấu trường 2D trên trình duyệt: đấu sĩ, vũ khí, nhiều đấu trường và cách chơi.','https://apex-chaos.pages.dev/'],['PROMPT TO PLAY','VNGGames · bài dự thi nhóm','Dự án nhóm CoravaMaris: thiết kế màn chơi, xử lý âm thanh và trình bày nguyên mẫu puzzle-RPG trong 24 giờ.','https://drive.google.com/drive/folders/1QckgPv5lkzGzJa_-qmg2vfUOUdAVaPMy']].forEach(([title,kind,desc,url],i)=>{const x2=40+i*(w-60)/2,y2=1200,ww=(w-100)/2;rect(c,x2+8,y2+8,ww,240,ink,16);rect(c,x2,y2,ww,240,paper,16,ink);rect(c,x2+20,y2+20,160,160,ink,8);const maps=[['..#..@.','.##..#.','...*...','#..#.##','.@...*.','..##...','*...#.@'].join(''),['@>>>>v.','v<<<<<.','>>>>>>v','.v<<<<<','.>>>>>v','#v<<<<<','#>>>>>*'].join('')];const cells=maps[i];for(let q=0;q<49;q++){const ch=cells[q],cx=x2+27+(q%7)*21,cy=y2+27+Math.floor(q/7)*21,col=ch==='#'?ink:ch==='@'?orange:ch==='*'?lime:ch==='.'?'rgba(239,233,221,.12)':blue;rect(c,cx,cy,17,17,col,2);if(ch==='>'||ch==='<'||ch==='v')t(c,ch==='>'?'→':ch==='<'?'←':'↓',cx+8.5,cy+12,8,paper,'JetBrains Mono Variable',400,'center')}mono(c,kind+' · SƠ ĐỒ MINH HỌA',x2+200,y2+39,10,'rgba(13,13,12,.6)');t(c,title,x2+200,y2+90,46,ink,'Bricolage Grotesque Variable',800);wrap(c,desc,x2+200,y2+125,ww-225,18,23,'rgba(13,13,12,.85)');add('game-link:'+i,x2,y2,ww,240,()=>open(url))});

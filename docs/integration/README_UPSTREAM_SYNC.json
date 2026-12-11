@@ -1,0 +1,1293 @@
+{
+  "schema": 1,
+  "policy": "Pinned upstream README and original image bytes. Preserve structure/dimensions/picture/details/code. Six owner-approved RIPPLE redirects; selected final Heroes trailer remains runtime override. VI translates the current source through a hash-pinned, complete dictionary; EN retains original source. Missing or outdated translation fails sync.",
+  "repositories": [
+    {
+      "key": "heroes",
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "commit": "5c3ea664daa2cd501421df10fab2aa4a5d25b3c4",
+      "readmeBlobSha": "ceb5a8b916702c1b132b0a3e17529701e8628cda",
+      "readmeSha256": "e6f077f13e37796eea223d1a218ae535164b288fbefca93724df151f2af66927",
+      "original": "docs/integration/readme-upstream/heroes.md",
+      "counts": {
+        "images": 92,
+        "headings": 9,
+        "tables": 5,
+        "codes": 0,
+        "removedLinks": 0,
+        "rewrittenLinks": 0,
+        "details": 1,
+        "pictures": 2,
+        "first": "./reader-media/597df555daf64362.webp"
+      },
+      "translationSha256": "431fab0c222d0dac8677eb64947925390330c2f368d605208056a256b9ec1dfc",
+      "localePolicy": "EN original; VIE fully translated current prose/alt/title. Images, structure, anchors, code, names and game UI labels retained."
+    },
+    {
+      "key": "ripple",
+      "repo": "RIPPLE",
+      "commit": "f47383abeb8b616a016e84da14666c5a7ce9ff42",
+      "readmeBlobSha": "48dc7844def7d64879863b4cbab00a61f19e664b",
+      "readmeSha256": "b357c32325e578468e237be14990e023e0f32b8c27c0666ea5a5704e916029ee",
+      "original": "docs/integration/readme-upstream/ripple.md",
+      "counts": {
+        "images": 28,
+        "headings": 6,
+        "tables": 5,
+        "codes": 3,
+        "removedLinks": 2,
+        "rewrittenLinks": 0,
+        "details": 4,
+        "pictures": 16,
+        "first": "./reader-media/8f5b22b83c5ac0a7.svg"
+      },
+      "translationSha256": "70c30a85cf9be63849d00812554c5a86a2ee39ea7035f95cc5a508b6bf7578dc",
+      "localePolicy": "EN original; VIE fully translated current prose/alt/title. Images, structure, anchors, code, names and game UI labels retained."
+    },
+    {
+      "key": "apex",
+      "repo": "APEX-CHAOS-SHOWCASE",
+      "commit": "973697e4c7743179684f0e83bf81b88fa7c0472f",
+      "readmeBlobSha": "971adc4411cb2271632b2df36851fbc3b3bd5d99",
+      "readmeSha256": "185fa5d850bac00a4da0274b557e273c0ff17cb6b6fcef05a9d872c953bd2df3",
+      "original": "docs/integration/readme-upstream/apex.md",
+      "counts": {
+        "images": 2,
+        "headings": 5,
+        "tables": 2,
+        "codes": 0,
+        "removedLinks": 0,
+        "rewrittenLinks": 0,
+        "details": 0,
+        "pictures": 0,
+        "first": "./reader-media/1950a8c5c5a3b6b3.webp"
+      },
+      "translationSha256": "74fe138234c15eefb3585f15cc12ce7b49aa1cbe16a35e9d6121f2e713bcd366",
+      "localePolicy": "EN original; VIE fully translated current prose/alt/title. Images, structure, anchors, code, names and game UI labels retained."
+    },
+    {
+      "key": "ragnarok",
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "commit": "ee36ac8f160e52fd077d4428a8b1a9dd57235b7f",
+      "readmeBlobSha": "185a86159d2013c9b55848fd4506b2a7756d8ffb",
+      "readmeSha256": "9113f9336a1727aed41c7a2be936f00b55d8db2b787274283315272addda71f2",
+      "original": "docs/integration/readme-upstream/ragnarok.md",
+      "counts": {
+        "images": 11,
+        "headings": 8,
+        "tables": 0,
+        "codes": 0,
+        "removedLinks": 0,
+        "rewrittenLinks": 0,
+        "details": 3,
+        "pictures": 8,
+        "first": "./reader-media/4c1e98afc2da5ca6.webp"
+      },
+      "translationSha256": "27cde929a65d187ff8694f1e815b27ca0e5517e28ea68de01ef16eb52d2dfa29",
+      "localePolicy": "EN original; VIE fully translated current prose/alt/title. Images, structure, anchors, code, names and game UI labels retained."
+    }
+  ],
+  "assets": [
+    {
+      "repo": "APEX-CHAOS-SHOWCASE",
+      "path": "media/arena-home.webp",
+      "blobSha": "b3f9e09d3e8013b604cc8ccbf6ae74bcc5af8bd4",
+      "bytes": 160634,
+      "local": "./reader-media/1950a8c5c5a3b6b3.webp",
+      "sha256": "e5d4ce0bc7a2422ca72083a7ba8c2f2dad3053c3f3e24e538eef82fb84be4f1f"
+    },
+    {
+      "repo": "APEX-CHAOS-SHOWCASE",
+      "path": "media/foundry-match.webp",
+      "blobSha": "a43a8e9ed3c2de45e3c7f9f4a7d934ad47cb78b3",
+      "bytes": 110362,
+      "local": "./reader-media/6dc654b9a066fee8.webp",
+      "sha256": "87e5a4aa6e8876d123190e55df11fc45745857990a8f5b28bd047934fb4641f8"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/doomsday-preview.webp",
+      "blobSha": "c4bfa5c4912ec05ca2e82a7f7d1f4a486f80ce14",
+      "bytes": 3021200,
+      "local": "./reader-media/4bccfde11373317d.webp",
+      "sha256": "39b5fb9c2ae783b9b06b40a4d4334124097d9c209565080dc8e3895c19ff1770"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/doomsday-still.jpg",
+      "blobSha": "ab9088101c6852ccaf6bcedf7004b14be21d0241",
+      "bytes": 73917,
+      "local": "./reader-media/81a107bbe479ee93.jpg",
+      "sha256": "a1b3d6614a168280867581da5a5bc0c02a388e1b9a3cab6277dc73d33f9c7894"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/duel.webp",
+      "blobSha": "9425b02cdbdfe5f435a0dff7f6acb301e8656f3c",
+      "bytes": 85900,
+      "local": "./reader-media/bfcb99c2f6f44643.webp",
+      "sha256": "486462700f478bcf656745a1a40120f9124b9fba888e07935c2c9f7a11a972be"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/greatwall.webp",
+      "blobSha": "1115e3d8c446155c6bb0eeee606ec4f2c81ed335",
+      "bytes": 135720,
+      "local": "./reader-media/91b5aa586c034f40.webp",
+      "sha256": "4a0f29d1cdce6097b0d5aa1626c8810fc0d216edc9dd7a8d01e724fa1dedbf55"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/habi.webp",
+      "blobSha": "110e22bcb2c4a85542d6c28bc093aa9ac99dac9f",
+      "bytes": 83554,
+      "local": "./reader-media/35025fcc5a763f15.webp",
+      "sha256": "16dcc8bb178067717c91c6f5b19286a511eb220512e538d02fdb61e53bdec916"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/heroes-assemble.webp",
+      "blobSha": "8fceb9827176c1ee2a76b4d142058c92b10054a4",
+      "bytes": 79222,
+      "local": "./reader-media/597df555daf64362.webp",
+      "sha256": "a71a5084f68ccbce57972ebd13cf7d76298f5e9a4b4f20ba7d6a5a41ae00124f"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/many-worlds-mobile.webp",
+      "blobSha": "6cb35836608812ee3d7f5748d3ccbcfaf7fa36bb",
+      "bytes": 29126,
+      "local": "./reader-media/87ce64fbf30aaed0.webp",
+      "sha256": "550f431a649fbc07c4918373854f99245833ebc099a5295d7d988e543f3383de"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/many-worlds.webp",
+      "blobSha": "55aef8f5b8453a5771a0bdd1248f528256a5d7ea",
+      "bytes": 42802,
+      "local": "./reader-media/768783a8b3ec1dc7.webp",
+      "sha256": "166aa85c6f77ecad7095e4e0b97053f113d2307d5bbfe1317c0a88d0e4060ee1"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/marineford.webp",
+      "blobSha": "e53c1d43d4e86fd733127d69104aac4734a53850",
+      "bytes": 106832,
+      "local": "./reader-media/a5090dc758d60e0a.webp",
+      "sha256": "28cbc76ba8b7e6eaa76902b26efd1ff20fe3f91a64495ac381513d6d0abe3af5"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/mode-tower.webp",
+      "blobSha": "f87f92d750ff1af739eb00af21972cd5f6ac587d",
+      "bytes": 61330,
+      "local": "./reader-media/c1d2095010f4aa8e.webp",
+      "sha256": "60bc6ed10afe434b892ee6b5f5e78141ea31b75cd5643c3d32d0f51a9790b174"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/mode-village.webp",
+      "blobSha": "00142337a07e8369d4e6f7c04b95faebd0676f68",
+      "bytes": 229926,
+      "local": "./reader-media/5df8bb21127eb844.webp",
+      "sha256": "cb7944e229bd0a9980ea88234e18c92106fae342c63d8c6cbc0745a02932e602"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/aiman.webp",
+      "blobSha": "4bccb35c9197e13227a9ba73bde79dc144e3be1f",
+      "bytes": 6394,
+      "local": "./reader-media/c40a7f94dbe0a5c5.webp",
+      "sha256": "081f5d613b0358c0d17bf7015cbdcfd4047a2af3ca6dbbac3f7e09f1010a41f0"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/baba.webp",
+      "blobSha": "5e98285616621c65a8f3720a868b47c751d76985",
+      "bytes": 6576,
+      "local": "./reader-media/706ffa30a7a3edfa.webp",
+      "sha256": "dfed737dc59dfbfaf7f28f73a6f36c940f7e8ba5e41aacea67d6633c32a3f048"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/bangvuc.webp",
+      "blobSha": "4d25e9652591ab850248b2baa346c80f28f7c1e0",
+      "bytes": 5808,
+      "local": "./reader-media/7185b884df96e418.webp",
+      "sha256": "f184077c3fca96afa91c08db36f3ecd5f2551c99967ed3ee0154ade592fe4a11"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/bathien.webp",
+      "blobSha": "2fa6588ec396ac17a8beae28c5263e01e64ee03e",
+      "bytes": 4978,
+      "local": "./reader-media/1a336934006d0abd.webp",
+      "sha256": "94bb71564bef6a16d9a09ee643ea1a15230fca42c503fbf1b13211028d91ec67"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/beast.webp",
+      "blobSha": "7dff566baa12c50049434eef0066b55bda2a4290",
+      "bytes": 6772,
+      "local": "./reader-media/c51a89a2d147a057.webp",
+      "sha256": "3fadedc6b98f4475e00b404f7b47953f8bd1ad572af5453a03faa1d2308159f2"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/bounceking.webp",
+      "blobSha": "27fac4faa54ff6ea03027f8a0cf76038e605c6df",
+      "bytes": 6558,
+      "local": "./reader-media/a15a85d848b426cc.webp",
+      "sha256": "cb20fa1cf9d79dabcaea2e1ff9d5ef489488de603b14ff8d52a6df45c83c6c86"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/brahma.webp",
+      "blobSha": "8dcc336bccf30b00ad02a7d4cc0172589dd8fd42",
+      "bytes": 7138,
+      "local": "./reader-media/22eae882e5930c7f.webp",
+      "sha256": "3915d4b385bd0a19d4f5c008442402f0080a5eaed1628b09bc3028800e768575"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/ce_chip.webp",
+      "blobSha": "7910c80381ffaa5398978672c7d9171a515739b6",
+      "bytes": 6286,
+      "local": "./reader-media/ee41b6d03c88e251.webp",
+      "sha256": "43f62d2917778ad213420b42eeaa6e89f49c362d7c50b06db08b7e29592fae25"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/chienthan.webp",
+      "blobSha": "8c45106105af2ad848676b07530b11de70eff987",
+      "bytes": 6094,
+      "local": "./reader-media/965e840bd418cbe5.webp",
+      "sha256": "bc764a1c49b7d90be0eca42ba01ea1e8a5c9061f5bf3a4a32d670ea9b9e931dc"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/cr7.webp",
+      "blobSha": "5fe2440ca98ccb8713c3c7aa2f06063a3888d01c",
+      "bytes": 4876,
+      "local": "./reader-media/95f9ce4389555be3.webp",
+      "sha256": "814b4906faff23529497fd3fa06df9c945958736d741a0d2e69146fefda5617d"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/cuongnham.webp",
+      "blobSha": "0ded37c0080d6c3d936b7422ae14cd931e8753af",
+      "bytes": 5900,
+      "local": "./reader-media/f89ed13c182f93d8.webp",
+      "sha256": "810b83338f39387313fb0180e8d999e032a41832b95f49b29d5f4c6b01be9985"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/cyclops.webp",
+      "blobSha": "f2100b9bc1aabf7dede1b0e88a89b6d8dc141fa0",
+      "bytes": 6670,
+      "local": "./reader-media/7532c4c7181434a2.webp",
+      "sha256": "1a98bd24af90c9632818c882b67773fb0af3aa4c22f8139e1d5bd4529b36d3eb"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/cyoptic.webp",
+      "blobSha": "76e4c8720da1493f04d5a1da1814b09039ae5a2a",
+      "bytes": 6824,
+      "local": "./reader-media/9e4a367a8de53d58.webp",
+      "sha256": "bcad7817218dae24580524a8d744a1aacd8481f6827ad3bb26730bb7f9b7abb4"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/doctor.webp",
+      "blobSha": "8fa4e2aedbfe062350a209074e8b3f97079ee846",
+      "bytes": 6916,
+      "local": "./reader-media/3a7f2ac15956b088.webp",
+      "sha256": "b2467f328f05a401e5b69a65967abc902217107d6bcba5b09a186d8f97f6799e"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/doom.webp",
+      "blobSha": "d6bfb211fc8ec16a94668bda403926365eb4009a",
+      "bytes": 7408,
+      "local": "./reader-media/f2878383b25aa38f.webp",
+      "sha256": "ca07968b4070e19c7989c35a80875271f7abfcc6c0dc0bce6750beb41eed0265"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/dragonlee.webp",
+      "blobSha": "8aefa44e801187739c7ec2f11912c359373c01c6",
+      "bytes": 6616,
+      "local": "./reader-media/feff5c84696c67fc.webp",
+      "sha256": "3a1a164f9ee4278d715fcd36178eea95ff83f56d6b5aaa8e4537b6dae494224a"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/emc.webp",
+      "blobSha": "1e901762e34152956d3e1aff957a437f39d36fe2",
+      "bytes": 8140,
+      "local": "./reader-media/47095f612b568db3.webp",
+      "sha256": "202fb17a3b5415465c591f38fd8f88859791e5a2622ffa93ad29b6aae9e6f305"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/gamma.webp",
+      "blobSha": "ad89d0275a9047c4c8eb9946471b6c8be3e4e19f",
+      "bytes": 6306,
+      "local": "./reader-media/a04b230198a29199.webp",
+      "sha256": "37816d39e55d3046b289fa9bb2637865181f413f9f6dea5d1aef314b5c78a171"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/garou.webp",
+      "blobSha": "acc711fc083cd310fc9f4f1b2614d6159e947531",
+      "bytes": 5758,
+      "local": "./reader-media/6b9918cb771c512e.webp",
+      "sha256": "4c32eeef9efd59f52804fb03f8df67338da0dac0d19c2693a06e615fc0ddc636"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/governator.webp",
+      "blobSha": "f8a78cc8a6d3a174fc40c8ee05ca2049a9a610b2",
+      "bytes": 6396,
+      "local": "./reader-media/97929172d9963897.webp",
+      "sha256": "a4bf28dd2946aac9a962e784e691bd57f7123929baf705cec8b71e3462fb2cdc"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/grux.webp",
+      "blobSha": "4055fef1207330aa087a98331deefee800b7dfaf",
+      "bytes": 6384,
+      "local": "./reader-media/7675355f6e258572.webp",
+      "sha256": "3ddcfbe1711c80ed14c54c3ff39a39bf9bc2c378a41e4c39aa727785cced82af"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/hawking.webp",
+      "blobSha": "0557fe23ca02431e42437fd7dc7a7638ed1d1d0a",
+      "bytes": 8654,
+      "local": "./reader-media/239ed0e553c1dc48.webp",
+      "sha256": "ff2a8d9fb369c91023cc9ec0cb2f4918ede192caaa6ae5ae689fff2ec7790ee4"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/hawkonrer.webp",
+      "blobSha": "55877259e06bfec6d191c3f780487686875d156d",
+      "bytes": 7692,
+      "local": "./reader-media/f39f2bdb8168e5a2.webp",
+      "sha256": "ba6d57db276e4591dd2f70e101e0c21a980374428aabeeac7fe30893f860808b"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/hellrider.webp",
+      "blobSha": "fb50adc02a8eca72ff4101534e36f0795e684b1f",
+      "bytes": 6898,
+      "local": "./reader-media/1aca8d150e6b0f9c.webp",
+      "sha256": "03fb2c5c5dca01fb4487acf93ec6c79045a0b7cc53ca79cb49c6ede565b0f797"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/hoaluc.webp",
+      "blobSha": "52ad0e0c4020019e0b27a03eac808115194224ef",
+      "bytes": 6120,
+      "local": "./reader-media/0364462e430fc362.webp",
+      "sha256": "3a5db3a22f9338d37345f83c28ad2b8ef053b42aa2594f182ddb18d4a7dd1c0a"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/huyenvan.webp",
+      "blobSha": "ecabdddf532e75b650d26c30f5391e62720c2763",
+      "bytes": 6120,
+      "local": "./reader-media/b3cbb919232ac70c.webp",
+      "sha256": "5d9d004d9be152877b6f62c94ce38c83308f2a6243820505ffe30a56ef2018b0"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/imu.webp",
+      "blobSha": "0714346dcd35deae26e8662b4b92a6daf0e6ff8c",
+      "bytes": 7082,
+      "local": "./reader-media/016c141486fcdd0b.webp",
+      "sha256": "feaade7d6364700124689906d508f7bf08b2f38544cb65f0c81d751379ae7040"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/insect.webp",
+      "blobSha": "67b9e9f556a2342d816faa6346201a67ea3b66e2",
+      "bytes": 7388,
+      "local": "./reader-media/6c9233c315288faa.webp",
+      "sha256": "6da5c12886dfe9ae6a71ee194ce846631a950613ccac36dc668d253cda69f82e"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/jackie.webp",
+      "blobSha": "a2dda95cba228d4e708444b675955dd277808c4d",
+      "bytes": 6640,
+      "local": "./reader-media/9051f9084c180601.webp",
+      "sha256": "b572476985d71482faaf56d847e2cc87ed938d8642bf1a5b66ab7b660f43bb49"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/kagetsu.webp",
+      "blobSha": "551bcec41af4eea7bf5dfc2209a4ecfd69c74181",
+      "bytes": 6584,
+      "local": "./reader-media/ff1d32ae6b628687.webp",
+      "sha256": "ae7ba65a76eef0345bd86824f59f0cffb5913bb994f17f5d1cb8ec0583ec3375"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/kaito.webp",
+      "blobSha": "5b3296ab9291f7d418140c9d58284539bd191b0a",
+      "bytes": 6080,
+      "local": "./reader-media/fc4ea5863c3ca523.webp",
+      "sha256": "b9d452b7403d698ac7d45948eb9cdb2619acd7942c30d1985a1157ede4db6e9c"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/khan.webp",
+      "blobSha": "150cb22f6ec9a00b9e2f7b1a145648a2298ef2cb",
+      "bytes": 6812,
+      "local": "./reader-media/77f93c3f8f113356.webp",
+      "sha256": "9448f158bd2365903890a939c03951453617d0b32e77ca9be8f3ee9739a7bfce"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/kimquang.webp",
+      "blobSha": "6f5b69726ac4810f314473a030ddc12028876eb7",
+      "bytes": 5856,
+      "local": "./reader-media/ce213cc7d407c8e5.webp",
+      "sha256": "bf5e7320e7ad3e01c69532c047cbeca59419b8348b14b1ed75aaa0e70639ec5a"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/linhhau.webp",
+      "blobSha": "18db51b17b2477c0587f00094ff0accb7e3bcc3d",
+      "bytes": 6602,
+      "local": "./reader-media/07e2993c5ec9afce.webp",
+      "sha256": "61aaa30c40bd9ab0521d2c95821e793b9cd95a879511a937454e50d556dbf3c4"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/loki.webp",
+      "blobSha": "927e7e4fdbb027add106c9a8d1730b0ccef379ef",
+      "bytes": 6612,
+      "local": "./reader-media/6cf9e8e3eee465b5.webp",
+      "sha256": "4b784f757c020816177b3cda0f2251d78733443aafd9c9e7f82d6225d8574079"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/magnalord.webp",
+      "blobSha": "ca93587136ebdba2e1da372ad76a4ac2ea1c3dae",
+      "bytes": 6512,
+      "local": "./reader-media/d2c7c116245548d6.webp",
+      "sha256": "32cf8ee1fd847c38b5b4bb2f2631af05dc8a29485bc998e820e5fb6dc190b820"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/metazuck.webp",
+      "blobSha": "d45368fb571515f944fc51e8eca2ea688a989562",
+      "bytes": 6682,
+      "local": "./reader-media/e6654113a46066e5.webp",
+      "sha256": "3000e76518f0394a4e65acf4f83decedf8f28691bf44066438b4ba8587308f55"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/michael.webp",
+      "blobSha": "bcb4426e421fb8cc68aad57b6b507eacc7c98acd",
+      "bytes": 6110,
+      "local": "./reader-media/9f6f9627beee13f4.webp",
+      "sha256": "13e860b925409cd14b25769a2fd8b16d9f2c567b2e1c6aa723a947095cde1188"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/mihawk.webp",
+      "blobSha": "ba08f289d8ba3c45c4fc427ea66fe25ad4cf4724",
+      "bytes": 6246,
+      "local": "./reader-media/af7da83c7b381471.webp",
+      "sha256": "6ebc6124b83937a9d41d3acba17b9c8d874e8478b80a2618c4770fd5d5a6d4e7"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/missile.webp",
+      "blobSha": "506fdfc2e20452bd0752614ab8aa83ded05eedac",
+      "bytes": 6494,
+      "local": "./reader-media/a3d2d27fdca98333.webp",
+      "sha256": "f2d2797966e9a416e2cacb959acac4e4697e2204296339cbeb0ccc584b7d179b"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/naruto.webp",
+      "blobSha": "017df04879ecf3b9a663bd71f30007e3c0d87a89",
+      "bytes": 6150,
+      "local": "./reader-media/4d9cd498ce4d472d.webp",
+      "sha256": "47bea03f84f236a94310aa63f92dc3d59c732aeb2d1a0f23f6dcea7cf0e4a4ea"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/nuvuong.webp",
+      "blobSha": "c6bc930ab1576a2713d68290b21532c0df5d4b40",
+      "bytes": 6838,
+      "local": "./reader-media/cf21fa183e09998e.webp",
+      "sha256": "3ee3173c4b3924c40c9c1c42fd36e9307002933a37437dfd75edea1347647127"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/odin.webp",
+      "blobSha": "2ff54696e2addcae5cfa2dde30adc5e7e61dd8f4",
+      "bytes": 6680,
+      "local": "./reader-media/f32e6f095c953d79.webp",
+      "sha256": "b5e07cbd7cd4887864038ef7dfb52d5758df6ff7feb82300ef23ac722bb40d98"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/oracle.webp",
+      "blobSha": "1eab94e809111fd0b11f9e190b451b62aaa73b41",
+      "bytes": 5810,
+      "local": "./reader-media/4a129755e699de17.webp",
+      "sha256": "d9fb2aeda4d0a76fac7d82a81440310169fad40928e2a48a72202981a5f712ac"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/petrol.webp",
+      "blobSha": "3acfda1103598605e0e29ec9cb11ba79c204d5ba",
+      "bytes": 6558,
+      "local": "./reader-media/d8959eb5169cd72a.webp",
+      "sha256": "902f176b2cd8e86fcc63dee7192bd2c52ce6498acb158517c739d8b1feee8d1e"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/potter.webp",
+      "blobSha": "25b04a30f55b30a59ddcf8e697fe53fafcbf0e7f",
+      "bytes": 6900,
+      "local": "./reader-media/6df408a5b7f67252.webp",
+      "sha256": "35e6580ca4dabdcd8084b3b5e0028a1b9e7a18e4532cefcded3ca131e80fd817"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/primecmd.webp",
+      "blobSha": "cc211e8f23647f69a8b1ff81c778fa3bd03a0f87",
+      "bytes": 6710,
+      "local": "./reader-media/e8c90bbeaa628a1e.webp",
+      "sha256": "0a9d397ef65b3806ef30dc13622dac52fd69b3db5527944a43cd265a3776650f"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/quake.webp",
+      "blobSha": "64fcc49d5f45b7f8fe966909052fcd8d32653f9e",
+      "bytes": 6232,
+      "local": "./reader-media/e74969dd3987296e.webp",
+      "sha256": "7c29b86c03f92b16ca4ea67343870928351d6f880c9621b981292c65d976c10b"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/quangtoc.webp",
+      "blobSha": "a80214f4d84f37ea0e4731d065eab373abbf2c63",
+      "bytes": 5994,
+      "local": "./reader-media/e651ebea5ba678b9.webp",
+      "sha256": "9502e9335fa16f942862934bc506d931b4bf64964ce9486c4b7fb345d3468775"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/quanvu.webp",
+      "blobSha": "68f8f51aecbae8892dbecfe2d6bf618d90f96e7d",
+      "bytes": 6738,
+      "local": "./reader-media/270eee81733798e8.webp",
+      "sha256": "ff5dd9f2d2f08e043f135bf6b985e4ab936533db08ea7355f2bffa32d2957479"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/rocket.webp",
+      "blobSha": "906c8b6b4a16fb0d3ae4dba6c595c096d20fec46",
+      "bytes": 5034,
+      "local": "./reader-media/fa4519e98afc7351.webp",
+      "sha256": "064a8a62a1c20aea65868edd3d62a93fd47980e0f7ff5999441f54be756578a5"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/royalbounce.webp",
+      "blobSha": "fc049d86f8d887d13d836c45da291405595c8d4d",
+      "bytes": 6964,
+      "local": "./reader-media/50f097ca29c10779.webp",
+      "sha256": "3af680a5519988da7ed5bc06680d09fa8e91088fc470c0d8654139da8e891a01"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/sasuke.webp",
+      "blobSha": "fdb810c8d16d1f23b9087da00d628753d0409568",
+      "bytes": 5980,
+      "local": "./reader-media/5199e62a33872bcc.webp",
+      "sha256": "e03ed83fa367f275757b6630142ce17b9ceedf428f6aef65acbb5e574cac05a5"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/shiva.webp",
+      "blobSha": "ddc0642cf608fc967064cf72717c177d3ce7fdcd",
+      "bytes": 6492,
+      "local": "./reader-media/3a2da7160d6215e1.webp",
+      "sha256": "04574c2a2925212cf31814f6f8ca8d056a151a16e92ea53a02af1d6d6c9b99e2"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/sparrow.webp",
+      "blobSha": "721f9b4b17d20c36ded935aacf8d819eb9f9e9ce",
+      "bytes": 6712,
+      "local": "./reader-media/ac4ac333d1c68c61.webp",
+      "sha256": "408e155d8dc752d896a59f6d690d11afedc6f62cf607c47d8eefb164304e4d63"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/spartan.webp",
+      "blobSha": "33c2ba3ac6841bb335a61ff5d7dc79e320c8e556",
+      "bytes": 7632,
+      "local": "./reader-media/7aa7901290d6b5d2.webp",
+      "sha256": "390f6f4236535e2de2a07953ea9a571a7cd086b0d11fc687877df4e46b954f45"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/symbiote.webp",
+      "blobSha": "77c160fd1f725b7b1e32e460063ec60047ff8d2a",
+      "bytes": 8424,
+      "local": "./reader-media/d315444379d0aee6.webp",
+      "sha256": "530e732875304b4d66d7328fb8c8d3fb58eb55aeb5e4dd94e5a4b3e0db9959ab"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/thachhoc.webp",
+      "blobSha": "30cba633dc393febe12974f6b30741bff8880d87",
+      "bytes": 6002,
+      "local": "./reader-media/891cb826fb784de9.webp",
+      "sha256": "dd0d686b40fa206d361d1192541cffb5f85eeb063640e63a0808966589c2cc31"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/thienco.webp",
+      "blobSha": "bba06c4ee38b82dc3669be9e5f1ed3475f31ac8f",
+      "bytes": 6134,
+      "local": "./reader-media/c13b03a789c7e747.webp",
+      "sha256": "b8ed91cbc308709feae08e7b0ffe66ba44db6e9a4e961c4cdafb5e1317eb95ae"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/thietquyen.webp",
+      "blobSha": "4873a3de0741148ae46f3d48dfb815dc44d6a752",
+      "bytes": 5188,
+      "local": "./reader-media/85a94147fe305938.webp",
+      "sha256": "5cf3b6428c1685a40a0037e391d4da5b7b12bb2f99b504c4ab244d66c521b27f"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/thor.webp",
+      "blobSha": "7ee1401d2f77286684c5b2603c626d9ab3bbb75c",
+      "bytes": 6258,
+      "local": "./reader-media/64173c174ec737e8.webp",
+      "sha256": "2034944cf993a555de63bafbb45856d302bfab1459e83aa806726103bedd9e4f"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/tramvuong.webp",
+      "blobSha": "7f08ad4c7e78a17c5fef3dc56f843cb0a6b3fa92",
+      "bytes": 6284,
+      "local": "./reader-media/13887c89aacdd9fb.webp",
+      "sha256": "cb5e4968a36d249d87668b19a082630353e4e4c78d22c6301ab47a8b58ae5d2c"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/transon.webp",
+      "blobSha": "362b49c9fa94ab4b0b09bdc1a973c59beae20383",
+      "bytes": 5966,
+      "local": "./reader-media/33fc334c000b291e.webp",
+      "sha256": "ed2e17d9494599f00a88eb271407641873064f0da512a387d056b9ca30ed3a69"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/vishnu.webp",
+      "blobSha": "36321876243224e7a88f41b974d86b4ea2e5a8d2",
+      "bytes": 7276,
+      "local": "./reader-media/51a34c0a9f16d23d.webp",
+      "sha256": "801702f1dbd31789ccb449926a78f479fe7c02ab9cbadd6c8ed50b2dd51fb243"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/vison.webp",
+      "blobSha": "e1a1b6d2a9bfaefcb7b9bf85c968db03864c27e2",
+      "bytes": 7110,
+      "local": "./reader-media/cfe4869d96f67516.webp",
+      "sha256": "3d238588c6d91aeeb5c1bad94ff9d82ed6b19e1db9e214549d0770de98d0ad5a"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/vocuc.webp",
+      "blobSha": "ff8ac1a1c92ff3c60594acf7861d777b4b577f91",
+      "bytes": 6052,
+      "local": "./reader-media/cbd822ca6575d955.webp",
+      "sha256": "220e9861d8ea5c8d54e0f6c05c1267b8be53dfd5e0904836292e09681b38a73c"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/wolfman.webp",
+      "blobSha": "50bc2595828879bf1ea96de3cdc570b45c49dcea",
+      "bytes": 6650,
+      "local": "./reader-media/951cbd664ebe3109.webp",
+      "sha256": "c5421fb6acb3b64f02f5d384173367175b7c0cae358578ff938ccbdb6fc88895"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/wonda.webp",
+      "blobSha": "2368ffbf78cd283e2697c29dc052931cfe8c02c8",
+      "bytes": 6656,
+      "local": "./reader-media/3c040fe88bbfe3ea.webp",
+      "sha256": "05814086ebc2bb57c2be52a1371bd6a46bdd3fcc9c593fe7351b68b8e9b058d5"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/roster/xmosk.webp",
+      "blobSha": "cca2f03559280c58b51e116f026d58b2d236f723",
+      "bytes": 6452,
+      "local": "./reader-media/4577fcc24817f2b8.webp",
+      "sha256": "f7dc772348d3a4bbda3d49e0c01d0f38fdd00320171c9e9e2cbaea6d68087920"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/runtime.svg",
+      "blobSha": "c4c9248cbef5adfff9b45f2205453a80495f989a",
+      "bytes": 2760,
+      "local": "./reader-media/9ec3410f1ddd7aaa.svg",
+      "sha256": "6a15ca37f053d56e3ba3b071253af4b34273e200fef06eb1c83127e85613b184"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/shibuya.webp",
+      "blobSha": "3bcc0ffe45bff484299af5589a6df82a75f0fa12",
+      "bytes": 164408,
+      "local": "./reader-media/28ab31c7150956d2.webp",
+      "sha256": "5d2cd7854e68db1cd2e4c29415347fc461dd60806a2ddf1bd73435d41b354db8"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/team-battle.webp",
+      "blobSha": "28d722490dd955898b1857a53bad680cc48aee8e",
+      "bytes": 161820,
+      "local": "./reader-media/9931dd49cdb03469.webp",
+      "sha256": "2bb8187d27678ae116a6a8fab49ebb3fac5375810bba3b8f0d2b1d5b80e65e91"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/techempire.webp",
+      "blobSha": "d3039a987ce90eaa668bb1c8c33e4bd51e6f070f",
+      "bytes": 99654,
+      "local": "./reader-media/8c3d1370586a8a61.webp",
+      "sha256": "47955b7e63391cc3ee581f7647ac961a47e0a12d92baf7e085e243468d02470e"
+    },
+    {
+      "repo": "HEROES-ASSEMBLE-SHOWCASE",
+      "path": "media/world-grid.webp",
+      "blobSha": "a50c488e68c714836bf10e68b90931a93492c6bb",
+      "bytes": 78354,
+      "local": "./reader-media/42a81e7d8956e010.webp",
+      "sha256": "5af70aceabf5445947edee2f46226c15466c6020c98fac99a1f8fb56b662e0d9"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/encounters-compact.webp",
+      "blobSha": "05d27364fa72643aa0d51fb12ff66ee1040a73a5",
+      "bytes": 68744,
+      "local": "./reader-media/a8eaab2ab65d1249.webp",
+      "sha256": "1ca105dac04bd5c8a6b1c61570bd6bbc17d488b6ae2fde31e69d3291c687372c"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/encounters-wide.webp",
+      "blobSha": "395e7bd48c2c57b1e5219c512eae6a0f51e86b29",
+      "bytes": 73872,
+      "local": "./reader-media/4555121bb6f740e4.webp",
+      "sha256": "9a2091d0435fca48cb2bbda875a90c343b88379c6b91f45494d78124efe2fc05"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/field-chart-compact.webp",
+      "blobSha": "d6aae9c12459d2111e886028ab5c48814dee5f35",
+      "bytes": 89726,
+      "local": "./reader-media/f5c9c8a880539028.webp",
+      "sha256": "7b30e1e0bdb03f987b6dd168debe8de050fb7981f52566ad4935a8ff134dbbff"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/field-chart-wide.webp",
+      "blobSha": "252417fcd0e0b892398df21ee9f5851a06106ed3",
+      "bytes": 104214,
+      "local": "./reader-media/86774be182913d80.webp",
+      "sha256": "d32c3be301e734c3632a4be875c9770d909dc2ae61aba3cf25794aebfd222700"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/field-kit-compact.webp",
+      "blobSha": "1387c56dd78c3243c6cf6151e77a6575501719cd",
+      "bytes": 62060,
+      "local": "./reader-media/56a49a47d010900b.webp",
+      "sha256": "d0065a422418db9644fd12776bf1689d9982c1eda19cca69a6919590e94e23f1"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/field-kit-wide.webp",
+      "blobSha": "c15e95fe34c652625cb18b198e7421514023b3b6",
+      "bytes": 49896,
+      "local": "./reader-media/fc991e794e4759b4.webp",
+      "sha256": "0de3d19c495f45f3c0fad205b0775b581747b0bb2afa2f17a380581580b7cdaf"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/last-light.webp",
+      "blobSha": "304604a948ab5176bc719b7f5abb7c63c0dbf51c",
+      "bytes": 213184,
+      "local": "./reader-media/d5fa8c93d6b7309c.webp",
+      "sha256": "111d1a50dd126f98b7bcfa11527e8c04674e60629de39d4e615990b5a4571def"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/primordials-compact.webp",
+      "blobSha": "fd873eacba67d84a10240928757f9ec26f877482",
+      "bytes": 88848,
+      "local": "./reader-media/110e4d8ee07f592b.webp",
+      "sha256": "33f79f867ffe53beeeb296cc6b1961e2bf070b0293286afeeb85dff00756bdfc"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/atlas-v6/primordials-wide.webp",
+      "blobSha": "2d0f49a74539b8c4afa78403625b7b3ce806443c",
+      "bytes": 95870,
+      "local": "./reader-media/062d3ca6592f3efb.webp",
+      "sha256": "83a0a67d640d5dea343b419aa508d14b7340644c0809d5f965c1be789a9b8714"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/cover-compact.webp",
+      "blobSha": "2414aabcb2173fade8582f756dc2882a1b2eb78b",
+      "bytes": 83686,
+      "local": "./reader-media/2b51f6f3e33f5075.webp",
+      "sha256": "266334d32b6cd6838aef7f98764942de63bfcde22763952c1127375a463124ac"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/cover.webp",
+      "blobSha": "3c1692f1de72c29d95c461306a9f136cacc1a575",
+      "bytes": 132384,
+      "local": "./reader-media/4c1e98afc2da5ca6.webp",
+      "sha256": "d79bc9e191b530166546d46c53d23c1e004b2865dbab4d27794bf35368074933"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/field-guide/ranger-compact.webp",
+      "blobSha": "eced36ae0a95882396736c49ec200674dcec623d",
+      "bytes": 100532,
+      "local": "./reader-media/5368611e97b0eee4.webp",
+      "sha256": "4c6f5d5d9db379c0c43a284516c2b317fd02cbfc6ef97d4515d579d5e320de7c"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/field-guide/ranger-wide.webp",
+      "blobSha": "3769c4a14421abd0f893f463810d9d93b1832696",
+      "bytes": 98952,
+      "local": "./reader-media/578936b800b52c2a.webp",
+      "sha256": "b5336d3a39fe678f9641e9fb033b22d002c4c11cfbe0e0ed933ba404c875135b"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/field-guide/sunroot.webp",
+      "blobSha": "e7fcc6fc9904d2a38615d8c3de72fd033c6481a0",
+      "bytes": 91496,
+      "local": "./reader-media/8b3c5b0fa1ed61c7.webp",
+      "sha256": "b34ac9ab33ef40bbb701fd1c4f15b9c45763203260457e28c1c5d03597939a50"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/play-v4.svg",
+      "blobSha": "7be193a4b4a9c932578f9555bc3049663f127dc8",
+      "bytes": 836,
+      "local": "./reader-media/309ab1c33503b58e.svg",
+      "sha256": "4126e21812900af549ab16e0313f351c9282784da4d4035e33f36410a4296436"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/run-clock-compact.svg",
+      "blobSha": "d91c107a8cb671787de91eead01a8e512973cf05",
+      "bytes": 3091,
+      "local": "./reader-media/12b5357456597883.svg",
+      "sha256": "a224a9cf806a038979f6aa6f16b721439a87e06c727a2bb459d4fb3c680fbb2a"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/run-clock.svg",
+      "blobSha": "09083004e9e47690b92c75cb0ad95729446b3979",
+      "bytes": 4232,
+      "local": "./reader-media/b6fbd187a10cea7f.svg",
+      "sha256": "974eca5fcb20c2a3bde4b3626286645389c8fb1ecc7abf51dcfae8bff3ba9fd2"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/westmouth-compact.webp",
+      "blobSha": "43a9b8557c066266d188d0e7d6e77fe1c26399c8",
+      "bytes": 122982,
+      "local": "./reader-media/f7d85670ca1eebfa.webp",
+      "sha256": "88484a8490be82652e73ecc33995ae675e8741fe4ab296bc1e0fccee0d200f44"
+    },
+    {
+      "repo": "RAGNAROK-THE-LAST-ISLAND",
+      "path": "media/almanac/westmouth-wide.webp",
+      "blobSha": "e0c70e13c37b4636ced0552a7a61e7bf894db3fc",
+      "bytes": 123092,
+      "local": "./reader-media/1f12765541e30b75.webp",
+      "sha256": "c892319affe67422a8cbeae9d05e490fc069aaa5b3102ca0b37396d2a74c7750"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/anchor-still.webp",
+      "blobSha": "5becc3098eb93fd5153daf7a52969ea63caa80ac",
+      "bytes": 572024,
+      "local": "./reader-media/99745e8a79ca9fcd.webp",
+      "sha256": "c76f732406a14c65e488023acae05c495575c684a98aa10a4939ce4898f8736d"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/anchor.webp",
+      "blobSha": "139c1af8febd6d983dd26509c82eb777498e0289",
+      "bytes": 2482532,
+      "local": "./reader-media/7fc02ad36fd7a1e1.webp",
+      "sha256": "ddfc5c8f8dbffdf4448b5c325e4bdec6f5c3175cbcd993bd2b43496b4ed0037b"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/chain-still.webp",
+      "blobSha": "68a2a7620abc27db76c7721e6590dc2209f62397",
+      "bytes": 456622,
+      "local": "./reader-media/aea0bbe1b0a43f60.webp",
+      "sha256": "374797e0e20105f0ebc481dc43fa72cf6a0cdfc76cd470dc21e901f302a8806d"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/chain.webp",
+      "blobSha": "7ec5ef4641f3c9db05ee5cc98657606dc4f050c3",
+      "bytes": 1677810,
+      "local": "./reader-media/e6c89fe7e4f56475.webp",
+      "sha256": "61fc671f8a81c243d2b38067e5c9e750bfeafa2f92f82118b9a70a2ad33ffa5f"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/chutes-still.webp",
+      "blobSha": "566ddbee7c53dcc9dcac08a119a4862a0ddf7eac",
+      "bytes": 492330,
+      "local": "./reader-media/1a5e73b4b0b11b17.webp",
+      "sha256": "6b13a8475d1588ab9efc3d123247405d9e91033744394a3cfd11edb2befcb7bb"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/chutes.webp",
+      "blobSha": "98209b309ec98ac833be9d5e4619367c554bccb4",
+      "bytes": 1624614,
+      "local": "./reader-media/a8b884bdad2c2835.webp",
+      "sha256": "e5e7ac135be68d87a39d658e1910c3580d6471382b026e207df762253232eb23"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/cover-compact.webp",
+      "blobSha": "a1930ae2cbd928807021c3f892ffb675320990d0",
+      "bytes": 1216554,
+      "local": "./reader-media/1294ed2ec0399304.webp",
+      "sha256": "5fe31743b32a9f3c99a0cbf86aa3719c6b347983cc2a5f3b4ab6f6c2a55968a5"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/cover-wide.webp",
+      "blobSha": "d3aec05811eb91a49a2fb7e85b40218f7668230e",
+      "bytes": 2109370,
+      "local": "./reader-media/53701f8eaeb8defd.webp",
+      "sha256": "c8ef91946f506bdf94ff22c02c817960097fed79cad4ed59eddee9d262c48991"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/fish-still.webp",
+      "blobSha": "21427866cb679d7f19c169014746c8fa388aa261",
+      "bytes": 455952,
+      "local": "./reader-media/2bd18533e804d152.webp",
+      "sha256": "553c35547aa9072c101cf63eee32d462cd42004507aff3d9a1d8ff8f46218d93"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/fish.webp",
+      "blobSha": "b01af78a5ef81d16f81c342478c5721cb3f83b41",
+      "bytes": 1150686,
+      "local": "./reader-media/60b85bb412070504.webp",
+      "sha256": "aaa64df1631c15dedb1ca0ad5ab3f9c5987470e4e1e89816d1cc8b5165785674"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/frog-still.webp",
+      "blobSha": "a576ef32c8a18fc26d56f1f9f3d16de6fa22061f",
+      "bytes": 474966,
+      "local": "./reader-media/16dd952b0b22de94.webp",
+      "sha256": "267f035a19ba3ae6e98869e938b8e44abcd8f0040ffee436e6bcc7e1b1dbdb80"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/frog.webp",
+      "blobSha": "00cfe8d37f7cb51650562360f85078e8b3aaed8b",
+      "bytes": 1594146,
+      "local": "./reader-media/b143fff03f7ab2c2.webp",
+      "sha256": "fb9b5f63b5c65383fa4ccc82b1ead0d0fb633ab5f1dc1786efdc10cc07462ff8"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/gameplay-still.webp",
+      "blobSha": "c5439e9f883d7c7ddb756c191ea31e337f19708e",
+      "bytes": 483546,
+      "local": "./reader-media/7c305a1a8bb27e8a.webp",
+      "sha256": "fef823d739f5ca3c5317e3cec66594988114ffabc35d31589c8ebccf086db486"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/gameplay.webp",
+      "blobSha": "2e0063de0682b57401a450e70a84c8a70ea226fe",
+      "bytes": 1805424,
+      "local": "./reader-media/52d5c528fbd7d560.webp",
+      "sha256": "361d828896b58a283c2efcab22247605f70f15bc606f224c525c5cdd0698cad4"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/garden-still.webp",
+      "blobSha": "ca05d46ffe7a2c9ed7c92798fdb9ed339dcad6e7",
+      "bytes": 836850,
+      "local": "./reader-media/ddf98f81a08acc4f.webp",
+      "sha256": "9985a8710ac1d33c65318052e40b20a84f08c69e92cc6c22142049dbfd5cadb7"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/gather-still.webp",
+      "blobSha": "ff83b6d04f114d78acdce67425486e67f21e3d68",
+      "bytes": 478050,
+      "local": "./reader-media/ecaeaa01c85bbe40.webp",
+      "sha256": "7e4922f16805e47cbc7bdd1323d2182185f3c40762cf2fd8e62dafa25fc4f8d6"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/gather.webp",
+      "blobSha": "e17546dda15a3b4ce1af1aec417dfebc5fe868fb",
+      "bytes": 1662904,
+      "local": "./reader-media/6f443434a46435e8.webp",
+      "sha256": "d2db2a8f9a76bf7b1ec6dc743b1d1d460701b924f40012c5425a3979e1eb8181"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-breeze-compact.webp",
+      "blobSha": "a1018fe793f75f196945a42c6fa449df6b8c1bd8",
+      "bytes": 7154,
+      "local": "./reader-media/c1817c6bddc99b2c.webp",
+      "sha256": "a89940ff6c23da6860482956bbabafd5652a7b345e5b48fee951fc63ba3d9d7f"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-breeze.webp",
+      "blobSha": "03bbcdbc79b0d62c6c620a9e851e9d544822a17b",
+      "bytes": 9252,
+      "local": "./reader-media/24fb066fd35f0ccb.webp",
+      "sha256": "85b2bfd28f93f2db065ac5282d34b1435a98b55ce3944301bb87143406cd7190"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-engineering-compact.webp",
+      "blobSha": "fe9233a12be075c6c94e8a34e0874596c7111520",
+      "bytes": 5680,
+      "local": "./reader-media/b40da4313424d76e.webp",
+      "sha256": "7047cc6b304da7444abb030f1a1c18db29b4d49d138b50d1e1a4f9419bf2112a"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-engineering.webp",
+      "blobSha": "fe9815c7d4550dd5f63521c6da1d4d0cc1fabaeb",
+      "bytes": 7604,
+      "local": "./reader-media/4ac7fcd135e546c7.webp",
+      "sha256": "6ed059c29b9eac505180f8c9751b5408a5deb2fab18a85e55e33cc65c9cb882a"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-gameplay-compact.webp",
+      "blobSha": "eecfc2ecb3e171dd3ce5f7ea68cdae787d1a043e",
+      "bytes": 6110,
+      "local": "./reader-media/e4e619bbfdb9ea74.webp",
+      "sha256": "9173d35902ea88746f798da822768e39da271069669dca2fdf9167f8cb5e6827"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-gameplay.webp",
+      "blobSha": "b78f687e902ac7928726aa7f8a2ed6e9cc0f4424",
+      "bytes": 7644,
+      "local": "./reader-media/1eba18df4fe5d331.webp",
+      "sha256": "24cd810465698105fa9d9a1bf7975f3a64e6f050ac9795fc38f5c20045c148ad"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-run-compact.webp",
+      "blobSha": "bfaabf241e762d3e26f47803a06f7872e7d91808",
+      "bytes": 6926,
+      "local": "./reader-media/c99b2d7747f3de0f.webp",
+      "sha256": "94636d94ac651de613bde9fe7a99775ea8b9b55b8d256743a416e50ebcf452d9"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-run.webp",
+      "blobSha": "885f97499c88a50fdd6fe1f30ebb377ef87e9880",
+      "bytes": 8494,
+      "local": "./reader-media/343486fbbeab237c.webp",
+      "sha256": "6f71625fde5b98e9f27d9d502ffb08fa918e87f21b439d2f4c549810192acfd8"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-toybox-compact.webp",
+      "blobSha": "f3978f7af29a6d0d87aafb133f1cb6f29e4ba78a",
+      "bytes": 8224,
+      "local": "./reader-media/85c3e6a2069c8ed8.webp",
+      "sha256": "90754d8d7d4f5d769999054dbb054275829c939156586b1bdb41e6e2e94add96"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-toybox.webp",
+      "blobSha": "85815e4a632a636e7802da79e574361880751684",
+      "bytes": 10816,
+      "local": "./reader-media/3c7dfb81e9efef49.webp",
+      "sha256": "775896085b5514ea38ebdaf022741a188b20bac89630f3d80df374e321dc157e"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-worlds-compact.webp",
+      "blobSha": "9a1964f310707bdce37e16458737562d8e1d968e",
+      "bytes": 9226,
+      "local": "./reader-media/ae532df4c41c4c15.webp",
+      "sha256": "cb93da3ed3f7209de48d9c95396765f14519c9be9175e8e1586621b3a0ffb7de"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/heading-worlds.webp",
+      "blobSha": "a83b91ec00e96464bba6402c93de1d0ec14d4454",
+      "bytes": 11806,
+      "local": "./reader-media/f03f5fba6ccf6f9c.webp",
+      "sha256": "7d28612a54edc5f09dedc9881f3c12e1eda49ce2cc38186d9d63e41104f6aa34"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/mode-breeze.webp",
+      "blobSha": "842fd6c91dc14b05544da543756bc246529d5884",
+      "bytes": 1379948,
+      "local": "./reader-media/6f45658b68ca0e26.webp",
+      "sha256": "85c786a6352991ba1942ebb3ce261602b773dcc93e15879e5b8e19c4e0023bae"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/mode-lab.webp",
+      "blobSha": "4b17dd6a95604faa7c832f460c121493e05634db",
+      "bytes": 1315898,
+      "local": "./reader-media/18a85fe9d9574f90.webp",
+      "sha256": "d700f0027a459a1f45db96c5b1572f8f8387c442cc5473af91de229ea0feaa3d"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/mode-map.webp",
+      "blobSha": "a3c9ca3b68e19e1c003c49a4deaaa28fdada9645",
+      "bytes": 362972,
+      "local": "./reader-media/e5262154c05ef789.webp",
+      "sha256": "1fe90fac0ab267fb6af7124a21eb2e8bc9b0b29c126919f7779054a15e19bbfb"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/mode-stillwater.webp",
+      "blobSha": "7032aba64a0b5eb3421587807434dd6ff938cbfb",
+      "bytes": 1086476,
+      "local": "./reader-media/26ceb307886de01e.webp",
+      "sha256": "c3ffff80fedbed2e19de34e81d41c5577f56027fc93d7de5cf170b5601fb3737"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/nav-breeze.svg",
+      "blobSha": "e3fcab341f0f4b99eb10bb5a442213794a6b0cd5",
+      "bytes": 518,
+      "local": "./reader-media/f21bd0c382ec3bb9.svg",
+      "sha256": "05080d1f88dcdf51b29b56776246fa4e7cc60f7fb74d37a419a7f5a452024ee9"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/nav-engineering.svg",
+      "blobSha": "b254c8f8857c79db83f0f901db5b617c6be46b5f",
+      "bytes": 520,
+      "local": "./reader-media/dc857e328f2ba445.svg",
+      "sha256": "0659cdc5db4a6e62d05265e95a031691848d529925e082496dd891c5d92fc8a9"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/nav-gameplay.svg",
+      "blobSha": "9d755187ba0e2959dce7b52e0dfa7ff129ccd7e5",
+      "bytes": 522,
+      "local": "./reader-media/8f5b22b83c5ac0a7.svg",
+      "sha256": "ccfc836b99308f4d1fe072e327b9a4250ac98f5ff10b4e7207ee55953b3c69ae"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/nav-toybox.svg",
+      "blobSha": "8404833a3c42ab6f712c673719f607ac66b3052c",
+      "bytes": 526,
+      "local": "./reader-media/2368b62517e6b8a4.svg",
+      "sha256": "5c66bacf4b0300e1ecdcd10db92d01eee38cdab46c4cb79a2abb2e453e42b510"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/play.svg",
+      "blobSha": "ed1292b6eb792c83569edceb4b438bacff96f73d",
+      "bytes": 676,
+      "local": "./reader-media/5ef3a660d8296bca.svg",
+      "sha256": "5da244de9f1a84b92002cbb933d5ea533db87a2c21191f64c061c685a2d68d60"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/ripple-mark.png",
+      "blobSha": "b33c46220caec0fc78f9e223d270955668d97050",
+      "bytes": 18998,
+      "local": "./reader-media/ce4d8ab2308dd616.png",
+      "sha256": "289f9ba2b1bf9bf8e21b6c66551ce728ecc3d4cf9d28babf254ef9dc7de65081"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/runtime.svg",
+      "blobSha": "c36ade83fad945cb89557d5cbdcf2f0b22f98b13",
+      "bytes": 2458,
+      "local": "./reader-media/4805c78ff2f367f9.svg",
+      "sha256": "36b02a80ec706faa0594b817f30bc18422d92a242494c68e03ff65735d143283"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/sail-still.webp",
+      "blobSha": "2a3d237ea81019cd73031d7ad5cf7fd0eb04e15e",
+      "bytes": 537676,
+      "local": "./reader-media/4d6def6403809b30.webp",
+      "sha256": "900ec22ab35233dece19038ba12e85436044ba438128c2a088ce73c9b7be19fa"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/sail.webp",
+      "blobSha": "fa92332d1365d8e79882f490db579d2cca5b46cb",
+      "bytes": 2233662,
+      "local": "./reader-media/1253a688f58723f1.webp",
+      "sha256": "27e824715ec948dcbf1fd46c50292411ed6f641e024565ff2d15266afb9809de"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/windbreak-still.webp",
+      "blobSha": "3542b51af26f22bb79fb2e4fc8810e9367e28915",
+      "bytes": 561404,
+      "local": "./reader-media/143e3f0c2de8adab.webp",
+      "sha256": "f299fa4cc1deb2b43d7c3420bad62c498094158b40fab6f151da8c4e60565de1"
+    },
+    {
+      "repo": "RIPPLE",
+      "path": "docs/showcase/readme-v4/windbreak.webp",
+      "blobSha": "bdef6d8f9f4ae14e58cd61a507e75a892e7eed13",
+      "bytes": 2461532,
+      "local": "./reader-media/9b8ed4b0d3465352.webp",
+      "sha256": "6419c18eab28769d9234bfc34bd8eafa620ebafbd012c6919c352e77b5e72537"
+    }
+  ],
+  "readerRevision": "ae6831fc3a977e9f"
+}

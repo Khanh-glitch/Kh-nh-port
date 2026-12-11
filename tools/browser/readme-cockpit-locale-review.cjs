@@ -1,0 +1,11 @@
+const {chromium}=require('playwright-core'),ch=require('@sparticuz/chromium').default,fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:await ch.executablePath(),args:ch.args.filter(a=>a!=='--disable-web-security')});try{
+const p=await b.newPage({viewport:{width:1568,height:890}}),errors=[],out='docs/verification/readme-upstream/';p.on('pageerror',e=>errors.push(String(e)));
+await p.addInitScript(()=>{window.__orbitaProbe=true;localStorage.setItem('menniverse.orientation.v7','done');localStorage.setItem('menniverse.cockpit.locale','vi')});
+await p.goto('http://127.0.0.1:4190/assets/immersive/index.html?hx9DiagnosticSpeed=30');await p.waitForFunction(()=>window.__orbitaOrientationReady===true,null,{timeout:150000});await p.locator('.co-launcher').click();await p.waitForFunction(()=>window.__orbitaReadingLive?.mode==='dock'&&window.__orbitaReadingLive.blend<.001,null,{timeout:90000});
+await p.locator('.sd-select').selectOption('ripple');await p.locator('[data-guide="details"]').click();await p.waitForFunction(()=>window.__orbitaReadingLive?.mode===3&&window.__orbitaReadingLive.blend>.999,null,{timeout:90000});
+const read=p.locator('.ed-continuous-readme');await read.waitFor();assert((await read.innerText()).includes('20 hồ · 60 sao'));await p.screenshot({path:out+'cockpit-ripple-vi.png',timeout:60000});
+// Native L uses the shipped cockpit locale handler, not direct dictionary injection.
+await p.keyboard.press('l');await p.waitForFunction(()=>document.querySelector('.ed-continuous-readme')?.innerText.includes('20 ponds · 60 stars'));await p.keyboard.press('l');await p.waitForFunction(()=>document.querySelector('.ed-continuous-readme')?.innerText.includes('20 hồ · 60 sao'));
+assert.deepEqual(errors,[]);fs.writeFileSync(out+'cockpit.json',JSON.stringify({scope:'Actual production HX9 cockpit, native project select and guide camera focus. Native L toggles VIE→EN→VIE on same RIPPLE README. No synthetic translations, no replacement media.',project:'ripple',englishAndVietnamese:true,screen:3,errors},null,2));console.log('README_COCKPIT_LOCALE_PASS');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -316,15 +316,19 @@ export function Station() {
       <mesh position={[0, 12.5, 0]} geometry={beamGeo} material={beamMat} />
       <group name="station-halo-screen" position={[0,HALO_Y,0]}>
         <mesh material={haloScreen}>
-          <cylinderGeometry args={[HALO_R,HALO_R,1.40,128,1,true]} />
+          <cylinderGeometry args={[HALO_R,HALO_R,1.94,128,1,true]} />
         </mesh>
         {Array.from({length:8},(_,i)=>{
           const a=i*TAU/8
-          const copy=i%2===0?'MENNIVERSE · '+ISLAND_PROJECTS.length+' DỰ ÁN':currentFocus?EXHIBITS[currentFocus].name:'UX CREATOR · GAME PRODUCT · VIDEO EDITOR'
+          const copy=i%2===0?'MENNIVERSE / WORK & PROCESS':currentFocus?EXHIBITS[currentFocus].name:'CHỌN MỘT CÔNG TRÌNH ĐỂ BẮT ĐẦU'
           return [true,false].map((outside,side)=>{
             const radius=HALO_R+(outside ? .035 : -.035)
             return <group key={i+'-'+side} name="station-halo-copy" ref={g=>{haloTextFaces.current[i*2+side]=g}} userData={{outside,sector:i,radius}} position={[Math.sin(a)*radius,0,Math.cos(a)*radius]} rotation={[0,a+(outside?0:Math.PI),0]}>
-              <Suspense fallback={null}><PanelText font={SPATIAL_FONT} width={4.05} height={.56} fontSize={.24} curveRadius={outside?-radius:radius} glyphGeometryDetail={4} anchorX="center" anchorY="middle" textAlign="center" color="#d5f4ff">{copy}</PanelText></Suspense>
+              <Suspense fallback={null}>
+              <PanelText font={SPATIAL_FONT} width={4.05} height={.18} fontSize={.075} curveRadius={outside?-radius:radius} anchorX="center" position={[0,.53,0]} color="#82c6de">{'0'+(i+1)+' / CENTRAL DIRECTORY'}</PanelText>
+              <PanelText font={SPATIAL_FONT} width={4.05} height={.56} fontSize={.24} curveRadius={outside?-radius:radius} glyphGeometryDetail={4} anchorX="center" anchorY="middle" textAlign="center" color="#d5f4ff">{copy}</PanelText>
+              <PanelText font={SPATIAL_FONT} width={4.05} height={.22} fontSize={.087} curveRadius={outside?-radius:radius} anchorX="center" position={[0,-.53,0]} color="#a2c4d4">{i%2===0?ISLAND_PROJECTS.length+' DỰ ÁN · VAI TRÒ / QUÁ TRÌNH / TƯ LIỆU':'MÔ HÌNH ĐẢO Ở GIỮA · HỒ SƠ Ở CÁC PANEL'}</PanelText>
+              </Suspense>
             </group>
           })
         })}

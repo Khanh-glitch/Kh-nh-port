@@ -1,21 +1,23 @@
 import {currentTrailerReference} from './editing-program.js';
+import {currentReadmeReference} from './readme-link-policy.js';
 import {language,say} from './deck-locale.js';
 import {file,localWork} from './recruiter-catalog.js';
 const allowed=new Set('p hr h1 h2 h3 h4 h5 h6 a img picture source div b strong em i s del sub sup span pre code ul ol li dl dt dd blockquote details summary table thead tbody tr th td br kbd'.split(' '));
 const markedPaths=/^\.\/reader-media\/[a-f0-9]{16}\.(?:webp|jpg|jpeg|png|svg|gif)$/;
-const mediaURL=src=>(markedPaths.test(src??'')||/^\.\/reader-media\/ragnarok-(?:loop|engine)-(?:en|vi)\.svg$/.test(src??''))?file('deck/'+src.slice(2)):null;
+const mediaURL=src=>(/^https:\/\/img\.shields\.io\/badge\//.test(src??'')?src:(markedPaths.test(src??'')||/^\.\/reader-media\/ragnarok-(?:loop|engine)-(?:en|vi)\.svg$/.test(src??''))?file('deck/'+src.slice(2)):null);
+export const README_SNAPSHOT_REVISION='ae6831fc3a977e9f';
 const docs=new Map();
 export function documentFor(key,lang=language()){
  if(!/^(?:heroes|ripple|apex|ragnarok)$/.test(key??''))return Promise.resolve(null);
  const revision=key+'|'+lang;
- if(!docs.has(revision))docs.set(revision,fetch(file('deck/full-readme-'+key+(lang==='vi'?'-vi':'')+'.json')).then(r=>r.ok?r.json():null).catch(()=>null));
+ if(!docs.has(revision))docs.set(revision,fetch(file('deck/full-readme-'+key+(lang==='vi'?'-vi':'')+'.json')+'?v='+README_SNAPSHOT_REVISION).then(r=>r.ok?r.json():null).catch(()=>null));
  return docs.get(revision);
 }
 function safeHref(url){
  if(mediaURL(url))return mediaURL(url);
  if(typeof url!=='string'||!url)return null;
  if(/^#[\p{L}\p{N}_-]+$/u.test(url))return url;
- try{const u=new URL(currentTrailerReference(url));return u.protocol==='https:'&&!u.username&&!u.password&&!/soul-of-hero\.vercel\.app|\/Khanh-glitch\/(?:APEX-CHAOS|HEROES-ASSEMBLE-SHOWCASE|Heroes-Assemble|Soul-of-Hero)(?:\/|$)/i.test(u.href)?u.href:null;}catch{return null;}
+ try{const u=new URL(currentReadmeReference(currentTrailerReference(url)));return ['https:','mailto:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null;}catch{return null;}
 }
 export function mountReadme(root,doc){
  const create=n=>{
@@ -24,13 +26,17 @@ export function mountReadme(root,doc){
   const href=n.t==='a'&&safeHref(n.href),tag=n.t==='a'&&!href?'span':n.t,node=document.createElement(tag);
   if(n.anchor)node.id='mrd-read-'+n.anchor;
   if(n.align)node.dataset.align=n.align;
+  if(n.title)node.title=n.title;
+  for(const dim of ['width','height'])if(/^(?:[1-9]\d{0,3}|100|[1-9]\d?)%?$/.test(n[dim]??''))node.style[dim]=n[dim].endsWith('%')?n[dim]:n[dim]+'px';
+  if(n.t==='details')node.open=n.open===true;
+  if(n.t==='code'&&/^[\w-]+$/.test(n.codeLanguage??''))node.dataset.language=n.codeLanguage;
   if(href){
    if(href[0]==='#'){node.href=href;node.addEventListener('click',e=>{e.preventDefault();root.querySelector('#'+CSS.escape('mrd-read-'+href.slice(1)))?.scrollIntoView({block:'start'});});}
    else {node.href=href;node.target='_blank';node.rel='noopener noreferrer';}
   }
   if(n.t==='img'){
    const src=mediaURL(n.src);if(!src)return document.createTextNode(n.alt??'');
-   node.src=src;node.alt=n.alt??'';node.loading='eager';node.decoding='async';if(n.badge)node.className='mrd-doc-badge';
+   node.src=src;node.alt=n.alt??'';node.loading='lazy';node.decoding='async';if(n.badge)node.className='mrd-doc-badge';
   }
   if(n.t==='source'){const src=mediaURL(n.src);if(src&&n.media){node.srcset=src;node.media=n.media;}}
   for(const k of n.children??[])node.append(create(k));

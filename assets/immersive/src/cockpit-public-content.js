@@ -32,6 +32,7 @@ export default {
       "vi": "Nhân sự theo dự án · Sen Việt",
       "en": "Project-based staff · Sen Viet"
     },
+    "gpa": {"value": "3.79"},
     "education": {
       "vi": "UEH · Quản trị dịch vụ sự kiện & giải trí · Đã tốt nghiệp",
       "en": "UEH · Event & Entertainment Services Management · Graduated"

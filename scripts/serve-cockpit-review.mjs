@@ -82,14 +82,14 @@ async function main(){
   js.set(p,replaceOnce(read(p),'{apexDuel:false}','{apexDuel:true}',file));
  }
  const cat=assets+'recruiter-catalog.js';
- let source=replaceOnce(read(cat),"clip:'deck-heroes-duel.mp4', silent:true","clip:"+JSON.stringify(heroes.url)+", silent:true",'Heroes default clip');
+ let source=replaceOnce(read(cat),"clip:'heroes-gameplay-v2.mp4', silent:false","clip:"+JSON.stringify(heroes.url)+", silent:true",'Heroes default clip');
 
  source=replaceOnce(source,'https://apex-chaos.pages.dev/?play=portfolio-duel',apex,'APEX local URL');
- source=replaceOnce(source,"{kind:'video', clip:'deck-soul.mp4',silent:true,readme:'ragnarok'",ragnarok?
+ source=replaceOnce(source,"{kind:'video', clip:'ragnarok-gameplay-v2.mp4',silent:false,readme:'ragnarok'",ragnarok?
   "{kind:'video', clip:"+JSON.stringify(ragnarok.url)+",silent:true,readme:'ragnarok'":
   "{kind:'feature',reviewStatus:'paused',readme:'ragnarok'",'Ragnarok replacement clip');
  if(!ragnarok){
-  source=replaceOnce(source," 'ragnarok-the-last-island':'deck-soul.webp'"," 'ragnarok-the-last-island':null",'paused Ragnarok poster');
+  source=replaceOnce(source," 'ragnarok-the-last-island':'ragnarok-gameplay-v2.webp'"," 'ragnarok-the-last-island':null",'paused Ragnarok poster');
   source=replaceOnce(source," const match=w.matchReady===true&&w.id==='apex-chaos';",
    " if(w.reviewStatus==='paused')return {tag:l('HỒ SƠ DỰ ÁN','PROJECT DOSSIER'),heading:l('Video gameplay đang tạm dừng','Gameplay video paused'),action:''};\n const match=w.matchReady===true&&w.id==='apex-chaos';",'paused Ragnarok status');
  }
@@ -129,7 +129,7 @@ async function main(){
     const st=statSync(master.path);if(st.size!==master.size||st.mtimeMs!==master.mtime)return status(res,409);
     return stream(req,res,master.path,st,master);
    }
-   if(['/assets/immersive/portfolio/deck-heroes-duel.mp4','/assets/immersive/portfolio/deck-soul.mp4'].includes(path))return status(res,404);
+   if(['/assets/immersive/portfolio/heroes-gameplay-v2.mp4','/assets/immersive/portfolio/ragnarok-gameplay-v2.mp4'].includes(path))return status(res,404);
    if(js.has(path))return body(req,res,js.get(path),headersFor(types['.js']));
    if(reviewedIndex&&(path==='/'||path==='/index.html'))return body(req,res,reviewedIndex,headersFor(types['.html']));
    let disk=resolve(base,'.'+path);

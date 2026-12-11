@@ -152,16 +152,16 @@
   "postImportRevisionNote": "Original incomingSha256/integratedSha256 remain the historical import record at 528f50f. Reviewed later revisions are separate; byteIdentical describes the initial integration only.",
   "postImportRevisions": {
     "assets/immersive/src/cabin-tour.js": {
-      "sha256": "69a9c3c2094008fb0e31a81deddafb13310e2ca2062324f7f62919ec898d1cc5",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "793b0e1730882067fcf11ae90188ea88a717a3d98de158129463f6da58a20f50",
+      "reason": "Guide wire attachment only: renderer-provided perspective glass quad, nearest-edge endpoints from live legend card and same-frame tracking. All original matching buttons on all three consoles retain their highlights and wires; no target filtering. Physical glow logic, cockpit composition and 14 physical/6 touch actions preserved. See docs/verification/guide-anchors/REVIEW.md."
     },
     "assets/immersive/src/cabin-instruments.js": {
-      "sha256": "bd4ab925b9234a0fee581c53c63e0cadf89d97f63e0fb1d546f1915c8c3c9d47",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "d22fb2d135344950b6ea6e09b53d3f3a53bc6f716aa572b7af3aa02b582b1306",
+      "reason": "Guide wire attachment only: renderer-provided perspective glass quad, nearest-edge endpoints from live legend card and same-frame tracking. All original matching buttons on all three consoles retain their highlights and wires; no target filtering. Physical glow logic, cockpit composition and 14 physical/6 touch actions preserved. See docs/verification/guide-anchors/REVIEW.md."
     },
     "assets/immersive/src/spatial-deck.js": {
-      "sha256": "2e749387467e17d221aea128bacd86c16ee7a82b49ba1b265d8c6f7f2508b84a",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "82a6e57a624eefe0e36101c5f37ba401cc45af19b9e4f71d9743d50cd6ea9eb0",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner README update: 4 pinned upstream READMEs and current complete VIE dictionaries, authentic layout/media, six RIPPLE link repairs, content-revisioned reader import chain and snapshots. Existing gameplay routing, ME summary and physical controls preserved. See docs/verification/readme-upstream/REVIEW.md."
     },
     "assets/immersive/src/spatial-deck.css": {
       "sha256": "3695cd931d993d61f1618fff0002a0d26ce0e1f52871eda7db1f08585a1516e2",
@@ -172,56 +172,56 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "assets/immersive/src/exhibition.js": {
-      "sha256": "8c165062a893848a412b70756834b00a1b78e221b1f7b995330911234ed41f2f",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "b33544345a47079fd23cd869b6bff799010aa53eff810277b91d932cce5dde62",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json. Owner README update: 4 pinned upstream READMEs and current complete VIE dictionaries, authentic layout/media, six RIPPLE link repairs, content-revisioned reader import chain and snapshots. Existing gameplay routing, ME summary and physical controls preserved. See docs/verification/readme-upstream/REVIEW.md."
     },
     "source/src/scene/Experience.tsx": {
-      "sha256": "d2fc37fdae100658a6217cb9da7573dab6f0766e103b7e7db02a883ee55c2b79",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "6f287ec3ff6115eab0328e97d4141286845fb42c0070960b6d84e23ba0c55623",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner follow-up: unified ME education/GPA, persistent world input outside asset Suspense, scene focus return and safe key release, presentation-only HEX media, fixed VNG volume 50%, Beacon landing height 2.6. See docs/verification/trigger-input/REVIEW.md."
     },
     "source/src/scene/Label.tsx": {
       "sha256": "67986d66bb44c1f5f78009d12f30a235773b0dd69e524ff480ff3995382cf0a1",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/Player.tsx": {
-      "sha256": "d9833612fca1b7765b290153a1053d3cff861790539c538a7fd41c26f932bb21",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "cb2d44e7e5c42558cd9f79388d2e50021790500748a9aa36cc803818fd9b1538",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner follow-up: unified ME education/GPA, persistent world input outside asset Suspense, scene focus return and safe key release, presentation-only HEX media, fixed VNG volume 50%, Beacon landing height 2.6. See docs/verification/trigger-input/REVIEW.md."
     },
     "source/src/scene/StationConsoles.tsx": {
-      "sha256": "d9337f76d0cb877d1e77c2cf7912d9e2a2e714967d2b07fc63259cbbad493cbc",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "7786c6d5d83defffc6101910517c91c05a2467dc053f05147cce7a4a701c5e41",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner VNG/HQ/Beacon request: exact15.54s Drive VNG clip, lazy near+front-gaze sound playback and departure pause; richer3-pane headquarters content/layout and wraparound directory; Beacon icons lower/wider with targeted emissive silhouette. Preserve other product/game/cinema routes and original cockpit. See docs/verification/vng-headquarters/REVIEW.md."
     },
     "source/src/scene/EditorialDossier.tsx": {
       "sha256": "32b1b3d96901cd77843ac3a1eed9fe310f25713f429bbe3b9efb83cd56d01e70",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "assets/immersive/src/editorial-instruments.js": {
-      "sha256": "52e43befb7cc321c335313558b4ec224fbe4d28254cfea28af3732a05680f219",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "203705da49a3963bd6ca9983defe505771904aada2a6abe8f3ddf875dcb44780",
+      "reason": "Owner requested latest upstream README synchronization, original layout/media preservation, six RIPPLE references redirected to repository, and current VIE translation. See docs/verification/readme-upstream/REVIEW.md and docs/integration/README_UPSTREAM_SYNC.json. Owner README update: 4 pinned upstream READMEs and current complete VIE dictionaries, authentic layout/media, six RIPPLE link repairs, content-revisioned reader import chain and snapshots. Existing gameplay routing, ME summary and physical controls preserved. See docs/verification/readme-upstream/REVIEW.md."
     },
     "assets/immersive/src/stage-experiences.js": {
-      "sha256": "e08145cb34c082cc86024fa11212d16c30bb2299756039ca675f1a0435459678",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "0464bed791577e4d68c7ae5a2ba824d1f0d578cce35fded93130f028f040463c",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json. Owner-selected Ragnarok gameplay 1iwY_iUwT5SGKoVNqMZBPuerccH6Xocwv replaces all foreground/background old clip references with versioned full-capture derivatives and synchronized authentic poster. Preserve live app, native exhibit, exact repository product cover and other projects. See docs/integration/RAGNAROK_GAMEPLAY_REPLACEMENT.json."
     },
     "assets/immersive/src/recruiter-catalog.js": {
-      "sha256": "666a72f3f79b8f5e79ea19bcb7f394191fde213f7ccf60ef716b0f9ac5472b14",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "9aadb070c5b2c98394c7a721d82d42457a9cdfa26eb851a0a8237588f24aef06",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json. Owner-selected Ragnarok gameplay 1iwY_iUwT5SGKoVNqMZBPuerccH6Xocwv replaces all foreground/background old clip references with versioned full-capture derivatives and synchronized authentic poster. Preserve live app, native exhibit, exact repository product cover and other projects. See docs/integration/RAGNAROK_GAMEPLAY_REPLACEMENT.json."
     },
     "source/src/ui/Overlay.tsx": {
-      "sha256": "095c1a748e41ef60d321c3cfd2cf0e7315df39e1f25345de3b73533cb3649f62",
+      "sha256": "0ecbf14979baf93eb0f1bfca898904bb1895bd94d1b624e2f76b71d504d1a680",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/Products.tsx": {
-      "sha256": "7cec6bb221eb8bc36714dbced93c2ee02a3992b06af4b0f54b009f69ce14810d",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "d71f4749b5841c82bbe3c8a87e364f97bdea154d59d68e41318d87bdb73e46fe",
+      "reason": "Owner-approved MathPath-only external navigation: existing cover/crosshair click opens its original site in a new noopener tab, never mounts the failing MathPath iframe. All four other app registries and input routes unchanged. Real Player keyboard/pointer navigation proof in docs/verification/mathpath-external/browser.json."
     },
     "assets/immersive/src/App.js": {
       "sha256": "1ba4c18cd433d9ac2db5d745d5e474058233a31a1aeef8187bfa6dce23648b4b",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/Cinema.tsx": {
-      "sha256": "2aaffecd8caf2f4731740546c4316044de35c27239e050acda41aada5dd00821",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "b33f1b9da5183df641b66f0628ce5eee96ef7e497e034919c7ca0bf419f3521d",
+      "reason": "Fix provider Play input blocked by world pointer lock: active cross-origin cinema iframe temporarily gets native cursor, explicit Back restores prior input and capture, cleanup removes its resume listener. Native film path, screen layout and programme unchanged. Provider-fixture browser proof is scoped to trusted-click delivery, not real Drive decoding; see docs/verification/cinema-provider-input/REVIEW.md."
     },
     "source/src/ui/LiveApp.tsx": {
       "sha256": "1ebd2f3f2b4150cbc08d8736cddb66ab5d26922f124fc8bf779cc016960285a8",
@@ -236,16 +236,16 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "assets/immersive/src/readme-reader.js": {
-      "sha256": "c126bcaa2493493abaac5281d1e77b89f991238bfc9e23bda7c95e874260eb5d",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "b526fde80b34da1100e431db7242a4603c9e8371bbc6a9118b83a9e7a394b525",
+      "reason": "Owner requested latest upstream README synchronization, original layout/media preservation, six RIPPLE references redirected to repository, and current VIE translation. See docs/verification/readme-upstream/REVIEW.md and docs/integration/README_UPSTREAM_SYNC.json. Owner README update: 4 pinned upstream READMEs and current complete VIE dictionaries, authentic layout/media, six RIPPLE link repairs, content-revisioned reader import chain and snapshots. Existing gameplay routing, ME summary and physical controls preserved. See docs/verification/readme-upstream/REVIEW.md."
     },
     "assets/immersive/src/SpaceScene.js": {
       "sha256": "b7a68412dd527549a5905250a9d2581a78ac18d5874f7bca5c07c31f9d57b7fa",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "assets/immersive/src/editorial-instruments.css": {
-      "sha256": "7d0f9567eb19ef79a388d78a1a33f2c1b0be5c97a39ca6663d5e1f4beefa326a",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "9120a3b7c3df2f267ad822e3d7c4d2e03e8f0ac4b1bd042b028c09bdde3f0207",
+      "reason": "Owner requested latest upstream README synchronization, original layout/media preservation, six RIPPLE references redirected to repository, and current VIE translation. See docs/verification/readme-upstream/REVIEW.md and docs/integration/README_UPSTREAM_SYNC.json. Owner README update: 4 pinned upstream READMEs and current complete VIE dictionaries, authentic layout/media, six RIPPLE link repairs, content-revisioned reader import chain and snapshots. Existing gameplay routing, ME summary and physical controls preserved. See docs/verification/readme-upstream/REVIEW.md."
     },
     "source/src/scene/SpatialGlass.tsx": {
       "sha256": "e2cafd135d7cb7f45de712d028a305ae854592da0e2f64b2d8d6f9a6796e54e8",
@@ -256,8 +256,8 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/Station.tsx": {
-      "sha256": "c66a017138597bf1bd152ce0860e3390b77a37123eb32778735a80567d8cfa36",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "6797c9a566ce1ca3db237f10ee86f13c1815d043264f3c16c5d1aefbad516a21",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner VNG/HQ/Beacon request: exact15.54s Drive VNG clip, lazy near+front-gaze sound playback and departure pause; richer3-pane headquarters content/layout and wraparound directory; Beacon icons lower/wider with targeted emissive silhouette. Preserve other product/game/cinema routes and original cockpit. See docs/verification/vng-headquarters/REVIEW.md."
     },
     "source/src/scene/PanelText.tsx": {
       "sha256": "66df7378a024ed23338c90d5aa6c87033f494ca4b44eb409fa625fe39fa75828",
@@ -272,8 +272,8 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/stage/ShowSystem.tsx": {
-      "sha256": "2dea8528202ea4f29092661b76e0c6b11b673047149a2ad9dcf5d0c5b6d869d8",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "740df49a65c3069941c51f97bb352dfde67757ca5e0492c252d3967939ae7967",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner FOH correction: remove artificial2.6s reveal gate; expose genuine provider loading immediately; immediate onAutoplayBlocked same-clip muted retry plus bounded1.5s legacy fallback instead of25s wait; accurate mute pill and timer cleanup. Keep show selection, source IDs, geometry, occlusion and event controls. See docs/verification/foh-immediate-footage/REVIEW.md."
     },
     "source/src/scene/IslandMiniature.tsx": {
       "sha256": "2f76bce0ab3e39dd7f5baf52ec4cb85d8e6bac7885bf81f63c362fa4b23aaf46",
@@ -304,8 +304,8 @@
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
     },
     "source/src/scene/VngGallery.tsx": {
-      "sha256": "d3cdaada3241bbb8a51a4de11a716fb849ec6391d02516f8e70506bf47ff9a08",
-      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+      "sha256": "6719ae6745a3cd28eaa024dd8ddd92229beb00db6941e742aad07e837a1692f1",
+      "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md. Owner VNG/HQ/Beacon request: exact15.54s Drive VNG clip, lazy near+front-gaze sound playback and departure pause; richer3-pane headquarters content/layout and wraparound directory; Beacon icons lower/wider with targeted emissive silhouette. Preserve other product/game/cinema routes and original cockpit. See docs/verification/vng-headquarters/REVIEW.md. Owner follow-up: unified ME education/GPA, persistent world input outside asset Suspense, scene focus return and safe key release, presentation-only HEX media, fixed VNG volume 50%, Beacon landing height 2.6. See docs/verification/trigger-input/REVIEW.md."
     },
     "source/src/scene/Beacon.tsx": {
       "sha256": "cfd86f18be24097253316dcd244e0517a241c0fd6988b49fa8b278e58ee3421c",
@@ -350,6 +350,38 @@
     "assets/audio/guide.js": {
       "sha256": "3127e8a3435124fdabc23f56335dc53aa8e4d952eddd890c5ab1c02f0bf8078b",
       "reason": "Latest owner corrections: authentic repository covers; nearest visible action with opaque occlusion; immediate default-on voice attempt (no mandatory opt-in); exact same-origin RIPPLE ray-to-DOM input. Other four remote apps, complete gameplay, native VNG clips and full-island acceptance remain open. See docs/verification/experience-foundation/REVIEW.md."
+    },
+    "assets/immersive/src/cabin-guide-anchors.js": {
+      "sha256": "93da2dd1e7d01317142945df5702c9f5eb475bf6c610aeed9bfbff229e08634a",
+      "reason": "Guide wire attachment only: renderer-provided perspective glass quad, nearest-edge endpoints from live legend card and same-frame tracking. All original matching buttons on all three consoles retain their highlights and wires; no target filtering. Physical glow logic, cockpit composition and 14 physical/6 touch actions preserved. See docs/verification/guide-anchors/REVIEW.md."
+    },
+    "portfolio-lite/src/lib/portfolioSurface.ts": {
+      "sha256": "79738b29cabdbd04fdaa8ef356ccf5e3fadb97ed14a50f2f1890e3a6c237bed8",
+      "reason": " Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json."
+    },
+    "portfolio-lite/src/components/HeroesVideo.tsx": {
+      "sha256": "669450175e7c0fbd4bd2290135c428a3388d1961ec23b41fa0144f0f07418bfe",
+      "reason": " Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json."
+    },
+    "assets/immersive/src/lite-portfolio.js": {
+      "sha256": "0c886e5951745f4f107ea7e5b7de6b8bf1d9e52b739bd611169f615f503b64d0",
+      "reason": " Owner supplied exact new Heroes gameplay 1IAXsT9U8gJ6OyvRTG5TBOkZGBtUxFiIV: versioned H.264/AAC full clip, lighter silent background preview, accurate source/audio copy; foreground retains audio. Cinematic registry and live game untouched. See docs/integration/HEROES_GAMEPLAY_REPLACEMENT.json."
+    },
+    "source/src/content.ts": {
+      "sha256": "8646eccff8a52aa9a653c0aed16194161452beb8cd343aaf971d332a25b87209",
+      "reason": " Owner-selected Ragnarok gameplay 1iwY_iUwT5SGKoVNqMZBPuerccH6Xocwv replaces all foreground/background old clip references with versioned full-capture derivatives and synchronized authentic poster. Preserve live app, native exhibit, exact repository product cover and other projects. See docs/integration/RAGNAROK_GAMEPLAY_REPLACEMENT.json."
+    },
+    "source/src/scene/SocialDrops.tsx": {
+      "sha256": "8dd49b6398f5586a3c7a426b94ac4b71480d33f048a9fcc93d61657cd43c87d0",
+      "reason": " Owner VNG/HQ/Beacon request: exact15.54s Drive VNG clip, lazy near+front-gaze sound playback and departure pause; richer3-pane headquarters content/layout and wraparound directory; Beacon icons lower/wider with targeted emissive silhouette. Preserve other product/game/cinema routes and original cockpit. See docs/verification/vng-headquarters/REVIEW.md. Owner follow-up: unified ME education/GPA, persistent world input outside asset Suspense, scene focus return and safe key release, presentation-only HEX media, fixed VNG volume 50%, Beacon landing height 2.6. See docs/verification/trigger-input/REVIEW.md."
+    },
+    "assets/immersive/src/cockpit-public-content.js": {
+      "sha256": "b9ceb4ea9316f47071854bce37ad03c22884e25a7fcf08ef63605d049f5e741b",
+      "reason": " Owner follow-up: unified ME education/GPA, persistent world input outside asset Suspense, scene focus return and safe key release, presentation-only HEX media, fixed VNG volume 50%, Beacon landing height 2.6. See docs/verification/trigger-input/REVIEW.md."
+    },
+    "source/src/reality/RealityHost.tsx": {
+      "reason": "Owner follow-up: protect world keyboard ownership and typing-safe shortcuts. See docs/verification/trigger-input/REVIEW.md.",
+      "sha256": "7166e30d8c907341a52ae65c3308ec8aa75b03e7aa8882157275490e8db65d52"
     }
   }
 }

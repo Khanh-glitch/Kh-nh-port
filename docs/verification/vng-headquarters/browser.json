@@ -1,0 +1,97 @@
+{
+  "scope": "Real source and clip; trusted visit gesture permits sound; far no-load, near+gaze playback, look-away/far pause, three HQ panes and hover bloom response. Bloom input store simulated, not full-island crosshair picking certification.",
+  "playing": {
+    "src": "http://127.0.0.1:4190/assets/media/vng-main/vng-main-v1.mp4",
+    "muted": false,
+    "volume": 0.5,
+    "time": 2.623165,
+    "width": 1920,
+    "height": 1080,
+    "error": null
+  },
+  "lookAwayPaused": true,
+  "farPaused": true,
+  "panes": [
+    {
+      "position": [
+        5.15,
+        2.521972291426882,
+        3.153465507804435e-16
+      ],
+      "console": 0
+    },
+    {
+      "position": [
+        -2.574999999999999,
+        2.48795455007484,
+        -4.4600308294898605
+      ],
+      "console": 1
+    },
+    {
+      "position": [
+        -2.5750000000000024,
+        2.4901899055188577,
+        4.460030829489858
+      ],
+      "console": 2
+    }
+  ],
+  "icons": [
+    {
+      "position": [
+        5.633375276077824e-16,
+        2.624129476062173,
+        -9.2
+      ],
+      "outline": false,
+      "intensity": 0.14
+    },
+    {
+      "position": [
+        8.660254037844386,
+        2.6098763574040658,
+        -5
+      ],
+      "outline": false,
+      "intensity": 0.14
+    },
+    {
+      "position": [
+        7.967433714816836,
+        2.5881490083629695,
+        4.599999999999998
+      ],
+      "outline": false,
+      "intensity": 0.14
+    },
+    {
+      "position": [
+        6.123233995736766e-16,
+        2.575390253524993,
+        10
+      ],
+      "outline": false,
+      "intensity": 0.14
+    },
+    {
+      "position": [
+        -7.967433714816833,
+        2.5812556641860747,
+        4.600000000000002
+      ],
+      "outline": true,
+      "intensity": 3.1998048193628894
+    },
+    {
+      "position": [
+        -8.660254037844386,
+        2.601306414493909,
+        -5.000000000000001
+      ],
+      "outline": false,
+      "intensity": 0.14
+    }
+  ],
+  "errors": []
+}

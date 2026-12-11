@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8'),src=read('source/src/stage/ShowSystem.tsx');
+const led=src.slice(src.indexOf('export function LedVideo'),src.indexOf('// homography:'));
+assert(!led.includes('showElapsed() > 2.6'),'No artificial FOH footage reveal delay');
+assert(!led.includes('25000'),'No25s silent-autoplay-retry wait');
+assert(led.includes('onAutoplayBlocked: (e: { target: YTPlayer }) => retryMuted(e.target)'));
+assert(led.includes('}, 1500)'),'Legacy retry bounded from provider ready');
+assert(led.includes('setVideoMuted(true)'),'Existing mute pill reflects actual fallback sound state');
+assert(led.includes('window.clearTimeout(readyRetry)'));
+assert(led.includes('if (cancelled || mutedRetry || !target) return'),'No stale/repeating retry');
+assert(led.includes('st.vis = visible ? 1 :'),'Reveal immediately, not a long opacity ramp');
+assert(led.includes("s.video !== 'off' && s.video !== 'error'"),'Expose actual loading provider, not a silent wait');
+assert(led.includes('occlusion.update(')&&led.includes('ang < 0.9')&&led.includes('!s.focus'),'Preserve projection/focus and occlusion safety');
+const map=JSON.parse(read('dist-pages/index.html').match(/<script id="orbita-embedded-map" type="application\/json">([^<]+)/)[1]);
+const built=Buffer.from(map['orbita/stage/ShowSystem'].split(',')[1],'base64').toString();
+assert(built.includes('onAutoplayBlocked'));assert(!built.includes('showElapsed() > 2.6'));assert(!built.includes('25000'));
+console.log('FOH_IMMEDIATE_FOOTAGE_PASS: immediate reveal/request, same-source autoplay recovery, accurate sound state, bounded retries, cleanup, projection safeguards and rebuilt runtime');

@@ -264,3 +264,21 @@
 @media(prefers-reduced-motion:reduce){
  .ed-radial *,.ed-side-head::after,.ed-flow-item::before{transition:none!important}
 }
+
+/* Screen 01 / ME: a single readable education block, never three pages. */
+.ed-profile-facts{display:grid;gap:6px;margin:0;padding:0;flex:none}
+.ed-profile-fact{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:baseline}
+.ed-profile-fact dt{font-size:11px;line-height:1.35;color:#9ebdb9}
+.ed-profile-fact dd{margin:0;font-size:15px;line-height:1.3;color:#edf7f1;overflow-wrap:anywhere}
+.ed-profile-detail [hidden],.ed-outer-nodes[hidden]{display:none!important}
+.ed-profile-detail[data-mode="me"] .ed-contact-row{margin-top:auto}
+
+/* Honor GitHub-authored image/roster dimensions and picture art direction. */
+.ed-continuous-readme img{display:inline-block;vertical-align:middle;max-width:100%}
+.ed-continuous-readme h2:has(picture){border-bottom:0;padding:0}
+.ed-continuous-readme h2 picture{display:block}
+.ed-continuous-readme h2 img{width:100%}
+.ed-continuous-readme :is(h1,h2,h3,h4,h5,h6) a{color:inherit}
+.ed-continuous-readme details[open]>summary{margin-bottom:12px}
+.ed-continuous-readme code[data-language]{display:block;color:#dbe7e2}
+.ed-source-language{font-size:11px;line-height:1.4;color:#aac8bd;margin-bottom:10px}

@@ -1,0 +1,20 @@
+{
+  "scope": "Actual delivered Player + Products; native keyboard and pointer navigate only MathPath externally. Destination intercepted for network-independent URL/opener checks, not MathPath content certification.",
+  "outcomes": [
+    {
+      "via": "keyboard",
+      "url": "https://mathpath.mencan308.workers.dev/",
+      "opener": null,
+      "iframes": 0,
+      "liveApp": null
+    },
+    {
+      "via": "pointer",
+      "url": "https://mathpath.mencan308.workers.dev/",
+      "opener": null,
+      "iframes": 0,
+      "liveApp": null
+    }
+  ],
+  "errors": []
+}

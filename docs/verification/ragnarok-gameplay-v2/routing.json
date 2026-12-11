@@ -1,0 +1,23 @@
+{
+  "scope": "Actual built 3D cockpit, native Play keyboard activation, real 1080p media startup/seek, cleanup on project change. Not a concurrent 3D FPS benchmark.",
+  "state": {
+    "src": "http://127.0.0.1:4189/assets/immersive/portfolio/ragnarok-gameplay-v2.mp4",
+    "time": 1.965104,
+    "duration": 63.437007,
+    "width": 1920,
+    "height": 1080,
+    "muted": false,
+    "paused": false,
+    "readyState": 4,
+    "error": null
+  },
+  "seekPast41": true,
+  "cleanup": true,
+  "requests": [
+    "http://127.0.0.1:4189/assets/immersive/portfolio/ragnarok-gameplay-v2.webp",
+    "http://127.0.0.1:4189/assets/immersive/portfolio/ragnarok-gameplay-v2-preview.mp4",
+    "http://127.0.0.1:4189/assets/immersive/portfolio/ragnarok-gameplay-v2.mp4",
+    "http://127.0.0.1:4189/assets/immersive/portfolio/ragnarok-gameplay-v2.mp4"
+  ],
+  "errors": []
+}

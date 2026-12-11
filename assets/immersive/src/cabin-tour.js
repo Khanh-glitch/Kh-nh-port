@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {voice} from './voice.js';
 import {say} from './deck-locale.js';
+import {quadBounds,guideRoute,quadCornersPath} from './cabin-guide-anchors.js';
 
 // One compact legend for the EXISTING controls. All fourteen keys remain.
 // The existing ship frame supplies projection; no additional render loop.
@@ -13,7 +14,7 @@ const groups=[
  {id:'island',cap:'ĐẢO',names:['Khởi hành','Explore'],actions:['island'],tone:'#ffd27d'},
 ];
 export function createCabinTour(scene,keys=[]){
- let active=false,ready=false,dead=false,leaving=false,autoChecked=false,startedAt=0,lastFrame=0,lastLayout='',selected=null,refresh=()=>{},returnFocus=null;
+ let active=false,ready=false,dead=false,leaving=false,autoChecked=false,startedAt=0,lastLayout='',selected=null,refresh=()=>{},returnFocus=null;
  const point=new THREE.Vector3(),nodes=[];
  const host=document.createElement('div');host.className='co-orientation';host.hidden=true;
  host.innerHTML=`<svg class="co-shade" aria-hidden="true"><defs><mask id="co-cutout"><rect width="100%" height="100%" fill="white"/><g class="co-holes"/></mask></defs><rect width="100%" height="100%" fill="#010912" fill-opacity=".62" mask="url(#co-cutout)"/><g class="co-links"/><g class="co-rims"/></svg><section class="co-card" role="region"><svg class="co-seal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><circle cx="28" cy="28" r="19" stroke-dasharray="2 5"/><path d="M28 9v7m0 24v7M9 28h7m24 0h7M20 35l8-17 8 17-8-5z"/><circle class="co-core" cx="28" cy="28" r="3"/></svg><div class="co-guide-copy"><p id="co-body"></p><div class="co-legend"></div></div><button class="co-skip" type="button"></button></section>`;
@@ -59,7 +60,7 @@ export function createCabinTour(scene,keys=[]){
  const icons={profile:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21v-3c0-3 3-5 8-5s8 2 8 5v3M8 21h8',work:'M3 7h18v13H3zM8 7V4h8v3M3 12l9 3 9-3M10 14v3h4v-3',details:'M6 2h9l4 4v16H6zM14 2v5h5M9 11h7m-7 4h7m-7 4h4',browse:'M8 5l-6 7 6 7m8-14 6 7-6 7M10 12h4',island:'M12 2 4 21l8-5 8 5zM12 16V8'};
  const links=document.createElementNS(NS,'g');$('.co-links').append(links);
  const chosenActions=()=>selected?groups.find(g=>g.id===selected).actions:groups.flatMap(g=>g.actions);
- function select(id){selected=id;lastLayout='';lastFrame=0;emit();refresh();}
+ function select(id){selected=id;lastLayout='';emit();refresh();}
  function focusStep(id){
   select(id);
   const target={profile:2,work:0,details:3,browse:0,island:'dock'}[id];
@@ -77,7 +78,7 @@ export function createCabinTour(scene,keys=[]){
   launcher.textContent=say('?  Hướng dẫn','?  Guide');launcher.title=say('Mở lại hướng dẫn · H','Replay guide · H');
   $('.co-card').setAttribute('aria-label',say('Hướng dẫn các nút','Button guide'));$('#co-body').textContent=say('Chọn một bước để nhìn gần màn thật. Nút BA MÀN trên khung máy giúp trở lại toàn cảnh.','Choose a step to focus the real display. Use the physical BA MÀN key on the bezel to return.');
   groups.forEach((g,i)=>{const name=say(...g.names),cap=document.createElement('kbd');cap.textContent=g.cap==='ĐẢO'?say('ĐẢO','ISLAND'):g.cap;const icon=document.createElementNS(NS,'svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');const path=document.createElementNS(NS,'path');path.setAttribute('d',icons[g.id]);icon.append(path);const label=document.createElement('span');label.className='co-name';label.textContent=' '+name;buttons[i].replaceChildren(icon,cap,label);buttons[i].title=say('Tìm nút: ','Locate control: ')+name;buttons[i].setAttribute('aria-label',buttons[i].textContent);});
-  $('.co-skip').textContent=say('Đã rõ','Got it');$('.co-skip').title=say('Đóng hướng dẫn · Esc','Dismiss guide · Esc');lastLayout='';lastFrame=0;refresh();
+  $('.co-skip').textContent=say('Đã rõ','Got it');$('.co-skip').title=say('Đóng hướng dẫn · Esc','Dismiss guide · Esc');lastLayout='';refresh();
  }
  function emit(){
   launcher.setAttribute('aria-expanded',String(active));buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(active&&groups[i].id===selected)));
@@ -108,7 +109,7 @@ export function createCabinTour(scene,keys=[]){
   refresh=()=>frame(camera,w,h,complete);
   const deck=document.querySelector('.hx9-spatial-deck');ready=Boolean(complete&&deck&&!deck.hidden&&!deck.inert);launcher.hidden=!ready||leaving;launcher.disabled=Boolean(document.querySelector('.sd-stage[data-mode="media"],.sd-stage[data-mode="info"],.sd-photo-view,.sx-music[data-playing="true"]'));if(window.__orbitaProbe)window.__orbitaOrientationReady=ready;
   if(ready&&!autoChecked&&!document.hidden){if(!startedAt)startedAt=performance.now();if(performance.now()-startedAt>650){autoChecked=true;if(!seen())request(true)}}
-  if(!active||document.hidden||performance.now()-lastFrame<32)return;lastFrame=performance.now();
+  if(!active||document.hidden)return;
   const rects=[],actions=chosenActions(),mobile=matchMedia('(max-width:760px),(pointer:coarse) and (max-width:1024px)').matches;
   if(mobile){
    const dockActions=['previous',2,0,3,'next','island'];
@@ -116,32 +117,53 @@ export function createCabinTour(scene,keys=[]){
   }else for(const mesh of keys){
    const action=mesh.userData.hx9CabinAction;if(!actions.includes(action))continue;
    const b=mesh.geometry.boundingBox;if(!b)continue;mesh.updateWorldMatrix(true,false);
-   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,valid=true;
-   for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y]){point.set(x,y,b.max.z+.001).applyMatrix4(mesh.matrixWorld).project(camera);if(point.z<-1||point.z>1){valid=false;continue}const px=(point.x+1)*w/2,py=(1-point.y)*h/2;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
-   if(valid&&x1>0&&x0<w&&y1>0&&y0<h)rects.push({x:x0-5,y:y0-5,w:x1-x0+10,h:y1-y0+10,action});
+   const quad=[];let valid=true;
+   // Ordered corners, not the axis-aligned bounds of a perspective surface.
+   for(const [x,y] of [[b.min.x,b.max.y],[b.max.x,b.max.y],[b.max.x,b.min.y],[b.min.x,b.min.y]]){
+    point.set(x,y,b.max.z+.001).applyMatrix4(mesh.matrixWorld).project(camera);
+    if(point.z<-1||point.z>1||!Number.isFinite(point.x)||!Number.isFinite(point.y)){valid=false;break;}
+    quad.push({x:(point.x+1)*w/2,y:(1-point.y)*h/2});
+   }
+   if(!valid)continue;
+   const bounds=quadBounds(quad);
+   if(bounds.x+bounds.w>0&&bounds.x<w&&bounds.y+bounds.h>0&&bounds.y<h)rects.push({...bounds,quad,kind:'key',screen:mesh.userData.hx9ForScreen,action});
   }
   const screenIndex={profile:2,work:0,details:3,browse:0}[selected];
-  if(screenIndex!==undefined){const panel=document.querySelector('.hx9-spatial-panel[data-screen="'+screenIndex+'"]');if(panel){const r=panel.getBoundingClientRect();if(r.width&&r.height)rects.push({x:r.x,y:r.y,w:r.width,h:r.height,action:groups.find(g=>g.id===selected).actions[0]});}}
-  const layout=JSON.stringify([rects,w,h]);if(layout===lastLayout)return;lastLayout=layout;
+  if(screenIndex!==undefined){
+   const panel=document.querySelector('.hx9-spatial-panel[data-screen="'+screenIndex+'"]');
+   const quad=panel?.__orbitaGlassQuad;
+   if(panel&&!panel.hidden&&quad?.length===4)rects.push({...quadBounds(quad),quad,kind:'screen',screen:screenIndex,action:groups.find(g=>g.id===selected).actions[0]});
+  }
+  // Include the live card/button position too: responsive layout and locale
+  // changes must invalidate routing even when a stationary camera does not.
+  const card=$('.co-card').getBoundingClientRect(),button=selected?buttons[groups.findIndex(g=>g.id===selected)].getBoundingClientRect():null;
+  const layout=JSON.stringify([rects,w,h,card.x,card.y,card.width,card.height,button?.x,button?.y,button?.width]);if(layout===lastLayout)return;lastLayout=layout;
   while(nodes.length<rects.length){
-   const hole=document.createElementNS(NS,'rect'),rim=document.createElementNS(NS,'path'),pip=document.createElementNS(NS,'circle');
+   const hole=document.createElementNS(NS,'polygon'),rim=document.createElementNS(NS,'path'),pip=document.createElementNS(NS,'circle');
    hole.setAttribute('fill','black');hole.setAttribute('rx','5');rim.classList.add('co-corners');pip.classList.add('co-pip');
    $('.co-holes').append(hole);$('.co-rims').append(rim,pip);nodes.push([hole,rim,pip]);
   }
   nodes.forEach(([hole,rim,pip],i)=>{
    const r=rects[i];for(const n of [hole,rim,pip])n.style.display=r?'':'none';if(!r)return;
-   const tone=groups.find(g=>g.actions.includes(r.action)).tone,x=r.x,y=r.y,rw=r.w,rh=r.h,k=Math.min(8,rw/3,rh/3);
-   for(const [key,value]of Object.entries({x,y,width:rw,height:rh}))hole.setAttribute(key,String(value));
-   rim.setAttribute('d',`M${x} ${y+k}v${-k}h${k}M${x+rw-k} ${y}h${k}v${k}M${x+rw} ${y+rh-k}v${k}h${-k}M${x+k} ${y+rh}h${-k}v${-k}`);rim.setAttribute('stroke',tone);
-   pip.setAttribute('cx',String(x+rw/2));pip.setAttribute('cy',String(y-5));pip.setAttribute('r','2');pip.setAttribute('stroke',tone);
+   const tone=groups.find(g=>g.actions.includes(r.action)).tone;
+   const quad=r.quad||[{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}];
+   hole.setAttribute('points',quad.map(p=>`${p.x},${p.y}`).join(' '));
+   rim.setAttribute('d',quadCornersPath(quad));rim.setAttribute('stroke',tone);
+   const top={x:(quad[0].x+quad[1].x)/2,y:(quad[0].y+quad[1].y)/2};
+   pip.setAttribute('cx',String(top.x));pip.setAttribute('cy',String(top.y));pip.setAttribute('r','2');pip.setAttribute('stroke',tone);
   });
-  // A single selected function draws its physical signal routes. No lines at
-  // rest: the cabin remains readable; pointer and keyboard use the same path.
-  links.replaceChildren();
+  // Preserve every original matching control, including the side-console
+  // shortcuts. Only attachment geometry changes, not guide destinations.
+  links.replaceChildren();const routes=[];
   if(selected&&!mobile){
-   const index=groups.findIndex(g=>g.id===selected),b=buttons[index].getBoundingClientRect(),sx=b.x+b.width/2,sy=b.y;
-   for(const r of rects){const x=r.x+r.w/2,y=r.y+r.h,route=document.createElementNS(NS,'path');route.setAttribute('d',`M${sx} ${sy-8}C${sx} ${sy-36},${x} ${y+32},${x} ${y+7}`);route.setAttribute('stroke',groups[index].tone);links.append(route)}
+   const index=groups.findIndex(g=>g.id===selected),destinations=rects;
+   for(const r of destinations){
+    const route=guideRoute(card,button,r.quad),path=document.createElementNS(NS,'path');
+    path.setAttribute('d',route.path);path.setAttribute('stroke',groups[index].tone);links.append(path);
+    routes.push({...route,kind:r.kind,screen:r.screen,action:r.action});
+   }
   }
+  if(window.__orbitaProbe)window.__orbitaOrientationRoutes=routes;
   if(window.__orbitaProbe){window.__orbitaOrientationRects=rects;window.__orbitaOrientationViewport={w,h};}
  }
  paint();

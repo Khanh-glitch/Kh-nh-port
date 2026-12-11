@@ -5,6 +5,7 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { SOCIAL_PATHS } from './socialLogoPaths'
 import { PROFILES, openExternal } from '../layout'
 import { Hit } from './Hit'
+import { useStore } from '../store'
 
 /**
  * Original user-supplied social icon geometry, spatially linked to the existing
@@ -73,8 +74,8 @@ function logoGeometry(path: string) {
 const DROP_LIGHT_INTENSITY = 2.6
 const DROP_LIGHT_DISTANCE = 5
 /** Descent: a short drop from just above the dish, landing on the pad. */
-const DROP_START_Y = 16
-const DROP_LAND_Y = 1.0
+const DROP_START_Y = 6.5
+const DROP_LAND_Y = 2.6
 
 export function SocialDrops({ signal }: { signal: {send:number} }) {
   const nodes=useRef<Array<THREE.Group|null>>([])
@@ -84,7 +85,7 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
     ...l, geometry:logoGeometry(l.path),
     material:new THREE.MeshPhysicalMaterial({
       color: l.color, metalness:.18, roughness:.24, clearcoat:1,
-      clearcoatRoughness:.18, emissive:l.color, emissiveIntensity:.14,
+      clearcoatRoughness:.18, emissive:l.color, emissiveIntensity:.14, toneMapped:false,
     }),
   })),[])
   useEffect(()=>()=>{icons.forEach((l)=>l.material.dispose())},[icons])
@@ -116,7 +117,7 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
 
-  useFrame((state)=>{
+  useFrame((state,dt)=>{
     const age = signal.send < 0 ? -100 : performance.now()/1000 - signal.send
     for(let i=0;i<icons.length;i++){
       const g=nodes.current[i]
@@ -130,16 +131,20 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
         continue
       }
       g.visible=true
+      const targeted = useStore.getState().hover?.label === icons[i].slug.toUpperCase()
+      icons[i].material.emissiveIntensity = THREE.MathUtils.damp(icons[i].material.emissiveIntensity, targeted ? 3.2 : .14, 12, dt)
+      const outline = g.getObjectByName('social-contour') as THREE.Mesh | undefined
+      if (outline) outline.visible = targeted
       const x=ease(t/1.75)
       const angle = -Math.PI/2 + i*Math.PI*2/icons.length
-      const radius = 3.6 + (i%2)*.6
+      const radius = 9.2 + (i%2)*.8
       const bx=Math.cos(angle)*radius, bz=Math.sin(angle)*radius
       // The icons used to settle at y = 5.5, hanging in mid-air beside a 9.5 m
       // mast. They now land on the pad: the group is 2.3 * 0.82 tall, so a
       // centre at ~1.0 m puts the lowest vertex on the ground.
-      const hover = .07*Math.sin(state.clock.elapsedTime*1.4+i*.9)
+      const hover = .025*Math.sin(state.clock.elapsedTime*1.4+i*.9)
       const y = DROP_START_Y - (DROP_START_Y - DROP_LAND_Y)*x + hover*x
-      g.position.set(bx*(.15+.85*x), y, bz*(.15+.85*x))
+      g.position.set(bx, y, bz)
       g.scale.setScalar(Math.max(0.005, Math.min(1, x*1.3)) * .82)
       g.rotation.set(.03*Math.sin(state.clock.elapsedTime+i), state.clock.elapsedTime*.24+i*.17, -0.12*Math.sin(t*2)*Math.exp(-t*.9))
       // The halo is the contact shadow: it must sit on the pad, not on the icon.
@@ -162,6 +167,9 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
     {icons.map((entry,i)=>entry.geometry&&<group key={entry.slug}>
       <group ref={(r)=>{nodes.current[i]=r}} visible={false}>
         <mesh geometry={entry.geometry} material={entry.material} />
+        <mesh name="social-contour" geometry={entry.geometry} scale={1.10} visible={false}>
+          <meshBasicMaterial color={new THREE.Color(entry.color).multiplyScalar(3)} side={THREE.BackSide} toneMapped={false} transparent opacity={.65} depthWrite={false}/>
+        </mesh>
         {/* The icon is a real link now. The target lives in the icon's own
             group so it inherits the descent, the settle and the hover scale;
             `Hit` is invisible but raycastable from the crosshair. */}
@@ -170,7 +178,7 @@ export function SocialDrops({ signal }: { signal: {send:number} }) {
           label={entry.slug.toUpperCase()}
           hint="Mở trang cá nhân"
           maxDist={34}
-          size={[1.6, 1.6, 1.2]}
+          size={[2.45, 2.45, .85]}
           onClick={() => openExternal(PROFILES[entry.slug].url)}
         />}
       </group>

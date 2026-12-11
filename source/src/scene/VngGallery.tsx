@@ -7,7 +7,7 @@ import { Hit } from './Hit'
 import { Label, SPATIAL_FONT } from './Label'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { addCollider, player } from '../world'
-import { toast } from '../store'
+import { toast, useStore } from '../store'
 
 import { createVngMonument } from '../vng/models/vngLogo'
 import { createProjectorSystem } from '../vng/models/projector'
@@ -92,7 +92,7 @@ export function VngGallery() {
     return { monument, projection, collection, desk }
   }, [])
   // Filename-labelled "carousel picture sub" belongs to the existing small
-  // ultrawide, NOT the projector. The main projector retains the photo reel until native clip import is verified.
+  // ultrawide, NOT the projector. The main projector uses the owner-supplied clip on near gaze.
   const secondary = useRef({ index: -1, since: 0, advance: (_t: number) => {} })
   useEffect(() => {
     const files = ["IMJ_1207.JPG", "IMJ_1899.JPG", "IMJ_2384.jpg", "IMJ_3619.jpg", "IMJ_3882.jpg", "KHOI0179.jpg", "KHOI0181.jpg", "KHOI0345.jpg", "KHOI0373.jpg", "KHOI0665.jpg", "KHOI1549.jpg", "KHOI1551.jpg"]
@@ -214,6 +214,37 @@ export function VngGallery() {
     }
   }, [assets, imgCache, inFlight, loadPhoto, photoScreen, slideTex])
 
+  const footage = useRef<{video:HTMLVideoElement; mesh:THREE.Mesh; eligible:boolean; attempted:boolean; play:()=>void} | null>(null)
+  const gazeVectors = useMemo(() => ({target:new THREE.Vector3(),dir:new THREE.Vector3(),to:new THREE.Vector3(),normal:new THREE.Vector3()}), [])
+  useEffect(() => {
+    const video=document.createElement('video')
+    video.dataset.vngMain='true';video.hidden=true;video.playsInline=true;video.loop=true;video.preload='none'
+    video.muted=false;video.volume=.5
+    document.body.appendChild(video)
+    const texture=new THREE.VideoTexture(video);texture.colorSpace=THREE.SRGBColorSpace
+    texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.78,1.56),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}))
+    mesh.name='vng-main-footage';mesh.position.set(0,1.48,.048);mesh.visible=false
+    assets.projection.screenGroup.add(mesh)
+    let disposed=false
+    const state={video,mesh,eligible:false,attempted:false,play:()=>{
+      if(disposed||!state.eligible||document.hidden)return
+      state.attempted=true
+      video.muted=useStore.getState().muted
+      void video.play().catch(error=>{
+        if(disposed||!state.eligible)return
+        if(error?.name==='NotAllowedError')toast('VNG · Trình duyệt chặn tự phát có tiếng. Nhấn E khi nhìn màn để phát.')
+        else if(error?.name!=='AbortError')toast('VNG · Chưa tải được clip. Có thể xem ảnh tư liệu bằng nút TRƯỚC / TIẾP.')
+      })
+    }}
+    footage.current=state
+    const gesture=()=>{if(state.eligible&&video.paused)state.play()}
+    const visibility=()=>{if(document.hidden){video.pause();state.attempted=false}}
+    window.addEventListener('pointerdown',gesture);window.addEventListener('keydown',gesture)
+    document.addEventListener('visibilitychange',visibility)
+    return()=>{disposed=true;footage.current=null;window.removeEventListener('pointerdown',gesture);window.removeEventListener('keydown',gesture);document.removeEventListener('visibilitychange',visibility);video.pause();video.removeAttribute('src');video.load();video.remove();mesh.removeFromParent();mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();texture.dispose()}
+  },[assets])
+
   // Prevent walking through the substantial tabletop while leaving the open
   // approach between Robot console, Ragnarok and the VNG booth unobstructed.
   useEffect(() => {
@@ -248,7 +279,7 @@ export function VngGallery() {
     lastAdvanceRef.current = -1
     showSlide(slide.current + step, announce)
   }
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const t = clock.elapsedTime
     // These update routines originate in the uploaded studio source.
     assets.monument.update(t, true, true)
@@ -256,9 +287,31 @@ export function VngGallery() {
     // Only animate small studio props while the visitor is nearby; the
     // meshes remain available to the scene / UEH reality rewrite.
     const dist = Math.hypot(player.pos.x - 20, player.pos.z + 40)
+    const media=footage.current
+    if(media){
+      const {target,dir,to,normal}=gazeVectors
+      media.mesh.getWorldPosition(target);camera.getWorldDirection(dir)
+      to.copy(target).sub(camera.position)
+      normal.set(0,0,1).transformDirection(media.mesh.matrixWorld)
+      const distance=to.length()
+      const facing=to.normalize().dot(dir)>(media.eligible?.91:.95)
+      const front=normal.dot(to)<-.1
+      let exposed=true
+      for(let parent=media.mesh.parent;parent;parent=parent.parent){if(!parent.visible){exposed=false;break}}
+      const app=useStore.getState()
+      const eligible=distance<(media.eligible?20:18)&&facing&&front&&exposed&&!document.hidden&&app.phase==='playing'&&!app.paused&&!app.panel
+      if(distance<28&&!media.video.getAttribute('src')){media.video.preload='metadata';media.video.src='./assets/media/vng-main/vng-main-v1.mp4'}
+      media.eligible=eligible
+      media.video.muted=useStore.getState().muted
+      media.video.volume=.5
+      if(eligible&&!media.attempted)media.play()
+      if(!eligible){if(!media.video.paused)media.video.pause();media.attempted=false}
+      media.mesh.visible=eligible&&media.video.readyState>=2&&!media.video.paused
+    }
     if (dist < 35) {
       secondary.current.advance(t)
       assets.collection.update(t)
+      if (footage.current?.eligible) return
       if (lastAdvanceRef.current < 0) lastAdvanceRef.current = t
       else if (t - lastAdvanceRef.current >= 4.5) {
         lastAdvanceRef.current = t

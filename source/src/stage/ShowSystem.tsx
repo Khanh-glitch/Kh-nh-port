@@ -1022,6 +1022,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
   const dom = useMemo(() => {
     const d = document.createElement('div')
     Object.assign(d.style, { position: 'absolute', left: '0', top: '0', width: VIDEO_PX_W + 'px', height: VIDEO_PX_H + 'px', transformOrigin: '0 0', pointerEvents: 'none', mixBlendMode: 'screen', opacity: '0', visibility: 'hidden', background: '#000', overflow: 'hidden' })
+    d.dataset.fohFootage = 'true'
     const h = document.createElement('div')
     Object.assign(h.style, { width: '100%', height: '100%', pointerEvents: 'none', filter: 'saturate(1.12) contrast(1.06)' })
     d.appendChild(h)
@@ -1047,21 +1048,19 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
     host.innerHTML = ''
     const el = document.createElement('div')
     host.appendChild(el)
+    let readyRetry = 0
+    let mutedRetry = false
+    const retryMuted = (target: YTPlayer | null = player.current) => {
+      if (cancelled || mutedRetry || !target) return
+      mutedRetry = true
+      // A denied audible start must not cost the visitor 25 seconds. Keep the
+      // footage and make the actual muted state visible in the existing pill.
+      useShow.getState().setVideoMuted(true)
+      try { target.mute(); target.playVideo() } catch { setVideo('error') }
+    }
     const watchdog = window.setTimeout(() => {
-      if (cancelled) return
-      const v = useShow.getState().video
-      if (v === 'loading') {
-        try {
-          player.current?.mute()
-          player.current?.playVideo()
-        } catch {
-          /* noop */
-        }
-        window.setTimeout(() => {
-          if (!cancelled && useShow.getState().video === 'loading') setVideo('blocked')
-        }, 5000)
-      }
-    }, 25000)
+      if (!cancelled && useShow.getState().video === 'loading') setVideo('blocked')
+    }, 10000)
     loadYouTubeAPI()
       .then((YT) => {
         if (cancelled) return
@@ -1081,10 +1080,20 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
                 e.target.setVolume(85)
               }
               e.target.playVideo()
+              // Older API implementations may not emit onAutoplayBlocked.
+              // Bounded ready-time retry, never a prerequisite for first play.
+              readyRetry = window.setTimeout(() => {
+                if (!cancelled && useShow.getState().video !== 'playing') retryMuted(e.target)
+              }, 1500)
             },
+            onAutoplayBlocked: (e: { target: YTPlayer }) => retryMuted(e.target),
             onStateChange: (e: { data: number }) => {
               if (cancelled) return
-              if (e.data === 1) setVideo('playing')
+              if (e.data === 1) {
+                window.clearTimeout(readyRetry)
+                window.clearTimeout(watchdog)
+                setVideo('playing')
+              }
               else if (e.data === 2) setVideo('paused')
               else if (e.data === 0) {
                 // hết clip: show nhiều clip → clip kế; show 1 clip → phát lại từ đầu (tránh kẹt trạng thái 'loading')
@@ -1108,6 +1117,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
     return () => {
       cancelled = true
       window.clearTimeout(watchdog)
+      window.clearTimeout(readyRetry)
       try {
         player.current?.destroy()
       } catch {
@@ -1136,7 +1146,7 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
     const w = dom.d
     const s = useShow.getState()
     const p = localCam(stageGroup.current, state.camera)
-    let visible = realityPhase === 'idle' && !!s.active && s.video === 'playing' && showElapsed() > 2.6 && !s.focus
+    let visible = realityPhase === 'idle' && !!s.active && s.video !== 'off' && s.video !== 'error' && !s.focus
     if (p) {
       // chỉ hiện khi đứng trước sân khấu (iframe là lớp DOM nên không thể bị che bởi vật thể 3D)
       const ang = Math.atan2(Math.abs(p.x), p.z + 4.7)
@@ -1171,7 +1181,8 @@ export function LedVideo({ stageGroup }: { stageGroup: React.RefObject<THREE.Gro
         occlusion.update(w, state.camera, scene, worldCorners, performance.now() / 1000)
       }
     }
-    st.vis = damp(st.vis, visible ? 1 : 0, 3, dt)
+    // Show the provider immediately, including its genuine loading state.
+    st.vis = visible ? 1 : damp(st.vis, 0, 3, dt)
     w.style.opacity = st.vis.toFixed(3)
     w.style.visibility = st.vis > 0.01 ? 'visible' : 'hidden'
   })

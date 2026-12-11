@@ -159,6 +159,9 @@ export function Player() {
   const activate = (via: 'click' | 'key', found: { it: Interactive; hit: THREE.Intersection } | null) => {
     if (!found) return
     const { it, hit } = found
+    // A scene action (sheet, song, portal, console) belongs to the canvas.
+    // Clear a previously focused UI button without changing lock/pause mode.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (via === 'click') {
       if (it.onClick) it.onClick(hit)
       else if (it.panel) openPanel(it.panel)
@@ -171,6 +174,7 @@ export function Player() {
   useEffect(() => {
     const el = gl.domElement
     canvasRef.el = el
+    el.tabIndex = -1
     const st = useStore
     // Debug / chia sẻ góc nhìn: #at=x,z,yawDeg,pitchDeg  #autostart  #skip
     const hash = window.location.hash
@@ -239,6 +243,7 @@ export function Player() {
     const onDown = (e: PointerEvent) => {
       const s = st.getState()
       if (s.phase !== 'playing' || s.paused) return
+      el.focus({preventScroll:true})
       if (document.pointerLockElement === el) {
         activate('click', pick(false,true))
         return
@@ -263,12 +268,15 @@ export function Player() {
       if (wasDragging && moved < 8) activate('click', pick(true,true))
     }
     const onKey = (e: KeyboardEvent, down: boolean) => {
-      const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || t.closest('input,textarea,select,button,a[href]')) && e.code !== 'Escape') {
-        if (!down) keys[e.code] = false
-        return
-      }
-      keys[e.code] = down
+      // Key release must clear held input even if focus changed after keydown.
+      if (!down) { keys[e.code] = false; return }
+      const t = e.target instanceof HTMLElement ? e.target : null
+      const editing = !!t && (t.isContentEditable || !!t.closest('input,textarea,select,[role="textbox"]'))
+      const uiControl = !!t?.closest('button,a[href],[role="button"]')
+      const worldLocked = document.pointerLockElement === el
+      if (e.code !== 'Escape' && (editing || (uiControl && !worldLocked))) return
+      if (e.isComposing || e.metaKey || e.altKey || (e.ctrlKey && !['ControlLeft','ControlRight'].includes(e.code))) return
+      keys[e.code] = true
       const s = st.getState()
       if (down && s.phase === 'playing') {
         // Exit a focused embedded phone app cleanly with Escape.
@@ -306,7 +314,7 @@ export function Player() {
         }
         // Quả cầu là cửa: đứng gần rồi bấm E là vào hành lang, E lần nữa là ra.
         const visit = useOrbVisit.getState()
-        const typing = e.target as HTMLElement | null
+        const typing = e.target instanceof HTMLElement ? e.target : null
         const inField = !!typing && (typing.isContentEditable || !!typing.closest?.('input,textarea,select'))
         const orbAction = orbKeyAction(e.code, {
           near: Math.hypot(EXHIBITS.orb.x - player.pos.x, EXHIBITS.orb.z - player.pos.z) < 15,
@@ -334,7 +342,7 @@ export function Player() {
         // itself lives in `ui/panelKeys.ts` so it can be walked without a
         // browser; this handler only carries it out.
         if (e.code === 'KeyE' || e.code === 'Escape') {
-          const target = e.target as HTMLElement | null
+          const target = e.target instanceof HTMLElement ? e.target : null
           const typed = !!target && (target.isContentEditable ||
             !!target.closest?.('input,textarea,select'))
           const action = panelKeyAction(e.code, {
@@ -368,9 +376,14 @@ export function Player() {
     const kd = (e: KeyboardEvent) => onKey(e, true)
     const ku = (e: KeyboardEvent) => onKey(e, false)
     const blur = resetInput
+    const onFocusIn = (e: FocusEvent) => {
+      const target=e.target
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input,textarea,select,iframe,[role="textbox"]'))) resetInput()
+    }
     const onVisChange = () => { if (document.hidden) resetInput() }
     // Keep held movement keys continuous when opening/closing an anchored scene dossier.
     const unsubscribe=st.subscribe((s,previous)=>{if(s.liveApp!==previous.liveApp||s.paused!==previous.paused||s.freeMouse!==previous.freeMouse)resetInput()})
+    document.addEventListener('focusin', onFocusIn)
     document.addEventListener('visibilitychange', onVisChange)
     document.addEventListener('pointerlockchange', onLockChange)
     document.addEventListener('pointerlockerror', onLockError)
@@ -383,6 +396,7 @@ export function Player() {
     window.addEventListener('keyup', ku)
     window.addEventListener('blur', blur)
     return () => {
+      document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('visibilitychange', onVisChange)
       document.removeEventListener('pointerlockchange', onLockChange)
       document.removeEventListener('pointerlockerror', onLockError)

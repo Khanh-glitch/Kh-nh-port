@@ -1,0 +1,485 @@
+{
+  "scope": "Static audit of island source keyboard listeners, explicit focus/lock, input-owner state and event consumption. Generated bundles and cockpit sibling app excluded. Does not assert every interactive callback was exercised.",
+  "sites": [
+    {
+      "file": "source/src/reality/RealityHost.tsx",
+      "line": 976,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey)"
+    },
+    {
+      "file": "source/src/reality/music.ts",
+      "line": 216,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', retry)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 227,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', resume)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 348,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "const st=useStore.getState();st.setFree(true);st.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 349,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "if(document.pointerLockElement===gl.domElement)document.exitPointerLock()"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 353,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "if(document.activeElement===frame)frame.blur()"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 354,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "const st=useStore.getState();st.setFree(previousFree);st.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 357,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "try{void Promise.resolve(gl.domElement.requestPointerLock()).catch(()=>{})}catch{/* drag-look remains available */}"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 500,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "st.setFree(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 501,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "st.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 507,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "const p = el.requestPointerLock() as unknown as Promise<void> | undefined"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 522,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "st.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 528,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "st.setFree(false)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 530,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "const p = el.requestPointerLock() as unknown as Promise<void> | undefined"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 540,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "if (s2.phase === 'playing' && !s2.locked && !s2.panel && !s2.touch && !s2.freeMouse && s2.liveApp==null && !useSeat.getState().seated) s2.setPaused(true)"
+    },
+    {
+      "file": "source/src/scene/Cinema.tsx",
+      "line": 890,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "try {void Promise.resolve(canvasRef.el?.requestPointerLock()).catch(()=>{})}catch{/* optional */}"
+    },
+    {
+      "file": "source/src/scene/Experience.tsx",
+      "line": 1162,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', retry)"
+    },
+    {
+      "file": "source/src/scene/Experience.tsx",
+      "line": 1393,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 24,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "if (document.activeElement instanceof HTMLElement) document.activeElement.blur()"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 26,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "const p = el.requestPointerLock() as unknown as Promise<void> | undefined"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 43,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "if (!st.locked) st.setPaused(true)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 52,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 60,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 70,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setLiveApp(null);s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 75,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "if (document.activeElement instanceof HTMLElement) document.activeElement.blur()"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 77,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setFree(true)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 78,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 80,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "try { document.exitPointerLock() } catch { /* ignore */ }"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 86,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setFree(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 87,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 109,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 164,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "if (document.activeElement instanceof HTMLElement) document.activeElement.blur()"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 207,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setLocked(locked)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 209,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 211,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "!useSeat.getState().seated && performance.now()>lockRecoveryUntil) s.setPaused(true)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 218,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 222,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 225,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "s.setPaused(true)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 246,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "el.focus({preventScroll:true})"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 395,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', kd)"
+    },
+    {
+      "file": "source/src/scene/Player.tsx",
+      "line": 396,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keyup', ku)"
+    },
+    {
+      "file": "source/src/scene/Products.tsx",
+      "line": 98,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "useEffect(()=>{if(liveApp!==nativeInput&&nativeInput!==null){setNativeInput(null);useStore.getState().setFree(priorFree.current)}},[liveApp,nativeInput])"
+    },
+    {
+      "file": "source/src/scene/Products.tsx",
+      "line": 113,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "(document.activeElement as HTMLElement).blur()"
+    },
+    {
+      "file": "source/src/scene/Products.tsx",
+      "line": 114,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "canvasRef.el?.focus({preventScroll:true})"
+    },
+    {
+      "file": "source/src/scene/Products.tsx",
+      "line": 140,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "useStore.getState().setLiveApp(i)"
+    },
+    {
+      "file": "source/src/scene/Products.tsx",
+      "line": 141,
+      "kinds": [
+        "ownership-state"
+      ],
+      "code": "useStore.getState().setPaused(false)"
+    },
+    {
+      "file": "source/src/scene/VngGallery.tsx",
+      "line": 243,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('pointerdown',gesture);window.addEventListener('keydown',gesture)"
+    },
+    {
+      "file": "source/src/scene/orbSpace.tsx",
+      "line": 813,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', key)"
+    },
+    {
+      "file": "source/src/scene/orbSpace.tsx",
+      "line": 1276,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "event.stopPropagation()"
+    },
+    {
+      "file": "source/src/stage/ShowSystem.tsx",
+      "line": 860,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey)"
+    },
+    {
+      "file": "source/src/ui/LiveApp.tsx",
+      "line": 15,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "e.stopImmediatePropagation()"
+    },
+    {
+      "file": "source/src/ui/LiveApp.tsx",
+      "line": 19,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey, true)"
+    },
+    {
+      "file": "source/src/ui/LoadReport.tsx",
+      "line": 105,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey, true)"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 384,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "event.stopImmediatePropagation()"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 391,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "event.stopImmediatePropagation()"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 395,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown',key,true)"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 423,
+      "kinds": [
+        "focus-or-pointer-lock"
+      ],
+      "code": "fallback.focus()"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 738,
+      "kinds": [
+        "keyboard-listener"
+      ],
+      "code": "window.addEventListener('keydown', onKey)"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 894,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "onClick={(e) => { e.stopPropagation(); resumeGame() }}"
+    },
+    {
+      "file": "source/src/ui/Overlay.tsx",
+      "line": 901,
+      "kinds": [
+        "event-consumption"
+      ],
+      "code": "onClick={(e) => { e.stopPropagation(); enableFreeLook() }}"
+    }
+  ]
+}

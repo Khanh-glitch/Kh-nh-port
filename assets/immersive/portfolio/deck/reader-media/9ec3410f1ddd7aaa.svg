@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" role="img" aria-labelledby="title desc">
+<title id="title">Heroes Assemble runtime architecture</title><desc id="desc">The browser UI sends inputs to the offline engine or WebSocket authority. Online snapshots and events feed client playback. Presentation, assets and regression tooling surround the shared gameplay systems.</desc>
+<defs><linearGradient id="bg"><stop stop-color="#02120c"/><stop offset="1" stop-color="#08271b"/></linearGradient><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#b8a56a"/></marker></defs>
+<rect width="1200" height="530" rx="8" fill="url(#bg)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="30" y="36" fill="#b8a56a" font-size="15" letter-spacing="3">SYSTEM MAP / RUNTIME</text><text x="1170" y="36" text-anchor="end" fill="#a3b6ab" font-size="14">ONE APPLICATION · TWO EXECUTION PATHS</text>
+<g fill="#113426" stroke="#537564"><rect x="30" y="62" width="1140" height="70" rx="5"/><rect x="30" y="176" width="545" height="124" rx="5"/><rect x="625" y="176" width="545" height="124" rx="5"/><rect x="30" y="344" width="545" height="90" rx="5"/><rect x="625" y="344" width="545" height="90" rx="5"/><rect x="30" y="463" width="1140" height="43" rx="5"/></g>
+<g stroke="#b8a56a" stroke-width="1.7" fill="none" marker-end="url(#arr)"><path d="M302 132V171"/><path d="M897 132V171"/><path d="M302 300V339"/><path d="M897 300V339"/></g>
+<g fill="#ced5d1" font-size="22" font-weight="bold">
+<text x="50" y="92">Browser / Next.js + React</text><text x="50" y="211">Offline · game simulation</text><text x="645" y="211">Online · authoritative Node worker</text><text x="50" y="378">Local presentation</text><text x="645" y="378">Snapshot &amp; event playback</text>
+</g>
+<g fill="#a3b6ab" font-size="16"><text x="50" y="115">Mode selection · live arena · HUD · keyboard / touch input</text><text x="50" y="241">Fighter kits · AI · collision · campaign / team rules</text><text x="50" y="267">Combo validation · art director · match lifecycle</text><text x="645" y="241">WebSocket rooms · input handling · match simulation</text><text x="645" y="267">Duel / team / co-op protocols · reconnect</text><text x="50" y="403">Three.js · cinematic camera · HDR post · audio</text><text x="645" y="403">Client scene view · effects · combat presentation</text></g>
+<path d="M30 462H1170" stroke="#b8a56a" stroke-opacity=".6"/>
+<text x="50" y="490" fill="#dccf9c" font-size="16" font-weight="bold">SUPPORT SYSTEMS</text><text x="245" y="490" fill="#c2b5d1" font-size="16">Recipe preflight · shared GPU assets · roster / Codex · regression tools</text>
+</g></svg>

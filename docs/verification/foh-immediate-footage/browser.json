@@ -1,0 +1,106 @@
+{
+  "scope": "Delivered LedVideo with simulated YT API: audible immediate start/reveal, autoplay-blocked event retry, legacy ready-time retry, cleanup. Not real YouTube playback certification.",
+  "samples": [
+    {
+      "mode": "audible",
+      "elapsed": 0.05189999999990687,
+      "muted": false,
+      "opacity": "1",
+      "calls": [
+        {
+          "type": "construct",
+          "at": 623.8000000002794,
+          "afterSelectMs": 17.5
+        },
+        {
+          "type": "play",
+          "muted": false,
+          "at": 644.1000000000931,
+          "afterSelectMs": 37.799999999813735
+        }
+      ]
+    },
+    {
+      "mode": "blocked",
+      "elapsed": 0.030799999999813737,
+      "muted": true,
+      "opacity": "1",
+      "calls": [
+        {
+          "type": "destroy",
+          "at": 666.3000000002794,
+          "afterSelectMs": -136.10000000009313
+        },
+        {
+          "type": "construct",
+          "at": 806.2000000001863,
+          "afterSelectMs": 3.7999999998137355
+        },
+        {
+          "type": "play",
+          "muted": false,
+          "at": 828,
+          "afterSelectMs": 25.59999999962747
+        },
+        {
+          "type": "mute",
+          "at": 828.2000000001863,
+          "afterSelectMs": 25.799999999813735
+        },
+        {
+          "type": "play",
+          "muted": true,
+          "at": 828.2000000001863,
+          "afterSelectMs": 25.799999999813735
+        },
+        {
+          "type": "mute",
+          "at": 828.5,
+          "afterSelectMs": 26.09999999962747
+        }
+      ]
+    },
+    {
+      "mode": "legacy",
+      "elapsed": 1.544100000000093,
+      "muted": true,
+      "opacity": "1",
+      "calls": [
+        {
+          "type": "destroy",
+          "at": 835.3000000002794,
+          "afterSelectMs": -136.79999999981374
+        },
+        {
+          "type": "construct",
+          "at": 981.4000000003725,
+          "afterSelectMs": 9.300000000279397
+        },
+        {
+          "type": "play",
+          "muted": false,
+          "at": 1001.5,
+          "afterSelectMs": 29.399999999906868
+        },
+        {
+          "type": "mute",
+          "at": 2501.8000000002794,
+          "afterSelectMs": 1529.7000000001863
+        },
+        {
+          "type": "play",
+          "muted": true,
+          "at": 2501.8000000002794,
+          "afterSelectMs": 1529.7000000001863
+        },
+        {
+          "type": "mute",
+          "at": 2502.100000000093,
+          "afterSelectMs": 1530
+        }
+      ]
+    }
+  ],
+  "staleRetryCancelled": true,
+  "errors": []
+}

@@ -43,7 +43,7 @@ for(const n of ['index.html','source/public/quick/index.html','assets/immersive/
   if(currentRPG.test(v))assert.equal(v,allowedPhone,'Revalidated live RPG build is only authorized on the original phone glass: '+n);
  }
 }
-assert.equal(w('heroes-assemble').clip,'deck-heroes-duel.mp4');
+assert.equal(w('heroes-assemble').clip,'heroes-gameplay-v2.mp4');
 for(const file of [w('heroes-assemble').clip,w('heroes-assemble').image,w('ragnarok-the-last-island').clip,w('ragnarok-the-last-island').image,'deck-heroes-cinematic.mp4','deck-ripple-30s.mp4']){
  const asset=statSync(new URL('../assets/immersive/portfolio/'+file,import.meta.url));
  assert.ok(asset.size>0 && asset.size<25*1024*1024,file);

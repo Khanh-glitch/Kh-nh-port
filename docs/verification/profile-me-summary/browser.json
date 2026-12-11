@@ -1,0 +1,9 @@
+{
+  "scope": "Actual cockpit focused Screen 01. ME facts all visible without paging or scroll; role paging preserved. Mode switch invoked on actual DOM button, not raycast certification.",
+  "facts": "Trường\nUEH\nNgành\nQuản trị dịch vụ sự kiện & giải trí\nGPA\n3.79\nTình trạng\nĐã tốt nghiệp",
+  "size": {
+    "height": 310,
+    "scrollHeight": 310
+  },
+  "errors": []
+}

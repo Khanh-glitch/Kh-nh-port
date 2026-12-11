@@ -49,7 +49,7 @@ for(const [id,m] of Object.entries(manifest.media)){
  console.log('PASS exact pinned '+id+' with start/end seeks: '+m.bytes+' bytes / '+m.seconds+'s / '+m.sha256);
 }
 assert.equal((await get('/__review/media/unspecified.mp4')).status,404);
-for(const name of ['deck-heroes-duel.mp4','deck-soul.mp4'])assert.equal((await get('/assets/immersive/portfolio/'+name)).status,404);
+for(const name of ['heroes-gameplay-v2.mp4','ragnarok-gameplay-v2.mp4'])assert.equal((await get('/assets/immersive/portfolio/'+name)).status,404);
 assert.equal((await get('/__review/manifest.json',{method:'POST'})).status,405);
 const raw=(path,host)=>new Promise((resolve,reject)=>http.get({host:'127.0.0.1',port,path,headers:{Host:host}},res=>{res.resume();resolve(res.statusCode);}).on('error',reject));
 assert.equal(await raw('/','unrelated.example'),421);
@@ -59,5 +59,5 @@ assert.equal(await raw('/assets/%5c..%5cUsers',new URL(origin).host),403);
 const c=await(await get('/assets/immersive/src/recruiter-catalog.js')).text();
 assert.match(c,/(?:deck-heroes-cinematic\.mp4)/);
 assert.ok(c.includes(h.url)&&c.includes('http://127.0.0.1:4219/?play=portfolio-duel'));
-assert.equal(c.includes('deck-soul.mp4'),false,'no superseded Ragnarok in any local playlist');
+assert.equal(c.includes('ragnarok-gameplay-v2.mp4'),false,'no superseded Ragnarok in any local playlist');
 console.log('PASS local reviewer-only routing, guarded paths and Host, no stale Ragnarok, separate cinematic and real local APEX URL');
