@@ -468,6 +468,11 @@ function Intro({ onSpacePresented, onSpaceUnavailable, onWarpReveal, retiring=fa
         <p style={{ maxWidth: 420, fontSize: 13, lineHeight: 1.65, color: 'rgba(255,255,255,0.7)' }}>
           {t("Có thể thử lại, vào trực tiếp đảo 3D hoặc xem hồ sơ cơ bản.", "Try again, load the 3D island directly, or open the basic portfolio.")}
         </p>
+        <details data-cockpit-failure-detail style={{maxWidth:640,width:'100%',fontSize:12,lineHeight:1.6,color:'#bad3df',overflowWrap:'anywhere'}}>
+          <summary style={{cursor:'pointer'}}>{t('Chi tiết lỗi · ', 'Error details · ')}{failure.split(':')[0].replace(/[^a-zA-Z0-9-]/g,'').slice(0,48) || 'startup'}</summary>
+          <pre style={{whiteSpace:'pre-wrap',textAlign:'left',padding:'12px 16px',background:'#10212b',borderRadius:8}}>{failure.replace(/data:[^\s)]+/g,'[inline module]').replace(/[\u0000-\u001f]/g,' ').slice(0,400)}</pre>
+          <span>{t('Thông tin được giữ tại trình duyệt, không gửi đi. Bạn có thể gửi ảnh phần này để xác định đúng nguyên nhân.', 'This stays in your browser; nothing is sent. Share this detail to identify the actual cause.')}</span>
+        </details>
         <div className="flex flex-wrap items-center justify-center gap-2" style={{ marginTop: 10 }}>
           <button onClick={requestFallback}
             disabled={fallbackRequested && !islandReady}

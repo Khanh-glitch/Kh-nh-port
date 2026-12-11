@@ -64,3 +64,13 @@ This revision supersedes the FOH-hardware interpretation in `docs/performance/CO
 - No merge/deploy. The aesthetics remain subject to owner review in **Portfolio preview, port 4185**; this report does not label them “100%” or approved.
 
 Local evidence, intentionally not committed: `.cache/context-guide.log`, `.cache/context-input.log`, `.cache/context-station.log`, `.cache/context-audiences.log`, `.cache/context-suite.log`; `.cache/redesign-real-ship.png`, `.cache/context-guide-focused.png`, `.cache/context-editorial-dossier.png`, `.cache/station-miniature-review.png`.
+
+## Subsequent owner startup-failure report
+
+The owner then reported the generic cockpit-startup error screen on preview 4185. Its screenshot does **not** expose `ORBITA_SPACE_RENDERER_FAILED.reason`, so the cause cannot be established from that image. It is an open user-reported defect, not aesthetic approval or a resolved issue.
+
+- Rechecked the current served URL with a fresh browser and normal timing (no diagnostic acceleration), then reloaded the same browser: both reached six loaded parts / completed cockpit with no reported startup failure (`.cache/boot-normal.log`). This does not disprove the owner's failure or identify its cause.
+- Added an expandable failure category and bounded, plain-text actual reason to the recovery UI. Large data URLs are redacted; details remain in the browser and no telemetry is sent.
+- Fault-injection browser test `tools/browser/cockpit-startup-error.cjs` verifies authenticated iframe failures surface their actual reason and Retry creates a new iframe load. This is not a reproduction of the owner's hardware/network condition.
+- Corrected teardown of the capture-phase cockpit click listener to use the matching capture option. This is cleanup correctness, **not** a claimed cause/fix for the startup screenshot.
+- TypeScript, sync/build, startup recovery contract and injected-failure browser test PASS. Actual owner failure remains unresolved until its reason is available; do not attribute it to cache, GPU or device performance without evidence.

@@ -1239,7 +1239,7 @@ export default function SpaceScene() {
             // landing frame can compete with it; CPU cleanup remains sliced.
             if (frameFence) { frameGpu.deleteSync(frameFence); frameFence = null; }
             renderer.forceContextLoss();
-            renderer.domElement.removeEventListener('click', onScreenClick);
+            renderer.domElement.removeEventListener('click', onScreenClick, true);
             window.removeEventListener('resize', resize);
             document.removeEventListener('visibilitychange', resetAssemblyClock);
             renderer.domElement.removeEventListener('pointermove',onCabinHover);
