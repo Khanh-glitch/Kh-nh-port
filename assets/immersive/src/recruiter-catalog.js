@@ -20,7 +20,7 @@ export function localWork(w,locale=language()){
 }
 function linkCopy(s){
  if(typeof s!=='string')return s?.en??'Open reference';
- const m={'Trang chính':'Official site','Bản chơi':'Play demo','Mã nguồn':'Repository','Kênh TikTok':'TikTok','Trang dự án':'Project page','Xem video':'Watch video','Xem tài liệu':'Open document'};
+ const m={'Trang chính':'Official site','Bản chơi':'Play demo','Chơi demo trên itch.io':'Play demo on itch.io','Mã nguồn':'Repository','Kênh TikTok':'TikTok','Trang dự án':'Project page','Xem video':'Watch video','Xem tài liệu':'Open document'};
  return m[s]??(/[À-ỹ]/.test(s)?'Open reference':s);
 }
 const en = x => typeof x==='string'?x:x?.en??x?.vi??'';
@@ -46,6 +46,7 @@ const games = {
  'apex-chaos': {kind:'play',jacket:'theatre-apex-cover.webp', target:'https://apex-chaos.pages.dev/', readme:'apex',showcase:'https://github.com/Khanh-glitch/APEX-CHAOS-SHOWCASE'},
  'ragnarok-the-last-island': {kind:'video', clip:'ragnarok-gameplay-v2.mp4',silent:false,readme:'ragnarok',jacket:'theatre-ragnarok-cover.webp',showcase:'https://github.com/Khanh-glitch/RAGNAROK-THE-LAST-ISLAND'}
 };
+const heroesPlayUrl = 'https://realbae.itch.io/heroes-assemble';
 const newWorks = [
  {id:'heroes-assemble', name:'Heroes Assemble', type:'games-interactive', color:'#a5d99f', year:'2026',
   tagline:'Đấu trường 3D • 69 đấu sĩ', hook:'Quan Vũ đấu Lữ Bố',
@@ -56,7 +57,8 @@ const newWorks = [
   'Dựng góc máy và hiệu ứng để cú ra chiêu đọc được mà không tách rời trận đấu.',
   'Thử lại các nhịp đánh, góc quay và khả năng nhìn rõ hiệu ứng trên từng cảnh.'],
   image:'heroes-gameplay-v2.webp', jacket:'theatre-heroes-cover.webp', clip:'heroes-gameplay-v2.mp4', silent:false, kind:'video', readme:'heroes',
-  source:driveFilmUrl(EDITING_TRAILERS[0].driveId), sourceLabel:'Xem trailer đầy đủ' },
+  source:driveFilmUrl(EDITING_TRAILERS[0].driveId), sourceLabel:'Xem trailer đầy đủ',
+  playUrl:heroesPlayUrl, links:[{url:heroesPlayUrl,label:'Chơi demo trên itch.io',kind:'playable_link'}] },
  {id:'ripple', name:'RIPPLE', type:'games-interactive', color:'#8fd7ff', year:'2026',
   tagline:'Puzzle vật lý · Chơi trên trình duyệt', hook:'Một lần chạm. Cả mặt nước lên tiếng',
   role:'Thiết kế trải nghiệm · Phản hồi vật lý · Sản xuất hình và âm',
@@ -72,7 +74,7 @@ function editorialWork(base,film,slot,other){
  const heading=film.title, source=driveFilmUrl(film.driveId);
  const role=slot==='01'?'Dựng trailer · Định hướng sáng tạo':'Trailer giới thiệu';
  const roleEn=slot==='01'?'Trailer editing · Creative direction':'Trailer showcase';
- return {...base,showcase:undefined,id:film.project+'-cinematic', readme:undefined, name:film.screenTitle+' Cinematic Trailer', type:'film-content', color:base?.color??'#ef927c',year:base?.year??'',
+ return {...base,showcase:undefined,playUrl:undefined,links:undefined,id:film.project+'-cinematic', readme:undefined, name:film.screenTitle+' Cinematic Trailer', type:'film-content', color:base?.color??'#ef927c',year:base?.year??'',
    role,hook:heading,tagline:heading,summary:base?'Trailer cinematic của Heroes Assemble.':'Trailer gameplay của SCAMMAZE.',points:[],
    en:{...base?.en,role:roleEn,hook:heading,tagline:heading,summary:base?'The Heroes Assemble cinematic trailer.':'The SCAMMAZE gameplay trailer.',points:[],sourceLabel:'Open original trailer'},
    source,sourceLabel:'Mở trailer gốc', image:film.poster, jacket:base?.jacket??film.poster, clip:nativeEditingFilm(film.driveId),
