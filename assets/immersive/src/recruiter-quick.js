@@ -49,7 +49,11 @@ function stage(){
  if(s.action)m.append(poster(work,{eager:true}));else m.classList.add('mrt-no-play');
  const foot=e('div','mrt-watch'),caption=e('div');
  caption.append(e('h2',null,s.heading));foot.append(caption);
- if(s.action&&!work.editing)foot.append(btn(s.action,()=>deck.open('show'),'mrd-button mrd-quick-primary'));
+ if(s.action&&!work.editing)foot.append(btn(s.action,()=>deck.open('show'),work.playUrl?'mrd-button':'mrd-button mrd-quick-primary'));
+ if(work.playUrl){
+  const play=e('a','mrd-button mrd-quick-primary',say('Chơi demo trên itch.io ↗','Play demo on itch.io ↗'));
+  play.href=work.playUrl;play.target='_blank';play.rel='noopener noreferrer';foot.append(play);
+ }
  if(s.action&&work.editing){
   const actions=e('div','mrd-stage-actions');
   actions.append(btn(s.action,()=>deck.open('show'),'mrd-button mrd-quick-primary'));
