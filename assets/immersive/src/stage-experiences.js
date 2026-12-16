@@ -460,7 +460,12 @@ function mountGameStage(container,w,onPlay,onPlayClip,notice){
  }else if(w.kind==='play'&&safeUrl(w.target)){
   actions.append(btn(say('▶ Chơi trực tiếp','▶ Play live'),onPlay,'sd-play sx-cta'));
  }else if(w.clip||w.embed){
-  actions.append(btn(say('▶ Xem gameplay','▶ Watch gameplay'),onPlay,'sd-play sx-cta'));
+  const playUrl=safeUrl(w.playUrl);
+  actions.append(btn(say('▶ Xem gameplay','▶ Watch gameplay'),onPlay,playUrl?'sx-pill':'sd-play sx-cta'));
+  if(playUrl){
+   const play=el('a','sd-play sx-cta',say('Chơi demo trên itch.io ↗','Play demo on itch.io ↗'));
+   play.href=playUrl;play.target='_blank';play.rel='noopener noreferrer';actions.append(play);
+  }
  }
  copy.append(left,actions);
  root.append(visual,copy);
